@@ -1,0 +1,831 @@
+# Ask AI | Implementation plan
+
+**Claude Code entry point.** Read [PRD.md](PRD.md) and [ENGINEERING.md](ENGINEERING.md) before editing. Inspect the repository, its instructions, current work and available commands. Preserve unrelated changes. Start at the first incomplete phase, implement it, run checks and continue through all feasible phases. Use the catalog below as data, never as a prompt-to-action lookup table.
+
+For a fresh project, set up the repository structure and document the commands you actually create. For existing code, verify behavior before checking off work. Update this file as you go. Record the test command and evidence path for each completed phase. If a credential, recording or publication step is unavailable, mark it pending and continue independent work. Keep secrets out of source control. Prepare release artifacts locally until publication is authorized.
+
+## Phase 1 | Foundation and measurement plan
+
+- [ ] Read R01–R14 and J1–J7. Map existing coverage, gaps and implementation choices.
+- [ ] Create the Node.js backend, Vue.js frontend, LLM adapter, storage, configuration validation and example environment file.
+- [ ] Add install, development, build, type-check, lint, test, seed and reset commands. Verify seed/reset determinism and restart persistence.
+- [ ] Define the scenario format, trace fields, baseline, grouping rules and metric calculations. Save target values before benchmarking.
+- [ ] Establish separate development and evaluation state. Verify test runs cannot trigger live business operations.
+
+## Phase 2 | First working chat flow
+
+- [ ] Build registry loading, schema validation, handler dispatch, permission checks and structured errors.
+- [ ] Complete J1 through the real chat and provider path. Test missing email, valid creation, owner assignment and duplicate retry.
+- [ ] Show meaningful progress, actual results and a recoverable failure in the UI. Verify the new contact via a separate read.
+- [ ] Implement confirmation preview, approve, decline and stale-plan handling before adding bulk operations.
+
+## Phase 3 | Complete the catalog
+
+- [ ] Load all entries listed below. Give each action a description, input/output schemas, effect classification and handler.
+- [ ] Seed linked records for every domain. Exercise each action against valid state, checking typed results or state changes. Include validation and failure tests.
+- [ ] Confirm all 50 modules contain exactly 10 distinct IDs each. Fail CI on missing, duplicate or extra IDs, dummy handlers or missing tests.
+- [ ] Demonstrate new registration without modifying core agent code, using a test-only extension outside the shipped catalog.
+
+## Phase 4 | Multi-turn planning and execution
+
+- [ ] Implement candidate retrieval, entity resolution, focused clarification, dependency validation and context retention.
+- [ ] Complete J2–J4. Verify reply direction, appointment exclusions, rep eligibility, assignments, task ownership and skipped records.
+- [ ] Complete J5 before and after execution. Verify date handling, previous filters, revised confirmation and absence of duplicate tasks.
+- [ ] Complete J6. Verify the strict 15-day boundary, customer-level reminder history, rendered email content and unsent draft state.
+- [ ] Complete J7. Exercise unknown tools, invalid arguments, no available reps, unsupported goals, cancellation and partial success.
+- [ ] Test timeouts, bounded retries, idempotency, conflicting edits, conversation isolation and recovery after interruption.
+- [ ] Add history, streamed progress where supported, inspectable action details, result tables, clarification controls, keyboard navigation and responsive layouts.
+
+## Phase 5 | Evaluation and comparison
+
+- [ ] Run unit, integration, regression and browser tests. Run the separate 500-handler smoke suite and save results by ID.
+- [ ] Build at least 100 reproducible cases across all 50 modules and seven categories. Aim for 200–250 after full required coverage. Validate coverage programmatically.
+- [ ] Add expected outputs, permitted actions, parameter checks, final-state assertions and forbidden side effects. Verify the runner detects an intentionally wrong result.
+- [ ] Check the target record predates benchmarking. Run baseline and improved paths against identical cases and conditions. Save traces and failures.
+- [ ] Report direct and complex p50/p95 for first useful response and completion, including sample sizes and timeout counts.
+- [ ] Report tokens, calls, retries, model/API cost per request and per successful task. Document pricing, model, cache and test setup.
+- [ ] Report selection, parameter, final-state and task success rates. Discuss trade-offs, missed targets, failures and remaining limitations.
+
+## Phase 6 | Delivery
+
+- [ ] Verify clean checkout, environment setup, startup, reset, tests, evaluations and benchmark reproduction. Document exact commands and optional Docker setup.
+- [ ] Finish every README topic in R12. Include a registration example, architecture diagram or explanation, and links to evidence.
+- [ ] Prepare a 2–5 minute recording. Suggested four-minute sequence below. Use real results.
+- [ ] Package the repository, README, demo video, evaluation dataset, runner, benchmark report and sanitized traces. Confirm access to the final GitHub repository and video before marking submission complete.
+- [ ] Review R01–R14 against evidence. Report outstanding work, failed checks, unmeasured values and optional items separately.
+
+| Demo time | Show |
+| --- | --- |
+| 0:00–0:30 | Create a contact and verify the stored record. |
+| 0:30–1:00 | Interpret an indirect follow-up goal and resolve missing scope. |
+| 1:00–2:10 | Run J4 across at least three modules. Show exclusions, confirmation and results. |
+| 2:10–2:45 | Apply J5 and verify the intended tasks changed once. |
+| 2:45–3:15 | Resolve an ambiguous contact or recover from a tool failure. |
+| 3:15–4:00 | Compare latency, cost and quality with the baseline. Show one limitation. |
+
+## Evidence index
+
+Replace each pending entry with actual commands, test names, trace IDs or artifact links. Keep the evidence accessible from the README.
+
+| Product IDs | Required evidence | Status |
+| --- | --- | --- |
+| R01–R03 | Chat smoke test, registry manifest, seed/reset and handler reports | Pending |
+| R04–R06 | Routing, context and cross-module tests for J1–J6 | Pending |
+| R07–R08 | Confirmation, cancellation, progress, failure and unsupported traces | Pending |
+| R09–R10 | Coverage, predeclared targets, comparable runs and benchmark report | Pending |
+| R11–R12 | Clean-checkout verification and complete README | Pending |
+| R13–R14 | Video, repository and accessible submission artifacts | Pending |
+
+## Action catalog
+
+Each checkbox requires a registered schema pair, working handler, appropriate confirmation policy and a passing smoke test for that ID. A generated registry entry alone is insufficient.
+
+### M01 · Contacts
+
+Manage people and their CRM profiles.
+
+- [ ] M01.A01 Create contact
+- [ ] M01.A02 Get contact details
+- [ ] M01.A03 Search contacts
+- [ ] M01.A04 Update contact details
+- [ ] M01.A05 Archive contact
+- [ ] M01.A06 Merge duplicate contacts
+- [ ] M01.A07 Assign contact owner
+- [ ] M01.A08 Set communication preferences
+- [ ] M01.A09 Add contact relationship
+- [ ] M01.A10 View contact activity timeline
+
+### M02 · Companies
+
+Manage business accounts and linked contacts.
+
+- [ ] M02.A01 Create company
+- [ ] M02.A02 Get company details
+- [ ] M02.A03 Search companies
+- [ ] M02.A04 Update company details
+- [ ] M02.A05 Archive company
+- [ ] M02.A06 Link contact to company
+- [ ] M02.A07 Unlink contact from company
+- [ ] M02.A08 Assign account manager
+- [ ] M02.A09 Merge duplicate companies
+- [ ] M02.A10 List company contacts
+
+### M03 · Leads
+
+Capture, qualify, and route prospective customers.
+
+- [ ] M03.A01 Create lead
+- [ ] M03.A02 Get lead details
+- [ ] M03.A03 Search leads
+- [ ] M03.A04 Update lead details
+- [ ] M03.A05 Assign lead owner
+- [ ] M03.A06 Set lead source
+- [ ] M03.A07 Record qualification answers
+- [ ] M03.A08 Update lead score
+- [ ] M03.A09 Disqualify lead with reason
+- [ ] M03.A10 Convert lead to opportunity
+
+### M04 · Opportunities
+
+Track individual deals through the sales process.
+
+- [ ] M04.A01 Create opportunity
+- [ ] M04.A02 Get opportunity details
+- [ ] M04.A03 Search opportunities
+- [ ] M04.A04 Update opportunity value
+- [ ] M04.A05 Move opportunity to stage
+- [ ] M04.A06 Assign opportunity owner
+- [ ] M04.A07 Set expected close date
+- [ ] M04.A08 Mark opportunity won
+- [ ] M04.A09 Mark opportunity lost
+- [ ] M04.A10 Reopen closed opportunity
+
+### M05 · Pipelines
+
+Configure the stages and rules for sales pipelines.
+
+- [ ] M05.A01 Create pipeline
+- [ ] M05.A02 Get pipeline configuration
+- [ ] M05.A03 List pipelines
+- [ ] M05.A04 Rename pipeline
+- [ ] M05.A05 Archive pipeline
+- [ ] M05.A06 Add pipeline stage
+- [ ] M05.A07 Rename pipeline stage
+- [ ] M05.A08 Reorder pipeline stages
+- [ ] M05.A09 Remove empty pipeline stage
+- [ ] M05.A10 Set stage win probability
+
+### M06 · Tasks
+
+Organize work, deadlines, and assignments.
+
+- [ ] M06.A01 Create task
+- [ ] M06.A02 Get task details
+- [ ] M06.A03 Search tasks
+- [ ] M06.A04 Update task description
+- [ ] M06.A05 Assign task owner
+- [ ] M06.A06 Set task due date
+- [ ] M06.A07 Set task priority
+- [ ] M06.A08 Mark task complete
+- [ ] M06.A09 Reopen task
+- [ ] M06.A10 Cancel task
+
+### M07 · Notes
+
+Attach contextual notes to business records.
+
+- [ ] M07.A01 Create note
+- [ ] M07.A02 Get note
+- [ ] M07.A03 Search notes
+- [ ] M07.A04 Update note
+- [ ] M07.A05 Delete note
+- [ ] M07.A06 Attach note to record
+- [ ] M07.A07 Detach note from record
+- [ ] M07.A08 Pin note
+- [ ] M07.A09 Unpin note
+- [ ] M07.A10 View note revision history
+
+### M08 · Tags
+
+Maintain labels and apply them to records.
+
+- [ ] M08.A01 Create tag
+- [ ] M08.A02 List tags
+- [ ] M08.A03 Rename tag
+- [ ] M08.A04 Set tag color
+- [ ] M08.A05 Delete unused tag
+- [ ] M08.A06 Apply tag to record
+- [ ] M08.A07 Remove tag from record
+- [ ] M08.A08 List records with tag
+- [ ] M08.A09 Merge tags
+- [ ] M08.A10 View tag usage counts
+
+### M09 · Smart Lists
+
+Define dynamic audiences using saved filters.
+
+- [ ] M09.A01 Create smart list
+- [ ] M09.A02 Get smart list definition
+- [ ] M09.A03 List smart lists
+- [ ] M09.A04 Rename smart list
+- [ ] M09.A05 Update filter rules
+- [ ] M09.A06 Preview matching records
+- [ ] M09.A07 Count matching records
+- [ ] M09.A08 Export matching records
+- [ ] M09.A09 Duplicate smart list
+- [ ] M09.A10 Delete smart list
+
+### M10 · Custom Fields
+
+Extend record schemas with typed business data.
+
+- [ ] M10.A01 Create custom field
+- [ ] M10.A02 Get field definition
+- [ ] M10.A03 List fields for module
+- [ ] M10.A04 Rename field label
+- [ ] M10.A05 Update field help text
+- [ ] M10.A06 Set field validation rules
+- [ ] M10.A07 Add dropdown option
+- [ ] M10.A08 Retire dropdown option
+- [ ] M10.A09 Set record field value
+- [ ] M10.A10 Archive custom field
+
+### M11 · Conversations
+
+Manage conversation threads across channels.
+
+- [ ] M11.A01 Get conversation
+- [ ] M11.A02 Search conversations
+- [ ] M11.A03 Assign conversation owner
+- [ ] M11.A04 Mark conversation read
+- [ ] M11.A05 Mark conversation unread
+- [ ] M11.A06 Close conversation
+- [ ] M11.A07 Reopen conversation
+- [ ] M11.A08 Add internal comment
+- [ ] M11.A09 Summarize conversation history
+- [ ] M11.A10 List unanswered conversations
+
+### M12 · SMS
+
+Prepare, send, and track text messages.
+
+- [ ] M12.A01 Draft SMS
+- [ ] M12.A02 Preview SMS segmentation
+- [ ] M12.A03 Send SMS
+- [ ] M12.A04 Schedule SMS
+- [ ] M12.A05 Cancel scheduled SMS
+- [ ] M12.A06 Get SMS details
+- [ ] M12.A07 Search SMS messages
+- [ ] M12.A08 Get SMS delivery status
+- [ ] M12.A09 Receive simulated inbound SMS
+- [ ] M12.A10 Record SMS opt-out
+
+### M13 · Email
+
+Prepare, send, and track email messages.
+
+- [ ] M13.A01 Draft email
+- [ ] M13.A02 Preview email
+- [ ] M13.A03 Send email
+- [ ] M13.A04 Schedule email
+- [ ] M13.A05 Cancel scheduled email
+- [ ] M13.A06 Get email details
+- [ ] M13.A07 Search email messages
+- [ ] M13.A08 Get email delivery status
+- [ ] M13.A09 Receive simulated inbound email
+- [ ] M13.A10 Record email unsubscribe
+
+### M14 · Message Templates
+
+Manage reusable email and SMS content.
+
+- [ ] M14.A01 Create message template
+- [ ] M14.A02 Get template
+- [ ] M14.A03 Search templates
+- [ ] M14.A04 Update template content
+- [ ] M14.A05 Archive template
+- [ ] M14.A06 Duplicate template
+- [ ] M14.A07 Define template variables
+- [ ] M14.A08 Validate template variables
+- [ ] M14.A09 Render template with sample data
+- [ ] M14.A10 Restore template version
+
+### M15 · Campaigns
+
+Coordinate audience-based outreach campaigns.
+
+- [ ] M15.A01 Create campaign
+- [ ] M15.A02 Get campaign details
+- [ ] M15.A03 List campaigns
+- [ ] M15.A04 Set campaign audience
+- [ ] M15.A05 Add campaign message step
+- [ ] M15.A06 Set campaign schedule
+- [ ] M15.A07 Launch campaign
+- [ ] M15.A08 Pause campaign
+- [ ] M15.A09 Resume campaign
+- [ ] M15.A10 Get campaign performance
+
+### M16 · Workflows
+
+Build and operate multi-step automations.
+
+- [ ] M16.A01 Create workflow
+- [ ] M16.A02 Get workflow definition
+- [ ] M16.A03 List workflows
+- [ ] M16.A04 Add workflow step
+- [ ] M16.A05 Update workflow step
+- [ ] M16.A06 Remove workflow step
+- [ ] M16.A07 Validate workflow
+- [ ] M16.A08 Publish workflow
+- [ ] M16.A09 Pause workflow
+- [ ] M16.A10 Get workflow execution history
+
+### M17 · Event Triggers
+
+Connect incoming events to workflow execution.
+
+- [ ] M17.A01 Create event trigger
+- [ ] M17.A02 Get trigger configuration
+- [ ] M17.A03 List event triggers
+- [ ] M17.A04 Set trigger event type
+- [ ] M17.A05 Update trigger conditions
+- [ ] M17.A06 Bind trigger to workflow
+- [ ] M17.A07 Enable trigger
+- [ ] M17.A08 Disable trigger
+- [ ] M17.A09 Test trigger with sample event
+- [ ] M17.A10 Get trigger firing history
+
+### M18 · Forms
+
+Capture structured input through reusable forms.
+
+- [ ] M18.A01 Create form
+- [ ] M18.A02 Get form definition
+- [ ] M18.A03 List forms
+- [ ] M18.A04 Add form field
+- [ ] M18.A05 Update form field
+- [ ] M18.A06 Reorder form fields
+- [ ] M18.A07 Set form validation rules
+- [ ] M18.A08 Publish form
+- [ ] M18.A09 Submit simulated form response
+- [ ] M18.A10 List form submissions
+
+### M19 · Surveys
+
+Collect feedback with branching questionnaires.
+
+- [ ] M19.A01 Create survey
+- [ ] M19.A02 Get survey definition
+- [ ] M19.A03 List surveys
+- [ ] M19.A04 Add survey question
+- [ ] M19.A05 Update survey question
+- [ ] M19.A06 Set question branching rules
+- [ ] M19.A07 Publish survey
+- [ ] M19.A08 Close survey
+- [ ] M19.A09 Submit simulated survey response
+- [ ] M19.A10 Get survey response summary
+
+### M20 · Calendars
+
+Configure calendars used for appointment booking.
+
+- [ ] M20.A01 Create calendar
+- [ ] M20.A02 Get calendar settings
+- [ ] M20.A03 List calendars
+- [ ] M20.A04 Update calendar details
+- [ ] M20.A05 Set calendar timezone
+- [ ] M20.A06 Assign calendar host
+- [ ] M20.A07 Set appointment duration
+- [ ] M20.A08 Set booking buffer
+- [ ] M20.A09 Set calendar visibility
+- [ ] M20.A10 Archive calendar
+
+### M21 · Appointments
+
+Manage booked meetings and their outcomes.
+
+- [ ] M21.A01 Create appointment
+- [ ] M21.A02 Get appointment details
+- [ ] M21.A03 Search appointments
+- [ ] M21.A04 Reschedule appointment
+- [ ] M21.A05 Cancel appointment
+- [ ] M21.A06 Assign appointment host
+- [ ] M21.A07 Add appointment attendee
+- [ ] M21.A08 Remove appointment attendee
+- [ ] M21.A09 Mark attendee no-show
+- [ ] M21.A10 Mark appointment completed
+
+### M22 · Availability
+
+Manage bookable time and scheduling constraints.
+
+- [ ] M22.A01 Set weekly working hours
+- [ ] M22.A02 Get weekly working hours
+- [ ] M22.A03 Add date-specific availability
+- [ ] M22.A04 Remove date-specific availability
+- [ ] M22.A05 Block time range
+- [ ] M22.A06 Remove time block
+- [ ] M22.A07 Set minimum booking notice
+- [ ] M22.A08 Set maximum booking horizon
+- [ ] M22.A09 Find available slots
+- [ ] M22.A10 Check scheduling conflicts
+
+### M23 · Booking Pages
+
+Configure the public booking experience.
+
+- [ ] M23.A01 Create booking page
+- [ ] M23.A02 Get booking page
+- [ ] M23.A03 List booking pages
+- [ ] M23.A04 Update booking page content
+- [ ] M23.A05 Link calendar to booking page
+- [ ] M23.A06 Set booking intake fields
+- [ ] M23.A07 Set booking confirmation message
+- [ ] M23.A08 Set booking redirect URL
+- [ ] M23.A09 Publish booking page
+- [ ] M23.A10 Unpublish booking page
+
+### M24 · Events
+
+Manage group sessions and registrations.
+
+- [ ] M24.A01 Create event
+- [ ] M24.A02 Get event details
+- [ ] M24.A03 Search events
+- [ ] M24.A04 Update event details
+- [ ] M24.A05 Set event capacity
+- [ ] M24.A06 Register attendee
+- [ ] M24.A07 Cancel attendee registration
+- [ ] M24.A08 Add attendee to waitlist
+- [ ] M24.A09 Promote waitlisted attendee
+- [ ] M24.A10 Check in attendee
+
+### M25 · Products
+
+Manage items offered for purchase.
+
+- [ ] M25.A01 Create product
+- [ ] M25.A02 Get product details
+- [ ] M25.A03 Search products
+- [ ] M25.A04 Update product details
+- [ ] M25.A05 Archive product
+- [ ] M25.A06 Add product variant
+- [ ] M25.A07 Update product variant
+- [ ] M25.A08 Set product SKU
+- [ ] M25.A09 Set inventory quantity
+- [ ] M25.A10 Get inventory availability
+
+### M26 · Prices
+
+Define product prices and billing intervals.
+
+- [ ] M26.A01 Create product price
+- [ ] M26.A02 Get price details
+- [ ] M26.A03 List product prices
+- [ ] M26.A04 Update price label
+- [ ] M26.A05 Set price amount
+- [ ] M26.A06 Set price currency
+- [ ] M26.A07 Set billing interval
+- [ ] M26.A08 Set trial period
+- [ ] M26.A09 Set default product price
+- [ ] M26.A10 Archive price
+
+### M27 · Quotes
+
+Prepare proposed purchases for customer acceptance.
+
+- [ ] M27.A01 Create quote
+- [ ] M27.A02 Get quote details
+- [ ] M27.A03 Search quotes
+- [ ] M27.A04 Add quote line item
+- [ ] M27.A05 Update quote line item
+- [ ] M27.A06 Set quote expiry
+- [ ] M27.A07 Apply quote discount
+- [ ] M27.A08 Send quote for acceptance
+- [ ] M27.A09 Record quote acceptance
+- [ ] M27.A10 Convert accepted quote to invoice
+
+### M28 · Invoices
+
+Issue invoices and track outstanding balances.
+
+- [ ] M28.A01 Create invoice
+- [ ] M28.A02 Get invoice details
+- [ ] M28.A03 Search invoices
+- [ ] M28.A04 Add invoice line item
+- [ ] M28.A05 Update draft invoice
+- [ ] M28.A06 Set invoice due date
+- [ ] M28.A07 Issue invoice
+- [ ] M28.A08 Send invoice reminder
+- [ ] M28.A09 Void unpaid invoice
+- [ ] M28.A10 List overdue invoices
+
+### M29 · Payments
+
+Track payment attempts and invoice settlement.
+
+- [ ] M29.A01 Create payment request
+- [ ] M29.A02 Get payment request
+- [ ] M29.A03 Cancel unpaid payment request
+- [ ] M29.A04 Record simulated payment
+- [ ] M29.A05 Get payment details
+- [ ] M29.A06 Search payments
+- [ ] M29.A07 Allocate payment to invoice
+- [ ] M29.A08 Remove payment allocation
+- [ ] M29.A09 Generate payment receipt
+- [ ] M29.A10 Get payment failure details
+
+### M30 · Subscriptions
+
+Manage recurring customer billing agreements.
+
+- [ ] M30.A01 Create subscription
+- [ ] M30.A02 Get subscription details
+- [ ] M30.A03 Search subscriptions
+- [ ] M30.A04 Change subscription plan
+- [ ] M30.A05 Update subscription quantity
+- [ ] M30.A06 Set subscription trial end
+- [ ] M30.A07 Pause subscription
+- [ ] M30.A08 Resume subscription
+- [ ] M30.A09 Cancel subscription
+- [ ] M30.A10 Preview next subscription invoice
+
+### M31 · Coupons
+
+Configure and validate promotional discounts.
+
+- [ ] M31.A01 Create coupon
+- [ ] M31.A02 Get coupon details
+- [ ] M31.A03 Search coupons
+- [ ] M31.A04 Update coupon description
+- [ ] M31.A05 Set discount value
+- [ ] M31.A06 Set coupon validity window
+- [ ] M31.A07 Set redemption limit
+- [ ] M31.A08 Restrict coupon to products
+- [ ] M31.A09 Validate coupon for order
+- [ ] M31.A10 Deactivate coupon
+
+### M32 · Orders
+
+Track purchases and fulfillment status.
+
+- [ ] M32.A01 Create draft order
+- [ ] M32.A02 Get order details
+- [ ] M32.A03 Search orders
+- [ ] M32.A04 Add order line item
+- [ ] M32.A05 Update order quantity
+- [ ] M32.A06 Set order shipping address
+- [ ] M32.A07 Apply coupon to order
+- [ ] M32.A08 Submit order
+- [ ] M32.A09 Cancel order
+- [ ] M32.A10 Mark order fulfilled
+
+### M33 · Refunds
+
+Manage refund requests against recorded payments.
+
+- [ ] M33.A01 Create refund request
+- [ ] M33.A02 Get refund request
+- [ ] M33.A03 Search refund requests
+- [ ] M33.A04 Set refund reason
+- [ ] M33.A05 Set partial refund amount
+- [ ] M33.A06 Check refundable balance
+- [ ] M33.A07 Approve refund request
+- [ ] M33.A08 Reject refund request
+- [ ] M33.A09 Execute simulated refund
+- [ ] M33.A10 Get refund execution status
+
+### M34 · Tax Rules
+
+Configure tax calculations for simulated sales.
+
+- [ ] M34.A01 Create tax rule
+- [ ] M34.A02 Get tax rule
+- [ ] M34.A03 List tax rules
+- [ ] M34.A04 Set tax rate
+- [ ] M34.A05 Set applicable region
+- [ ] M34.A06 Set product tax category
+- [ ] M34.A07 Set tax-inclusive pricing
+- [ ] M34.A08 Record customer tax exemption
+- [ ] M34.A09 Calculate tax for order
+- [ ] M34.A10 Deactivate tax rule
+
+### M35 · Websites
+
+Manage sites and their page collections.
+
+- [ ] M35.A01 Create website
+- [ ] M35.A02 Get website settings
+- [ ] M35.A03 List websites
+- [ ] M35.A04 Rename website
+- [ ] M35.A05 Add website page
+- [ ] M35.A06 Set website home page
+- [ ] M35.A07 Update site navigation
+- [ ] M35.A08 Set site SEO defaults
+- [ ] M35.A09 Publish website
+- [ ] M35.A10 Unpublish website
+
+### M36 · Funnels
+
+Configure ordered journeys toward conversion.
+
+- [ ] M36.A01 Create funnel
+- [ ] M36.A02 Get funnel definition
+- [ ] M36.A03 List funnels
+- [ ] M36.A04 Add funnel step
+- [ ] M36.A05 Reorder funnel steps
+- [ ] M36.A06 Remove funnel step
+- [ ] M36.A07 Link landing page to step
+- [ ] M36.A08 Set funnel conversion goal
+- [ ] M36.A09 Publish funnel
+- [ ] M36.A10 Get funnel conversion metrics
+
+### M37 · Landing Pages
+
+Build and publish individual conversion pages.
+
+- [ ] M37.A01 Create landing page
+- [ ] M37.A02 Get landing page
+- [ ] M37.A03 Search landing pages
+- [ ] M37.A04 Update page content
+- [ ] M37.A05 Add page section
+- [ ] M37.A06 Reorder page sections
+- [ ] M37.A07 Attach form to page
+- [ ] M37.A08 Set page SEO metadata
+- [ ] M37.A09 Publish landing page
+- [ ] M37.A10 Unpublish landing page
+
+### M38 · Blogs
+
+Manage articles and editorial publishing.
+
+- [ ] M38.A01 Create blog post
+- [ ] M38.A02 Get blog post
+- [ ] M38.A03 Search blog posts
+- [ ] M38.A04 Update blog post
+- [ ] M38.A05 Assign post author
+- [ ] M38.A06 Set post categories
+- [ ] M38.A07 Set post SEO metadata
+- [ ] M38.A08 Schedule post publication
+- [ ] M38.A09 Publish post
+- [ ] M38.A10 Unpublish post
+
+### M39 · Media Assets
+
+Store and organize images and downloadable files.
+
+- [ ] M39.A01 Upload media asset
+- [ ] M39.A02 Get asset metadata
+- [ ] M39.A03 Search media assets
+- [ ] M39.A04 Rename media asset
+- [ ] M39.A05 Set asset alt text
+- [ ] M39.A06 Move asset to folder
+- [ ] M39.A07 Replace asset file
+- [ ] M39.A08 List asset references
+- [ ] M39.A09 Generate asset access link
+- [ ] M39.A10 Delete unreferenced asset
+
+### M40 · Courses
+
+Configure learning programs and their structure.
+
+- [ ] M40.A01 Create course
+- [ ] M40.A02 Get course details
+- [ ] M40.A03 Search courses
+- [ ] M40.A04 Update course details
+- [ ] M40.A05 Add course section
+- [ ] M40.A06 Reorder course sections
+- [ ] M40.A07 Assign course instructor
+- [ ] M40.A08 Set course prerequisites
+- [ ] M40.A09 Publish course
+- [ ] M40.A10 Archive course
+
+### M41 · Lessons
+
+Manage lesson content and completion conditions.
+
+- [ ] M41.A01 Create lesson
+- [ ] M41.A02 Get lesson details
+- [ ] M41.A03 Search lessons
+- [ ] M41.A04 Update lesson content
+- [ ] M41.A05 Attach lesson media
+- [ ] M41.A06 Move lesson to course section
+- [ ] M41.A07 Set lesson release schedule
+- [ ] M41.A08 Set lesson completion criteria
+- [ ] M41.A09 Publish lesson
+- [ ] M41.A10 Unpublish lesson
+
+### M42 · Enrollments
+
+Manage learner access and learning progress.
+
+- [ ] M42.A01 Enroll learner in course
+- [ ] M42.A02 Get enrollment details
+- [ ] M42.A03 Search enrollments
+- [ ] M42.A04 Set enrollment expiry
+- [ ] M42.A05 Suspend enrollment
+- [ ] M42.A06 Resume enrollment
+- [ ] M42.A07 Revoke enrollment
+- [ ] M42.A08 Record lesson completion
+- [ ] M42.A09 Get learner progress
+- [ ] M42.A10 Issue course completion certificate
+
+### M43 · Communities
+
+Operate discussion spaces and moderate content.
+
+- [ ] M43.A01 Create community
+- [ ] M43.A02 Get community details
+- [ ] M43.A03 Update community guidelines
+- [ ] M43.A04 Create discussion channel
+- [ ] M43.A05 Join community
+- [ ] M43.A06 Leave community
+- [ ] M43.A07 Create community post
+- [ ] M43.A08 Reply to community post
+- [ ] M43.A09 Pin community post
+- [ ] M43.A10 Remove reported post
+
+### M44 · Memberships
+
+Manage access packages spanning courses and communities.
+
+- [ ] M44.A01 Create membership plan
+- [ ] M44.A02 Get membership plan
+- [ ] M44.A03 List membership plans
+- [ ] M44.A04 Update plan description
+- [ ] M44.A05 Add plan entitlement
+- [ ] M44.A06 Remove plan entitlement
+- [ ] M44.A07 Grant membership to contact
+- [ ] M44.A08 Set membership expiry
+- [ ] M44.A09 Revoke membership
+- [ ] M44.A10 Check member access
+
+### M45 · Reviews
+
+Collect and respond to customer reviews.
+
+- [ ] M45.A01 Create review request
+- [ ] M45.A02 Send review request
+- [ ] M45.A03 Cancel unsent review request
+- [ ] M45.A04 List review requests
+- [ ] M45.A05 Record simulated customer review
+- [ ] M45.A06 Search reviews
+- [ ] M45.A07 Get review details
+- [ ] M45.A08 Draft review response
+- [ ] M45.A09 Publish review response
+- [ ] M45.A10 Get review rating summary
+
+### M46 · Business Listings
+
+Manage business profiles in simulated directories.
+
+- [ ] M46.A01 Create business listing
+- [ ] M46.A02 Get listing details
+- [ ] M46.A03 Search business listings
+- [ ] M46.A04 Update listing name
+- [ ] M46.A05 Update listing address
+- [ ] M46.A06 Update listing phone
+- [ ] M46.A07 Set listing business hours
+- [ ] M46.A08 Set listing categories
+- [ ] M46.A09 Publish listing to simulated directory
+- [ ] M46.A10 Get listing sync status
+
+### M47 · Support Tickets
+
+Track customer issues and resolution work.
+
+- [ ] M47.A01 Create support ticket
+- [ ] M47.A02 Get ticket details
+- [ ] M47.A03 Search tickets
+- [ ] M47.A04 Assign ticket owner
+- [ ] M47.A05 Set ticket priority
+- [ ] M47.A06 Update ticket status
+- [ ] M47.A07 Add internal ticket note
+- [ ] M47.A08 Reply to ticket requester
+- [ ] M47.A09 Link ticket to contact
+- [ ] M47.A10 Get ticket SLA status
+
+### M48 · Users
+
+Manage platform user accounts and access.
+
+- [ ] M48.A01 Invite user
+- [ ] M48.A02 Get user profile
+- [ ] M48.A03 List users
+- [ ] M48.A04 Update user profile
+- [ ] M48.A05 Assign user role
+- [ ] M48.A06 Revoke user role
+- [ ] M48.A07 Deactivate user
+- [ ] M48.A08 Reactivate user
+- [ ] M48.A09 List user permissions
+- [ ] M48.A10 View user audit activity
+
+### M49 · Teams
+
+Organize users and shared work allocation.
+
+- [ ] M49.A01 Create team
+- [ ] M49.A02 Get team details
+- [ ] M49.A03 List teams
+- [ ] M49.A04 Rename team
+- [ ] M49.A05 Add team member
+- [ ] M49.A06 Remove team member
+- [ ] M49.A07 Assign team manager
+- [ ] M49.A08 Set team assignment strategy
+- [ ] M49.A09 Get team workload
+- [ ] M49.A10 Archive team
+
+### M50 · Reports
+
+Query business metrics and manage saved reports.
+
+- [ ] M50.A01 Create saved report
+- [ ] M50.A02 Get report definition
+- [ ] M50.A03 List saved reports
+- [ ] M50.A04 Update report filters
+- [ ] M50.A05 Set report date range
+- [ ] M50.A06 Set report grouping
+- [ ] M50.A07 Run report
+- [ ] M50.A08 Compare report periods
+- [ ] M50.A09 Export report results
+- [ ] M50.A10 Schedule report delivery
