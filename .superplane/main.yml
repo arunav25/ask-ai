@@ -1,0 +1,140 @@
+# Ask AI delivery pipeline.
+# Plan (what) -> Plan review -> Design (how) -> Implement (do) -> Test gate -> Review (agents) -> Verify (merge confidence) -> Approve (gate + human) -> Release & observe -> Done
+apiVersion: v2
+kind: Factory
+name: Ask AI
+stages:
+  - id: backlog
+    name: Backlog
+    auto_advance: true
+    automations:
+      - id: backlog
+        name: Backlog
+        uses: '@superplane/task-analysis'
+      - id: github-issues
+        name: GitHub issues
+        uses: '@superplane/intake/github-issues'
+        with:
+          intake:
+            labels:
+              - superplane
+            superplane_label_added: true
+
+  - id: plan
+    name: Plan
+    auto_advance: true
+    automations:
+      - id: write-plan
+        name: Write plan
+        uses: automations/plan.yaml
+
+  - id: plan-review
+    name: Plan review
+    auto_advance: true
+    automations:
+      - id: review-plan
+        name: Review plan
+        uses: automations/plan-review.yaml
+
+  - id: design
+    name: Design
+    auto_advance: true
+    automations:
+      - id: write-design
+        name: Write design
+        uses: automations/design.yaml
+
+  - id: implement
+    name: Implement
+    run: implement
+    auto_advance: true
+    automations:
+      - id: implement
+        name: Implement
+        uses: '@superplane/implement'
+        with:
+          agent:
+            additional_instructions: |-
+              Before you write code, read these task artifacts with the artifact tools and follow them:
+              - `plan`: the approved plan (what to build, acceptance criteria, test plan).
+              - `design`: the technical design (files, interfaces, data model, performance budget).
+              - `test-failure`, if present: the log of the last failed test gate. Fix every failure it reports.
+              - `verify-feedback`, if present: the last Verify report (unmet acceptance criteria and blocking review findings). Fix every item; push to the SAME pull request.
+              The plan and design are binding. If they are wrong, say so in the PR description instead of silently deviating.
+              Read repo/CLAUDE.md first and keep its factory contract working (npm scripts, `npm start`, `GET /health`,
+              `ASK_AI_LLM_PROVIDER=mock`, `ASK_AI_DATA_DIR`). PRD.md, ENGINEERING.md and TODO.md are the product spec.
+              Before opening the PR, run `npm ci && npm run typecheck && npm test && npm run build` when package.json exists, and make them pass.
+              Tests and CI must use the mock LLM provider: never call a real model or need an API key to pass.
+              Never commit secrets or .env files; add new variables to .env.example with placeholders.
+              In TODO.md, tick only the items this PR completes and verifies, with the test command or evidence path.
+              Keep the PR focused on this task.
+              Process safety (the runner has no pkill/procps): if you start a server in the background,
+              capture its PID (`npm start & pid=$!`) and stop it with `kill "$pid"` only.
+              Never kill processes by name or pattern (no pkill, pgrep -f, killall, or scanning /proc):
+              that matches your own shell and kills this agent. Prefer in-process tests over manual servers.
+              If this task's pull request is already merged: with no `verify-feedback` artifact, change nothing
+              (no branch, commit, push or pull request) and report that it is merged. With `verify-feedback`,
+              create a new branch from origin/master, make only the fixes the feedback asks for, and call
+              open_pull_request for that follow-up pull request.
+              One task, one pull request: first list this task's pull requests. If one is open, check out its
+              head branch (`git fetch origin <branch> && git checkout <branch>`), commit on top of it and push
+              to that same branch; do not create a new branch or call open_pull_request again.
+              Only when the task has no open pull request: commit and call open_pull_request as soon as
+              checks pass; do not leave it to the last step.
+
+  - id: test
+    name: Test gate
+    auto_advance: true
+    automations:
+      - id: test-gate
+        name: Test gate
+        uses: automations/test-gate.yaml
+
+  - id: review
+    name: Review
+    auto_advance: true
+    automations:
+      - id: verify-pr
+        name: Verify PR
+        uses: automations/verify-pr.yaml
+
+  - id: verify
+    name: Verify
+    auto_advance: true
+    automations:
+      - id: address-pr-feedback
+        name: Address PR feedback
+        uses: '@superplane/pr-discussion'
+        with:
+          pr_feedback:
+            address_all_bots: true
+      - id: merge-confidence
+        name: Merge confidence
+        uses: '@superplane/merge-confidence'
+      - id: re-review
+        name: Re-review on PR update
+        uses: automations/re-review.yaml
+
+  - id: approve
+    name: Approve
+    auto_advance: false
+    automations:
+      - id: verify-gate
+        name: Verify gate
+        uses: automations/verify-gate.yaml
+      - id: promote
+        name: Promote on merge
+        uses: automations/promote.yaml
+
+  - id: release
+    name: Release & observe
+    auto_advance: true
+    automations:
+      - id: release-observe
+        name: Release and observe
+        uses: automations/release.yaml
+
+  - id: done
+    name: Done
+    auto_advance: true
+    automations: []

@@ -1,0 +1,77 @@
+# Stage "Release & observe": after the PR is merged, build master, boot the app with the mock
+# LLM provider, smoke-test it and scan its logs. Stand-in for a real deploy until ask-ai has a host.
+apiVersion: v2
+kind: Automation
+name: Release and observe
+icon: rocket
+timeout: 30m
+agent:
+  harness: claude-code
+  credentials:
+    source: subscription
+  skip_setup_commands: true
+triggers:
+  - uses: task_enters_stage
+  - uses: manual
+    run_context: [task]
+steps:
+  - name: Build and boot master
+    bash: |-
+      set -euo pipefail
+      out="$SUPERPLANE_TASK_DIR/release"
+      mkdir -p "$out"
+      cd repo
+      git fetch -q origin master && git checkout -q --detach origin/master
+      echo "Releasing $(git rev-parse --short HEAD)" | tee "$out/summary.txt"
+      npm ci > "$out/install.log" 2>&1
+      npm run build > "$out/build.log" 2>&1
+      mkdir -p "$out/data"
+      export PORT=3999 HOST=127.0.0.1 NODE_ENV=production ASK_AI_LLM_PROVIDER=mock ASK_AI_DATA_DIR="$out/data"
+      if npm run | grep -q '^  seed$'; then npm run seed > "$out/seed.log" 2>&1; fi
+      nohup npm start > "$out/server.log" 2>&1 &
+      echo $! > "$out/server.pid"
+      for i in $(seq 1 30); do
+        curl -fsS "http://127.0.0.1:$PORT/health" > "$out/health.json" 2>/dev/null && break
+        sleep 1
+      done
+      cat "$out/health.json" || { echo "Service did not become healthy"; tail -n 50 "$out/server.log"; exit 1; }
+
+  - name: Smoke test and log check
+    prompt: |-
+      The ask-ai app is running at http://127.0.0.1:3999 (built from origin/master in repo/), with
+      the mock LLM provider and seeded data in $SUPERPLANE_TASK_DIR/release/data.
+      Logs: $SUPERPLANE_TASK_DIR/release/server.log.
+      Read repo/README.md, repo/CLAUDE.md and the backend routes to learn the API.
+
+      1. Exercise the main user journeys that exist today with curl (for example a chat turn that
+         creates a contact, a confirmation that is approved and one that is declined, a registry or
+         catalog read). Verify writes with a separate read. Keep everything local.
+      2. Read the server log. Flag any error-level entries, stack traces, unhandled rejections,
+         or slow requests (over 200 ms).
+      3. Write a Markdown report to $SUPERPLANE_TASK_DIR/release/report.md with: version, checks
+         run (request, expected, actual), log findings, and a final line exactly
+         `RESULT: PASS` or `RESULT: FAIL`.
+      Do not edit repo files, commit, or push.
+
+  - name: Publish report
+    javascript: |-
+      import fs from "node:fs";
+      import superplane from "@superplane/sdk";
+
+      const dir = process.env.SUPERPLANE_TASK_DIR + "/release/";
+      try { process.kill(Number(fs.readFileSync(dir + "server.pid", "utf8"))); } catch {}
+      const report = fs.existsSync(dir + "report.md") ? fs.readFileSync(dir + "report.md", "utf8") : "";
+      const logs = fs.readFileSync(dir + "server.log", "utf8");
+      const errorLines = logs.split("\n").filter(l => /"level":(50|60)/.test(l) || /Unhandled|TypeError|ReferenceError/.test(l));
+      const pass = /RESULT:\s*PASS/.test(report) && errorLines.length === 0;
+      await superplane.artifacts.add({
+        type: "markdown", key: "release-report", title: "Release report",
+        body: report + "\n\n### Error log lines (" + errorLines.length + ")\n```\n" + errorLines.slice(0, 50).join("\n") + "\n```",
+      });
+      await superplane.checks.add({ checks: [{
+        key: "release-observe", name: "Release smoke and logs", score: pass ? 5 : 1, max_score: 5,
+        level: pass ? "positive" : "critical",
+        reason: pass ? "Smoke checks passed and no error logs." : "Smoke checks failed or error logs found.",
+      }] });
+      if (!pass) throw new Error("Release checks failed. See the release report.");
+      console.log("Release checks passed.");

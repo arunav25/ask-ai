@@ -1,0 +1,90 @@
+# Stage "Approve": promote the task to Release & observe once a human merges its PR and the
+# Verify gate has passed on that PR's head commit. Runs next to the Verify gate and waits for its
+# verify-gate-result artifact (Review deletes it on each new verification, so it is never stale).
+# Merging is the human approval; this automation only notices it.
+# GitHub merge events do not reach a local SuperPlane, so it polls the PR state.
+# If nobody merges within wait_minutes it fails (SuperPlane only allows a manual re-run after a failure);
+# run it again by hand after merging.
+apiVersion: v2
+kind: Automation
+name: Promote on merge
+icon: rocket
+timeout: 3h
+agent:
+  skip_repository_checkout: true
+  skip_setup_commands: true
+inputs:
+  wait_minutes:
+    type: number
+    default: 120
+    description: How long to wait for the PR to be merged before giving up.
+triggers:
+  - uses: task_enters_stage
+  - uses: manual
+    run_context: [task]
+steps:
+  - name: Find PR
+    javascript: |-
+      import fs from "node:fs";
+      import superplane from "@superplane/sdk";
+
+      const dir = process.env.SUPERPLANE_TASK_DIR + "/promote";
+      fs.mkdirSync(dir, { recursive: true });
+      const { pull_requests: prs = [] } = await superplane.pullRequests.list();
+      const num = p => Number(p.number ?? String(p.url ?? "").split("/").pop()) || 0;
+      const pr = [...prs].sort((a, b) => num(b) - num(a))[0];
+      if (!pr) throw new Error("The task has no pull request.");
+      fs.writeFileSync(dir + "/pr", String(num(pr)));
+      fs.writeFileSync(dir + "/repo", String(pr.repository ?? process.env.REPO ?? ""));
+      console.log(`Waiting for ${pr.repository ?? ""}#${num(pr)} to be merged.`);
+
+  - name: Wait for merge
+    bash: |-
+      set -uo pipefail
+      out="$SUPERPLANE_TASK_DIR/promote"
+      pr="$(cat "$out/pr")"
+      repo="$(cat "$out/repo")"; repo="${repo:-$REPO}"
+      deadline=$(( $(date +%s) + {{ inputs.wait_minutes }} * 60 ))
+      state=""
+      while :; do
+        state="$(gh api "repos/$repo/pulls/$pr" --jq 'if .merged then "merged" else .state end' 2>/dev/null || echo unknown)"
+        if [ "$state" = "merged" ] || [ "$state" = "closed" ]; then break; fi
+        if [ "$(date +%s)" -ge "$deadline" ]; then break; fi
+        sleep 30
+      done
+      echo "$state" > "$out/state"
+      gh api "repos/$repo/pulls/$pr" --jq .head.sha > "$out/head" 2>/dev/null || true
+      echo "PR #$pr is $state."
+      exit 0
+
+  - name: Promote
+    javascript: |-
+      import fs from "node:fs";
+      import superplane from "@superplane/sdk";
+
+      const dir = process.env.SUPERPLANE_TASK_DIR + "/promote/";
+      const state = fs.readFileSync(dir + "state", "utf8").trim();
+      if (state === "merged") {
+        const head = fs.readFileSync(dir + "head", "utf8").trim();
+        if (!head) throw new Error("Could not read the merged PR's head commit.");
+        // The Verify gate runs alongside this automation; wait for its result (up to 35 minutes).
+        const deadline = Date.now() + 35 * 60 * 1000;
+        let gate = null;
+        while (!gate) {
+          try {
+            const a = await superplane.artifacts.get({ key: "verify-gate-result" });
+            gate = JSON.parse(String(a?.body ?? a?.content ?? ""));
+          } catch { gate = null; }
+          if (gate) break;
+          if (Date.now() > deadline) throw new Error("PR merged, but the Verify gate has not reported a result. Run the Verify gate, then run Promote on merge again.");
+          await new Promise(r => setTimeout(r, 20000));
+        }
+        if (gate.result !== "pass") throw new Error(`PR merged, but the Verify gate failed on ${String(gate.head).slice(0, 7)}. See the Verify gate report; fix and re-run it, then run Promote on merge again.`);
+        if (gate.head !== head) throw new Error(`The Verify gate passed on ${String(gate.head).slice(0, 7)}, but the merged PR head is ${head.slice(0, 7)}. Run Review and the Verify gate on the merged commit.`);
+        await superplane.tasks.move({ stage: "Release & observe" });
+        console.log(`PR merged and the Verify gate passed on ${head.slice(0, 7)}. Moved the task to Release & observe.`);
+      } else if (state === "closed") {
+        throw new Error("The PR was closed without merging. The task stays in Approve; run Promote on merge again after a new PR is merged.");
+      } else {
+        throw new Error(`The PR is still ${state}. Merge it, then run Promote on merge again.`);
+      }

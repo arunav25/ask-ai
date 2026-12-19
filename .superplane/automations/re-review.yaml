@@ -1,0 +1,23 @@
+# Stage "Verify": when the PR changes after Review passed (for example a fix pushed for PR feedback),
+# send the task back to Review so the new commits are verified again. Also runnable by hand.
+apiVersion: v2
+kind: Automation
+name: Re-review on PR update
+icon: git-pull-request
+timeout: 10m
+agent:
+  skip_repository_checkout: true
+  skip_setup_commands: true
+triggers:
+  - uses: pull_request_updated
+  - uses: manual
+    run_context: [task]
+steps:
+  - name: Send to Review
+    javascript: |-
+      import superplane from "@superplane/sdk";
+
+      const task = await superplane.tasks.getCurrent();
+      if (!task) { console.log("No task for this run."); process.exit(0); }
+      const moved = await superplane.tasks.move({ stage: "Review" });
+      console.log(`Moved ${task.key ?? "task"} to Review for re-verification.`, moved?.stage ?? "");

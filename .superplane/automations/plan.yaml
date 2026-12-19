@@ -1,0 +1,80 @@
+# Stage "Plan": decide WHAT to do. Writes the `plan` artifact.
+apiVersion: v2
+kind: Automation
+name: Write plan
+icon: file-text
+timeout: 45m
+agent:
+  harness: claude-code
+  credentials:
+    source: subscription
+  skip_setup_commands: true
+triggers:
+  - uses: task_enters_stage
+  - uses: manual
+    run_context: [task]
+steps:
+  - name: Collect task and feedback
+    javascript: |-
+      import fs from "node:fs";
+      import superplane from "@superplane/sdk";
+
+      const dir = process.env.SUPERPLANE_TASK_DIR + "/plan";
+      fs.mkdirSync(dir, { recursive: true });
+      const task = await superplane.tasks.getCurrent();
+      fs.writeFileSync(dir + "/task.md", [task?.title, task?.description].filter(Boolean).join("\n\n"));
+
+      // Review feedback from an earlier rejected round, if any.
+      let feedback = "";
+      try {
+        const got = await superplane.artifacts.get({ key: "plan-review-feedback" });
+        feedback = got?.body ?? got?.content ?? JSON.stringify(got);
+      } catch { /* first round */ }
+      fs.writeFileSync(dir + "/feedback.md", feedback);
+      let previous = "";
+      try {
+        const got = await superplane.artifacts.get({ key: "plan" });
+        previous = got?.body ?? got?.content ?? "";
+      } catch { /* none */ }
+      fs.writeFileSync(dir + "/previous-plan.md", previous);
+      console.log(feedback ? "Revising the plan after review feedback." : "Writing the first plan.");
+
+  - name: Write the plan
+    prompt: |-
+      You are the planner for the ask-ai repository (checked out in repo/).
+      Ask AI is a conversational assistant that completes work across a simulated CRM: a TypeScript
+      Node.js backend, a Vue.js chat, a replaceable LLM adapter, a registry of 50 modules x 10 actions
+      with typed schemas and stateful mock handlers, and an evaluation and benchmark suite.
+      Read these first: repo/PRD.md (requirements R01-R14, journeys J1-J7), repo/ENGINEERING.md
+      (architecture defaults, business rules, evaluation protocol), repo/TODO.md (phases and the
+      action catalog), repo/CLAUDE.md (factory contract), repo/README.md and the existing code.
+      Latency, cost and quality have equal weight.
+
+      Read the task in $SUPERPLANE_TASK_DIR/plan/task.md. Treat it as the requirement.
+      If $SUPERPLANE_TASK_DIR/plan/feedback.md is not empty, it holds reviewer objections to
+      $SUPERPLANE_TASK_DIR/plan/previous-plan.md. Address every objection explicitly.
+
+      Decide WHAT to build, not low-level HOW. Write the plan as Markdown to
+      $SUPERPLANE_TASK_DIR/plan/plan.md with exactly these sections:
+      ## Goal
+      ## Requirements covered (PRD R/J IDs, TODO.md phase and items, catalog IDs such as M01.A01)
+      ## Scope (in / out)
+      ## Approach (numbered steps)
+      ## Acceptance criteria (testable checklist)
+      ## Test plan (unit, integration and scenario tests to add; all run with the mock LLM provider)
+      ## Risks and open questions
+      ## Review responses (only when feedback.md was not empty)
+
+      Do not edit files in repo/, commit, push, or open pull requests.
+
+  - name: Publish plan
+    javascript: |-
+      import fs from "node:fs";
+      import superplane from "@superplane/sdk";
+
+      const file = process.env.SUPERPLANE_TASK_DIR + "/plan/plan.md";
+      if (!fs.existsSync(file) || fs.readFileSync(file, "utf8").trim().length < 200) {
+        throw new Error("The planner did not write a usable plan.");
+      }
+      await superplane.artifacts.add({ type: "markdown", key: "plan", title: "Plan", body: fs.readFileSync(file, "utf8") });
+      console.log("Saved the plan artifact.");

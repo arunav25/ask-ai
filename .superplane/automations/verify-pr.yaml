@@ -1,0 +1,233 @@
+# Stage "Review": independent verification of the PR before a human sees it.
+#   1. PR smoke run   - build the PR branch, boot it with the mock LLM provider, hit /health, scan logs.
+#   2. Acceptance     - an agent checks every acceptance criterion of the issue with evidence.
+#   3. Code review    - a separate agent reviews the diff against the plan and design.
+#   4. Merge risk     - an agent scores blast radius, correctness, performance, reversibility and
+#                       security (1-5) on the same commit. The Approve gate enforces the threshold.
+#   5. Decide         - smoke, acceptance and review must pass; otherwise back to Implement with
+#                       findings (max 2), then stop for a human. Records the verified commit, so the
+#                       Approve gate can refuse a PR that changed after Review.
+# One automation (sequential steps) so only one decision ever moves the task.
+apiVersion: v2
+kind: Automation
+name: Verify PR
+icon: shield-check
+timeout: 1h
+agent:
+  harness: claude-code
+  credentials:
+    source: subscription
+  skip_setup_commands: true
+github_pull_request_tools:
+  - add_pull_request_comment
+inputs:
+  max_send_backs:
+    type: number
+    default: 2
+    description: How many times a PR that fails verification goes back to Implement before a human must step in.
+triggers:
+  - uses: task_enters_stage
+  - uses: manual
+    run_context: [task]
+steps:
+  - name: Collect context
+    javascript: |-
+      import fs from "node:fs";
+      import superplane from "@superplane/sdk";
+
+      const dir = process.env.SUPERPLANE_TASK_DIR + "/verify";
+      fs.rmSync(dir, { recursive: true, force: true });
+      fs.mkdirSync(dir, { recursive: true });
+      const task = await superplane.tasks.getCurrent();
+      fs.writeFileSync(dir + "/task.md", [task?.title, task?.description].filter(Boolean).join("\n\n"));
+      const read = async key => {
+        try { const a = await superplane.artifacts.get({ key }); return a?.body ?? a?.content ?? ""; } catch { return ""; }
+      };
+      fs.writeFileSync(dir + "/plan.md", await read("plan"));
+      fs.writeFileSync(dir + "/design.md", await read("design"));
+      const { pull_requests: prs = [] } = await superplane.pullRequests.list();
+      const num = p => Number(p.number ?? String(p.url ?? "").split("/").pop()) || 0;
+      const open = prs.filter(p => (p.state ?? "open").toLowerCase() === "open").sort((a, b) => num(b) - num(a));
+      const pr = open[0] ?? [...prs].sort((a, b) => num(b) - num(a))[0];
+      if (!pr) throw new Error("The task has no pull request to verify.");
+      const number = pr.number ?? String(pr.url ?? "").split("/").pop();
+      fs.writeFileSync(dir + "/pr", String(number));
+      fs.writeFileSync(dir + "/pr-id", String(pr.id ?? ""));
+      console.log("Verifying PR #" + number);
+
+  - name: PR smoke run
+    bash: |-
+      set -uo pipefail
+      out="$SUPERPLANE_TASK_DIR/verify"
+      cd repo
+      pr="$(cat "$out/pr")"
+      git fetch -q --unshallow origin 2>/dev/null || git fetch -q origin
+      git fetch -q origin "pull/$pr/head" && git checkout -q --detach FETCH_HEAD
+      git rev-parse HEAD > "$out/head"
+      git diff --stat origin/master...HEAD > "$out/diffstat.txt"
+      git diff origin/master...HEAD -- . ':(exclude)package-lock.json' > "$out/diff.patch"
+      status=0
+      {
+        npm ci && npm run build
+      } > "$out/smoke-build.log" 2>&1 || status=1
+      if [ "$status" -eq 0 ]; then
+        mkdir -p "$out/smoke-data"
+        PORT=3998 HOST=127.0.0.1 NODE_ENV=production ASK_AI_LLM_PROVIDER=mock ASK_AI_DATA_DIR="$out/smoke-data" LOG_LEVEL=info \
+          npm start > "$out/smoke-server.log" 2>&1 &
+        pid=$!
+        ok=0
+        for i in $(seq 1 30); do
+          if curl -fsS http://127.0.0.1:3998/health > "$out/smoke-health.json" 2>/dev/null; then ok=1; break; fi
+          sleep 1
+        done
+        [ "$ok" -eq 1 ] || status=1
+        kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
+        if grep -Eq '"level":(50|60)|Unhandled|TypeError|ReferenceError' "$out/smoke-server.log"; then status=1; fi
+      fi
+      echo "$status" > "$out/smoke-status"
+      echo "smoke status: $status"; cat "$out/smoke-health.json" 2>/dev/null; echo
+      tail -n 20 "$out/smoke-server.log" 2>/dev/null
+      exit 0
+
+  - name: Acceptance check
+    prompt: |-
+      You are the ACCEPTANCE verifier. You did not write this code; be skeptical.
+      The PR is checked out in repo/ (dependencies installed, built into dist/).
+      Inputs: the issue $SUPERPLANE_TASK_DIR/verify/task.md (its "Acceptance criteria" and "Scope"
+      sections are the contract), the plan $SUPERPLANE_TASK_DIR/verify/plan.md (including the PRD
+      R/J IDs it claims; repo/PRD.md defines their acceptance evidence), and the diff
+      $SUPERPLANE_TASK_DIR/verify/diff.patch (stat in diffstat.txt).
+
+      For EVERY acceptance criterion and every Scope bullet, decide pass or fail and give concrete
+      evidence: a file path and line, or a command you ran and its output (you may run npm scripts,
+      node, curl). Use ASK_AI_LLM_PROVIDER=mock; never call a real model. A requirement that is
+      missing from the diff is a fail, even if the PR explains why. A TODO.md item ticked without
+      a working, tested implementation is a fail.
+      If you start a server in the background, capture its PID with $! and kill only that PID.
+      Never kill processes by name or pattern.
+
+      Write ONLY this JSON to $SUPERPLANE_TASK_DIR/verify/acceptance.json:
+      {"verdict": "pass" | "fail",
+       "criteria": [{"requirement": "...", "status": "pass" | "fail", "evidence": "..."}],
+       "summary": "..."}
+      Do not edit, commit or push repository files.
+
+  - name: Code review
+    prompt: |-
+      You are an independent CODE REVIEWER. You did not write this code.
+      Review $SUPERPLANE_TASK_DIR/verify/diff.patch (the PR is checked out in repo/) against the
+      approved design $SUPERPLANE_TASK_DIR/verify/design.md and plan $SUPERPLANE_TASK_DIR/verify/plan.md.
+      Look for: bugs and wrong edge cases, security problems (auth, injection, prompt injection,
+      secrets in logs or traces), writes that skip confirmation (R07), non-idempotent retries,
+      data integrity, unhandled errors, hardcoded prompt-to-action mappings, unbounded model
+      calls or prompts, behaviour that drifts from the design, and missing tests for risky logic.
+      Ignore style and formatting.
+
+      Severity: "blocking" = must be fixed before merge (a real defect or an unmet design contract);
+      "minor" = worth fixing later. Only report findings you can point to in the code.
+
+      Write ONLY this JSON to $SUPERPLANE_TASK_DIR/verify/review.json:
+      {"verdict": "approve" | "changes_requested",
+       "findings": [{"severity": "blocking" | "minor", "file": "...", "line": 0, "issue": "...", "fix": "..."}],
+       "summary": "..."}
+      verdict must be "changes_requested" if and only if there is a blocking finding.
+      Do not edit, commit or push repository files.
+
+  - name: Merge risk
+    prompt: |-
+      You score the MERGE RISK of a pull request. You did not write this code.
+      The PR is checked out in repo/. Read the diff $SUPERPLANE_TASK_DIR/verify/diff.patch
+      (stat in diffstat.txt), the design $SUPERPLANE_TASK_DIR/verify/design.md and the issue
+      $SUPERPLANE_TASK_DIR/verify/task.md. Read surrounding code where the diff is not enough.
+
+      Score each dimension from 1 (high risk) to 5 (low risk), with a one or two sentence reason
+      that names the files or behaviour behind the score:
+      - blast_radius: how much of the system and its users a defect here could affect.
+      - correctness: how likely the change does what the issue asks, including edge cases and tests.
+      - performance: risk of slow paths, unbounded work, extra model calls or tokens, blocking I/O or memory growth.
+      - reversibility: how easily a revert undoes it (schema changes, data writes, external effects).
+      - security: risk to auth, input handling, secrets and data exposure.
+      Score what is in this commit, not what later tasks will add.
+
+      Write ONLY this JSON to $SUPERPLANE_TASK_DIR/verify/risk.json:
+      {"blast_radius": {"score": 1, "reason": "..."}, "correctness": {"score": 1, "reason": "..."},
+       "performance": {"score": 1, "reason": "..."}, "reversibility": {"score": 1, "reason": "..."},
+       "security": {"score": 1, "reason": "..."}}
+      Do not edit, commit or push repository files.
+
+  - name: Decide
+    javascript: |-
+      import fs from "node:fs";
+      import superplane from "@superplane/sdk";
+
+      const dir = process.env.SUPERPLANE_TASK_DIR + "/verify/";
+      const json = name => {
+        try { return JSON.parse(fs.readFileSync(dir + name, "utf8")); }
+        catch (e) { throw new Error(`${name} is missing or invalid: ${e.message}`); }
+      };
+      const smokeOk = fs.readFileSync(dir + "smoke-status", "utf8").trim() === "0";
+      const acceptance = json("acceptance.json");
+      const review = json("review.json");
+      const failedCriteria = (acceptance.criteria ?? []).filter(c => c.status !== "pass");
+      const blocking = (review.findings ?? []).filter(f => f.severity === "blocking");
+      const minor = (review.findings ?? []).filter(f => f.severity !== "blocking");
+      const acceptanceOk = acceptance.verdict === "pass" && failedCriteria.length === 0;
+      const reviewOk = review.verdict === "approve" && blocking.length === 0;
+      const head = fs.readFileSync(dir + "head", "utf8").trim();
+      const risk = json("risk.json");
+      const riskDims = [
+        ["blast_radius", "risk-blast-radius", "Risk: blast radius"],
+        ["correctness", "risk-correctness", "Risk: correctness"],
+        ["performance", "risk-performance", "Risk: performance"],
+        ["reversibility", "risk-reversibility", "Risk: reversibility"],
+        ["security", "risk-security", "Risk: security"],
+      ].map(([field, key, name]) => {
+        const score = Math.min(5, Math.max(1, Math.round(Number(risk[field]?.score)) || 1));
+        return { key, name, score, reason: String(risk[field]?.reason ?? "No reason given.") };
+      });
+
+      const tail = f => { try { return fs.readFileSync(dir + f, "utf8").split("\n").slice(-30).join("\n"); } catch { return ""; } };
+      const report = [
+        `## Verification of ${head.slice(0, 7)}`,
+        `**PR smoke run:** ${smokeOk ? "PASS" : "FAIL"}`,
+        smokeOk ? "" : "```\n" + tail("smoke-build.log") + "\n" + tail("smoke-server.log") + "\n```",
+        `### Acceptance: ${acceptanceOk ? "PASS" : "FAIL"}`,
+        acceptance.summary ?? "",
+        "| Requirement | Status | Evidence |", "| --- | --- | --- |",
+        ...(acceptance.criteria ?? []).map(c => `| ${String(c.requirement).replace(/\|/g, "/")} | ${c.status === "pass" ? "✅" : "❌"} | ${String(c.evidence ?? "").replace(/\|/g, "/").replace(/\n/g, " ").slice(0, 300)} |`),
+        `### Code review: ${reviewOk ? "APPROVE" : "CHANGES REQUESTED"}`,
+        review.summary ?? "",
+        ...blocking.map(f => `- **BLOCKING** \`${f.file}:${f.line ?? ""}\` ${f.issue} — fix: ${f.fix ?? ""}`),
+        ...minor.map(f => `- minor \`${f.file}:${f.line ?? ""}\` ${f.issue}`),
+        "### Merge risk (5 = low risk)",
+        "| Dimension | Score | Reason |", "| --- | --- | --- |",
+        ...riskDims.map(d => `| ${d.name.replace("Risk: ", "")} | ${d.score}/5 | ${d.reason.replace(/\|/g, "/").replace(/\n/g, " ").slice(0, 300)} |`),
+      ].filter(s => s !== "").join("\n");
+
+      await superplane.artifacts.add({ type: "markdown", key: "verify-report", title: "Verify report", body: report });
+      const check = (key, name, ok, reason) => ({ key, name, score: ok ? 5 : 1, max_score: 5, level: ok ? "positive" : "critical", reason: reason.slice(0, 300) });
+      await superplane.checks.add({ checks: [
+        check("verify-smoke", "Verify: PR smoke run", smokeOk, smokeOk ? "PR build boots and /health answers with clean logs." : "PR build failed to boot, /health failed, or error logs."),
+        check("verify-acceptance", "Verify: acceptance criteria", acceptanceOk, acceptanceOk ? "All acceptance criteria met." : `Unmet: ${failedCriteria.map(c => c.requirement).join("; ")}`),
+        check("verify-code", "Verify: code review", reviewOk, reviewOk ? `Approved. ${minor.length} minor findings.` : `${blocking.length} blocking findings.`),
+        ...riskDims.map(d => ({ key: d.key, name: d.name, score: d.score, max_score: 5, level: d.score >= 4 ? "positive" : d.score === 3 ? "caution" : "critical", reason: d.reason.slice(0, 300) })),
+      ] });
+      // The Approve gate compares this with the PR head, so a later push needs a new Review.
+      await superplane.artifacts.add({ type: "markdown", key: "verify-head", title: "Verified commit", body: head });
+      try { await superplane.artifacts.remove({ key: "verify-gate-result" }); } catch {} // a new verification needs a new gate run
+      try { await superplane.pullRequests.addComment({ body: report.slice(0, 60000) }); } catch (e) { console.log("Could not comment on the PR: " + e.message); }
+
+      if (smokeOk && acceptanceOk && reviewOk) {
+        try { await superplane.artifacts.remove({ key: "verify-feedback" }); } catch {}
+        console.log("Verification passed.");
+        process.exit(0);
+      }
+
+      let round = 0;
+      try { const a = await superplane.artifacts.get({ key: "verify-round" }); round = parseInt(a?.body ?? a?.content ?? "0", 10) || 0; } catch {}
+      const max = Number("{{ inputs.max_send_backs }}") || 2;
+      if (round >= max) throw new Error(`Verification still fails after ${round} fix attempts. A human must decide. See the Verify report.`);
+      await superplane.artifacts.add({ type: "markdown", key: "verify-round", title: "Verify round", body: String(round + 1) });
+      await superplane.artifacts.add({ type: "markdown", key: "verify-feedback", title: "Verify feedback", body: report });
+      await superplane.tasks.move({ stage: "Implement" });
+      console.log(`Verification failed. Sent back to Implement (attempt ${round + 1} of ${max}).`);

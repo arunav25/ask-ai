@@ -1,0 +1,67 @@
+# Stage "Design": decide HOW to do it. Writes the `design` artifact from the approved plan.
+apiVersion: v2
+kind: Automation
+name: Write design
+icon: layers
+timeout: 45m
+agent:
+  harness: claude-code
+  credentials:
+    source: subscription
+  skip_setup_commands: true
+triggers:
+  - uses: task_enters_stage
+  - uses: manual
+    run_context: [task]
+steps:
+  - name: Load plan and review
+    javascript: |-
+      import fs from "node:fs";
+      import superplane from "@superplane/sdk";
+
+      const dir = process.env.SUPERPLANE_TASK_DIR + "/design";
+      fs.mkdirSync(dir, { recursive: true });
+      const read = async key => {
+        try { const a = await superplane.artifacts.get({ key }); return a?.body ?? a?.content ?? ""; } catch { return ""; }
+      };
+      const plan = await read("plan");
+      if (!plan) throw new Error("No approved plan artifact.");
+      fs.writeFileSync(dir + "/plan.md", plan);
+      fs.writeFileSync(dir + "/review.md", await read("plan-review"));
+
+  - name: Write the design
+    prompt: |-
+      You are the technical designer for ask-ai (repo/). Read repo/CLAUDE.md, repo/ENGINEERING.md,
+      the relevant parts of repo/PRD.md and repo/TODO.md, repo/README.md, the code,
+      the approved plan ($SUPERPLANE_TASK_DIR/design/plan.md) and the reviewers' suggestions
+      ($SUPERPLANE_TASK_DIR/design/review.md).
+
+      Profile the current state: list the relevant existing modules, how requests flow, and
+      any hot paths. Latency, cost and quality have equal weight: respect the proposed targets in
+      ENGINEERING.md (for example direct requests p95 under 2 s to first useful response), avoid a
+      model call per stage, send only shortlisted action schemas to the model, and keep dates,
+      joins, permissions and state transitions in deterministic code.
+
+      Write the design as Markdown to $SUPERPLANE_TASK_DIR/design/design.md with these sections:
+      ## Current state
+      ## Files to add or change (path -> purpose)
+      ## Interfaces and types (TypeScript signatures)
+      ## Data model, seed/reset and migrations
+      ## API contract (method, path, request, response, errors; streaming events if any)
+      ## LLM usage (calls per request, prompt contents, mock-provider behaviour for tests)
+      ## Performance and cost budget and how to measure it
+      ## Implementation order
+
+      Do not edit files in repo/, commit, push, or open pull requests.
+
+  - name: Publish design
+    javascript: |-
+      import fs from "node:fs";
+      import superplane from "@superplane/sdk";
+
+      const file = process.env.SUPERPLANE_TASK_DIR + "/design/design.md";
+      if (!fs.existsSync(file) || fs.readFileSync(file, "utf8").trim().length < 200) {
+        throw new Error("The designer did not write a usable design.");
+      }
+      await superplane.artifacts.add({ type: "markdown", key: "design", title: "Design", body: fs.readFileSync(file, "utf8") });
+      console.log("Saved the design artifact.");

@@ -1,0 +1,128 @@
+# Stage "Plan review": three independent reviewer agents judge the plan.
+# All must approve. A rejection sends the task back to Plan with notes (max 2 send-backs),
+# after that the stage fails and waits for a human.
+apiVersion: v2
+kind: Automation
+name: Review plan
+icon: shield-check
+timeout: 45m
+agent:
+  harness: claude-code
+  credentials:
+    source: subscription
+  skip_setup_commands: true
+inputs:
+  max_send_backs:
+    type: number
+    default: 2
+    description: How many times a rejected plan goes back to Plan before a human must step in.
+triggers:
+  - uses: task_enters_stage
+  - uses: manual
+    run_context: [task]
+steps:
+  - name: Load plan
+    javascript: |-
+      import fs from "node:fs";
+      import superplane from "@superplane/sdk";
+
+      const dir = process.env.SUPERPLANE_TASK_DIR + "/review";
+      fs.mkdirSync(dir, { recursive: true });
+      for (const f of fs.readdirSync(dir)) if (f.endsWith(".json")) fs.rmSync(dir + "/" + f);
+      const task = await superplane.tasks.getCurrent();
+      fs.writeFileSync(dir + "/task.md", [task?.title, task?.description].filter(Boolean).join("\n\n"));
+      const plan = await superplane.artifacts.get({ key: "plan" });
+      const body = plan?.body ?? plan?.content;
+      if (!body) throw new Error("No plan artifact to review.");
+      fs.writeFileSync(dir + "/plan.md", body);
+
+  - name: Architecture reviewer
+    prompt: |-
+      You are the ARCHITECTURE reviewer. Read the task ($SUPERPLANE_TASK_DIR/review/task.md),
+      the plan ($SUPERPLANE_TASK_DIR/review/plan.md) and the code in repo/. The product spec is
+      repo/PRD.md, repo/ENGINEERING.md and repo/TODO.md; repo/CLAUDE.md holds the factory contract.
+      Judge: does the plan fit the existing structure and the ENGINEERING.md boundaries (registry,
+      retrieval, planning, execution, reporting), keep modules cohesive, keep the model behind the
+      adapter, avoid needless dependencies, and fully cover the task and the PRD IDs it claims?
+      Reject a plan that hardcodes prompt-to-action mappings. Ignore style nits.
+      Write ONLY this JSON to $SUPERPLANE_TASK_DIR/review/architecture.json:
+      {"verdict": "approve" | "reject", "summary": "...", "blocking": ["..."], "suggestions": ["..."]}
+      Reject only for blocking problems. Do not edit repo files.
+
+  - name: Risk and security reviewer
+    prompt: |-
+      You are the RISK AND SECURITY reviewer. Read $SUPERPLANE_TASK_DIR/review/task.md,
+      $SUPERPLANE_TASK_DIR/review/plan.md and repo/.
+      Judge: input validation, authorization in handlers, confirmation of destructive, bulk and
+      external actions (R07), idempotency and partial failure, data integrity (transactions,
+      versioning), conversation isolation, secrets kept server-side and out of logs and traces,
+      retrieved text treated as data (prompt injection), no real sends or payments, failure modes,
+      and LLM cost or latency risks (unbounded calls, retries, full catalogs in prompts).
+      Write ONLY this JSON to $SUPERPLANE_TASK_DIR/review/security.json:
+      {"verdict": "approve" | "reject", "summary": "...", "blocking": ["..."], "suggestions": ["..."]}
+      Reject only for blocking problems. Do not edit repo files.
+
+  - name: Testability reviewer
+    prompt: |-
+      You are the TESTABILITY reviewer. Read $SUPERPLANE_TASK_DIR/review/task.md,
+      $SUPERPLANE_TASK_DIR/review/plan.md and repo/.
+      Judge: are the acceptance criteria concrete and checkable, and does the test plan cover
+      them, including edge cases and error paths? Tests must be deterministic: frozen clock, seeded
+      data, and the mock LLM provider (no network, no API key). Where the task touches agent
+      behaviour, check for final-state and forbidden-effect assertions, not just response text.
+      Write ONLY this JSON to $SUPERPLANE_TASK_DIR/review/testability.json:
+      {"verdict": "approve" | "reject", "summary": "...", "blocking": ["..."], "suggestions": ["..."]}
+      Reject only for blocking problems. Do not edit repo files.
+
+  - name: Decide
+    javascript: |-
+      import fs from "node:fs";
+      import superplane from "@superplane/sdk";
+
+      const dir = process.env.SUPERPLANE_TASK_DIR + "/review/";
+      const lenses = ["architecture", "security", "testability"];
+      const results = lenses.map(lens => {
+        try {
+          const r = JSON.parse(fs.readFileSync(dir + lens + ".json", "utf8"));
+          if (r.verdict !== "approve" && r.verdict !== "reject") throw new Error("bad verdict");
+          return { lens, ...r };
+        } catch (error) {
+          throw new Error(`The ${lens} reviewer did not produce a valid verdict: ${error.message}`);
+        }
+      });
+
+      const md = results.map(r => [
+        `### ${r.lens} — ${r.verdict.toUpperCase()}`,
+        r.summary ?? "",
+        ...(r.blocking?.length ? ["**Blocking**", ...r.blocking.map(b => `- ${b}`)] : []),
+        ...(r.suggestions?.length ? ["**Suggestions**", ...r.suggestions.map(s => `- ${s}`)] : []),
+      ].join("\n")).join("\n\n");
+      await superplane.artifacts.add({ type: "markdown", key: "plan-review", title: "Plan review", body: md });
+      await superplane.checks.add({ checks: results.map(r => ({
+        key: "plan-review-" + r.lens,
+        name: "Plan review: " + r.lens,
+        score: r.verdict === "approve" ? 5 : 1,
+        max_score: 5,
+        level: r.verdict === "approve" ? "positive" : "critical",
+        reason: (r.summary ?? "").slice(0, 300) || r.verdict,
+      })) });
+
+      const rejected = results.filter(r => r.verdict === "reject");
+      if (!rejected.length) {
+        console.log("All reviewers approved the plan.");
+        process.exit(0);
+      }
+
+      let round = 0;
+      try {
+        const got = await superplane.artifacts.get({ key: "plan-review-round" });
+        round = parseInt(got?.body ?? got?.content ?? "0", 10) || 0;
+      } catch { /* first rejection */ }
+      const max = Number("{{ inputs.max_send_backs }}") || 2;
+      if (round >= max) {
+        throw new Error(`Plan rejected by ${rejected.map(r => r.lens).join(", ")} after ${round} revisions. A human must decide.`);
+      }
+      await superplane.artifacts.add({ type: "markdown", key: "plan-review-round", title: "Plan review round", body: String(round + 1) });
+      await superplane.artifacts.add({ type: "markdown", key: "plan-review-feedback", title: "Plan review feedback", body: md });
+      const moved = await superplane.tasks.move({ stage: "Plan" });
+      console.log(`Plan rejected by ${rejected.map(r => r.lens).join(", ")}. Sent back to Plan (revision ${round + 1} of ${max}).`, moved?.stage ?? "");

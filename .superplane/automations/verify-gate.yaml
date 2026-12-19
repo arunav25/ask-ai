@@ -1,0 +1,126 @@
+# Stage "Approve": hard gate before a human merges.
+# Fails unless every task check scores at least 3/5, GitHub CI on the PR head is green, and the
+# PR head is the commit Review verified and scored (a later push needs a new Review).
+# Built-in Merge confidence checks (keys ending in -review) are ignored: they only run when a PR
+# event reaches a task waiting in Verify, so they can describe an older commit. Review's
+# risk-* checks score the same dimensions on the verified commit.
+# The stage does not auto-advance: after the gate passes, a human reviews and merges, and Promote on merge
+# moves the task on. The gate records its result in the verify-gate-result artifact for Promote.
+apiVersion: v2
+kind: Automation
+name: Verify gate
+icon: lock
+timeout: 30m
+agent:
+  skip_setup_commands: true
+inputs:
+  min_score_ratio:
+    type: number
+    default: 0.6
+    description: Lowest allowed score / max_score for any check (0.6 = 3 of 5).
+  ci_wait_minutes:
+    type: number
+    default: 15
+    description: How long to wait for GitHub CI runs on the PR head to finish.
+triggers:
+  - uses: task_enters_stage
+  - uses: manual
+    run_context: [task]
+steps:
+  - name: Check scores
+    javascript: |-
+      import fs from "node:fs";
+      import superplane from "@superplane/sdk";
+
+      const dir = process.env.SUPERPLANE_TASK_DIR + "/gate";
+      fs.mkdirSync(dir, { recursive: true });
+      const { checks = [] } = await superplane.checks.list({});
+      const latest = new Map();
+      for (const c of checks) {
+        const key = c.key ?? c.name;
+        if (key === "github-ci") continue; // written by this gate; re-evaluated below
+        if (String(key).endsWith("-review")) continue; // built-in Merge confidence; may be stale
+        const at = Date.parse(c.updated_at ?? c.updatedAt ?? c.created_at ?? c.createdAt ?? 0) || 0;
+        const prev = latest.get(key);
+        if (!prev || at >= prev.at) latest.set(key, { ...c, at });
+      }
+      const min = Number("{{ inputs.min_score_ratio }}") || 0.6;
+      const rows = [...latest.values()].map(c => {
+        const score = Number(c.score), max = Number(c.max_score ?? c.maxScore) || 1;
+        return { name: c.name ?? c.key, score, max, ok: score / max >= min && c.level !== "critical", reason: c.reason ?? c.summary ?? "" };
+      });
+      if (!rows.length) throw new Error("The task has no checks. Run Verify first.");
+      const failing = rows.filter(r => !r.ok);
+      fs.writeFileSync(dir + "/scores.json", JSON.stringify({ rows, failing }, null, 2));
+      for (const r of rows) console.log(`${r.ok ? "ok  " : "FAIL"} ${r.score}/${r.max} ${r.name}`);
+
+      const { pull_requests: prs = [] } = await superplane.pullRequests.list();
+      const num = p => Number(p.number ?? String(p.url ?? "").split("/").pop()) || 0;
+      const open = prs.filter(p => (p.state ?? "open").toLowerCase() === "open").sort((a, b) => num(b) - num(a));
+      const pr = open[0] ?? [...prs].sort((a, b) => num(b) - num(a))[0];
+      if (!pr) throw new Error("The task has no pull request.");
+      fs.writeFileSync(dir + "/pr", String(pr.number ?? String(pr.url ?? "").split("/").pop()));
+
+  - name: Wait for GitHub CI
+    bash: |-
+      set -uo pipefail
+      out="$SUPERPLANE_TASK_DIR/gate"
+      pr="$(cat "$out/pr")"
+      head="$(gh api "repos/$REPO/pulls/$pr" --jq .head.sha)"
+      deadline=$(( $(date +%s) + {{ inputs.ci_wait_minutes }} * 60 ))
+      while :; do
+        gh api "repos/$REPO/commits/$head/check-runs?per_page=100" \
+          --jq '[.check_runs[] | {name, status, conclusion}]' > "$out/ci.json"
+        total=$(jq length "$out/ci.json")
+        pending=$(jq '[.[] | select(.status != "completed")] | length' "$out/ci.json")
+        if [ "$total" -gt 0 ] && [ "$pending" -eq 0 ]; then break; fi
+        if [ "$(date +%s)" -ge "$deadline" ]; then break; fi
+        sleep 30
+      done
+      echo "$head" > "$out/head"
+      jq -r '.[] | "\(.conclusion // .status)\t\(.name)"' "$out/ci.json"
+      exit 0
+
+  - name: Gate
+    javascript: |-
+      import fs from "node:fs";
+      import superplane from "@superplane/sdk";
+
+      const dir = process.env.SUPERPLANE_TASK_DIR + "/gate/";
+      const { rows, failing } = JSON.parse(fs.readFileSync(dir + "scores.json", "utf8"));
+      const ci = JSON.parse(fs.readFileSync(dir + "ci.json", "utf8"));
+      const head = fs.readFileSync(dir + "head", "utf8").trim();
+      let verified = "";
+      try { const a = await superplane.artifacts.get({ key: "verify-head" }); verified = String(a?.body ?? a?.content ?? "").trim(); } catch {}
+      const freshOk = verified !== "" && verified === head;
+      const freshReason = !verified
+        ? "Review has not recorded a verified commit. Run Review on this PR."
+        : freshOk ? `Review verified ${head.slice(0, 7)}, the current PR head.`
+        : `The PR head is ${head.slice(0, 7)}, but Review verified ${verified.slice(0, 7)}. Run Review again.`;
+      const ciOk = ci.length > 0 && ci.every(r => r.status === "completed" && ["success", "skipped", "neutral"].includes(r.conclusion));
+      const ciReason = ci.length === 0
+        ? "No GitHub CI runs reported for the PR head. CI is required."
+        : ciOk ? `${ci.length} CI runs green.` : `CI not green: ${ci.filter(r => r.conclusion !== "success").map(r => `${r.name}=${r.conclusion ?? r.status}`).join(", ")}`;
+
+      const body = [
+        `## Verify gate for ${head.slice(0, 7)}`,
+        `**Verified commit:** ${freshOk ? "✅" : "❌"} ${freshReason}`,
+        `**Checks:** ${failing.length ? `${failing.length} below threshold` : "all at or above threshold"}`,
+        "| Check | Score | |", "| --- | --- | --- |",
+        ...rows.map(r => `| ${r.name} | ${r.score}/${r.max} | ${r.ok ? "✅" : "❌ " + String(r.reason).replace(/\|/g, "/").slice(0, 200)} |`),
+        `**GitHub CI:** ${ciOk ? "✅" : "❌"} ${ciReason}`,
+        ...ci.map(r => `- ${r.name}: ${r.conclusion ?? r.status}`),
+      ].join("\n");
+      await superplane.artifacts.add({ type: "markdown", key: "verify-gate", title: "Verify gate", body });
+      await superplane.checks.add({ checks: [{
+        key: "github-ci", name: "GitHub CI", score: ciOk ? 5 : 1, max_score: 5,
+        level: ciOk ? "positive" : "critical", reason: ciReason.slice(0, 300),
+      }] });
+      const passed = !failing.length && ciOk && freshOk;
+      // Promote on merge reads this; write it last so Promote never moves the task mid-gate.
+      await superplane.artifacts.add({ type: "markdown", key: "verify-gate-result", title: "Verify gate result",
+        body: JSON.stringify({ result: passed ? "pass" : "fail", head, at: new Date().toISOString() }) });
+      if (!passed) {
+        throw new Error(`Gate closed. ${freshOk ? "" : freshReason + " "}${failing.length ? `Low checks: ${failing.map(f => f.name).join(", ")}. ` : ""}${ciOk ? "" : ciReason}`);
+      }
+      console.log("Gate open. Review and merge the PR, then move the task to Release & observe.");

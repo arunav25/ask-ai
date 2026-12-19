@@ -1,0 +1,32 @@
+# Ask AI | Agent instructions
+
+Read [PRD.md](PRD.md), [ENGINEERING.md](ENGINEERING.md) and [TODO.md](TODO.md) before editing. PRD.md is the product contract, ENGINEERING.md the engineering defaults, TODO.md the phases and the action catalog. Use the catalog as data, never as a prompt-to-action lookup table.
+
+## Delivery
+
+Work arrives through the SuperPlane factory in `.superplane/` (Plan → Plan review → Design → Implement → Test gate → Review → Verify → Approve → Release & observe). One task, one pull request against `master`. Follow the task's `plan` and `design` artifacts.
+
+## Factory contract
+
+The pipeline's test gate, PR smoke run and release step depend on these. Keep them working in every PR. The first scaffold task creates them.
+
+| Contract | Requirement |
+| --- | --- |
+| Install | `npm ci` from the repository root installs everything (use npm workspaces if the frontend is a separate package). Commit `package-lock.json`. |
+| Scripts | Root `package.json` has `typecheck`, `test`, `build` and `start`, plus `dev`, `lint`, `seed` and `reset` once they exist. |
+| Boot | After `npm run build`, `npm start` serves the backend and the built Vue chat on `PORT` (default 3000) and `HOST` (default 0.0.0.0). |
+| Health | `GET /health` returns 200 with `{"status":"ok","version":"<version>"}`, needs no auth and no model call. |
+| LLM | `ASK_AI_LLM_PROVIDER=mock` selects a deterministic offline provider. It needs no API key, makes no network calls, and lets the app boot and answer a basic chat turn. |
+| Data | `ASK_AI_DATA_DIR` sets where persistent state lives (default `./data`, gitignored). `npm run seed` and `npm run reset` work on it and are deterministic. |
+| Logs | Structured JSON logs (pino levels: 50 = error, 60 = fatal). No secrets or sensitive fields in logs or traces. |
+| CI | `.github/workflows/ci.yml` runs `npm ci`, `typecheck`, `build` and then `test` (smoke tests may need the build) on pull requests to `master`. The Approve gate requires it to be green. |
+| Node | Node version pinned in `.nvmrc` (22.x). |
+
+## Rules
+
+- Tests and CI use the mock provider: no real model calls, no API keys, no network. Live model runs belong only to benchmarks and are labelled as such.
+- Never commit secrets or `.env` files. Add every variable to `.env.example` with a placeholder and document it in the README.
+- Simulated platform only: never contact real recipients, send real messages or move money.
+- Tick a TODO.md item only when it is implemented and tested in the same PR, and record the test command or evidence path.
+- Do not add Claude co-author or attribution lines to commits or pull requests.
+- Background servers: capture the PID (`npm start & pid=$!`) and stop it with `kill "$pid"`. Never kill processes by name or pattern.

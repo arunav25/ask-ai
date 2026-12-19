@@ -1,0 +1,94 @@
+# Stage "Test gate": the PR must install, typecheck, test and build.
+# On failure the task goes back to Implement with the log (max 2 times), then the stage fails.
+apiVersion: v2
+kind: Automation
+name: Test gate
+icon: circle-check
+timeout: 30m
+agent:
+  skip_setup_commands: true
+inputs:
+  max_send_backs:
+    type: number
+    default: 2
+    description: How many times a failing PR goes back to Implement before a human must step in.
+triggers:
+  - uses: task_enters_stage
+  - uses: manual
+    run_context: [task]
+steps:
+  - name: Find the pull request
+    javascript: |-
+      import fs from "node:fs";
+      import superplane from "@superplane/sdk";
+
+      const dir = process.env.SUPERPLANE_TASK_DIR + "/test";
+      fs.mkdirSync(dir, { recursive: true });
+      const { pull_requests: prs = [] } = await superplane.pullRequests.list();
+      const num = p => Number(p.number ?? String(p.url ?? "").split("/").pop()) || 0;
+      const open = prs.filter(p => (p.state ?? "open").toLowerCase() === "open").sort((a, b) => num(b) - num(a));
+      const pr = open[0] ?? [...prs].sort((a, b) => num(b) - num(a))[0];
+      if (!pr) throw new Error("The task has no pull request to test.");
+      const number = pr.number ?? String(pr.url ?? "").split("/").pop();
+      fs.writeFileSync(dir + "/pr", String(number));
+      console.log("Testing PR #" + number);
+
+  - name: Install, typecheck, build, test
+    bash: |-
+      set -uo pipefail
+      out="$SUPERPLANE_TASK_DIR/test"
+      cd repo
+      pr="$(cat "$out/pr")"
+      git fetch -q origin "pull/$pr/head" && git checkout -q --detach FETCH_HEAD
+      echo "HEAD $(git rev-parse --short HEAD)" | tee "$out/log.txt"
+      status=0
+      run() {
+        echo "::: $*" | tee -a "$out/log.txt"
+        if ! "$@" >> "$out/log.txt" 2>&1; then
+          echo "FAILED: $*" | tee -a "$out/log.txt"
+          status=1
+          return 1
+        fi
+      }
+      if [ ! -f package.json ]; then
+        echo "FAILED: package.json is missing" | tee -a "$out/log.txt"
+        status=1
+      else
+        run npm ci && run npm run typecheck --if-present && run npm run build --if-present && run npm test
+      fi
+      echo "$status" > "$out/status"
+      tail -n 40 "$out/log.txt"
+      exit 0
+
+  - name: Gate
+    javascript: |-
+      import fs from "node:fs";
+      import superplane from "@superplane/sdk";
+
+      const dir = process.env.SUPERPLANE_TASK_DIR + "/test/";
+      const failed = fs.readFileSync(dir + "status", "utf8").trim() !== "0";
+      const log = fs.readFileSync(dir + "log.txt", "utf8");
+      const tail = log.split("\n").slice(-200).join("\n");
+      await superplane.checks.add({ checks: [{
+        key: "test-gate", name: "Test gate", score: failed ? 1 : 5, max_score: 5,
+        level: failed ? "critical" : "positive",
+        reason: failed ? "npm ci / typecheck / test / build failed." : "Install, typecheck, tests and build passed.",
+      }] });
+      await superplane.artifacts.add({ type: "markdown", key: "test-report", title: "Test gate report", body: "```\n" + tail + "\n```" });
+      if (!failed) {
+        try { await superplane.artifacts.remove({ key: "test-failure" }); } catch {}
+        console.log("Test gate passed.");
+        process.exit(0);
+      }
+
+      let round = 0;
+      try {
+        const got = await superplane.artifacts.get({ key: "test-round" });
+        round = parseInt(got?.body ?? got?.content ?? "0", 10) || 0;
+      } catch {}
+      const max = Number("{{ inputs.max_send_backs }}") || 2;
+      if (round >= max) throw new Error(`Tests still fail after ${round} fix attempts. A human must decide.`);
+      await superplane.artifacts.add({ type: "markdown", key: "test-round", title: "Test fix round", body: String(round + 1) });
+      await superplane.artifacts.add({ type: "markdown", key: "test-failure", title: "Test failure", body: "```\n" + tail + "\n```" });
+      await superplane.tasks.move({ stage: "Implement" });
+      console.log(`Tests failed. Sent back to Implement (attempt ${round + 1} of ${max}).`);
