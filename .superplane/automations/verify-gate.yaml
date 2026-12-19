@@ -1,5 +1,5 @@
 # Stage "Approve": hard gate before a human merges.
-# Fails unless every task check scores at least 3/5, GitHub CI on the PR head is green, and the
+# Fails unless every task check scores at least 3/5, GitHub Actions CI on the PR head is green, and the
 # PR head is the commit Review verified and scored (a later push needs a new Review).
 # Built-in Merge confidence checks (keys ending in -review) are ignored: they only run when a PR
 # event reaches a task waiting in Verify, so they can describe an older commit. Review's
@@ -69,8 +69,11 @@ steps:
       head="$(gh api "repos/$REPO/pulls/$pr" --jq .head.sha)"
       deadline=$(( $(date +%s) + {{ inputs.ci_wait_minutes }} * 60 ))
       while :; do
+        # Only GitHub Actions check runs count as CI. In PAT mode SuperPlane's own checks are commit
+        # statuses, not check runs, so they never satisfy this; they are recorded for the report only.
         gh api "repos/$REPO/commits/$head/check-runs?per_page=100" \
-          --jq '[.check_runs[] | {name, status, conclusion}]' > "$out/ci.json"
+          --jq '[.check_runs[] | select(.app.slug == "github-actions") | {name, status, conclusion}]' > "$out/ci.json"
+        gh api "repos/$REPO/commits/$head/status" --jq '[.statuses[] | {context, state}]' > "$out/statuses.json" 2>/dev/null || echo '[]' > "$out/statuses.json"
         total=$(jq length "$out/ci.json")
         pending=$(jq '[.[] | select(.status != "completed")] | length' "$out/ci.json")
         if [ "$total" -gt 0 ] && [ "$pending" -eq 0 ]; then break; fi
@@ -99,7 +102,7 @@ steps:
         : `The PR head is ${head.slice(0, 7)}, but Review verified ${verified.slice(0, 7)}. Run Review again.`;
       const ciOk = ci.length > 0 && ci.every(r => r.status === "completed" && ["success", "skipped", "neutral"].includes(r.conclusion));
       const ciReason = ci.length === 0
-        ? "No GitHub CI runs reported for the PR head. CI is required."
+        ? "No GitHub Actions CI runs reported for the PR head. CI (.github/workflows/ci.yml) is required."
         : ciOk ? `${ci.length} CI runs green.` : `CI not green: ${ci.filter(r => r.conclusion !== "success").map(r => `${r.name}=${r.conclusion ?? r.status}`).join(", ")}`;
 
       const body = [

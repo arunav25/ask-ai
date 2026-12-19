@@ -54,6 +54,7 @@ steps:
       done
       echo "$state" > "$out/state"
       gh api "repos/$repo/pulls/$pr" --jq .head.sha > "$out/head" 2>/dev/null || true
+      gh api "repos/$repo/pulls/$pr" --jq '.merge_commit_sha // ""' > "$out/merge-sha" 2>/dev/null || true
       echo "PR #$pr is $state."
       exit 0
 
@@ -81,6 +82,10 @@ steps:
         }
         if (gate.result !== "pass") throw new Error(`PR merged, but the Verify gate failed on ${String(gate.head).slice(0, 7)}. See the Verify gate report; fix and re-run it, then run Promote on merge again.`);
         if (gate.head !== head) throw new Error(`The Verify gate passed on ${String(gate.head).slice(0, 7)}, but the merged PR head is ${head.slice(0, 7)}. Run Review and the Verify gate on the merged commit.`);
+        const mergeSha = fs.existsSync(dir + "merge-sha") ? fs.readFileSync(dir + "merge-sha", "utf8").trim() : "";
+        if (!mergeSha) throw new Error("PR merged, but its merge commit could not be read. Run Promote on merge again.");
+        // Release builds exactly this commit, not whatever master points to later.
+        await superplane.artifacts.add({ type: "markdown", key: "release-commit", title: "Commit to release", body: mergeSha });
         await superplane.tasks.move({ stage: "Release & observe" });
         console.log(`PR merged and the Verify gate passed on ${head.slice(0, 7)}. Moved the task to Release & observe.`);
       } else if (state === "closed") {
