@@ -8,6 +8,10 @@ export interface CatalogEntry {
   moduleId: string
   name: string
   effects: readonly string[]
+  /** Effects are exactly `read`. */
+  readOnly: boolean
+  /** Required argument names, as the stub lists them. */
+  required: readonly string[]
   fullText: string
   stubText: string
   fullBytes: number
@@ -45,7 +49,7 @@ function build(registry: Registry): Catalog {
     const props = Object.keys((d.inputSchema.properties as Record<string, unknown> | undefined) ?? {})
     const fullText = renderAction(d)
     const stubText = renderStub(d.id, d.name, d.effects, required)
-    entries.set(s.id, { id: s.id, moduleId: s.moduleId, name: s.name, effects: s.effects, fullText, stubText, fullBytes: Buffer.byteLength(fullText), stubBytes: Buffer.byteLength(stubText) })
+    entries.set(s.id, { id: s.id, moduleId: s.moduleId, name: s.name, effects: s.effects, readOnly: s.effects.length === 1 && s.effects[0] === 'read', required, fullText, stubText, fullBytes: Buffer.byteLength(fullText), stubBytes: Buffer.byteLength(stubText) })
     for (const t of [...tokenize(s.name), ...tokenize(s.description), ...props.flatMap(tokenize)]) vocabulary.add(t)
     const list = moduleActions.get(s.moduleId) ?? []
     list.push(s.id)
