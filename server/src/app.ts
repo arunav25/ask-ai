@@ -20,6 +20,9 @@ import { createReadCache } from './agent/improved/dataCache.js'
 import { resolveFlags } from './agent/improved/flags.js'
 import { createTraceRepo } from './agent/trace.js'
 import { createChatService } from './chat/chatService.js'
+import { createTurnRegistry } from './chat/turnRegistry.js'
+import { type SseHooks } from './http/sse.js'
+import { turnsRoute } from './http/routes/turns.js'
 import type { Config } from './config.js'
 import { registerErrorHandlers } from './http/errorHandler.js'
 import { chatRoute } from './http/routes/chat.js'
@@ -55,6 +58,8 @@ export interface AppDeps {
   logStream?: Writable
   /** Who is calling. Tests inject other actors. */
   actorOf?: ActorResolver
+  /** Test-only fault hooks for streams. Inert when absent. */
+  sseHooks?: SseHooks
 }
 
 const CSP =
@@ -103,6 +108,16 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   })
   const chat = createChatService({ db, repo, agent, ids, ledger, lock, cfg: config, log: (e) => app.log.error(e) })
 
+  const turns = createTurnRegistry({
+    db,
+    clock,
+    repo,
+    chat,
+    opts: { bufferMax: config.ASK_AI_TURN_BUFFER_MAX, ttlMs: config.ASK_AI_TURN_TTL_MS, maxStreamsPerActor: config.ASK_AI_MAX_STREAMS_PER_ACTOR },
+    log: (e) => app.log.error(e),
+  })
+  turns.markInterruptedOnBoot()
+
   registerErrorHandlers(app)
 
   app.addHook('onSend', async (req, reply, payload) => {
@@ -115,16 +130,17 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     return payload
   })
   app.addHook('onResponse', async (req, reply) => {
-    if (req.url.startsWith('/api/chat')) {
+    if (req.url.startsWith('/api/chat') || req.url.startsWith('/api/turns')) {
       req.log.info({ status: reply.statusCode, provider: llm.providerName, ms: Math.round(reply.elapsedTime) }, 'chat')
     }
   })
 
   healthRoute(app, readVersion())
-  chatRoute(app, chat, config.ASK_AI_MAX_MESSAGE_CHARS, actorOf)
+  chatRoute(app, chat, config.ASK_AI_MAX_MESSAGE_CHARS, actorOf, { turns, heartbeatMs: config.ASK_AI_SSE_HEARTBEAT_MS, hooks: deps.sseHooks })
+  turnsRoute(app, turns, actorOf, { heartbeatMs: config.ASK_AI_SSE_HEARTBEAT_MS, hooks: deps.sseHooks })
   confirmationsRoute(app, confirm, repo, actorOf)
-  conversationsRoute(app, repo)
-  tracesRoute(app, repo, traces)
+  conversationsRoute(app, repo, actorOf)
+  tracesRoute(app, repo, traces, actorOf)
 
   const webRoot = deps.webRoot === undefined ? defaultWebRoot() : deps.webRoot
   if (webRoot && existsSync(webRoot)) {

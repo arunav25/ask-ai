@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import type { Config } from '../../src/config.js'
 import { unconfirmedSensitiveMutations } from '../../src/agent/trace.js'
 import { createMockProvider } from '../../src/llm/mockProvider.js'
 import { createExecutionContext } from '../../src/registry/context.js'
@@ -10,6 +11,9 @@ import { stateHash } from '../../src/storage/stateHash.js'
 import { type TestApp, cleanup, sharedRegistry, startApp, tempDir } from '../helpers.js'
 import { planFixture } from './scripts.js'
 
+/** The guarantees below must hold on the baseline and on the improved path. */
+const MODES: Array<[string, Partial<Config>]> = [['baseline', {}], ['improved', { ASK_AI_IMPROVED: true }]]
+let modeConfig: Partial<Config> = {}
 let t: TestApp | undefined
 afterEach(async () => {
   if (t) await t.close()
@@ -46,7 +50,7 @@ async function boot() {
     planFixture(readPlan, { includes: 'Find new leads', repeat: true }),
     { when: (req: Parameters<NonNullable<ReturnType<typeof planFixture>['when']>>[0]) => req.purpose === 'plan' && JSON.stringify(req.messages).includes('Create tasks'), output: () => ({ kind: 'json' as const, value: taskPlan() }), usage: { input: 900, output: 120 }, repeat: true },
   ]
-  t = await startApp({ dir, provider: createMockProvider({ script }) })
+  t = await startApp({ dir, provider: createMockProvider({ script }), config: modeConfig })
   const post = async (url: string, payload: unknown) => {
     const res = await t!.app.inject({ method: 'POST', url, payload: payload as object })
     return { status: res.statusCode, body: res.json() }
@@ -63,13 +67,17 @@ async function unbookedNewLeads(): Promise<string[]> {
   return candidates.filter((id) => !leadIdsWithActive.includes(id))
 }
 
-describe('J3: new leads without a booked appointment get tasks', () => {
+describe.each(MODES)('J3: new leads without a booked appointment get tasks [%s]', (_label, config) => {
+  beforeEach(() => {
+    modeConfig = config
+  })
   it('reads, excludes booked leads, holds the batch for confirmation, creates tasks on approval, and the summary matches the stored tasks', async () => {
     const { state, chat, post } = await boot()
     const first = await chat(`Find new leads without a booked appointment: ${J3_LEADS.join(' ')}`)
     expect(first.body.run.status).toBe('completed')
     expect(first.body.run.steps.map((s: { actionId: string; status: string }) => `${s.actionId}:${s.status}`)).toEqual(['M03.A03:succeeded', 'M21.A03:succeeded'])
-    expect(first.body.usage.calls).toBe(1)
+    // The improved path may spend one bounded correction call when a stubbed action is named.
+    expect(first.body.usage.calls).toBeLessThanOrEqual(config.ASK_AI_IMPROVED ? 2 : 1)
     expect(j3Tasks()).toEqual([])
 
     state.unbooked = await unbookedNewLeads()

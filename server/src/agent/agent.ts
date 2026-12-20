@@ -24,7 +24,7 @@ import type { ReadCache } from './improved/dataCache.js'
 import { BASELINE_FLAGS, type ImprovedFlags, type Tuning } from './improved/flags.js'
 import { assignTiers } from './improved/tiers.js'
 import { type TraceRepo, type TraceView, maskPii } from './trace.js'
-import type { ConversationContext, Plan, RunView, StepRecord } from './types.js'
+import type { ConversationContext, Plan, RunView, StepRecord, TurnProgress } from './types.js'
 
 export interface AgentTurnInput {
   conversationId: string
@@ -37,6 +37,8 @@ export interface AgentTurnInput {
   call: LlmCallContext
   /** Server and test only. Never read from an HTTP request. Overrides the configured flags. */
   flags?: Partial<ImprovedFlags>
+  /** Public progress events. Absent for plain JSON turns. */
+  onEvent?: (e: TurnProgress) => void
 }
 export interface TurnOutcome {
   text: string
@@ -185,6 +187,14 @@ export function createAgent(deps: {
       }
       const tiers = imp && catalog && tuning && flags.selectiveSchemas ? assignTiers(retrieval as ContextRetrieval, tuning.fullSchemaK, new Set(pin ?? [])) : undefined
 
+      const emit = (e: TurnProgress): void => {
+        try {
+          input.onEvent?.(e)
+        } catch {
+          // A subscriber error must never break a turn.
+        }
+      }
+      emit({ type: 'phase', phase: 'planning' })
       let planned
       try {
         planned = await deps.planner.plan(
@@ -238,7 +248,9 @@ export function createAgent(deps: {
       let prepared: Awaited<ReturnType<ConfirmService['prepare']>> | undefined
       const policyCfg = { bulkThreshold: cfg.ASK_AI_BULK_THRESHOLD, maxTargets: cfg.ASK_AI_MAX_CONFIRM_TARGETS }
       if (plan.kind === 'plan') {
+        emit({ type: 'phase', phase: 'executing' })
         const res = await deps.executor.run({
+          onEvent: input.onEvent ? emit : undefined,
           plan,
           conversationId: input.conversationId,
           requestId: input.requestId,

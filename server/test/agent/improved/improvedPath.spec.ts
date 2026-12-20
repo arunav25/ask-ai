@@ -201,3 +201,23 @@ describe('follow-ups', () => {
     expect(b.body.run.status).toBe('answered')
   })
 })
+
+describe('restart', () => {
+  it('starts with a cold cache and still reads correct data', async () => {
+    const search = planOf(step('s1', 'M05.A01', { q: 'a' }))
+    const create = planOf(step('s1', 'M05.A02', { name: 'Beta' }))
+    const world = createWorld()
+    const { chat } = await boot([plannerFixture(search), plannerFixture(search), plannerFixture(create)], ON, world)
+    const a = await chat('search widgets')
+    await chat('search widgets', a.body.conversationId)
+    expect(world.calls['M05.A01']).toBe(1)
+    await chat('create widget Beta', a.body.conversationId)
+    // A new app on the same registry has its own, empty cache: the first read calls the handler.
+    await t!.close()
+    const provider = createMockProvider({ script: [plannerFixture(search)] })
+    t = await startApp({ dir: t!.dir, provider, config: ON, registry: world.registry })
+    const r = await t.app.inject({ method: 'POST', url: '/api/chat', payload: { message: 'search widgets', conversationId: a.body.conversationId } })
+    expect(r.json()).toMatchObject({ run: { status: 'completed' } })
+    expect(world.calls['M05.A01']).toBe(2)
+  })
+})

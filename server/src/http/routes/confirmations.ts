@@ -34,7 +34,7 @@ export function confirmationsRoute(app: FastifyInstance, confirm: ConfirmService
   // Deliberate side effect on GET: the token rotates, so no recoverable token is stored.
   app.get<{ Params: { id: string } }>('/api/conversations/:id/confirmation', async (req) => {
     const { id } = req.params
-    if (!ID_RE.test(id) || !repo.get(id)) throw new AppError('not_found', 'Conversation not found', 404)
+    if (!ID_RE.test(id) || !repo.getFor(id, actorOf(req).id)) throw new AppError('not_found', 'Conversation not found', 404)
     return { confirmation: confirm.restore({ conversationId: id, actor: actorOf(req) }) }
   })
 }

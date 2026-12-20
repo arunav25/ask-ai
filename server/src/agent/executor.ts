@@ -11,12 +11,13 @@ import { canonicalJson } from '../storage/stateHash.js'
 import type { ConfirmationGrant } from './confirmGrant.js'
 import { type OperationRepo, confirmedKey, operationKey } from './operations.js'
 import { effectAllowed, isRef, parseRef, readRef } from './planValidator.js'
+import { toStepView } from './reporter.js'
 import { scopeStepOf } from './scope.js'
 import type { ReadCache } from './improved/dataCache.js'
 import { type ImprovedFlags, MAX_READ_CONCURRENCY } from './improved/flags.js'
 import { type PoolStats, type Wave, planWaves, runPool } from './improved/waves.js'
 import { maskPii } from './trace.js'
-import type { ConversationContext, Outcome, Plan, PlanStep, StepRecord } from './types.js'
+import type { ConversationContext, ExecEvent, Outcome, Plan, PlanStep, StepRecord } from './types.js'
 
 export interface ExecInput {
   plan: Plan
@@ -42,6 +43,8 @@ export interface ExecInput {
   /** Most read steps in flight at once. Only used with `flags.concurrentReads`. */
   readConcurrency?: number
   signal?: AbortSignal
+  /** Called synchronously around each step, in order. A throwing hook never breaks the run. */
+  onEvent?: (e: ExecEvent) => void
 }
 export interface ExecStats {
   waves: number
@@ -110,7 +113,7 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
 
   return {
     async run(input) {
-      const { plan, conversationId, requestId, ctx, actor, mode = 'turn', confirmation, decide } = input
+      const { plan, conversationId, requestId, ctx, actor, mode = 'turn', confirmation, decide, onEvent } = input
       const steps = order(plan.steps ?? [])
       const records = new Map<string, StepRecord>()
       let pending: ConversationContext['pending']
@@ -255,6 +258,18 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
         if (isObj(v)) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, peek(x)]))
         return v
       }
+      const emit = (e: ExecEvent): void => {
+        try {
+          onEvent?.(e)
+        } catch {
+          // A subscriber error must never break a turn.
+        }
+      }
+      let previous: StepRecord | undefined
+      const settle = (): void => {
+        if (previous) emit({ type: 'step_finished', step: toStepView(previous) })
+        previous = undefined
+      }
       const held: PlanStep[] = []
       const heldScope: ScopeStep[] = []
       let decided: 'run' | 'hold' | undefined
@@ -265,6 +280,9 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
         const t0 = performance.now()
         const rec: StepRecord = { id: step.id, actionId: step.actionId, name: entry?.summary.name ?? step.actionId, status: 'failed', verified: 'not_available' }
         records.set(step.id, rec)
+        settle()
+        emit({ type: 'step_started', step: { id: rec.id, actionId: rec.actionId, name: rec.name } })
+        previous = rec
         const finish = () => {
           rec.durationMs = Math.round(performance.now() - t0)
         }
@@ -397,12 +415,23 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
           continue
         }
         const thunks: Array<() => Promise<void>> = []
+        const thunkRecs: StepRecord[] = []
         for (const s of w.steps) {
           const run = await prepare(s, indexOf.get(s.id) as number)
-          if (run) thunks.push(run)
+          if (run) {
+            thunks.push(run)
+            thunkRecs.push(records.get(s.id) as StepRecord)
+          }
         }
-        await runPool(thunks, readLimit, input.signal, pool)
+        const settled = await runPool(thunks, readLimit, input.signal, pool)
+        // A read that never started because the turn was aborted must say so, not fail without a reason.
+        settled.forEach((r, i) => {
+          const rec = thunkRecs[i] as StepRecord
+          if (r.status === 'rejected' && !rec.reason) Object.assign(rec, { status: 'failed', errorCode: 'aborted', reason: 'The request was cancelled before this read ran.' })
+        })
       }
+
+      settle()
 
       // Context: ids seen, last selection and outputs. Only ids and counts are kept.
       const next: ConversationContext = { ...ctx, revision: ctx.revision + 1, pending, selected: { ...ctx.selected }, lastOutputs: { ...ctx.lastOutputs }, seenIds: [...ctx.seenIds] }

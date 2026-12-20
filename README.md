@@ -63,6 +63,10 @@ Copy values from `.env.example`. The app reads the process environment only (it 
 | `ASK_AI_BULK_THRESHOLD` | `5` | A plan that changes this many records or more needs approval (1..50) |
 | `ASK_AI_CONFIRMATION_TTL_MS` | `900000` | How long an approval stays valid (60000..86400000) |
 | `ASK_AI_MAX_CONFIRM_TARGETS` | `50` | A plan over this many records is refused (1..200) |
+| `ASK_AI_SSE_HEARTBEAT_MS` | `15000` | Interval of the keep-alive comment on event streams (10..120000) |
+| `ASK_AI_TURN_BUFFER_MAX` | `200` | Most events kept in memory for one live turn, for resume (10..2000) |
+| `ASK_AI_TURN_TTL_MS` | `600000` | How long a finished turn's event buffer stays in memory (1000..86400000). Replay then comes from storage |
+| `ASK_AI_MAX_STREAMS_PER_ACTOR` | `4` | Open event streams per actor. More gets 429 `too_many_streams` (1..50) |
 | `ASK_AI_MOCK_SCRIPT` | none | Path to a JSON fixture list for the mock provider. Tests and e2e only. Refused when `NODE_ENV=production` |
 | `ANTHROPIC_API_KEY` | none | Required only when the provider is `anthropic` |
 | `ANTHROPIC_MODEL` | `claude-sonnet-5-5` | Model name sent to Anthropic |
@@ -80,7 +84,9 @@ See [docs/LLM.md](docs/LLM.md) for the adapter, retries, repair, cost and the us
 
 - `GET /health` returns `{"status":"ok","version":"<version>"}`.
 - `POST /api/chat` with `{"message": "...", "conversationId"?: "..."}` returns the user message, the assistant message and usage counters. Errors use `{"error":{"code","message","details"?}}`: 400 validation, 404 unknown conversation, 413 too large, 504 model timeout, 502 model error. After a model failure the user message is still stored. A retry posts the text again and creates a second user message (no idempotency key yet).
-- `GET /api/conversations/:id` returns the stored messages (the last 200).
+- `GET /api/conversations` lists the actor's conversations, newest first: `{items:[{id,title,updatedAt,messageCount,status}], next?}`. Query `limit` (1..50) and `cursor`.
+- `GET /api/conversations/:id` returns the stored messages (the last 200). Assistant messages carry their public `run` (the last 40; older ones have `runOmitted`). Another actor's conversation returns 404.
+- `POST /api/chat/stream`, `GET /api/turns/:turnId`, `GET /api/turns/:turnId/events?after=N`: streamed turns with a client turn id. See [docs/UI.md](docs/UI.md).
 - Any other route returns a JSON 404.
 
 There is no authentication yet. Conversations are isolated only by unguessable IDs. Do not expose this build to untrusted networks.
