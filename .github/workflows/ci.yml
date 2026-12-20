@@ -28,6 +28,11 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+      - name: No AI attribution in commits or PR
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: bash scripts/ci/no-ai-attribution.sh origin/master
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
