@@ -12,8 +12,8 @@ import { BASE_COLUMNS, inList } from './base.js'
 
 const DATE = "GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'"
 
-export const migration011: Migration = {
-  version: 11,
+export const migration014: Migration = {
+  version: 14,
   name: 'batch_h_admin_reporting',
   up(db) {
     db.exec(`

@@ -74,8 +74,10 @@ describe('M50 reports: smoke', () => {
     expect(inv.total).toBe(h.count("SELECT SUM(amount_cents) AS n FROM invoices WHERE status = 'open' AND created_at >= '2025-11-01' AND created_at < '2025-12-01'"))
     expect(inv.total).toBeGreaterThan(0)
     const tasks = await h.ok('M50.A07', { reportId: BATCH_H_FIXTURES.reports.tasksByOwner })
-    expect(byKey(tasks.rows)).toEqual({ 'u-rep-cleo': 5, 'u-rep-ana': 2, 'u-rep-ben': 1 })
-    expect(tasks.total).toBe(h.count('SELECT COUNT(*) AS n FROM tasks'))
+    const sqlTasks = h.rows<{ owner_id: string; n: number }>("SELECT owner_id, COUNT(*) AS n FROM tasks WHERE created_at >= '2026-01-05' AND created_at < '2026-01-06' GROUP BY owner_id")
+    expect(byKey(tasks.rows)).toEqual(Object.fromEntries(sqlTasks.map((r) => [r.owner_id, r.n])))
+    expect(tasks.total).toBe(sqlTasks.reduce((a, r) => a + r.n, 0))
+    expect(tasks.total).toBeGreaterThan(0)
   })
   it('A07 runs an ad hoc definition and returns empty results', async () => {
     const adhoc = await h.ok('M50.A07', { metric: 'appointments', from: '2025-12-01', to: '2026-01-31', groupBy: 'status' })

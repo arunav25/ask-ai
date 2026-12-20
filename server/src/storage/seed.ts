@@ -5,6 +5,7 @@ import { DB_FILES, assertSafeDataDir, assertWritableDataDir } from './dataDir.js
 import { type Db, openDb } from './db.js'
 import { seedBatchH } from './fixtures/batchH.js'
 import { seedAutomation } from './fixtures/automation.js'
+import { seedCatalog } from './fixtures/catalog.js'
 import { SEED_CLOCK_ISO, seedDomain } from './fixtures/index.js'
 import { dumpLogicalState } from './stateHash.js'
 import { runMigrations } from './migrate.js'
@@ -40,7 +41,11 @@ export function seedDatabase(db: Db): Record<string, number> {
       SEED_REPLY_ISO,
     )
   })
-  return { conversations: 1, messages: 2, ...seedDomain(db), ...seedAutomation(db), ...seedBatchH(db) }
+  const domain = seedDomain(db)
+  const automation = seedAutomation(db)
+  seedCatalog(db)
+  const batchH = seedBatchH(db)
+  return { conversations: 1, messages: 2, ...domain, ...automation, ...batchH }
 }
 
 export { dumpLogicalState }
