@@ -81,6 +81,9 @@ steps:
           sleep 1
         done
         [ "$ok" -eq 1 ] || status=1
+        node -e "const h=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'));process.exit(h.status==='ok'?0:1)" "$out/smoke-health.json" 2>/dev/null || status=1
+        # npm start must also serve the built Vue chat.
+        curl -fsS http://127.0.0.1:3998/ > "$out/smoke-index.html" 2>/dev/null && grep -qi '<div id="app"\|<html' "$out/smoke-index.html" || status=1
         kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
         if grep -Eq '"level":(50|60)|Unhandled|TypeError|ReferenceError' "$out/smoke-server.log"; then status=1; fi
       fi
@@ -207,7 +210,7 @@ steps:
       await superplane.artifacts.add({ type: "markdown", key: "verify-report", title: "Verify report", body: report });
       const check = (key, name, ok, reason) => ({ key, name, score: ok ? 5 : 1, max_score: 5, level: ok ? "positive" : "critical", reason: reason.slice(0, 300) });
       await superplane.checks.add({ checks: [
-        check("verify-smoke", "Verify: PR smoke run", smokeOk, smokeOk ? "PR build boots and /health answers with clean logs." : "PR build failed to boot, /health failed, or error logs."),
+        check("verify-smoke", "Verify: PR smoke run", smokeOk, smokeOk ? "PR build boots, /health is ok, the chat page is served and logs are clean." : "PR build failed to boot, /health or the chat page failed, or error logs."),
         check("verify-acceptance", "Verify: acceptance criteria", acceptanceOk, acceptanceOk ? "All acceptance criteria met." : `Unmet: ${failedCriteria.map(c => c.requirement).join("; ")}`),
         check("verify-code", "Verify: code review", reviewOk, reviewOk ? `Approved. ${minor.length} minor findings.` : `${blocking.length} blocking findings.`),
         ...riskDims.map(d => ({ key: d.key, name: d.name, score: d.score, max_score: 5, level: d.score >= 4 ? "positive" : d.score === 3 ? "caution" : "critical", reason: d.reason.slice(0, 300) })),

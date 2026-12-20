@@ -1,4 +1,5 @@
-# Stage "Test gate": the PR must install, typecheck, test and build.
+# Stage "Test gate": the PR must install, typecheck, lint (when present), build and then test.
+# typecheck, build and test are mandatory scripts (CLAUDE.md factory contract); a missing one fails.
 # On failure the task goes back to Implement with the log (max 2 times), then the stage fails.
 apiVersion: v2
 kind: Automation
@@ -54,7 +55,15 @@ steps:
         echo "FAILED: package.json is missing" | tee -a "$out/log.txt"
         status=1
       else
-        run npm ci && run npm run typecheck --if-present && run npm run build --if-present && run npm test
+        for s in typecheck build test; do
+          if ! node -e "process.exit(require('./package.json').scripts?.['$s'] ? 0 : 1)"; then
+            echo "FAILED: required npm script '$s' is missing" | tee -a "$out/log.txt"
+            status=1
+          fi
+        done
+        if [ "$status" -eq 0 ]; then
+          run npm ci && run npm run typecheck && run npm run lint --if-present && run npm run build && run npm test
+        fi
       fi
       echo "$status" > "$out/status"
       tail -n 40 "$out/log.txt"
@@ -72,7 +81,7 @@ steps:
       await superplane.checks.add({ checks: [{
         key: "test-gate", name: "Test gate", score: failed ? 1 : 5, max_score: 5,
         level: failed ? "critical" : "positive",
-        reason: failed ? "npm ci / typecheck / test / build failed." : "Install, typecheck, tests and build passed.",
+        reason: failed ? "npm ci / typecheck / lint / build / test failed or a required script is missing." : "Install, typecheck, lint, build and tests passed.",
       }] });
       await superplane.artifacts.add({ type: "markdown", key: "test-report", title: "Test gate report", body: "```\n" + tail + "\n```" });
       if (!failed) {

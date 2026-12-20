@@ -21,6 +21,7 @@ The pipeline's test gate, PR smoke run and release step depend on these. Keep th
 | Logs | Structured JSON logs (pino levels: 50 = error, 60 = fatal). No secrets or sensitive fields in logs or traces. |
 | CI | `.github/workflows/ci.yml` runs `npm ci`, `typecheck`, `build` and then `test` (smoke tests may need the build) on pull requests to `master`. The Approve gate requires it to be green. |
 | Node | Node version pinned in `.nvmrc` (22.x). |
+| Local runtime | Root `package.json` exposes `local:setup`, `local:start`, `local:stop`, `local:restart`, `local:status`, `local:logs`, `local:deploy`, `local:preview` and `local:verify`, each calling `bash scripts/local/askai-local.sh <command>` (see docs/LOCAL_SETUP.md). Browser tests are `npm run test:e2e` and honour `BASE_URL`. |
 
 ## Rules
 

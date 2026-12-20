@@ -63,7 +63,8 @@ stages:
               The plan and design are binding. If they are wrong, say so in the PR description instead of silently deviating.
               Read repo/CLAUDE.md first and keep its factory contract working (npm scripts, `npm start`, `GET /health`,
               `ASK_AI_LLM_PROVIDER=mock`, `ASK_AI_DATA_DIR`). PRD.md, ENGINEERING.md and TODO.md are the product spec.
-              Before opening the PR, run `npm ci && npm run typecheck && npm test && npm run build` when package.json exists, and make them pass.
+              Before opening the PR, run `npm ci && npm run typecheck && npm run build && npm test` (build before test: smoke tests need the build),
+              plus `npm run lint` once it exists, and make them pass. The test gate fails if typecheck, build or test is missing.
               Tests and CI must use the mock LLM provider: never call a real model or need an API key to pass.
               Never commit secrets or .env files; add new variables to .env.example with placeholders.
               In TODO.md, tick only the items this PR completes and verifies, with the test command or evidence path.
