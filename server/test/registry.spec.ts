@@ -58,9 +58,11 @@ describe('registry load', () => {
     expect(r.size().actions).toBe(1)
     expect(r.version).toBe(v)
   })
-  it('loads the shipped (empty) catalog', async () => {
-    expect((await loadRegistry()).size().actions).toBe(0)
-    expect(await loadDescriptors({ dir: DEFAULT_CATALOG_DIR })).toEqual([])
+  it('loads the shipped catalog without helper directories or duplicates', async () => {
+    const descriptors = await loadDescriptors({ dir: DEFAULT_CATALOG_DIR })
+    expect(descriptors.length).toBeGreaterThan(0)
+    expect(descriptors.every((d) => /^M\d{2}$/.test(d.id))).toBe(true)
+    expect((await loadRegistry()).size().actions).toBe(descriptors.reduce((n, d) => n + d.actions.length, 0))
   })
   it('fails on a missing explicit dir', async () => {
     await expect(loadDescriptors({ dir: new URL('./nope/', import.meta.url) })).rejects.toThrow(/does not exist/)

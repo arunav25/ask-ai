@@ -3,6 +3,7 @@ import type { Channel, InvoiceStatus } from '../../domain/types.js'
 import { fixedClock, sequentialIds } from '../../runtime.js'
 import type { Db } from '../db.js'
 import { createRepos } from '../repos/index.js'
+import { COMMERCE_TABLES, seedCommerce } from './commerce.js'
 
 /** A Monday, fixed forever so seeded rows never drift. The evaluation clock must equal it. */
 export const SEED_CLOCK_ISO = '2026-01-05T09:00:00.000Z'
@@ -33,6 +34,9 @@ interface LeadFx {
   comm?: Comm
   booking?: Booking
 }
+
+/** Legacy J6 invoices carry only a total, no lines. */
+const NO_LINES = { issuedAt: null, voidedAt: null, subtotalCents: 0, taxCents: 0, discountCents: 0, region: null, quoteId: null, notes: null }
 
 const D = (date: string, hhmm = '10:00'): string => at(date, hhmm)
 const LEADS: LeadFx[] = [
@@ -228,7 +232,7 @@ export function seedDomain(db: Db): Record<string, number> {
       }
       r.invoices.insert({
         id: inv.id, createdAt: '2025-11-10T15:00:00.000Z', number: `INV-${inv.id.replace(/^inv-j6-/, '').toUpperCase()}`,
-        contactId, companyId: null, status: inv.status, dueDate: daysAgo(inv.overdue), amountCents: 120_000 + inv.overdue * 100, currency: 'USD',
+        contactId, companyId: null, status: inv.status, dueDate: daysAgo(inv.overdue), amountCents: 120_000 + inv.overdue * 100, currency: 'USD', ...NO_LINES,
       })
     }
     const remind = (id: string, key: string, invoiceId: string, status: 'sent' | 'draft', sentAt: string | null): void => {
@@ -246,10 +250,11 @@ export function seedDomain(db: Db): Record<string, number> {
 
     r.appointments.insert({ id: 'appt-hist-chen', createdAt: D('2025-12-18'), contactId: 'contact-sarah-chen', leadId: 'lead-sarah-chen', repId: 'u-rep-ana', status: 'completed', startsAt: at('2025-12-19', '10:00'), endsAt: at('2025-12-19', '10:30') })
     r.appointments.insert({ id: 'appt-hist-okafor', createdAt: D('2025-12-18'), contactId: 'contact-sarah-okafor', leadId: null, repId: 'u-rep-ben', status: 'completed', startsAt: at('2025-12-19', '14:00'), endsAt: at('2025-12-19', '14:30') })
+    seedCommerce(r)
   })
 
   const counts: Record<string, number> = {}
-  for (const t of ['users', 'teams', 'team_members', 'companies', 'contacts', 'campaigns', 'leads', 'message_templates', 'invoices', 'crm_conversations', 'crm_messages', 'emails', 'appointments', 'availability', 'tasks']) {
+  for (const t of ['users', 'teams', 'team_members', 'companies', 'contacts', 'campaigns', 'leads', 'message_templates', 'invoices', 'crm_conversations', 'crm_messages', 'emails', 'appointments', 'availability', 'tasks', ...COMMERCE_TABLES]) {
     counts[t] = db.get<{ n: number }>(`SELECT COUNT(*) AS n FROM ${t}`)?.n ?? 0
   }
   return counts
