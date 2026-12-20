@@ -11,8 +11,8 @@ Verdicts: Verified, Failed, Unmeasured, Outstanding, Optional. A requirement can
 | `npm ci`, `npm run typecheck`, `npm run lint`, `npm run build` | pass |
 | `npm run catalog:check`, `npm test` | pass: 160 files, 2210 tests passed, 1 skipped |
 | `npm run test:smoke-actions` | pass: 500 handlers (501 tests); report unchanged in git |
-| `npm run eval -- --provider mock` | exit 0: 168/168 pass, 0 unconfirmed sensitive mutations |
-| `npm run bench -- --provider mock` | exit 0: baseline 168/168, improved 165/168, no missed targets |
+| `npm run eval -- --provider mock` | exit 0: 169/169 pass, 0 unconfirmed sensitive mutations |
+| `npm run bench -- --provider mock` | exit 0: baseline 169/169, improved 166/169, no missed targets |
 | `npm run verify:clean` (clone of HEAD, scrubbed env: seed, start, `GET /health`, chat, reset, re-seed hash, eval, bench, test, clean tree) | RESULT PASS |
 
 Full CI run by hand: unverified. The `CI` workflow's `workflow_dispatch` with `full` ticked could not be started from the audit environment (`gh workflow run ci.yml` returned HTTP 403, "Resource not accessible by integration"), so there is no run ID. The local `npm test` and `npm run test:smoke-actions` runs above cover the same suites. A person should run Actions > CI > Run workflow with full and record the run ID here.
@@ -31,7 +31,7 @@ Full CI run by hand: unverified. The `CI` workflow's `workflow_dispatch` with `f
 | R06 | Verified | `server/test/agent/fanout.spec.ts`, `server/test/domain/followup-domain.spec.ts`, `server/test/agent/j3.spec.ts` |
 | R07 | Verified | `server/test/agent/confirmation.spec.ts`; eval reports 0 unconfirmed sensitive mutations |
 | R08 | Verified | `server/test/agent/recovery/`, `server/test/agent/executor.spec.ts`; eval category `unsupported` 13/13 |
-| R09 | Verified | `docs/evidence/eval/coverage.md` (168 scenarios, 50 modules, 7 categories), `docs/evidence/eval/summary.md`, `docs/evidence/smoke-actions/report.md` (500/500), traces in `docs/evidence/eval/traces/` |
+| R09 | Verified | `docs/evidence/eval/coverage.md` (169 scenarios, 50 modules, 7 categories), `docs/evidence/eval/summary.md`, `docs/evidence/smoke-actions/report.md` (500/500), traces in `docs/evidence/eval/traces/` |
 | R10 | Verified (mock) and Unmeasured (live) | `docs/benchmarks/targets.json`, `docs/evidence/bench/report.md`, traces in `docs/evidence/bench/traces/`. Live latency and cost are unmeasured. |
 | R11 | Verified | `npm run verify:clean` (this audit) and [clean-checkout.md](evidence/clean-checkout.md) |
 | R12 | Verified | `npm run docs:check` (step `docs-check` in `verify:clean`); README R12 topic index |
@@ -54,7 +54,7 @@ None of the commands above failed. One result needs triage:
   - Cause: a planner cost bug that the one-answer mock script exposed. On the improved path, the second action of each two-module request ranks below the full-schema cut (`fullSchemaK` = 4) and is shown as a stub. `planTiered` treated any plan that named a stub as invalid (`stub_action`) and made a correction round with the full schema. That second model call found the script empty, the mock threw `mock script exhausted`, and the turn returned 502 `llm_error`. A live model would have answered, at the price of one extra call and a re-sent prompt. The eval run uses the baseline path, which has no stubs, so it passed.
   - Fix: `server/src/agent/improved/stubSafety.ts`. A stub step needs no correction round when its action is read-only and every required argument the stub lists is given. `validatePlan` already checks types, unknown arguments and reference paths on every tier, and any issue it finds still earns the round with full schemas. Write, sensitive or other effects, and missing required arguments, still earn it. `CatalogEntry` gains `readOnly` and `required`. Scenarios and the mock harness are unchanged.
   - Regression spec: `server/test/bench/harness-agreement.spec.ts` runs the three scenarios through the eval harness and both bench paths and fails if any status differs, is not `pass`, or takes more than one model call per turn. `stubSafety.spec.ts` and `improvedVsBaseline.spec.ts` cover the safe and unsafe stub cases.
-  - Result: `npm run bench -- --provider mock` passes 168/168 on both paths.
+  - Result: `npm run bench -- --provider mock` passes on both paths.
 
 ## Unmeasured values
 
@@ -64,6 +64,6 @@ None of the commands above failed. One result needs triage:
 
 ## Optional items
 
-- Grow the dataset from 168 to 200–250 scenarios.
+- Grow the dataset from 169 to 200–250 scenarios.
 - Docker setup (documented as not provided).
 - Browser E2E for J2 and J4 (tested at HTTP level only), and for clarification option buttons.

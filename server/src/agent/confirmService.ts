@@ -26,6 +26,7 @@ import type { TurnLock } from './turnLock.js'
 import { type TraceRepo, type TraceView, maskPii, recoveryFields } from './trace.js'
 import { FAN_OUT_ID, type ConfirmationView, type Plan, type RunView, type StepRecord } from './types.js'
 import { FAN_OUT_NAME } from './derived.js'
+import { REMINDERS_ID, REMINDERS_NAME } from './derivedReminders.js'
 import type { ScopeStep } from '../domain/policy.js'
 
 /** Server-side actor of a request. Never read from the body, a header or the query. */
@@ -192,7 +193,7 @@ export function createConfirmService(deps: {
   function stepRecords(plan: Plan, status: StepRecord['status'], reason?: string): StepRecord[] {
     return (plan.steps ?? []).map((s) => {
       const e = registry.get(s.actionId)
-      return { id: s.id, actionId: s.actionId, name: e?.summary.name ?? (s.actionId === FAN_OUT_ID ? FAN_OUT_NAME : s.actionId), status, verified: 'not_available', reason, targets: e ? scopeStepOf(e, s, s.args).targets : [] }
+      return { id: s.id, actionId: s.actionId, name: e?.summary.name ?? (s.actionId === FAN_OUT_ID ? FAN_OUT_NAME : s.actionId === REMINDERS_ID ? REMINDERS_NAME : s.actionId), status, verified: 'not_available', reason, targets: e ? scopeStepOf(e, s, s.args).targets : [] }
     })
   }
 

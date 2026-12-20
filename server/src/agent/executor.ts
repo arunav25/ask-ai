@@ -10,7 +10,10 @@ import type { Clock } from '../runtime.js'
 import type { Db } from '../storage/db.js'
 import { canonicalJson } from '../storage/stateHash.js'
 import type { ConfirmationGrant } from './confirmGrant.js'
+import { weekBounds } from '../domain/policy.js'
+import type { SkipRules } from '../domain/reminders.js'
 import { FAN_OUT_ID, FAN_OUT_NAME, type FanOutRecord, expandFanOut } from './derived.js'
+import { REMINDERS_ID, REMINDERS_NAME, type RemindersRecord, customersOf, expandReminders, factsFrom, readReminderInputs, readSteps } from './derivedReminders.js'
 import { type OperationRepo, confirmedKey, operationKey } from './operations.js'
 import { isReversal } from './planFrame.js'
 import { effectAllowed, isRef, parseRef, readRef } from './planValidator.js'
@@ -49,6 +52,8 @@ export interface ExecInput {
   guard?: (actionId: string, args: Record<string, unknown>) => string | undefined
   /** Turn mode: lead ids the user excluded. The fan-out leaves them out. */
   exclusions?: ReadonlySet<string>
+  /** Turn mode: what an earlier reminders run of this conversation left. Its skip rules stay on, and only its drafts may be withdrawn. */
+  reminders?: { skip: SkipRules; draftIds: readonly string[] }
   /** Improved path switches. Missing means baseline: strictly serial, no read cache. */
   flags?: ImprovedFlags
   /** Most read steps in flight at once. Only used with `flags.concurrentReads`. */
@@ -158,7 +163,7 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
       /** Fan-out child step id -> the fan-out step that made it. */
       const parentOf = new Map<string, string>()
       // A stored confirmation carries its children after the fan-out marker.
-      const marker = mode === 'confirmed' ? steps.find((s) => s.actionId === FAN_OUT_ID) : undefined
+      const marker = mode === 'confirmed' ? steps.find((s) => s.actionId === FAN_OUT_ID || s.actionId === REMINDERS_ID) : undefined
       if (marker) for (const s of steps) if (s.group !== undefined) parentOf.set(s.id, marker.id)
       let sub = 0
       const exec = (suffix: string) =>
@@ -587,9 +592,68 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
         }
       }
 
+      /**
+       * The derived reminders step (J6). Turn mode: code reads each customer's history, open drafts and tickets, decides, and adds
+       * a render and a draft per invoice and a withdrawal per draft of this run that must go. Confirmed mode replays the stored record.
+       */
+      const reminders = async (step: PlanStep): Promise<void> => {
+        const t0 = performance.now()
+        const rec: StepRecord = { id: step.id, actionId: REMINDERS_ID, name: REMINDERS_NAME, status: 'failed', verified: 'not_available' }
+        records.set(step.id, rec)
+        settle()
+        emit({ type: 'step_started', step: { id: rec.id, actionId: rec.actionId, name: rec.name } })
+        previous = rec
+        const finish = (): void => {
+          rec.durationMs = Math.round(performance.now() - t0)
+        }
+        const found = (r: RemindersRecord): void => {
+          Object.assign(rec, { status: 'succeeded', outcome: 'found', output: r, summary: { drafted: r.drafts.length, existing: r.existing.length, skipped: r.skipped.length, withdrawn: r.withdraw.length } })
+        }
+        if (mode === 'confirmed') {
+          const stored = isObj(step.args.expanded) ? (step.args.expanded as unknown as RemindersRecord) : undefined
+          if (stored) found(stored)
+          else rec.reason = 'The approved list is missing. Nothing was changed.'
+          return finish()
+        }
+        if (step.dependsOn.some((d) => records.get(d)?.status !== 'succeeded')) {
+          Object.assign(rec, { status: 'skipped', reason: SKIP_REASON })
+          return finish()
+        }
+        const inputs = readReminderInputs(peek(step.args), input.reminders?.skip)
+        if (!inputs) {
+          rec.reason = 'The overdue invoices or the template could not be read in the expected form. Nothing was changed.'
+          return finish()
+        }
+        const customers = customersOf(inputs.invoices)
+        const ws = input.workspace ?? DEFAULT_WORKSPACE
+        const week = weekBounds(clock.now(), db.get<{ timezone: string }>('SELECT timezone FROM workspace_settings WHERE id = ?', ws.id)?.timezone ?? ws.timezone)
+        const spliceIn = async (children: PlanStep[]): Promise<void> => {
+          steps.splice((indexOf.get(step.id) as number) + 1 + steps.filter((s) => parentOf.get(s.id) === step.id).length, 0, ...children)
+          reindex()
+          for (const c of children) parentOf.set(c.id, step.id)
+          for (const c of children) {
+            const run = await prepare(c, indexOf.get(c.id) as number)
+            if (run) await run()
+          }
+        }
+        await spliceIn(readSteps(step.id, customers, inputs.skip, week))
+        const facts = factsFrom(step.id, customers, inputs.skip, (id) => records.get(id))
+        const res = expandReminders({ stepId: step.id, inputs, facts, runDrafts: new Set(input.reminders?.draftIds ?? []) })
+        found(res.record)
+        finish()
+        await spliceIn(res.children)
+        if (res.children.some((c) => records.get(c.id)?.status === 'awaiting_confirmation')) {
+          held.unshift({ id: step.id, actionId: REMINDERS_ID, args: { expanded: res.record }, dependsOn: [] })
+        }
+      }
+
       for (const w of waves) {
         if (w.kind === 'single' && w.step.actionId === FAN_OUT_ID) {
           await fanOut(w.step)
+          continue
+        }
+        if (w.kind === 'single' && w.step.actionId === REMINDERS_ID) {
+          await reminders(w.step)
           continue
         }
         if (w.kind === 'single') {

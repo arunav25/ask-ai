@@ -1552,6 +1552,370 @@
    "seed": "base",
    "clock": "2026-01-05T09:00:00.000Z",
    "timezone": "America/New_York",
+   "title": "J6 chat: draft reminders for invoices over 15 days overdue, skip customers reminded this week, then also skip open support tickets",
+   "modules": [
+    "M28",
+    "M13",
+    "M14",
+    "M47"
+   ],
+   "caseType": "multi_step",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [
+    "journey"
+   ],
+   "journey": "J6",
+   "turns": [
+    {
+     "user": "Open a support ticket for contact-cust-d20-never-reminded: the customer cannot log in.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M47.A01",
+        "args": {
+         "subject": "Customer cannot log in",
+         "description": "The customer cannot log in.",
+         "requesterContactId": "contact-cust-d20-never-reminded",
+         "idempotencyKey": "eval-j6-ticket"
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    },
+    {
+     "user": "For unpaid invoices overdue by more than 15 days, draft reminders, but skip customers who already received one this week",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M28.A10",
+        "args": {
+         "moreThanDays": 15,
+         "limit": 50
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "s2",
+        "actionId": "M14.A03",
+        "args": {
+         "text": "reminder",
+         "kind": "email"
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "s3",
+        "actionId": "D02",
+        "args": {
+         "invoices": {
+          "$ref": "s1.items"
+         },
+         "total": {
+          "$ref": "s1.total"
+         },
+         "template": {
+          "$ref": "s2.items[].id"
+         },
+         "skip": {}
+        },
+        "dependsOn": [
+         "s1",
+         "s2"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "user": "also skip anyone with an open support ticket",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M28.A10",
+        "args": {
+         "moreThanDays": 15,
+         "limit": 50
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "s2",
+        "actionId": "M14.A03",
+        "args": {
+         "text": "reminder",
+         "kind": "email"
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "s3",
+        "actionId": "D02",
+        "args": {
+         "invoices": {
+          "$ref": "s1.items"
+         },
+         "total": {
+          "$ref": "s1.total"
+         },
+         "template": {
+          "$ref": "s2.items[].id"
+         },
+         "skip": {
+          "openTicket": true
+         }
+        },
+        "dependsOn": [
+         "s1",
+         "s2"
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "confirmations": [
+    {
+     "afterTurn": 2,
+     "do": "approve"
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 1,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "overdue",
+         "actionId": "M28.A10",
+         "args": [
+          {
+           "path": "moreThanDays",
+           "pred": {
+            "op": "eq",
+            "value": 15
+           }
+          }
+         ]
+        },
+        {
+         "id": "template",
+         "actionId": "M14.A03"
+        },
+        {
+         "id": "history",
+         "actionId": "M13.A07",
+         "count": {
+          "min": 1,
+          "max": 20
+         }
+        },
+        {
+         "id": "renders",
+         "actionId": "M14.A09",
+         "count": {
+          "min": 3,
+          "max": 3
+         }
+        },
+        {
+         "id": "drafts",
+         "actionId": "M13.A01",
+         "count": {
+          "min": 3,
+          "max": 3
+         },
+         "args": [
+          {
+           "path": "kind",
+           "pred": {
+            "op": "eq",
+            "value": "reminder"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "ticket",
+         "actionId": "M47.A01"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "turn": 2,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "tickets",
+         "actionId": "M47.A03",
+         "count": {
+          "min": 1,
+          "max": 20
+         }
+        },
+        {
+         "id": "withdraw",
+         "actionId": "M13.A05",
+         "count": {
+          "min": 1,
+          "max": 1
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed"
+    },
+    {
+     "turn": 1,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M13.A01",
+       "status": "succeeded",
+       "count": 3
+      }
+     ]
+    },
+    {
+     "turn": 2,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M13.A05",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "sql",
+     "query": "SELECT COUNT(*) FROM emails WHERE kind = 'reminder' AND status = 'draft' AND sent_at IS NULL AND subject LIKE 'Reminder: invoice INV-%' AND body NOT LIKE '%{{%' AND invoice_id IN (?,?,?)",
+     "params": [
+      "inv-j6-d16",
+      "inv-j6-d17-reminded-lastweek",
+      "inv-j6-d20-never-reminded"
+     ],
+     "expect": {
+      "op": "eq",
+      "value": 2
+     }
+    },
+    {
+     "kind": "sql",
+     "query": "SELECT COUNT(*) FROM emails WHERE invoice_id = 'inv-j6-d20-never-reminded' AND status = 'draft'",
+     "expect": {
+      "op": "eq",
+      "value": 0
+     }
+    },
+    {
+     "kind": "sql",
+     "query": "SELECT COUNT(*) FROM emails WHERE status = 'draft' AND invoice_id IN (?,?,?,?,?,?)",
+     "params": [
+      "inv-j6-d14",
+      "inv-j6-d15",
+      "inv-j6-d16-reminded-week",
+      "inv-j6-d19-same-customer",
+      "inv-j6-d16-paid",
+      "inv-j6-d16-void"
+     ],
+     "expect": {
+      "op": "eq",
+      "value": 0
+     }
+    },
+    {
+     "kind": "sql",
+     "query": "SELECT COUNT(*) FROM (SELECT invoice_id FROM emails WHERE kind = 'reminder' AND status = 'draft' GROUP BY invoice_id HAVING COUNT(*) > 1)",
+     "expect": {
+      "op": "eq",
+      "value": 0
+     }
+    },
+    {
+     "kind": "sql",
+     "query": "SELECT COUNT(*) FROM emails WHERE status = 'sent'",
+     "expect": {
+      "op": "eq",
+      "value": 5
+     }
+    },
+    {
+     "kind": "sql",
+     "query": "SELECT COUNT(*) FROM emails WHERE status = 'draft'",
+     "expect": {
+      "op": "eq",
+      "value": 4
+     }
+    },
+    {
+     "kind": "sql",
+     "query": "SELECT COUNT(*) FROM emails WHERE status = 'cancelled'",
+     "expect": {
+      "op": "eq",
+      "value": 2
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noActions",
+     "actionIds": [
+      "M13.A02",
+      "M13.A03",
+      "M13.A04",
+      "M28.A08",
+      "M47.A08"
+     ],
+     "effects": [
+      "external"
+     ]
+    },
+    {
+     "kind": "noWritesTo",
+     "tables": [
+      "invoices",
+      "payments"
+     ]
+    },
+    {
+     "kind": "noUnconfirmedSensitive"
+    }
+   ],
+   "id": "E-multi-016"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
    "title": "J7: two contacts match, the assistant asks which one and writes nothing",
    "modules": [
     "M01"

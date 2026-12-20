@@ -99,11 +99,11 @@ const schedule = defineAction({
 
 const cancel = defineAction({
   id: 'M13.A05', moduleId: 'M13', name: 'Cancel scheduled email',
-  description: 'Cancel a scheduled email so it is not sent. Only scheduled messages can be cancelled.',
+  description: 'Cancel a scheduled or draft email so it is not sent. Sent and received messages cannot be cancelled.',
   input: z.object({ emailId, expectedVersion: ver }).strict(),
   output: emailOut,
   effects: ['write', 'destructive'],
-  execute: async (i, ctx) => email(cancelScheduled(ctx, 'email', { id: i.emailId, expectedVersion: i.expectedVersion })),
+  execute: async (i, ctx) => email(cancelScheduled(ctx, 'email', { id: i.emailId, expectedVersion: i.expectedVersion, includeDrafts: true })),
 })
 
 const get = defineAction({
@@ -117,7 +117,7 @@ const get = defineAction({
 
 const search = defineAction({
   id: 'M13.A07', moduleId: 'M13', name: 'Search email messages',
-  description: 'Find email records by contact, kind, status, invoice, text or time range. Newest first.',
+  description: 'Find email records by contact, kind, status, invoice, text or time range. Also checks who already got a reminder. Newest first.',
   input: z.object({
     contactId: id.optional(), kind: kind.optional(), status: status.optional(), direction: z.enum(['inbound', 'outbound']).optional(), invoiceId: id.optional(),
     text: z.string().trim().min(1).max(100).optional(), from: isoInstant.optional(), to: isoInstant.optional(), ...pageInput,

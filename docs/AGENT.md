@@ -34,6 +34,17 @@ Unit and integration tests build fixtures in `server/test/agent/scripts.ts`. The
 sqlite3 data/askai.db "select json_extract(trace,'$.timings.totalMs'), json_extract(trace,'$.planner.costUsd') from agent_traces"
 ```
 
+## Reminder drafts (J6)
+
+One sentence, such as "For unpaid invoices overdue by more than 15 days, draft reminders, but skip customers who already received one this week", works without ids. The planner reads the overdue invoices (`M28.A10`, `moreThanDays` is the user's number, strictly greater) and finds the template (`M14.A03`). It then adds one `D02` step (`agent/derivedReminders.ts`) with `invoices`, `total` and `template` references and two flags, `skip.remindedThisWeek` (default on) and `skip.openTicket`. Code does the rest and counts as one planner step:
+
+- Per customer (at most 25 invoices per run), `M13.A07` reads the sent reminders of this week (workspace time zone, Monday start) and the open reminder drafts. A customer with a sent reminder this week is skipped for all of their invoices. Drafts and last week's reminders do not count. A read that fails or is cut short skips the customer (`unverified`): nothing is drafted on a guess.
+- For each remaining invoice without an open draft, `M14.A09` renders the template and `M13.A01` stores the draft. Nothing is sent: `D02` never expands to `M13.A02`, `M13.A03`, `M13.A04`, `M28.A08` or `M47.A08`.
+- The conversation frame (`PlanFrame.reminders`) keeps the skip rules, which only turn on, and the ids of the drafts the run made.
+- The follow-up "also skip anyone with an open support ticket" repeats the reads and sets `skip.openTicket`. Code reads `M47.A03` per customer. An open ticket is `open`, `pending` or `in_progress`. `resolved` and `closed` do not skip. A draft of this run that belongs to a ticketed customer is withdrawn with `M13.A05` (which cancels scheduled and draft emails). That step is destructive, so the turn waits for approval and the stored list is what runs. Drafts of other customers, and drafts the run did not make, are not touched. Declining changes nothing and does not record the new rule.
+
+Tests: `server/test/agent/j6-chat.spec.ts`, `server/test/domain/reminders.spec.ts`, eval scenario E-multi-016.
+
 ## Follow-up journeys (J2, J4, J5)
 
 - Dates: `domain/dates.ts` gives the planner today, tomorrow, this week and last week in the workspace timezone (Monday start, half-open). The planner never computes dates.

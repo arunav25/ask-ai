@@ -2,6 +2,7 @@ import type { Registry } from '../registry/registry.js'
 import type { JsonSchema } from '../registry/validate.js'
 import type { Effect } from '../registry/types.js'
 import { FAN_OUT_ID, fanOutInput, fanOutOffered } from './derived.js'
+import { REMINDERS_ID, remindersInput, remindersOffered } from './derivedReminders.js'
 import type { Plan, PlanStep } from './types.js'
 
 export type PlanIssueCode =
@@ -162,6 +163,8 @@ export function validatePlan(plan: Plan, env: ValidationEnv): PlanIssue[] {
     const entry = env.registry.get(s.actionId)
     if (s.actionId === FAN_OUT_ID) {
       if (!fanOutOffered(env.shortlist)) add('not_shortlisted', `${base}.actionId`, s.id)
+    } else if (s.actionId === REMINDERS_ID) {
+      if (!remindersOffered(env.shortlist)) add('not_shortlisted', `${base}.actionId`, s.id)
     } else if (!entry) add('unknown_action', `${base}.actionId`, s.id)
     else if (!env.shortlist.has(s.actionId)) add('not_shortlisted', `${base}.actionId`, s.id)
     s.dependsOn.forEach((d, j) => {
@@ -194,6 +197,10 @@ export function validatePlan(plan: Plan, env: ValidationEnv): PlanIssue[] {
   steps.forEach((s, i) => {
     if (s.actionId === FAN_OUT_ID) {
       validateFanOut(s, i, byId, add)
+      return
+    }
+    if (s.actionId === REMINDERS_ID) {
+      validateReminders(s, i, byId, add)
       return
     }
     const entry = env.registry.get(s.actionId)
@@ -268,5 +275,28 @@ function validateFanOut(s: PlanStep, i: number, byId: ReadonlyMap<string, PlanSt
     const p = parseRef(r.$ref)
     const producer = p && byId.get(p.stepId)
     if (!p || !producer || producer.actionId !== action || p.segments.length !== 1 || p.segments[0]?.key !== key || p.segments[0].one || !s.dependsOn.includes(p.stepId)) add('fanout_ref_invalid', `${base}.${name}`, s.id)
+  }
+}
+
+/** The reminders step names the overdue invoices and the template by reference. It carries no id and no date. */
+function validateReminders(s: PlanStep, i: number, byId: ReadonlyMap<string, PlanStep>, add: (code: PlanIssueCode, path: string, stepId?: string) => void): void {
+  const base = `steps.${i}.args`
+  const parsed = remindersInput.safeParse(s.args)
+  if (!parsed.success) {
+    for (const iss of parsed.error.issues) add('args_invalid', `${base}.${iss.path.map(String).join('.')}`.replace(/\.$/, ''), s.id)
+    return
+  }
+  const want: Array<[string, { $ref: string } | undefined, string, string, boolean]> = [
+    ['invoices', parsed.data.invoices, 'M28.A10', 'items', false],
+    ['total', parsed.data.total, 'M28.A10', 'total', false],
+    ['template', parsed.data.template, 'M14.A03', 'items', true],
+  ]
+  for (const [name, r, action, key, one] of want) {
+    if (!r) continue
+    const p = parseRef(r.$ref)
+    const producer = p && byId.get(p.stepId)
+    const last = p?.segments[p.segments.length - 1]
+    const shapeOk = !!p && (one ? p.segments.length === 2 && p.segments[0]?.key === key && p.segments[0].one && last?.key === 'id' : p.segments.length === 1 && last?.key === key && !last.one)
+    if (!p || !producer || producer.actionId !== action || !shapeOk || !s.dependsOn.includes(p.stepId)) add('fanout_ref_invalid', `${base}.${name}`, s.id)
   }
 }

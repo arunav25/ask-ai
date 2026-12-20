@@ -125,8 +125,8 @@ describe('M13 Email', () => {
     expect(reason(await h.fail('M13.A05', { emailId: 'email-c-scheduled' }))).toBe('invalid_state')
   })
   c.invalid('M13.A05', 'missing id', {}, 'emailId')
-  it('M13.A05 only scheduled emails can be cancelled, and versions are checked', async () => {
-    expect(reason(await h.fail('M13.A05', { emailId: 'email-c-draft' }))).toBe('invalid_state')
+  it('M13.A05 cancels drafts and scheduled emails only, and versions are checked', async () => {
+    expect(reason(await h.fail('M13.A05', { emailId: 'email-c-sent' }))).toBe('invalid_state')
     expect(reason(await h.fail('M13.A05', { emailId: 'email-c-scheduled', expectedVersion: 3 }))).toBe('version_conflict')
   })
 

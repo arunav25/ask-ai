@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto'
 import type { ConfirmationRow } from './confirmations.js'
-import { FAN_OUT_ID, type Plan, type PlanStep, type StepRecord } from './types.js'
+import type { SkipRules } from '../domain/reminders.js'
+import { REMINDERS_EXPANDS_TO } from './derivedReminders.js'
+import { FAN_OUT_ID, REMINDERS_ID, type Plan, type PlanStep, type StepRecord } from './types.js'
 
 /**
  * What the conversation knows about a follow-up job: the audience, user exclusions, the due date and, after
@@ -12,9 +14,17 @@ export interface PlanFrame {
   exclusions: string[]
   dueDate?: string
   run?: { tasks: Array<{ taskId: string; leadId: string }> }
+  /** J6: the skip rules of the reminders run and the reminder drafts it created. Ids only. */
+  reminders?: ReminderRun
   /** Actions of the last plan. A follow-up keeps them on the shortlist. */
   actions?: string[]
 }
+export interface ReminderRun {
+  /** Append-only: a rule that was on stays on. */
+  skip: SkipRules
+  drafts: Array<{ invoiceId: string; emailId: string; active: boolean }>
+}
+export const MAX_RUN_DRAFTS = 50
 export const emptyFrame = (): PlanFrame => ({ audience: {}, exclusions: [] })
 
 export const MAX_EXCLUSIONS = 50
@@ -119,8 +129,9 @@ export function mergeFrame(prev: PlanFrame | undefined, plan: Plan, conversation
     const due = s.actionId === FAN_OUT_ID && typeof s.args.task === 'object' && s.args.task !== null ? lit((s.args.task as Record<string, unknown>).dueDate) : undefined
     if (due !== undefined) frame.dueDate = due
   }
-  // The fan-out is not a catalog action: a follow-up needs the actions it expands into.
-  frame.actions = [...new Set(steps.flatMap((x) => (x.actionId === FAN_OUT_ID ? ['M03.A05', 'M06.A01'] : [x.actionId])))].slice(0, 12)
+  // The fan-out is not a catalog action: a follow-up needs the actions it expands into, and the action that withdraws what a step created.
+  // An earlier reminder run keeps its actions on the shortlist, so a later turn can still narrow it after an unrelated turn.
+  frame.actions = [...new Set([...steps.flatMap((x) => (x.actionId === FAN_OUT_ID ? ['M03.A05', 'M06.A01'] : x.actionId === REMINDERS_ID ? [...REMINDERS_EXPANDS_TO] : [x.actionId])), ...(frame.reminders ? REMINDERS_EXPANDS_TO : [])])].slice(0, 12)
   return { plan: { ...plan, steps }, frame, dropped }
 }
 
@@ -130,11 +141,33 @@ export function recordRun(frame: PlanFrame, steps: readonly StepRecord[]): PlanF
     const o = r.output as { id?: unknown; leadId?: unknown } | undefined
     return r.actionId === 'M06.A01' && r.status === 'succeeded' && typeof o?.id === 'string' && typeof o.leadId === 'string' ? [{ taskId: o.id, leadId: o.leadId }] : []
   })
-  if (created.length === 0) return frame
+  if (created.length === 0) return recordReminders(frame, steps)
   const seen = new Set<string>()
   // Earlier runs stay known, so a second batch does not make the first one's tasks unreachable.
   const tasks = [...(frame.run?.tasks ?? []), ...created].filter((t) => !seen.has(t.taskId) && seen.add(t.taskId)).slice(-MAX_RUN_TASKS)
-  return { ...frame, run: { tasks } }
+  return recordReminders({ ...frame, run: { tasks } }, steps)
+}
+
+/**
+ * Records a reminders run: the skip rules in force and the drafts it made or withdrew. A rule whose withdrawals still wait
+ * for approval is not recorded yet, so declining the confirmation leaves the earlier rules in place.
+ */
+export function recordReminders(frame: PlanFrame, steps: readonly StepRecord[]): PlanFrame {
+  const run = steps.find((r) => r.actionId === REMINDERS_ID && r.status === 'succeeded')
+  if (!run) return frame
+  const kids = steps.filter((r) => r.parent === run.id)
+  if (kids.some((r) => r.status === 'awaiting_confirmation')) return frame
+  const out = run.output as { skip?: SkipRules } | undefined
+  const prev = frame.reminders
+  const skip: SkipRules = { remindedThisWeek: !!(prev?.skip.remindedThisWeek || out?.skip?.remindedThisWeek), openTicket: !!(prev?.skip.openTicket || out?.skip?.openTicket) }
+  const drafts = [...(prev?.drafts ?? [])]
+  for (const r of kids) {
+    const o = r.output as { id?: unknown; invoiceId?: unknown } | undefined
+    if (r.status !== 'succeeded' || typeof o?.id !== 'string') continue
+    if (r.actionId === 'M13.A01' && typeof o.invoiceId === 'string' && !drafts.some((d) => d.emailId === o.id)) drafts.push({ invoiceId: o.invoiceId, emailId: o.id, active: true })
+    if (r.actionId === 'M13.A05') for (const d of drafts) if (d.emailId === o.id) d.active = false
+  }
+  return { ...frame, reminders: { skip, drafts: drafts.slice(-MAX_RUN_DRAFTS) } }
 }
 
 /** Compact planner text. Counts, not ids. */
@@ -142,7 +175,7 @@ export function renderFrame(f: PlanFrame | undefined, mode: FollowUpMode): strin
   const lines = [`mode: ${mode}`]
   if (!f) return lines.join('\n')
   const a = Object.entries(f.audience).map(([k, v]) => `${k}=${v}`)
-  const bits = [a.length ? `audience ${a.join(' ')}` : '', f.dueDate ? `due=${f.dueDate}` : '', `user exclusions=${f.exclusions.length}`, f.run ? `earlier run: ${f.run.tasks.length} tasks created` : ''].filter(Boolean)
+  const bits = [a.length ? `audience ${a.join(' ')}` : '', f.dueDate ? `due=${f.dueDate}` : '', `user exclusions=${f.exclusions.length}`, f.run ? `earlier run: ${f.run.tasks.length} tasks created` : '', f.reminders ? `earlier reminder run: ${f.reminders.drafts.filter((d) => d.active).length} drafts, skip rules: ${Object.entries(f.reminders.skip).filter(([, on]) => on).map(([k]) => k).join(', ') || 'none'}` : ''].filter(Boolean)
   lines.push(`frame: ${bits.join('; ')}`)
   return lines.join('\n')
 }

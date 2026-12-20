@@ -24,7 +24,7 @@ The runner refuses to run (exit 4) when the file is missing, invalid, or records
 
 ## Design
 
-- Both paths replay the same 168 scenarios of the T20 dataset in the same order, with the same seeds, clocks, confirmations and fault injections. Each run boots a fresh app and data dir (cold). State is kept across the turns of one scenario.
+- Both paths replay the same 169 scenarios of the T20 dataset (168, plus the J6 scenario from T32) in the same order, with the same seeds, clocks, confirmations and fault injections. Each run boots a fresh app and data dir (cold). State is kept across the turns of one scenario.
 - Baseline: `ASK_AI_IMPROVED=false` (all six flags off: lexical ranker, full schemas, no widening, serial reads, no caches). Improved: `ASK_AI_IMPROVED=true` (all six on, default tuning). The traces record the flags.
 - Groups come from the scenario `complexity` field: `direct` or `complex`. Any other value fails.
 - One sample is one scenario and repetition. First useful response of a scenario is that of its first turn. Completion is the sum of the turn latencies. Confirmation waiting is scripted and excluded from completion (kept in `workflowMs`).
@@ -48,7 +48,7 @@ Latency targets are checked against mock compute seconds. They are met trivially
 - Mock quality compares the shortlist, the validator and the executor on a scripted plan. It cannot show model quality.
 - Latency has no model time. Improved can look slower in mock compute because it does more local work (context retrieval, caches). A smaller prompt would help real latency, which is not measured here.
 - Cold runs only. Warm runs (shared caches) are not implemented.
-- 168 scenarios. The 200 to 250 aim is open.
+- 169 scenarios. The 200 to 250 aim is open.
 
 ## Live runs
 

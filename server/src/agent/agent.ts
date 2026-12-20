@@ -28,6 +28,7 @@ import type { ContextRetrieval, ContextRetriever } from './improved/contextRetri
 import { type RetrievalOutcome, classifyNoMatch, uncertainty } from './improved/coverage.js'
 import type { ReadCache } from './improved/dataCache.js'
 import { BASELINE_FLAGS, type ImprovedFlags, type Tuning } from './improved/flags.js'
+import { REMINDERS_NEEDS } from './derivedReminders.js'
 import { assignTiers } from './improved/tiers.js'
 import { type TraceRepo, type TraceView, maskPii, recoveryFields } from './trace.js'
 import type { ConversationContext, Plan, RunView, StepRecord, TurnProgress } from './types.js'
@@ -201,7 +202,7 @@ export function createAgent(deps: {
           }
         }
       }
-      const tiers = imp && catalog && tuning && flags.selectiveSchemas ? assignTiers(retrieval as ContextRetrieval, tuning.fullSchemaK, new Set(pin ?? [])) : undefined
+      const tiers = imp && catalog && tuning && flags.selectiveSchemas ? assignTiers(retrieval as ContextRetrieval, tuning.fullSchemaK, new Set(pin ?? []), REMINDERS_NEEDS) : undefined
 
       const emit = (e: TurnProgress): void => {
         try {
@@ -280,6 +281,7 @@ export function createAgent(deps: {
           actor,
           workspace,
           exclusions: new Set(frame.exclusions),
+          reminders: frame.reminders ? { skip: frame.reminders.skip, draftIds: frame.reminders.drafts.filter((d) => d.active).map((d) => d.emailId) } : undefined,
           guard: chainGuards(scopeGuard(frame, { runOnly: mode === 'followup_run' && refersToRun(ctx.frame, plan) }), ownerGuard(deps.db, clock, workspace.id)),
           // A reversal of earlier writes always asks first, however small it is.
           decide: (scope) => (reversal || classify(scope, policyCfg).needsConfirmation ? 'hold' : 'run'),
