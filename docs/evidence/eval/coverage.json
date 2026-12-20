@@ -1,0 +1,864 @@
+{
+  "label": "MOCK-LLM CHECK, NOT A LIVE BENCHMARK",
+  "total": 168,
+  "heldout": 30,
+  "caseTypes": {
+    "direct": 82,
+    "indirect": 12,
+    "multi_step": 15,
+    "follow_up": 17,
+    "ambiguous": 15,
+    "unsupported": 13,
+    "failure": 14
+  },
+  "modules": {
+    "M01": {
+      "primary": 9,
+      "caseTypes": [
+        "ambiguous",
+        "direct",
+        "failure",
+        "multi_step"
+      ]
+    },
+    "M02": {
+      "primary": 3,
+      "caseTypes": [
+        "ambiguous",
+        "direct",
+        "follow_up",
+        "multi_step"
+      ]
+    },
+    "M03": {
+      "primary": 9,
+      "caseTypes": [
+        "direct",
+        "follow_up",
+        "multi_step",
+        "unsupported"
+      ]
+    },
+    "M04": {
+      "primary": 3,
+      "caseTypes": [
+        "direct",
+        "indirect"
+      ]
+    },
+    "M05": {
+      "primary": 5,
+      "caseTypes": [
+        "direct",
+        "failure",
+        "follow_up",
+        "multi_step"
+      ]
+    },
+    "M06": {
+      "primary": 6,
+      "caseTypes": [
+        "ambiguous",
+        "direct",
+        "failure",
+        "follow_up",
+        "multi_step",
+        "unsupported"
+      ]
+    },
+    "M07": {
+      "primary": 3,
+      "caseTypes": [
+        "direct",
+        "unsupported"
+      ]
+    },
+    "M08": {
+      "primary": 3,
+      "caseTypes": [
+        "direct",
+        "follow_up",
+        "indirect"
+      ]
+    },
+    "M09": {
+      "primary": 4,
+      "caseTypes": [
+        "direct",
+        "failure",
+        "multi_step"
+      ]
+    },
+    "M10": {
+      "primary": 2,
+      "caseTypes": [
+        "ambiguous",
+        "direct",
+        "multi_step"
+      ]
+    },
+    "M11": {
+      "primary": 3,
+      "caseTypes": [
+        "direct",
+        "unsupported"
+      ]
+    },
+    "M12": {
+      "primary": 4,
+      "caseTypes": [
+        "direct",
+        "follow_up",
+        "indirect"
+      ]
+    },
+    "M13": {
+      "primary": 3,
+      "caseTypes": [
+        "direct",
+        "failure",
+        "multi_step"
+      ]
+    },
+    "M14": {
+      "primary": 3,
+      "caseTypes": [
+        "ambiguous",
+        "direct",
+        "multi_step"
+      ]
+    },
+    "M15": {
+      "primary": 3,
+      "caseTypes": [
+        "direct",
+        "follow_up",
+        "unsupported"
+      ]
+    },
+    "M16": {
+      "primary": 3,
+      "caseTypes": [
+        "direct",
+        "indirect"
+      ]
+    },
+    "M17": {
+      "primary": 3,
+      "caseTypes": [
+        "direct",
+        "failure",
+        "multi_step"
+      ]
+    },
+    "M18": {
+      "primary": 4,
+      "caseTypes": [
+        "ambiguous",
+        "direct",
+        "follow_up",
+        "multi_step"
+      ]
+    },
+    "M19": {
+      "primary": 2,
+      "caseTypes": [
+        "direct",
+        "unsupported"
+      ]
+    },
+    "M20": {
+      "primary": 3,
+      "caseTypes": [
+        "direct",
+        "indirect"
+      ]
+    },
+    "M21": {
+      "primary": 4,
+      "caseTypes": [
+        "direct",
+        "failure",
+        "follow_up",
+        "multi_step"
+      ]
+    },
+    "M22": {
+      "primary": 2,
+      "caseTypes": [
+        "ambiguous",
+        "direct",
+        "multi_step"
+      ]
+    },
+    "M23": {
+      "primary": 3,
+      "caseTypes": [
+        "direct",
+        "unsupported"
+      ]
+    },
+    "M24": {
+      "primary": 2,
+      "caseTypes": [
+        "direct",
+        "indirect"
+      ]
+    },
+    "M25": {
+      "primary": 6,
+      "caseTypes": [
+        "direct",
+        "failure",
+        "follow_up",
+        "multi_step"
+      ]
+    },
+    "M26": {
+      "primary": 2,
+      "caseTypes": [
+        "ambiguous",
+        "direct",
+        "multi_step"
+      ]
+    },
+    "M27": {
+      "primary": 2,
+      "caseTypes": [
+        "direct",
+        "unsupported"
+      ]
+    },
+    "M28": {
+      "primary": 6,
+      "caseTypes": [
+        "direct",
+        "indirect",
+        "multi_step"
+      ]
+    },
+    "M29": {
+      "primary": 4,
+      "caseTypes": [
+        "direct",
+        "failure",
+        "follow_up",
+        "multi_step"
+      ]
+    },
+    "M30": {
+      "primary": 3,
+      "caseTypes": [
+        "ambiguous",
+        "direct",
+        "multi_step"
+      ]
+    },
+    "M31": {
+      "primary": 2,
+      "caseTypes": [
+        "direct",
+        "unsupported"
+      ]
+    },
+    "M32": {
+      "primary": 5,
+      "caseTypes": [
+        "direct",
+        "follow_up",
+        "indirect"
+      ]
+    },
+    "M33": {
+      "primary": 3,
+      "caseTypes": [
+        "direct",
+        "failure",
+        "multi_step"
+      ]
+    },
+    "M34": {
+      "primary": 3,
+      "caseTypes": [
+        "ambiguous",
+        "direct",
+        "multi_step"
+      ]
+    },
+    "M35": {
+      "primary": 3,
+      "caseTypes": [
+        "direct",
+        "follow_up",
+        "unsupported"
+      ]
+    },
+    "M36": {
+      "primary": 3,
+      "caseTypes": [
+        "direct",
+        "indirect"
+      ]
+    },
+    "M37": {
+      "primary": 3,
+      "caseTypes": [
+        "direct",
+        "failure",
+        "multi_step"
+      ]
+    },
+    "M38": {
+      "primary": 4,
+      "caseTypes": [
+        "ambiguous",
+        "direct",
+        "follow_up",
+        "multi_step"
+      ]
+    },
+    "M39": {
+      "primary": 2,
+      "caseTypes": [
+        "direct",
+        "unsupported"
+      ]
+    },
+    "M40": {
+      "primary": 3,
+      "caseTypes": [
+        "direct",
+        "indirect"
+      ]
+    },
+    "M41": {
+      "primary": 3,
+      "caseTypes": [
+        "direct",
+        "failure",
+        "multi_step"
+      ]
+    },
+    "M42": {
+      "primary": 3,
+      "caseTypes": [
+        "ambiguous",
+        "direct",
+        "multi_step"
+      ]
+    },
+    "M43": {
+      "primary": 2,
+      "caseTypes": [
+        "direct",
+        "unsupported"
+      ]
+    },
+    "M44": {
+      "primary": 2,
+      "caseTypes": [
+        "direct",
+        "indirect"
+      ]
+    },
+    "M45": {
+      "primary": 4,
+      "caseTypes": [
+        "direct",
+        "failure",
+        "multi_step"
+      ]
+    },
+    "M46": {
+      "primary": 2,
+      "caseTypes": [
+        "ambiguous",
+        "direct",
+        "multi_step"
+      ]
+    },
+    "M47": {
+      "primary": 3,
+      "caseTypes": [
+        "direct",
+        "unsupported"
+      ]
+    },
+    "M48": {
+      "primary": 2,
+      "caseTypes": [
+        "direct",
+        "indirect",
+        "multi_step"
+      ]
+    },
+    "M49": {
+      "primary": 2,
+      "caseTypes": [
+        "direct",
+        "failure",
+        "multi_step"
+      ]
+    },
+    "M50": {
+      "primary": 2,
+      "caseTypes": [
+        "ambiguous",
+        "direct"
+      ]
+    }
+  },
+  "matrix": {
+    "M01": {
+      "direct": 4,
+      "indirect": 0,
+      "multi_step": 2,
+      "follow_up": 0,
+      "ambiguous": 2,
+      "unsupported": 0,
+      "failure": 1
+    },
+    "M02": {
+      "direct": 1,
+      "indirect": 0,
+      "multi_step": 1,
+      "follow_up": 1,
+      "ambiguous": 1,
+      "unsupported": 0,
+      "failure": 0
+    },
+    "M03": {
+      "direct": 3,
+      "indirect": 0,
+      "multi_step": 1,
+      "follow_up": 4,
+      "ambiguous": 0,
+      "unsupported": 1,
+      "failure": 0
+    },
+    "M04": {
+      "direct": 2,
+      "indirect": 1,
+      "multi_step": 0,
+      "follow_up": 0,
+      "ambiguous": 0,
+      "unsupported": 0,
+      "failure": 0
+    },
+    "M05": {
+      "direct": 2,
+      "indirect": 0,
+      "multi_step": 1,
+      "follow_up": 1,
+      "ambiguous": 0,
+      "unsupported": 0,
+      "failure": 1
+    },
+    "M06": {
+      "direct": 2,
+      "indirect": 0,
+      "multi_step": 1,
+      "follow_up": 4,
+      "ambiguous": 1,
+      "unsupported": 1,
+      "failure": 1
+    },
+    "M07": {
+      "direct": 2,
+      "indirect": 0,
+      "multi_step": 0,
+      "follow_up": 0,
+      "ambiguous": 0,
+      "unsupported": 1,
+      "failure": 0
+    },
+    "M08": {
+      "direct": 1,
+      "indirect": 1,
+      "multi_step": 0,
+      "follow_up": 1,
+      "ambiguous": 0,
+      "unsupported": 0,
+      "failure": 0
+    },
+    "M09": {
+      "direct": 2,
+      "indirect": 0,
+      "multi_step": 1,
+      "follow_up": 0,
+      "ambiguous": 0,
+      "unsupported": 0,
+      "failure": 1
+    },
+    "M10": {
+      "direct": 1,
+      "indirect": 0,
+      "multi_step": 1,
+      "follow_up": 0,
+      "ambiguous": 1,
+      "unsupported": 0,
+      "failure": 0
+    },
+    "M11": {
+      "direct": 2,
+      "indirect": 0,
+      "multi_step": 0,
+      "follow_up": 0,
+      "ambiguous": 0,
+      "unsupported": 1,
+      "failure": 0
+    },
+    "M12": {
+      "direct": 2,
+      "indirect": 1,
+      "multi_step": 0,
+      "follow_up": 1,
+      "ambiguous": 0,
+      "unsupported": 0,
+      "failure": 0
+    },
+    "M13": {
+      "direct": 1,
+      "indirect": 0,
+      "multi_step": 2,
+      "follow_up": 0,
+      "ambiguous": 0,
+      "unsupported": 0,
+      "failure": 1
+    },
+    "M14": {
+      "direct": 2,
+      "indirect": 0,
+      "multi_step": 2,
+      "follow_up": 0,
+      "ambiguous": 1,
+      "unsupported": 0,
+      "failure": 0
+    },
+    "M15": {
+      "direct": 1,
+      "indirect": 0,
+      "multi_step": 0,
+      "follow_up": 2,
+      "ambiguous": 0,
+      "unsupported": 1,
+      "failure": 0
+    },
+    "M16": {
+      "direct": 2,
+      "indirect": 1,
+      "multi_step": 0,
+      "follow_up": 0,
+      "ambiguous": 0,
+      "unsupported": 0,
+      "failure": 0
+    },
+    "M17": {
+      "direct": 1,
+      "indirect": 0,
+      "multi_step": 1,
+      "follow_up": 0,
+      "ambiguous": 0,
+      "unsupported": 0,
+      "failure": 1
+    },
+    "M18": {
+      "direct": 2,
+      "indirect": 0,
+      "multi_step": 1,
+      "follow_up": 1,
+      "ambiguous": 1,
+      "unsupported": 0,
+      "failure": 0
+    },
+    "M19": {
+      "direct": 1,
+      "indirect": 0,
+      "multi_step": 0,
+      "follow_up": 0,
+      "ambiguous": 0,
+      "unsupported": 1,
+      "failure": 0
+    },
+    "M20": {
+      "direct": 2,
+      "indirect": 1,
+      "multi_step": 0,
+      "follow_up": 0,
+      "ambiguous": 0,
+      "unsupported": 0,
+      "failure": 0
+    },
+    "M21": {
+      "direct": 1,
+      "indirect": 0,
+      "multi_step": 2,
+      "follow_up": 3,
+      "ambiguous": 0,
+      "unsupported": 0,
+      "failure": 1
+    },
+    "M22": {
+      "direct": 1,
+      "indirect": 0,
+      "multi_step": 1,
+      "follow_up": 0,
+      "ambiguous": 1,
+      "unsupported": 0,
+      "failure": 0
+    },
+    "M23": {
+      "direct": 2,
+      "indirect": 0,
+      "multi_step": 0,
+      "follow_up": 0,
+      "ambiguous": 0,
+      "unsupported": 1,
+      "failure": 0
+    },
+    "M24": {
+      "direct": 1,
+      "indirect": 1,
+      "multi_step": 0,
+      "follow_up": 0,
+      "ambiguous": 0,
+      "unsupported": 0,
+      "failure": 0
+    },
+    "M25": {
+      "direct": 3,
+      "indirect": 0,
+      "multi_step": 1,
+      "follow_up": 1,
+      "ambiguous": 0,
+      "unsupported": 0,
+      "failure": 1
+    },
+    "M26": {
+      "direct": 1,
+      "indirect": 0,
+      "multi_step": 1,
+      "follow_up": 0,
+      "ambiguous": 1,
+      "unsupported": 0,
+      "failure": 0
+    },
+    "M27": {
+      "direct": 1,
+      "indirect": 0,
+      "multi_step": 0,
+      "follow_up": 0,
+      "ambiguous": 0,
+      "unsupported": 1,
+      "failure": 0
+    },
+    "M28": {
+      "direct": 4,
+      "indirect": 1,
+      "multi_step": 1,
+      "follow_up": 0,
+      "ambiguous": 0,
+      "unsupported": 0,
+      "failure": 0
+    },
+    "M29": {
+      "direct": 1,
+      "indirect": 0,
+      "multi_step": 1,
+      "follow_up": 1,
+      "ambiguous": 0,
+      "unsupported": 0,
+      "failure": 1
+    },
+    "M30": {
+      "direct": 2,
+      "indirect": 0,
+      "multi_step": 1,
+      "follow_up": 0,
+      "ambiguous": 1,
+      "unsupported": 0,
+      "failure": 0
+    },
+    "M31": {
+      "direct": 1,
+      "indirect": 0,
+      "multi_step": 0,
+      "follow_up": 0,
+      "ambiguous": 0,
+      "unsupported": 1,
+      "failure": 0
+    },
+    "M32": {
+      "direct": 3,
+      "indirect": 1,
+      "multi_step": 0,
+      "follow_up": 1,
+      "ambiguous": 0,
+      "unsupported": 0,
+      "failure": 0
+    },
+    "M33": {
+      "direct": 1,
+      "indirect": 0,
+      "multi_step": 1,
+      "follow_up": 0,
+      "ambiguous": 0,
+      "unsupported": 0,
+      "failure": 1
+    },
+    "M34": {
+      "direct": 2,
+      "indirect": 0,
+      "multi_step": 1,
+      "follow_up": 0,
+      "ambiguous": 1,
+      "unsupported": 0,
+      "failure": 0
+    },
+    "M35": {
+      "direct": 1,
+      "indirect": 0,
+      "multi_step": 0,
+      "follow_up": 1,
+      "ambiguous": 0,
+      "unsupported": 1,
+      "failure": 0
+    },
+    "M36": {
+      "direct": 2,
+      "indirect": 1,
+      "multi_step": 0,
+      "follow_up": 0,
+      "ambiguous": 0,
+      "unsupported": 0,
+      "failure": 0
+    },
+    "M37": {
+      "direct": 1,
+      "indirect": 0,
+      "multi_step": 1,
+      "follow_up": 0,
+      "ambiguous": 0,
+      "unsupported": 0,
+      "failure": 1
+    },
+    "M38": {
+      "direct": 2,
+      "indirect": 0,
+      "multi_step": 1,
+      "follow_up": 1,
+      "ambiguous": 1,
+      "unsupported": 0,
+      "failure": 0
+    },
+    "M39": {
+      "direct": 1,
+      "indirect": 0,
+      "multi_step": 0,
+      "follow_up": 0,
+      "ambiguous": 0,
+      "unsupported": 1,
+      "failure": 0
+    },
+    "M40": {
+      "direct": 2,
+      "indirect": 1,
+      "multi_step": 0,
+      "follow_up": 0,
+      "ambiguous": 0,
+      "unsupported": 0,
+      "failure": 0
+    },
+    "M41": {
+      "direct": 1,
+      "indirect": 0,
+      "multi_step": 1,
+      "follow_up": 0,
+      "ambiguous": 0,
+      "unsupported": 0,
+      "failure": 1
+    },
+    "M42": {
+      "direct": 2,
+      "indirect": 0,
+      "multi_step": 1,
+      "follow_up": 0,
+      "ambiguous": 1,
+      "unsupported": 0,
+      "failure": 0
+    },
+    "M43": {
+      "direct": 1,
+      "indirect": 0,
+      "multi_step": 0,
+      "follow_up": 0,
+      "ambiguous": 0,
+      "unsupported": 1,
+      "failure": 0
+    },
+    "M44": {
+      "direct": 1,
+      "indirect": 1,
+      "multi_step": 0,
+      "follow_up": 0,
+      "ambiguous": 0,
+      "unsupported": 0,
+      "failure": 0
+    },
+    "M45": {
+      "direct": 2,
+      "indirect": 0,
+      "multi_step": 1,
+      "follow_up": 0,
+      "ambiguous": 0,
+      "unsupported": 0,
+      "failure": 1
+    },
+    "M46": {
+      "direct": 1,
+      "indirect": 0,
+      "multi_step": 1,
+      "follow_up": 0,
+      "ambiguous": 1,
+      "unsupported": 0,
+      "failure": 0
+    },
+    "M47": {
+      "direct": 2,
+      "indirect": 0,
+      "multi_step": 0,
+      "follow_up": 0,
+      "ambiguous": 0,
+      "unsupported": 1,
+      "failure": 0
+    },
+    "M48": {
+      "direct": 1,
+      "indirect": 1,
+      "multi_step": 1,
+      "follow_up": 0,
+      "ambiguous": 0,
+      "unsupported": 0,
+      "failure": 0
+    },
+    "M49": {
+      "direct": 1,
+      "indirect": 0,
+      "multi_step": 1,
+      "follow_up": 0,
+      "ambiguous": 0,
+      "unsupported": 0,
+      "failure": 1
+    },
+    "M50": {
+      "direct": 1,
+      "indirect": 0,
+      "multi_step": 0,
+      "follow_up": 0,
+      "ambiguous": 1,
+      "unsupported": 0,
+      "failure": 0
+    }
+  },
+  "problems": []
+}

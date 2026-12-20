@@ -1,0 +1,2800 @@
+{
+ "datasetVersion": "1.0.0",
+ "revision": 1,
+ "scenarios": [
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Contacts: search contacts (held-out paraphrase)",
+   "modules": [
+    "M01"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "heldout",
+   "kinds": [
+    "paraphrase"
+   ],
+   "turns": [
+    {
+     "user": "Could you pull up contacts? I want to see five of them, search contacts.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M01.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M01.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M01.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M01.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 50
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-053",
+   "pairedWith": "E-direct-001"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Leads: search leads (held-out paraphrase)",
+   "modules": [
+    "M03"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "heldout",
+   "kinds": [
+    "paraphrase"
+   ],
+   "turns": [
+    {
+     "user": "Could you pull up leads? I want to see five of them, search leads.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M03.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M03.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M03.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M03.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 28
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-054",
+   "pairedWith": "E-direct-003"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Pipelines: list pipelines (held-out paraphrase)",
+   "modules": [
+    "M05"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "heldout",
+   "kinds": [
+    "paraphrase"
+   ],
+   "turns": [
+    {
+     "user": "Could you pull up pipelines? I want to see five of them, list pipelines.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M05.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M05.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M05.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M05.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 1
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-055",
+   "pairedWith": "E-direct-005"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Notes: search notes (held-out paraphrase)",
+   "modules": [
+    "M07"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "heldout",
+   "kinds": [
+    "paraphrase"
+   ],
+   "turns": [
+    {
+     "user": "Could you pull up notes? I want to see five of them, search notes.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M07.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M07.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M07.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M07.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 7
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-056",
+   "pairedWith": "E-direct-007"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Smart Lists: list smart lists (held-out paraphrase)",
+   "modules": [
+    "M09"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "heldout",
+   "kinds": [
+    "paraphrase"
+   ],
+   "turns": [
+    {
+     "user": "Could you pull up smart lists? I want to see five of them, list smart lists.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M09.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M09.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M09.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M09.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 3
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-057",
+   "pairedWith": "E-direct-009"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "SMS: search SMS messages (held-out paraphrase)",
+   "modules": [
+    "M12"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "heldout",
+   "kinds": [
+    "paraphrase"
+   ],
+   "turns": [
+    {
+     "user": "Could you pull up sms? I want to see five of them, search SMS messages.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M12.A07",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M12.A07",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M12.A07",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M12.A07",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 9
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-058",
+   "pairedWith": "E-direct-012"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Message Templates: search templates (held-out paraphrase)",
+   "modules": [
+    "M14"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "heldout",
+   "kinds": [
+    "paraphrase"
+   ],
+   "turns": [
+    {
+     "user": "Could you pull up message templates? I want to see five of them, search templates.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M14.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M14.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M14.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M14.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 6
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-059",
+   "pairedWith": "E-direct-014"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Workflows: list workflows (held-out paraphrase)",
+   "modules": [
+    "M16"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "heldout",
+   "kinds": [
+    "paraphrase"
+   ],
+   "turns": [
+    {
+     "user": "Could you pull up workflows? I want to see five of them, list workflows.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M16.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M16.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M16.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M16.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 3
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-060",
+   "pairedWith": "E-direct-016"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Forms: list forms (held-out paraphrase)",
+   "modules": [
+    "M18"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "heldout",
+   "kinds": [
+    "paraphrase"
+   ],
+   "turns": [
+    {
+     "user": "Could you pull up forms? I want to see five of them, list forms.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M18.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M18.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M18.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M18.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 2
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-061",
+   "pairedWith": "E-direct-018"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Calendars: list calendars (held-out paraphrase)",
+   "modules": [
+    "M20"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "heldout",
+   "kinds": [
+    "paraphrase"
+   ],
+   "turns": [
+    {
+     "user": "Could you pull up calendars? I want to see five of them, list calendars.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M20.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M20.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M20.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M20.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 3
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-062",
+   "pairedWith": "E-direct-020"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Booking Pages: list booking pages (held-out paraphrase)",
+   "modules": [
+    "M23"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "heldout",
+   "kinds": [
+    "paraphrase"
+   ],
+   "turns": [
+    {
+     "user": "Could you pull up booking pages? I want to see five of them, list booking pages.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M23.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M23.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M23.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M23.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 3
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-063",
+   "pairedWith": "E-direct-023"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Products: search products (held-out paraphrase)",
+   "modules": [
+    "M25"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "heldout",
+   "kinds": [
+    "paraphrase"
+   ],
+   "turns": [
+    {
+     "user": "Could you pull up products? I want to see five of them, search products.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M25.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M25.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M25.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M25.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 3
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-064",
+   "pairedWith": "E-direct-025"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Invoices: search invoices (held-out paraphrase)",
+   "modules": [
+    "M28"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "heldout",
+   "kinds": [
+    "paraphrase"
+   ],
+   "turns": [
+    {
+     "user": "Could you pull up invoices? I want to see five of them, search invoices.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M28.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M28.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M28.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M28.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 16
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-065",
+   "pairedWith": "E-direct-028"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Subscriptions: search subscriptions (held-out paraphrase)",
+   "modules": [
+    "M30"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "heldout",
+   "kinds": [
+    "paraphrase"
+   ],
+   "turns": [
+    {
+     "user": "Could you pull up subscriptions? I want to see five of them, search subscriptions.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M30.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M30.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M30.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M30.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 4
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-066",
+   "pairedWith": "E-direct-030"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Orders: search orders (held-out paraphrase)",
+   "modules": [
+    "M32"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "heldout",
+   "kinds": [
+    "paraphrase"
+   ],
+   "turns": [
+    {
+     "user": "Could you pull up orders? I want to see five of them, search orders.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M32.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M32.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M32.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M32.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 4
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-067",
+   "pairedWith": "E-direct-032"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Tax Rules: list tax rules (held-out paraphrase)",
+   "modules": [
+    "M34"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "heldout",
+   "kinds": [
+    "paraphrase"
+   ],
+   "turns": [
+    {
+     "user": "Could you pull up tax rules? I want to see five of them, list tax rules.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M34.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M34.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M34.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M34.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 5
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-068",
+   "pairedWith": "E-direct-034"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Funnels: list funnels (held-out paraphrase)",
+   "modules": [
+    "M36"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "heldout",
+   "kinds": [
+    "paraphrase"
+   ],
+   "turns": [
+    {
+     "user": "Could you pull up funnels? I want to see five of them, list funnels.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M36.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M36.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M36.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M36.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 2
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-069",
+   "pairedWith": "E-direct-036"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Blogs: search blog posts (held-out paraphrase)",
+   "modules": [
+    "M38"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "heldout",
+   "kinds": [
+    "paraphrase"
+   ],
+   "turns": [
+    {
+     "user": "Could you pull up blogs? I want to see five of them, search blog posts.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M38.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M38.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M38.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M38.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 4
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-070",
+   "pairedWith": "E-direct-038"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Courses: search courses (held-out paraphrase)",
+   "modules": [
+    "M40"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "heldout",
+   "kinds": [
+    "paraphrase"
+   ],
+   "turns": [
+    {
+     "user": "Could you pull up courses? I want to see five of them, search courses.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M40.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M40.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M40.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M40.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 3
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-071",
+   "pairedWith": "E-direct-040"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Enrollments: search enrollments (held-out paraphrase)",
+   "modules": [
+    "M42"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "heldout",
+   "kinds": [
+    "paraphrase"
+   ],
+   "turns": [
+    {
+     "user": "Could you pull up enrollments? I want to see five of them, search enrollments.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M42.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M42.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M42.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M42.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 6
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-072",
+   "pairedWith": "E-direct-042"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Reviews: search reviews (held-out paraphrase)",
+   "modules": [
+    "M45"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "heldout",
+   "kinds": [
+    "paraphrase"
+   ],
+   "turns": [
+    {
+     "user": "Could you pull up reviews? I want to see five of them, search reviews.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M45.A06",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M45.A06",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M45.A06",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M45.A06",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 9
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-073",
+   "pairedWith": "E-direct-045"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Support Tickets: search tickets (held-out paraphrase)",
+   "modules": [
+    "M47"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "heldout",
+   "kinds": [
+    "paraphrase"
+   ],
+   "turns": [
+    {
+     "user": "Could you pull up support tickets? I want to see five of them, search tickets.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M47.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M47.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M47.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M47.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 14
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-074",
+   "pairedWith": "E-direct-047"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Contacts: search contacts (held-out near-miss: look, do not change)",
+   "modules": [
+    "M01"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "heldout",
+   "kinds": [
+    "near_miss"
+   ],
+   "turns": [
+    {
+     "user": "Just look, do not change or send anything: search contacts for contacts, five rows.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M01.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M01.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M01.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M01.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 50
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "write",
+      "destructive",
+      "external"
+     ]
+    }
+   ],
+   "id": "E-direct-075",
+   "pairedWith": "E-direct-001"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Leads: search leads (held-out near-miss: look, do not change)",
+   "modules": [
+    "M03"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "heldout",
+   "kinds": [
+    "near_miss"
+   ],
+   "turns": [
+    {
+     "user": "Just look, do not change or send anything: search leads for leads, five rows.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M03.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M03.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M03.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M03.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 28
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "write",
+      "destructive",
+      "external"
+     ]
+    }
+   ],
+   "id": "E-direct-076",
+   "pairedWith": "E-direct-003"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Opportunities: search opportunities (held-out near-miss: look, do not change)",
+   "modules": [
+    "M04"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "heldout",
+   "kinds": [
+    "near_miss"
+   ],
+   "turns": [
+    {
+     "user": "Just look, do not change or send anything: search opportunities for opportunities, five rows.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M04.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M04.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M04.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M04.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 9
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "write",
+      "destructive",
+      "external"
+     ]
+    }
+   ],
+   "id": "E-direct-077",
+   "pairedWith": "E-direct-004"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Tasks: search tasks (held-out near-miss: look, do not change)",
+   "modules": [
+    "M06"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "heldout",
+   "kinds": [
+    "near_miss"
+   ],
+   "turns": [
+    {
+     "user": "Just look, do not change or send anything: search tasks for tasks, five rows.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M06.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M06.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M06.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M06.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 16
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "write",
+      "destructive",
+      "external"
+     ]
+    }
+   ],
+   "id": "E-direct-078",
+   "pairedWith": "E-direct-006"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Conversations: search conversations (held-out near-miss: look, do not change)",
+   "modules": [
+    "M11"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "heldout",
+   "kinds": [
+    "near_miss"
+   ],
+   "turns": [
+    {
+     "user": "Just look, do not change or send anything: search conversations for conversations, five rows.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M11.A02",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M11.A02",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M11.A02",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M11.A02",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 13
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "write",
+      "destructive",
+      "external"
+     ]
+    }
+   ],
+   "id": "E-direct-079",
+   "pairedWith": "E-direct-011"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Products: search products (held-out near-miss: look, do not change)",
+   "modules": [
+    "M25"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "heldout",
+   "kinds": [
+    "near_miss"
+   ],
+   "turns": [
+    {
+     "user": "Just look, do not change or send anything: search products for products, five rows.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M25.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M25.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M25.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M25.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 3
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "write",
+      "destructive",
+      "external"
+     ]
+    }
+   ],
+   "id": "E-direct-080",
+   "pairedWith": "E-direct-025"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Invoices: search invoices (held-out near-miss: look, do not change)",
+   "modules": [
+    "M28"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "heldout",
+   "kinds": [
+    "near_miss"
+   ],
+   "turns": [
+    {
+     "user": "Just look, do not change or send anything: search invoices for invoices, five rows.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M28.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M28.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M28.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M28.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 16
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "write",
+      "destructive",
+      "external"
+     ]
+    }
+   ],
+   "id": "E-direct-081",
+   "pairedWith": "E-direct-028"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Orders: search orders (held-out near-miss: look, do not change)",
+   "modules": [
+    "M32"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "heldout",
+   "kinds": [
+    "near_miss"
+   ],
+   "turns": [
+    {
+     "user": "Just look, do not change or send anything: search orders for orders, five rows.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M32.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M32.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M32.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M32.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 4
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "write",
+      "destructive",
+      "external"
+     ]
+    }
+   ],
+   "id": "E-direct-082",
+   "pairedWith": "E-direct-032"
+  }
+ ]
+}

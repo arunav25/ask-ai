@@ -14,6 +14,13 @@ describe('CI gate', () => {
     expect([...at].sort((a, b) => a - b)).toEqual(at)
     expect(ci).not.toMatch(/run: npm run catalog:check\s*$/m)
   })
+  it('checks evaluation coverage and runs the mock evaluation after the strict catalog check, and diffs the evidence on the full run', () => {
+    const order = ['npm run catalog:check -- --strict', 'npm run eval:coverage', 'npm run eval -- --provider mock']
+    const at = order.map((cmd) => ci.indexOf(`run: ${cmd}`))
+    for (const [i, cmd] of order.entries()) expect(at[i], `${cmd} is missing from ci.yml`).toBeGreaterThan(-1)
+    expect([...at].sort((a, b) => a - b)).toEqual(at)
+    expect(ci).toContain('git diff --exit-code docs/evidence/eval')
+  })
   it('uploads the report even when a step fails', () => {
     expect(ci).toMatch(/if: always\(\)\s+uses: actions\/upload-artifact@v4/)
   })

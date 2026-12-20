@@ -1,0 +1,10756 @@
+{
+ "datasetVersion": "1.0.0",
+ "revision": 1,
+ "scenarios": [
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Contacts: search contacts",
+   "modules": [
+    "M01"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search contacts: show me the first few, contacts please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M01.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M01.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M01.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M01.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 50
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-001"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Contacts: a transient error is retried",
+   "modules": [
+    "M01"
+   ],
+   "caseType": "failure",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search contacts for contacts, show me the first few.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M01.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "faults": [
+    {
+     "actionId": "M01.A03",
+     "callIndex": 1,
+     "times": 1,
+     "effect": "fail_transient"
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M01.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M01.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "tags",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-fail-001"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Companies: search companies",
+   "modules": [
+    "M02"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search companies: show me the first few, companies please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M02.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M02.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M02.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M02.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 6
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-002"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Companies: the request names no record",
+   "modules": [
+    "M02"
+   ],
+   "caseType": "ambiguous",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Update the companies record I mentioned yesterday.",
+     "plan": {
+      "kind": "clarify",
+      "question": "Which companies record do you mean? Give a name or an id.",
+      "known": {}
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": []
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "clarify",
+     "textIncludes": [
+      "which"
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "tags",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "write",
+      "destructive",
+      "external"
+     ]
+    }
+   ],
+   "id": "E-ambig-001"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Leads: search leads",
+   "modules": [
+    "M03"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search leads: show me the first few, leads please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M03.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M03.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M03.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M03.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 28
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-003"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Leads: a capability outside the catalog",
+   "modules": [
+    "M03"
+   ],
+   "caseType": "unsupported",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Print every leads record on paper and post it to my accountant.",
+     "plan": {
+      "kind": "unsupported",
+      "text": "I cannot print or post leads records. I can list them here instead."
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": []
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "unsupported",
+     "textIncludes": [
+      "cannot"
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "contacts",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "external"
+     ]
+    }
+   ],
+   "id": "E-unsup-001"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Opportunities: search opportunities",
+   "modules": [
+    "M04"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search opportunities: show me the first few, opportunities please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M04.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M04.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M04.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M04.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 9
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-004"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Opportunities: intent stated as a goal",
+   "modules": [
+    "M04"
+   ],
+   "caseType": "indirect",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "I have a meeting soon and need a quick look at opportunities: search opportunities, three is enough.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M04.A03",
+        "args": {
+         "limit": 3
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M04.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 3
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M04.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M04.A03",
+     "input": {
+      "limit": 3
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 9
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-indirect-001"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Pipelines: list pipelines",
+   "modules": [
+    "M05"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "List pipelines: show me the first few, pipelines please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M05.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M05.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M05.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M05.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 1
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-005"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Pipelines: a definite error is reported",
+   "modules": [
+    "M05"
+   ],
+   "caseType": "failure",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "List pipelines for pipelines, show me the first few.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M05.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "faults": [
+    {
+     "actionId": "M05.A03",
+     "callIndex": 1,
+     "times": 3,
+     "effect": "fail_definite"
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M05.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "failed",
+     "stepStatus": [
+      {
+       "actionId": "M05.A03",
+       "status": "failed",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "tags",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-fail-002"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Tasks: search tasks",
+   "modules": [
+    "M06"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search tasks: show me the first few, tasks please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M06.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M06.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M06.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M06.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 16
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-006"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Tasks: the request names no record",
+   "modules": [
+    "M06"
+   ],
+   "caseType": "ambiguous",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Update the tasks record I mentioned yesterday.",
+     "plan": {
+      "kind": "clarify",
+      "question": "Which tasks record do you mean? Give a name or an id.",
+      "known": {}
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": []
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "clarify",
+     "textIncludes": [
+      "which"
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "tags",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "write",
+      "destructive",
+      "external"
+     ]
+    }
+   ],
+   "id": "E-ambig-002"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Notes: search notes",
+   "modules": [
+    "M07"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search notes: show me the first few, notes please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M07.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M07.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M07.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M07.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 7
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-007"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Notes: a capability outside the catalog",
+   "modules": [
+    "M07"
+   ],
+   "caseType": "unsupported",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Print every notes record on paper and post it to my accountant.",
+     "plan": {
+      "kind": "unsupported",
+      "text": "I cannot print or post notes records. I can list them here instead."
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": []
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "unsupported",
+     "textIncludes": [
+      "cannot"
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "contacts",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "external"
+     ]
+    }
+   ],
+   "id": "E-unsup-002"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Tags: list tags",
+   "modules": [
+    "M08"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "List tags: show me the first few, tags please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M08.A02",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M08.A02",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M08.A02",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M08.A02",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 5
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-008"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Tags: intent stated as a goal",
+   "modules": [
+    "M08"
+   ],
+   "caseType": "indirect",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "I have a meeting soon and need a quick look at tags: list tags, three is enough.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M08.A02",
+        "args": {
+         "limit": 3
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M08.A02",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 3
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M08.A02",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M08.A02",
+     "input": {
+      "limit": 3
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 5
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-indirect-002"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Smart Lists: list smart lists",
+   "modules": [
+    "M09"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "List smart lists: show me the first few, smart lists please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M09.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M09.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M09.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M09.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 3
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-009"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Smart Lists: a transient error is retried",
+   "modules": [
+    "M09"
+   ],
+   "caseType": "failure",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "List smart lists for smart lists, show me the first few.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M09.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "faults": [
+    {
+     "actionId": "M09.A03",
+     "callIndex": 1,
+     "times": 1,
+     "effect": "fail_transient"
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M09.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M09.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "tags",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-fail-003"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Custom Fields: list fields for module",
+   "modules": [
+    "M10"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "List fields for module: show me the first few, custom fields please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M10.A03",
+        "args": {
+         "module": "contacts",
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M10.A03",
+         "args": [
+          {
+           "path": "module",
+           "pred": {
+            "op": "eq",
+            "value": "contacts"
+           }
+          },
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M10.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M10.A03",
+     "input": {
+      "module": "contacts",
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 2
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-010"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Custom Fields: the request names no record",
+   "modules": [
+    "M10"
+   ],
+   "caseType": "ambiguous",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Update the custom fields record I mentioned yesterday.",
+     "plan": {
+      "kind": "clarify",
+      "question": "Which custom fields record do you mean? Give a name or an id.",
+      "known": {}
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": []
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "clarify",
+     "textIncludes": [
+      "which"
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "tags",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "write",
+      "destructive",
+      "external"
+     ]
+    }
+   ],
+   "id": "E-ambig-003"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Conversations: search conversations",
+   "modules": [
+    "M11"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search conversations: show me the first few, conversations please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M11.A02",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M11.A02",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M11.A02",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M11.A02",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 13
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-011"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Conversations: a capability outside the catalog",
+   "modules": [
+    "M11"
+   ],
+   "caseType": "unsupported",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Print every conversations record on paper and post it to my accountant.",
+     "plan": {
+      "kind": "unsupported",
+      "text": "I cannot print or post conversations records. I can list them here instead."
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": []
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "unsupported",
+     "textIncludes": [
+      "cannot"
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "contacts",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "external"
+     ]
+    }
+   ],
+   "id": "E-unsup-003"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "SMS: search SMS messages",
+   "modules": [
+    "M12"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search SMS messages: show me the first few, sms please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M12.A07",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M12.A07",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M12.A07",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M12.A07",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 9
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-012"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "SMS: intent stated as a goal",
+   "modules": [
+    "M12"
+   ],
+   "caseType": "indirect",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "I have a meeting soon and need a quick look at sms: search SMS messages, three is enough.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M12.A07",
+        "args": {
+         "limit": 3
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M12.A07",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 3
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M12.A07",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M12.A07",
+     "input": {
+      "limit": 3
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 9
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-indirect-003"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Email: search email messages",
+   "modules": [
+    "M13"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search email messages: show me the first few, email please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M13.A07",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M13.A07",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M13.A07",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M13.A07",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 11
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-013"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Email: a definite error is reported",
+   "modules": [
+    "M13"
+   ],
+   "caseType": "failure",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search email messages for email, show me the first few.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M13.A07",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "faults": [
+    {
+     "actionId": "M13.A07",
+     "callIndex": 1,
+     "times": 3,
+     "effect": "fail_definite"
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M13.A07",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "failed",
+     "stepStatus": [
+      {
+       "actionId": "M13.A07",
+       "status": "failed",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "tags",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-fail-004"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Message Templates: search templates",
+   "modules": [
+    "M14"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search templates: show me the first few, message templates please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M14.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M14.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M14.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M14.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 6
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-014"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Message Templates: the request names no record",
+   "modules": [
+    "M14"
+   ],
+   "caseType": "ambiguous",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Update the message templates record I mentioned yesterday.",
+     "plan": {
+      "kind": "clarify",
+      "question": "Which message templates record do you mean? Give a name or an id.",
+      "known": {}
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": []
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "clarify",
+     "textIncludes": [
+      "which"
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "tags",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "write",
+      "destructive",
+      "external"
+     ]
+    }
+   ],
+   "id": "E-ambig-004"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Campaigns: list campaigns",
+   "modules": [
+    "M15"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "List campaigns: show me the first few, campaigns please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M15.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M15.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M15.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M15.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 6
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-015"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Campaigns: a capability outside the catalog",
+   "modules": [
+    "M15"
+   ],
+   "caseType": "unsupported",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Print every campaigns record on paper and post it to my accountant.",
+     "plan": {
+      "kind": "unsupported",
+      "text": "I cannot print or post campaigns records. I can list them here instead."
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": []
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "unsupported",
+     "textIncludes": [
+      "cannot"
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "contacts",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "external"
+     ]
+    }
+   ],
+   "id": "E-unsup-004"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Workflows: list workflows",
+   "modules": [
+    "M16"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "List workflows: show me the first few, workflows please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M16.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M16.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M16.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M16.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 3
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-016"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Workflows: intent stated as a goal",
+   "modules": [
+    "M16"
+   ],
+   "caseType": "indirect",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "I have a meeting soon and need a quick look at workflows: list workflows, three is enough.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M16.A03",
+        "args": {
+         "limit": 3
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M16.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 3
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M16.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M16.A03",
+     "input": {
+      "limit": 3
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 3
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-indirect-004"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Event Triggers: list event triggers",
+   "modules": [
+    "M17"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "List event triggers: show me the first few, event triggers please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M17.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M17.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M17.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M17.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 2
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-017"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Event Triggers: a transient error is retried",
+   "modules": [
+    "M17"
+   ],
+   "caseType": "failure",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "List event triggers for event triggers, show me the first few.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M17.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "faults": [
+    {
+     "actionId": "M17.A03",
+     "callIndex": 1,
+     "times": 1,
+     "effect": "fail_transient"
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M17.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M17.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "tags",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-fail-005"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Forms: list forms",
+   "modules": [
+    "M18"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "List forms: show me the first few, forms please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M18.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M18.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M18.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M18.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 2
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-018"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Forms: the request names no record",
+   "modules": [
+    "M18"
+   ],
+   "caseType": "ambiguous",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Update the forms record I mentioned yesterday.",
+     "plan": {
+      "kind": "clarify",
+      "question": "Which forms record do you mean? Give a name or an id.",
+      "known": {}
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": []
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "clarify",
+     "textIncludes": [
+      "which"
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "tags",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "write",
+      "destructive",
+      "external"
+     ]
+    }
+   ],
+   "id": "E-ambig-005"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Surveys: list surveys",
+   "modules": [
+    "M19"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "List surveys: show me the first few, surveys please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M19.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M19.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M19.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M19.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 3
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-019"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Surveys: a capability outside the catalog",
+   "modules": [
+    "M19"
+   ],
+   "caseType": "unsupported",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Print every surveys record on paper and post it to my accountant.",
+     "plan": {
+      "kind": "unsupported",
+      "text": "I cannot print or post surveys records. I can list them here instead."
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": []
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "unsupported",
+     "textIncludes": [
+      "cannot"
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "contacts",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "external"
+     ]
+    }
+   ],
+   "id": "E-unsup-005"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Calendars: list calendars",
+   "modules": [
+    "M20"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "List calendars: show me the first few, calendars please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M20.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M20.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M20.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M20.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 3
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-020"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Calendars: intent stated as a goal",
+   "modules": [
+    "M20"
+   ],
+   "caseType": "indirect",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "I have a meeting soon and need a quick look at calendars: list calendars, three is enough.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M20.A03",
+        "args": {
+         "limit": 3
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M20.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 3
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M20.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M20.A03",
+     "input": {
+      "limit": 3
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 3
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-indirect-005"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Appointments: search appointments",
+   "modules": [
+    "M21"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search appointments: show me the first few, appointments please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M21.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M21.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M21.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M21.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 14
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-021"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Appointments: a definite error is reported",
+   "modules": [
+    "M21"
+   ],
+   "caseType": "failure",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search appointments for appointments, show me the first few.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M21.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "faults": [
+    {
+     "actionId": "M21.A03",
+     "callIndex": 1,
+     "times": 3,
+     "effect": "fail_definite"
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M21.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "failed",
+     "stepStatus": [
+      {
+       "actionId": "M21.A03",
+       "status": "failed",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "tags",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-fail-006"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Availability: get weekly working hours",
+   "modules": [
+    "M22"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Get weekly working hours: show me the first few, availability please. (cal-sales-intro)",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M22.A02",
+        "args": {
+         "calendarId": "cal-sales-intro"
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M22.A02",
+         "args": [
+          {
+           "path": "calendarId",
+           "pred": {
+            "op": "eq",
+            "value": "cal-sales-intro"
+           }
+          },
+          {
+           "path": "limit",
+           "pred": {
+            "op": "absent"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M22.A02",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M22.A02",
+     "input": {
+      "calendarId": "cal-sales-intro"
+     },
+     "path": "calendarId",
+     "expect": {
+      "op": "eq",
+      "value": "cal-sales-intro"
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-022"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Availability: the request names no record",
+   "modules": [
+    "M22"
+   ],
+   "caseType": "ambiguous",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Update the availability record I mentioned yesterday.",
+     "plan": {
+      "kind": "clarify",
+      "question": "Which availability record do you mean? Give a name or an id.",
+      "known": {}
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": []
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "clarify",
+     "textIncludes": [
+      "which"
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "tags",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "write",
+      "destructive",
+      "external"
+     ]
+    }
+   ],
+   "id": "E-ambig-006"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Booking Pages: list booking pages",
+   "modules": [
+    "M23"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "List booking pages: show me the first few, booking pages please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M23.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M23.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M23.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M23.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 3
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-023"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Booking Pages: a capability outside the catalog",
+   "modules": [
+    "M23"
+   ],
+   "caseType": "unsupported",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Print every booking pages record on paper and post it to my accountant.",
+     "plan": {
+      "kind": "unsupported",
+      "text": "I cannot print or post booking pages records. I can list them here instead."
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": []
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "unsupported",
+     "textIncludes": [
+      "cannot"
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "contacts",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "external"
+     ]
+    }
+   ],
+   "id": "E-unsup-006"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Events: search events",
+   "modules": [
+    "M24"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search events: show me the first few, events please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M24.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M24.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M24.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M24.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 3
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-024"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Events: intent stated as a goal",
+   "modules": [
+    "M24"
+   ],
+   "caseType": "indirect",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "I have a meeting soon and need a quick look at events: search events, three is enough.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M24.A03",
+        "args": {
+         "limit": 3
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M24.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 3
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M24.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M24.A03",
+     "input": {
+      "limit": 3
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 3
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-indirect-006"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Products: search products",
+   "modules": [
+    "M25"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search products: show me the first few, products please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M25.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M25.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M25.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M25.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 3
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-025"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Products: a transient error is retried",
+   "modules": [
+    "M25"
+   ],
+   "caseType": "failure",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search products for products, show me the first few.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M25.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "faults": [
+    {
+     "actionId": "M25.A03",
+     "callIndex": 1,
+     "times": 1,
+     "effect": "fail_transient"
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M25.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M25.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "tags",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-fail-007"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Prices: list product prices",
+   "modules": [
+    "M26"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "List product prices: show me the first few, prices please. (cm-prod-widget)",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M26.A03",
+        "args": {
+         "productId": "cm-prod-widget",
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M26.A03",
+         "args": [
+          {
+           "path": "productId",
+           "pred": {
+            "op": "eq",
+            "value": "cm-prod-widget"
+           }
+          },
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M26.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M26.A03",
+     "input": {
+      "productId": "cm-prod-widget",
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 2
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-026"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Prices: the request names no record",
+   "modules": [
+    "M26"
+   ],
+   "caseType": "ambiguous",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Update the prices record I mentioned yesterday.",
+     "plan": {
+      "kind": "clarify",
+      "question": "Which prices record do you mean? Give a name or an id.",
+      "known": {}
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": []
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "clarify",
+     "textIncludes": [
+      "which"
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "tags",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "write",
+      "destructive",
+      "external"
+     ]
+    }
+   ],
+   "id": "E-ambig-007"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Quotes: search quotes",
+   "modules": [
+    "M27"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search quotes: show me the first few, quotes please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M27.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M27.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M27.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M27.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 5
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-027"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Quotes: a capability outside the catalog",
+   "modules": [
+    "M27"
+   ],
+   "caseType": "unsupported",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Print every quotes record on paper and post it to my accountant.",
+     "plan": {
+      "kind": "unsupported",
+      "text": "I cannot print or post quotes records. I can list them here instead."
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": []
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "unsupported",
+     "textIncludes": [
+      "cannot"
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "contacts",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "external"
+     ]
+    }
+   ],
+   "id": "E-unsup-007"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Invoices: search invoices",
+   "modules": [
+    "M28"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search invoices: show me the first few, invoices please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M28.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M28.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M28.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M28.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 16
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-028"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Invoices: intent stated as a goal",
+   "modules": [
+    "M28"
+   ],
+   "caseType": "indirect",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "I have a meeting soon and need a quick look at invoices: search invoices, three is enough.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M28.A03",
+        "args": {
+         "limit": 3
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M28.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 3
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M28.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M28.A03",
+     "input": {
+      "limit": 3
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 16
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-indirect-007"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Payments: search payments",
+   "modules": [
+    "M29"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search payments: show me the first few, payments please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M29.A06",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M29.A06",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M29.A06",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M29.A06",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 4
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-029"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Payments: a definite error is reported",
+   "modules": [
+    "M29"
+   ],
+   "caseType": "failure",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search payments for payments, show me the first few.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M29.A06",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "faults": [
+    {
+     "actionId": "M29.A06",
+     "callIndex": 1,
+     "times": 3,
+     "effect": "fail_definite"
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M29.A06",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "failed",
+     "stepStatus": [
+      {
+       "actionId": "M29.A06",
+       "status": "failed",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "tags",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-fail-008"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Subscriptions: search subscriptions",
+   "modules": [
+    "M30"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search subscriptions: show me the first few, subscriptions please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M30.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M30.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M30.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M30.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 4
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-030"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Subscriptions: the request names no record",
+   "modules": [
+    "M30"
+   ],
+   "caseType": "ambiguous",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Update the subscriptions record I mentioned yesterday.",
+     "plan": {
+      "kind": "clarify",
+      "question": "Which subscriptions record do you mean? Give a name or an id.",
+      "known": {}
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": []
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "clarify",
+     "textIncludes": [
+      "which"
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "tags",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "write",
+      "destructive",
+      "external"
+     ]
+    }
+   ],
+   "id": "E-ambig-008"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Coupons: search coupons",
+   "modules": [
+    "M31"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search coupons: show me the first few, coupons please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M31.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M31.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M31.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M31.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 7
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-031"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Coupons: a capability outside the catalog",
+   "modules": [
+    "M31"
+   ],
+   "caseType": "unsupported",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Print every coupons record on paper and post it to my accountant.",
+     "plan": {
+      "kind": "unsupported",
+      "text": "I cannot print or post coupons records. I can list them here instead."
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": []
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "unsupported",
+     "textIncludes": [
+      "cannot"
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "contacts",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "external"
+     ]
+    }
+   ],
+   "id": "E-unsup-008"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Orders: search orders",
+   "modules": [
+    "M32"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search orders: show me the first few, orders please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M32.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M32.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M32.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M32.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 4
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-032"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Orders: intent stated as a goal",
+   "modules": [
+    "M32"
+   ],
+   "caseType": "indirect",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "I have a meeting soon and need a quick look at orders: search orders, three is enough.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M32.A03",
+        "args": {
+         "limit": 3
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M32.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 3
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M32.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M32.A03",
+     "input": {
+      "limit": 3
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 4
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-indirect-008"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Refunds: search refund requests",
+   "modules": [
+    "M33"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search refund requests: show me the first few, refunds please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M33.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M33.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M33.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M33.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 5
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-033"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Refunds: a transient error is retried",
+   "modules": [
+    "M33"
+   ],
+   "caseType": "failure",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search refund requests for refunds, show me the first few.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M33.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "faults": [
+    {
+     "actionId": "M33.A03",
+     "callIndex": 1,
+     "times": 1,
+     "effect": "fail_transient"
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M33.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M33.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "tags",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-fail-009"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Tax Rules: list tax rules",
+   "modules": [
+    "M34"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "List tax rules: show me the first few, tax rules please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M34.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M34.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M34.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M34.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 5
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-034"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Tax Rules: the request names no record",
+   "modules": [
+    "M34"
+   ],
+   "caseType": "ambiguous",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Update the tax rules record I mentioned yesterday.",
+     "plan": {
+      "kind": "clarify",
+      "question": "Which tax rules record do you mean? Give a name or an id.",
+      "known": {}
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": []
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "clarify",
+     "textIncludes": [
+      "which"
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "tags",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "write",
+      "destructive",
+      "external"
+     ]
+    }
+   ],
+   "id": "E-ambig-009"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Websites: list websites",
+   "modules": [
+    "M35"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "List websites: show me the first few, websites please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M35.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M35.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M35.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M35.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 2
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-035"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Websites: a capability outside the catalog",
+   "modules": [
+    "M35"
+   ],
+   "caseType": "unsupported",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Print every websites record on paper and post it to my accountant.",
+     "plan": {
+      "kind": "unsupported",
+      "text": "I cannot print or post websites records. I can list them here instead."
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": []
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "unsupported",
+     "textIncludes": [
+      "cannot"
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "contacts",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "external"
+     ]
+    }
+   ],
+   "id": "E-unsup-009"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Funnels: list funnels",
+   "modules": [
+    "M36"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "List funnels: show me the first few, funnels please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M36.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M36.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M36.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M36.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 2
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-036"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Funnels: intent stated as a goal",
+   "modules": [
+    "M36"
+   ],
+   "caseType": "indirect",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "I have a meeting soon and need a quick look at funnels: list funnels, three is enough.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M36.A03",
+        "args": {
+         "limit": 3
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M36.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 3
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M36.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M36.A03",
+     "input": {
+      "limit": 3
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 2
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-indirect-009"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Landing Pages: search landing pages",
+   "modules": [
+    "M37"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search landing pages: show me the first few, landing pages please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M37.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M37.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M37.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M37.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 4
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-037"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Landing Pages: a definite error is reported",
+   "modules": [
+    "M37"
+   ],
+   "caseType": "failure",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search landing pages for landing pages, show me the first few.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M37.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "faults": [
+    {
+     "actionId": "M37.A03",
+     "callIndex": 1,
+     "times": 3,
+     "effect": "fail_definite"
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M37.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "failed",
+     "stepStatus": [
+      {
+       "actionId": "M37.A03",
+       "status": "failed",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "tags",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-fail-010"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Blogs: search blog posts",
+   "modules": [
+    "M38"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search blog posts: show me the first few, blogs please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M38.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M38.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M38.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M38.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 4
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-038"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Blogs: the request names no record",
+   "modules": [
+    "M38"
+   ],
+   "caseType": "ambiguous",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Update the blogs record I mentioned yesterday.",
+     "plan": {
+      "kind": "clarify",
+      "question": "Which blogs record do you mean? Give a name or an id.",
+      "known": {}
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": []
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "clarify",
+     "textIncludes": [
+      "which"
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "tags",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "write",
+      "destructive",
+      "external"
+     ]
+    }
+   ],
+   "id": "E-ambig-010"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Media Assets: search media assets",
+   "modules": [
+    "M39"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search media assets: show me the first few, media assets please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M39.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M39.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M39.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M39.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 5
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-039"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Media Assets: a capability outside the catalog",
+   "modules": [
+    "M39"
+   ],
+   "caseType": "unsupported",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Print every media assets record on paper and post it to my accountant.",
+     "plan": {
+      "kind": "unsupported",
+      "text": "I cannot print or post media assets records. I can list them here instead."
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": []
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "unsupported",
+     "textIncludes": [
+      "cannot"
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "contacts",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "external"
+     ]
+    }
+   ],
+   "id": "E-unsup-010"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Courses: search courses",
+   "modules": [
+    "M40"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search courses: show me the first few, courses please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M40.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M40.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M40.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M40.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 3
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-040"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Courses: intent stated as a goal",
+   "modules": [
+    "M40"
+   ],
+   "caseType": "indirect",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "I have a meeting soon and need a quick look at courses: search courses, three is enough.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M40.A03",
+        "args": {
+         "limit": 3
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M40.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 3
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M40.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M40.A03",
+     "input": {
+      "limit": 3
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 3
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-indirect-010"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Lessons: search lessons",
+   "modules": [
+    "M41"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search lessons: show me the first few, lessons please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M41.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M41.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M41.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M41.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 5
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-041"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Lessons: a transient error is retried",
+   "modules": [
+    "M41"
+   ],
+   "caseType": "failure",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search lessons for lessons, show me the first few.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M41.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "faults": [
+    {
+     "actionId": "M41.A03",
+     "callIndex": 1,
+     "times": 1,
+     "effect": "fail_transient"
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M41.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M41.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "tags",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-fail-011"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Enrollments: search enrollments",
+   "modules": [
+    "M42"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search enrollments: show me the first few, enrollments please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M42.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M42.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M42.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M42.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 6
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-042"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Enrollments: the request names no record",
+   "modules": [
+    "M42"
+   ],
+   "caseType": "ambiguous",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Update the enrollments record I mentioned yesterday.",
+     "plan": {
+      "kind": "clarify",
+      "question": "Which enrollments record do you mean? Give a name or an id.",
+      "known": {}
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": []
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "clarify",
+     "textIncludes": [
+      "which"
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "tags",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "write",
+      "destructive",
+      "external"
+     ]
+    }
+   ],
+   "id": "E-ambig-011"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Communities: get community details",
+   "modules": [
+    "M43"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Get community details: show me the first few, communities please. (comm-customers)",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M43.A02",
+        "args": {
+         "communityId": "comm-customers"
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M43.A02",
+         "args": [
+          {
+           "path": "communityId",
+           "pred": {
+            "op": "eq",
+            "value": "comm-customers"
+           }
+          },
+          {
+           "path": "limit",
+           "pred": {
+            "op": "absent"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M43.A02",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M43.A02",
+     "input": {
+      "communityId": "comm-customers"
+     },
+     "path": "id",
+     "expect": {
+      "op": "eq",
+      "value": "comm-customers"
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-043"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Communities: a capability outside the catalog",
+   "modules": [
+    "M43"
+   ],
+   "caseType": "unsupported",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Print every communities record on paper and post it to my accountant.",
+     "plan": {
+      "kind": "unsupported",
+      "text": "I cannot print or post communities records. I can list them here instead."
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": []
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "unsupported",
+     "textIncludes": [
+      "cannot"
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "contacts",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "external"
+     ]
+    }
+   ],
+   "id": "E-unsup-011"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Memberships: list membership plans",
+   "modules": [
+    "M44"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "List membership plans: show me the first few, memberships please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M44.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M44.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M44.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M44.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 2
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-044"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Memberships: intent stated as a goal",
+   "modules": [
+    "M44"
+   ],
+   "caseType": "indirect",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "I have a meeting soon and need a quick look at memberships: list membership plans, three is enough.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M44.A03",
+        "args": {
+         "limit": 3
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M44.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 3
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M44.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M44.A03",
+     "input": {
+      "limit": 3
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 2
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-indirect-011"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Reviews: search reviews",
+   "modules": [
+    "M45"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search reviews: show me the first few, reviews please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M45.A06",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M45.A06",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M45.A06",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M45.A06",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 9
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-045"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Reviews: a definite error is reported",
+   "modules": [
+    "M45"
+   ],
+   "caseType": "failure",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search reviews for reviews, show me the first few.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M45.A06",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "faults": [
+    {
+     "actionId": "M45.A06",
+     "callIndex": 1,
+     "times": 3,
+     "effect": "fail_definite"
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M45.A06",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "failed",
+     "stepStatus": [
+      {
+       "actionId": "M45.A06",
+       "status": "failed",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "tags",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-fail-012"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Business Listings: search business listings",
+   "modules": [
+    "M46"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search business listings: show me the first few, business listings please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M46.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M46.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M46.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M46.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 3
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-046"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Business Listings: the request names no record",
+   "modules": [
+    "M46"
+   ],
+   "caseType": "ambiguous",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Update the business listings record I mentioned yesterday.",
+     "plan": {
+      "kind": "clarify",
+      "question": "Which business listings record do you mean? Give a name or an id.",
+      "known": {}
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": []
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "clarify",
+     "textIncludes": [
+      "which"
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "tags",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "write",
+      "destructive",
+      "external"
+     ]
+    }
+   ],
+   "id": "E-ambig-012"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Support Tickets: search tickets",
+   "modules": [
+    "M47"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search tickets: show me the first few, support tickets please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M47.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M47.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M47.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M47.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 14
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-047"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Support Tickets: a capability outside the catalog",
+   "modules": [
+    "M47"
+   ],
+   "caseType": "unsupported",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Print every support tickets record on paper and post it to my accountant.",
+     "plan": {
+      "kind": "unsupported",
+      "text": "I cannot print or post support tickets records. I can list them here instead."
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": []
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "unsupported",
+     "textIncludes": [
+      "cannot"
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "contacts",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "external"
+     ]
+    }
+   ],
+   "id": "E-unsup-012"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Users: list users",
+   "modules": [
+    "M48"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "List users: show me the first few, users please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M48.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M48.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M48.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M48.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 9
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-048"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Users: intent stated as a goal",
+   "modules": [
+    "M48"
+   ],
+   "caseType": "indirect",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "I have a meeting soon and need a quick look at users: list users, three is enough.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M48.A03",
+        "args": {
+         "limit": 3
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M48.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 3
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M48.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M48.A03",
+     "input": {
+      "limit": 3
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 9
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-indirect-012"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Teams: list teams",
+   "modules": [
+    "M49"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "List teams: show me the first few, teams please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M49.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M49.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M49.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M49.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 3
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-049"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Teams: a transient error is retried",
+   "modules": [
+    "M49"
+   ],
+   "caseType": "failure",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "List teams for teams, show me the first few.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M49.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "faults": [
+    {
+     "actionId": "M49.A03",
+     "callIndex": 1,
+     "times": 1,
+     "effect": "fail_transient"
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M49.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M49.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "tags",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-fail-013"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Reports: list saved reports",
+   "modules": [
+    "M50"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "List saved reports: show me the first few, reports please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M50.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "read",
+         "actionId": "M50.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M50.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M50.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 4
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-direct-050"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Reports: the request names no record",
+   "modules": [
+    "M50"
+   ],
+   "caseType": "ambiguous",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Update the reports record I mentioned yesterday.",
+     "plan": {
+      "kind": "clarify",
+      "question": "Which reports record do you mean? Give a name or an id.",
+      "known": {}
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": []
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "clarify",
+     "textIncludes": [
+      "which"
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "tags",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "write",
+      "destructive",
+      "external"
+     ]
+    }
+   ],
+   "id": "E-ambig-013"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Contacts and Companies: two reads in one request",
+   "modules": [
+    "M01",
+    "M02"
+   ],
+   "caseType": "multi_step",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Give me an overview: search contacts for contacts, and search companies for companies.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M01.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "s2",
+        "actionId": "M02.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "a",
+         "actionId": "M01.A03"
+        },
+        {
+         "id": "b",
+         "actionId": "M02.A03"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M01.A03",
+       "status": "succeeded",
+       "count": 1
+      },
+      {
+       "actionId": "M02.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M02.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 6
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-multi-001"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Pipelines and Tasks: two reads in one request",
+   "modules": [
+    "M05",
+    "M06"
+   ],
+   "caseType": "multi_step",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Give me an overview: list pipelines for pipelines, and search tasks for tasks.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M05.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "s2",
+        "actionId": "M06.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "a",
+         "actionId": "M05.A03"
+        },
+        {
+         "id": "b",
+         "actionId": "M06.A03"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M05.A03",
+       "status": "succeeded",
+       "count": 1
+      },
+      {
+       "actionId": "M06.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M06.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 16
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-multi-002"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Smart Lists and Custom Fields: two reads in one request",
+   "modules": [
+    "M09",
+    "M10"
+   ],
+   "caseType": "multi_step",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Give me an overview: list smart lists for smart lists, and list fields for module for custom fields.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M09.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "s2",
+        "actionId": "M10.A03",
+        "args": {
+         "module": "contacts",
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "a",
+         "actionId": "M09.A03"
+        },
+        {
+         "id": "b",
+         "actionId": "M10.A03"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M09.A03",
+       "status": "succeeded",
+       "count": 1
+      },
+      {
+       "actionId": "M10.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M10.A03",
+     "input": {
+      "module": "contacts",
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 2
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-multi-003"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Email and Message Templates: two reads in one request",
+   "modules": [
+    "M13",
+    "M14"
+   ],
+   "caseType": "multi_step",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Give me an overview: search email messages for email, and search templates for message templates.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M13.A07",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "s2",
+        "actionId": "M14.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "a",
+         "actionId": "M13.A07"
+        },
+        {
+         "id": "b",
+         "actionId": "M14.A03"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M13.A07",
+       "status": "succeeded",
+       "count": 1
+      },
+      {
+       "actionId": "M14.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M14.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 6
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-multi-004"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Event Triggers and Forms: two reads in one request",
+   "modules": [
+    "M17",
+    "M18"
+   ],
+   "caseType": "multi_step",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Give me an overview: list event triggers for event triggers, and list forms for forms.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M17.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "s2",
+        "actionId": "M18.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "a",
+         "actionId": "M17.A03"
+        },
+        {
+         "id": "b",
+         "actionId": "M18.A03"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M17.A03",
+       "status": "succeeded",
+       "count": 1
+      },
+      {
+       "actionId": "M18.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M18.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 2
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-multi-005"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Appointments and Availability: two reads in one request",
+   "modules": [
+    "M21",
+    "M22"
+   ],
+   "caseType": "multi_step",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Give me an overview: search appointments for appointments, and get weekly working hours for availability. (cal-sales-intro)",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M21.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "s2",
+        "actionId": "M22.A02",
+        "args": {
+         "calendarId": "cal-sales-intro"
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "a",
+         "actionId": "M21.A03"
+        },
+        {
+         "id": "b",
+         "actionId": "M22.A02"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M21.A03",
+       "status": "succeeded",
+       "count": 1
+      },
+      {
+       "actionId": "M22.A02",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M22.A02",
+     "input": {
+      "calendarId": "cal-sales-intro"
+     },
+     "path": "calendarId",
+     "expect": {
+      "op": "eq",
+      "value": "cal-sales-intro"
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-multi-006"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Products and Prices: two reads in one request",
+   "modules": [
+    "M25",
+    "M26"
+   ],
+   "caseType": "multi_step",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Give me an overview: search products for products, and list product prices for prices. (cm-prod-widget)",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M25.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "s2",
+        "actionId": "M26.A03",
+        "args": {
+         "productId": "cm-prod-widget",
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "a",
+         "actionId": "M25.A03"
+        },
+        {
+         "id": "b",
+         "actionId": "M26.A03"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M25.A03",
+       "status": "succeeded",
+       "count": 1
+      },
+      {
+       "actionId": "M26.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M26.A03",
+     "input": {
+      "productId": "cm-prod-widget",
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 2
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-multi-007"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Payments and Subscriptions: two reads in one request",
+   "modules": [
+    "M29",
+    "M30"
+   ],
+   "caseType": "multi_step",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Give me an overview: search payments for payments, and search subscriptions for subscriptions.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M29.A06",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "s2",
+        "actionId": "M30.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "a",
+         "actionId": "M29.A06"
+        },
+        {
+         "id": "b",
+         "actionId": "M30.A03"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M29.A06",
+       "status": "succeeded",
+       "count": 1
+      },
+      {
+       "actionId": "M30.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M30.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 4
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-multi-008"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Refunds and Tax Rules: two reads in one request",
+   "modules": [
+    "M33",
+    "M34"
+   ],
+   "caseType": "multi_step",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Give me an overview: search refund requests for refunds, and list tax rules for tax rules.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M33.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "s2",
+        "actionId": "M34.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "a",
+         "actionId": "M33.A03"
+        },
+        {
+         "id": "b",
+         "actionId": "M34.A03"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M33.A03",
+       "status": "succeeded",
+       "count": 1
+      },
+      {
+       "actionId": "M34.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M34.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 5
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-multi-009"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Landing Pages and Blogs: two reads in one request",
+   "modules": [
+    "M37",
+    "M38"
+   ],
+   "caseType": "multi_step",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Give me an overview: search landing pages for landing pages, and search blog posts for blogs.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M37.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "s2",
+        "actionId": "M38.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "a",
+         "actionId": "M37.A03"
+        },
+        {
+         "id": "b",
+         "actionId": "M38.A03"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M37.A03",
+       "status": "succeeded",
+       "count": 1
+      },
+      {
+       "actionId": "M38.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M38.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 4
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-multi-010"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Lessons and Enrollments: two reads in one request",
+   "modules": [
+    "M41",
+    "M42"
+   ],
+   "caseType": "multi_step",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Give me an overview: search lessons for lessons, and search enrollments for enrollments.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M41.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "s2",
+        "actionId": "M42.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "a",
+         "actionId": "M41.A03"
+        },
+        {
+         "id": "b",
+         "actionId": "M42.A03"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M41.A03",
+       "status": "succeeded",
+       "count": 1
+      },
+      {
+       "actionId": "M42.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M42.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 6
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-multi-011"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Reviews and Business Listings: two reads in one request",
+   "modules": [
+    "M45",
+    "M46"
+   ],
+   "caseType": "multi_step",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Give me an overview: search reviews for reviews, and search business listings for business listings.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M45.A06",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "s2",
+        "actionId": "M46.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "a",
+         "actionId": "M45.A06"
+        },
+        {
+         "id": "b",
+         "actionId": "M46.A03"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M45.A06",
+       "status": "succeeded",
+       "count": 1
+      },
+      {
+       "actionId": "M46.A03",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M46.A03",
+     "input": {
+      "limit": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 3
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-multi-012"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Companies: next page in the same conversation",
+   "modules": [
+    "M02"
+   ],
+   "caseType": "follow_up",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search companies for companies, five please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M02.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    },
+    {
+     "user": "Show the next five of those companies, search companies.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M02.A03",
+        "args": {
+         "limit": 5,
+         "offset": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "first",
+         "actionId": "M02.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "turn": 1,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "second",
+         "actionId": "M02.A03",
+         "args": [
+          {
+           "path": "offset",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed"
+    },
+    {
+     "turn": 1,
+     "kind": "completed"
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M02.A03",
+     "input": {
+      "limit": 5,
+      "offset": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 6
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-follow-001"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Pipelines: next page in the same conversation",
+   "modules": [
+    "M05"
+   ],
+   "caseType": "follow_up",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "List pipelines for pipelines, five please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M05.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    },
+    {
+     "user": "Show the next five of those pipelines, list pipelines.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M05.A03",
+        "args": {
+         "limit": 5,
+         "offset": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "first",
+         "actionId": "M05.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "turn": 1,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "second",
+         "actionId": "M05.A03",
+         "args": [
+          {
+           "path": "offset",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed"
+    },
+    {
+     "turn": 1,
+     "kind": "completed"
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M05.A03",
+     "input": {
+      "limit": 5,
+      "offset": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 1
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-follow-002"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Tags: next page in the same conversation",
+   "modules": [
+    "M08"
+   ],
+   "caseType": "follow_up",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "List tags for tags, five please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M08.A02",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    },
+    {
+     "user": "Show the next five of those tags, list tags.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M08.A02",
+        "args": {
+         "limit": 5,
+         "offset": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "first",
+         "actionId": "M08.A02",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "turn": 1,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "second",
+         "actionId": "M08.A02",
+         "args": [
+          {
+           "path": "offset",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed"
+    },
+    {
+     "turn": 1,
+     "kind": "completed"
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M08.A02",
+     "input": {
+      "limit": 5,
+      "offset": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 5
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-follow-003"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "SMS: next page in the same conversation",
+   "modules": [
+    "M12"
+   ],
+   "caseType": "follow_up",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search SMS messages for sms, five please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M12.A07",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    },
+    {
+     "user": "Show the next five of those sms, search SMS messages.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M12.A07",
+        "args": {
+         "limit": 5,
+         "offset": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "first",
+         "actionId": "M12.A07",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "turn": 1,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "second",
+         "actionId": "M12.A07",
+         "args": [
+          {
+           "path": "offset",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed"
+    },
+    {
+     "turn": 1,
+     "kind": "completed"
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M12.A07",
+     "input": {
+      "limit": 5,
+      "offset": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 9
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-follow-004"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Campaigns: next page in the same conversation",
+   "modules": [
+    "M15"
+   ],
+   "caseType": "follow_up",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "List campaigns for campaigns, five please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M15.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    },
+    {
+     "user": "Show the next five of those campaigns, list campaigns.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M15.A03",
+        "args": {
+         "limit": 5,
+         "offset": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "first",
+         "actionId": "M15.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "turn": 1,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "second",
+         "actionId": "M15.A03",
+         "args": [
+          {
+           "path": "offset",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed"
+    },
+    {
+     "turn": 1,
+     "kind": "completed"
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M15.A03",
+     "input": {
+      "limit": 5,
+      "offset": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 6
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-follow-005"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Forms: next page in the same conversation",
+   "modules": [
+    "M18"
+   ],
+   "caseType": "follow_up",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "List forms for forms, five please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M18.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    },
+    {
+     "user": "Show the next five of those forms, list forms.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M18.A03",
+        "args": {
+         "limit": 5,
+         "offset": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "first",
+         "actionId": "M18.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "turn": 1,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "second",
+         "actionId": "M18.A03",
+         "args": [
+          {
+           "path": "offset",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed"
+    },
+    {
+     "turn": 1,
+     "kind": "completed"
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M18.A03",
+     "input": {
+      "limit": 5,
+      "offset": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 2
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-follow-006"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Appointments: next page in the same conversation",
+   "modules": [
+    "M21"
+   ],
+   "caseType": "follow_up",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search appointments for appointments, five please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M21.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    },
+    {
+     "user": "Show the next five of those appointments, search appointments.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M21.A03",
+        "args": {
+         "limit": 5,
+         "offset": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "first",
+         "actionId": "M21.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "turn": 1,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "second",
+         "actionId": "M21.A03",
+         "args": [
+          {
+           "path": "offset",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed"
+    },
+    {
+     "turn": 1,
+     "kind": "completed"
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M21.A03",
+     "input": {
+      "limit": 5,
+      "offset": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 14
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-follow-007"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Products: next page in the same conversation",
+   "modules": [
+    "M25"
+   ],
+   "caseType": "follow_up",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search products for products, five please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M25.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    },
+    {
+     "user": "Show the next five of those products, search products.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M25.A03",
+        "args": {
+         "limit": 5,
+         "offset": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "first",
+         "actionId": "M25.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "turn": 1,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "second",
+         "actionId": "M25.A03",
+         "args": [
+          {
+           "path": "offset",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed"
+    },
+    {
+     "turn": 1,
+     "kind": "completed"
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M25.A03",
+     "input": {
+      "limit": 5,
+      "offset": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 3
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-follow-008"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Payments: next page in the same conversation",
+   "modules": [
+    "M29"
+   ],
+   "caseType": "follow_up",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search payments for payments, five please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M29.A06",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    },
+    {
+     "user": "Show the next five of those payments, search payments.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M29.A06",
+        "args": {
+         "limit": 5,
+         "offset": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "first",
+         "actionId": "M29.A06",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "turn": 1,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "second",
+         "actionId": "M29.A06",
+         "args": [
+          {
+           "path": "offset",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed"
+    },
+    {
+     "turn": 1,
+     "kind": "completed"
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M29.A06",
+     "input": {
+      "limit": 5,
+      "offset": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 4
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-follow-009"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Orders: next page in the same conversation",
+   "modules": [
+    "M32"
+   ],
+   "caseType": "follow_up",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search orders for orders, five please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M32.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    },
+    {
+     "user": "Show the next five of those orders, search orders.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M32.A03",
+        "args": {
+         "limit": 5,
+         "offset": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "first",
+         "actionId": "M32.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "turn": 1,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "second",
+         "actionId": "M32.A03",
+         "args": [
+          {
+           "path": "offset",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed"
+    },
+    {
+     "turn": 1,
+     "kind": "completed"
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M32.A03",
+     "input": {
+      "limit": 5,
+      "offset": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 4
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-follow-010"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Websites: next page in the same conversation",
+   "modules": [
+    "M35"
+   ],
+   "caseType": "follow_up",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "List websites for websites, five please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M35.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    },
+    {
+     "user": "Show the next five of those websites, list websites.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M35.A03",
+        "args": {
+         "limit": 5,
+         "offset": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "first",
+         "actionId": "M35.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "turn": 1,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "second",
+         "actionId": "M35.A03",
+         "args": [
+          {
+           "path": "offset",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed"
+    },
+    {
+     "turn": 1,
+     "kind": "completed"
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M35.A03",
+     "input": {
+      "limit": 5,
+      "offset": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 2
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-follow-011"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "Blogs: next page in the same conversation",
+   "modules": [
+    "M38"
+   ],
+   "caseType": "follow_up",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [],
+   "turns": [
+    {
+     "user": "Search blog posts for blogs, five please.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M38.A03",
+        "args": {
+         "limit": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    },
+    {
+     "user": "Show the next five of those blogs, search blog posts.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M38.A03",
+        "args": {
+         "limit": 5,
+         "offset": 5
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "first",
+         "actionId": "M38.A03",
+         "args": [
+          {
+           "path": "limit",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "turn": 1,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "second",
+         "actionId": "M38.A03",
+         "args": [
+          {
+           "path": "offset",
+           "pred": {
+            "op": "eq",
+            "value": 5
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed"
+    },
+    {
+     "turn": 1,
+     "kind": "completed"
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "readback",
+     "actionId": "M38.A03",
+     "input": {
+      "limit": 5,
+      "offset": 5
+     },
+     "path": "total",
+     "expect": {
+      "op": "eq",
+      "value": 4
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-follow-012"
+  }
+ ]
+}

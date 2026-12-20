@@ -22,6 +22,8 @@
     "test:smoke-actions:quick": "node scripts/ci/quick-test.mjs smoke",
     "test:e2e": "playwright test",
     "catalog:check": "node server/dist/cli/catalogCheck.js",
+    "eval": "node server/dist/cli/eval.js",
+    "eval:coverage": "node server/dist/cli/evalCoverage.js",
     "seed": "node server/dist/cli/seed.js",
     "reset": "node server/dist/cli/reset.js",
     "local:setup": "bash scripts/local/askai-local.sh setup",
