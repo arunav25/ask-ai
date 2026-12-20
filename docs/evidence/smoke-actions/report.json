@@ -2195,7 +2195,7 @@
       },
       "stateDelta": "emails ~",
       "confirmationGate": "enforced",
-      "inputDependence": "unknown_id_rejected",
+      "inputDependence": "distinct_outputs",
       "status": "pass"
     },
     {
