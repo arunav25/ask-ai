@@ -21,6 +21,7 @@
     "test:quick": "node scripts/ci/quick-test.mjs unit",
     "test:smoke-actions:quick": "node scripts/ci/quick-test.mjs smoke",
     "test:e2e": "playwright test",
+    "audit:check": "npm audit --json > .audit.json; node scripts/audit/check-audit.mjs .audit.json",
     "catalog:check": "node server/dist/cli/catalogCheck.js",
     "seed": "node server/dist/cli/seed.js",
     "reset": "node server/dist/cli/reset.js",

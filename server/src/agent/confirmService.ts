@@ -163,7 +163,7 @@ export function createConfirmService(deps: {
   /** Common checks of approve and decline. Returns the row while it is still pending or approved. */
   function load(a: { id: string; conversationId: string; token: string; actor: Actor }): ConfirmationRow {
     const row = confirmations.get(a.id)
-    if (!row) throw new AppError('confirmation_not_found', 'Confirmation not found.', 404)
+    if (!row) throw forbidden()
     // One answer for another conversation, another actor and a wrong token, so ids cannot be probed.
     if (row.conversationId !== a.conversationId || row.actorId !== a.actor.id) throw forbidden()
     if (!confirmations.verifyToken(a.id, a.token)) throw forbidden()
@@ -274,7 +274,7 @@ export function createConfirmService(deps: {
   /** Same answer for a missing row, another conversation and another actor, so ids cannot be probed. */
   function owned(a: { id: string; conversationId: string; actor: Actor }): ConfirmationRow {
     const row = confirmations.get(a.id)
-    if (!row) throw new AppError('confirmation_not_found', 'Confirmation not found.', 404)
+    if (!row) throw forbidden()
     if (row.conversationId !== a.conversationId || row.actorId !== a.actor.id) throw forbidden()
     return row
   }

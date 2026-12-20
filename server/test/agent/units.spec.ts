@@ -20,7 +20,7 @@ describe('context repo', () => {
     repo.save({ ...emptyContext('c1'), revision: 2, selected: { M01: 'contact-1' }, pending: { question: 'q?', candidateActionIds: ['M01.A01'] } })
     expect(repo.load('c1')).toMatchObject({ conversationId: 'c1', revision: 2, selected: { M01: 'contact-1' } })
     expect(repo.load('c2')).toEqual(emptyContext('c2'))
-    expect(summarizeContext(repo.load('c1'))).toContain('pending question: q?')
+    expect(summarizeContext(repo.load('c1'))).toContain('pending question: <data>q?</data>')
   })
   it('caps stored ids and refuses an oversized context', () => {
     const { db } = seededDb()

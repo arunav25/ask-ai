@@ -31,6 +31,8 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
+      - name: Dependency audit (high and critical need a documented exception)
+        run: npm run audit:check
       - run: npm run build
       - run: npm run catalog:check -- --strict
       - name: Unit tests (quick)

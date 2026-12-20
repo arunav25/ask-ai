@@ -6,6 +6,7 @@ import type { Clock } from '../runtime.js'
 import type { Db } from '../storage/db.js'
 import { workspaceDates, renderDates } from '../domain/dates.js'
 import { POLICY, classify } from '../domain/policy.js'
+import type { Workspace } from '../registry/types.js'
 import { DEFAULT_WORKSPACE } from '../registry/context.js'
 import { type PlanFrame, followUpMode, isReversal, mergeFrame, recordRun, refersToRun, renderFrame, scopeGuard } from './planFrame.js'
 import { isMutating } from '../registry/ids.js'
@@ -38,6 +39,8 @@ export interface AgentTurnInput {
   history: Array<{ role: 'user' | 'assistant'; content: string }>
   requestId: string
   actor?: Actor
+  /** Defaults to the default workspace. */
+  workspace?: Workspace
   signal?: AbortSignal
   call: LlmCallContext
   /** Server and test only. Never read from an HTTP request. Overrides the configured flags. */
@@ -140,7 +143,8 @@ export function createAgent(deps: {
 
       const mode = followUpMode(ctx.frame, pendingConf)
       // An unseeded data directory has no workspace row. Dates then fall back to UTC.
-      const tz = deps.db.get<{ timezone: string }>('SELECT timezone FROM workspace_settings WHERE id = ?', DEFAULT_WORKSPACE.id)?.timezone ?? DEFAULT_WORKSPACE.timezone
+      const workspace = input.workspace ?? DEFAULT_WORKSPACE
+      const tz = deps.db.get<{ timezone: string }>('SELECT timezone FROM workspace_settings WHERE id = ?', workspace.id)?.timezone ?? workspace.timezone
       const dates = workspaceDates(clock.now(), tz)
       const knownIds = new Set<string>([POLICY.defaultAssignTeamId, ...(ctx.frame?.exclusions ?? []), ...(ctx.frame?.run?.tasks ?? []).flatMap((t) => [t.taskId, t.leadId]), ...ctx.seenIds, ...Object.values(ctx.selected), ...(ctx.pending?.options ?? []).map((o) => o.id)])
       for (const t of userTexts) for (const m of t.match(ID_TOKEN) ?? []) knownIds.add(m)
@@ -274,8 +278,9 @@ export function createAgent(deps: {
           requestId: input.requestId,
           ctx,
           actor,
+          workspace,
           exclusions: new Set(frame.exclusions),
-          guard: chainGuards(scopeGuard(frame, { runOnly: mode === 'followup_run' && refersToRun(ctx.frame, plan) }), ownerGuard(deps.db, clock)),
+          guard: chainGuards(scopeGuard(frame, { runOnly: mode === 'followup_run' && refersToRun(ctx.frame, plan) }), ownerGuard(deps.db, clock, workspace.id)),
           // A reversal of earlier writes always asks first, however small it is.
           decide: (scope) => (reversal || classify(scope, policyCfg).needsConfirmation ? 'hold' : 'run'),
           flags: imp ? flags : undefined,

@@ -6,6 +6,7 @@ import { FAN_OUT_PROMPT, fanOutOffered } from './derived.js'
 import { PLANNER_SYSTEM, STUB_NOTE, SYSTEM_WRAP } from './prompt.js'
 import type { Catalog } from './improved/catalogCache.js'
 import type { Tiering } from './improved/tiers.js'
+import { untrusted } from './untrusted.js'
 import { renderAction } from './schemaRender.js'
 import type { Registry } from '../registry/registry.js'
 
@@ -65,7 +66,7 @@ export function createPlanner(deps: { llm: LlmClient; registry: Registry }) {
       const shortlist = new Set(input.shortlist)
       const dropped: string[] = []
       const rendered = input.shortlist.map((id) => ({ id, text: registry.get(id) ? renderAction(registry.get(id)!.description) : '' })).filter((r) => r.text)
-      const fixed = Buffer.byteLength(PLANNER_SYSTEM) + Buffer.byteLength(input.contextText) + input.history.reduce((n, m) => n + Buffer.byteLength(m.content), 0)
+      const fixed = Buffer.byteLength(PLANNER_SYSTEM) + Buffer.byteLength(input.contextText) + historyMessages(input.history).reduce((n, m) => n + Buffer.byteLength(m.content), 0)
       while (rendered.length > 1 && fixed + rendered.reduce((n, r) => n + Buffer.byteLength(r.text), 0) > MAX_PROMPT_BYTES) {
         dropped.push((rendered.pop() as { id: string }).id)
       }
@@ -87,7 +88,7 @@ export function createPlanner(deps: { llm: LlmClient; registry: Registry }) {
             { text: PLANNER_SYSTEM, cache: true },
             { text: `${actions}\n${context}` },
           ],
-          messages: input.history.map((m) => ({ role: m.role, content: m.content.slice(0, 1000) })),
+          messages: historyMessages(input.history),
           schema: { name: 'plan', jsonSchema: planJsonSchema },
           maxTokens: input.maxTokens,
           timeoutMs: input.timeoutMs,
@@ -105,7 +106,7 @@ export function createPlanner(deps: { llm: LlmClient; registry: Registry }) {
 
   async function planTiered(input: PlannerInput, call: LlmCallContext, tiers: Tiering, catalog: Catalog): Promise<PlannerResult> {
     const systemText = `${PLANNER_SYSTEM}\n${STUB_NOTE}`
-    const fixed = Buffer.byteLength(systemText) + Buffer.byteLength(input.contextText) + input.history.reduce((n, m) => n + Buffer.byteLength(m.content), 0)
+    const fixed = Buffer.byteLength(systemText) + Buffer.byteLength(input.contextText) + historyMessages(input.history).reduce((n, m) => n + Buffer.byteLength(m.content), 0)
     /** Over the cap: stubs go first from the tail, then the lowest ranked full schema. */
     const layout = (fullIds: readonly string[], stubIds: readonly string[]) => {
       const full = fullIds.filter((id) => catalog.entries.has(id))
@@ -150,7 +151,7 @@ export function createPlanner(deps: { llm: LlmClient; registry: Registry }) {
     const res = await llm.complete(
       {
         system: blocks(),
-        messages: input.history.map((m) => ({ role: m.role, content: m.content.slice(0, 1000) })),
+        messages: historyMessages(input.history),
         schema: { name: 'plan', jsonSchema: planJsonSchema },
         maxTokens: input.maxTokens,
         timeoutMs: input.timeoutMs,
@@ -166,5 +167,9 @@ export function createPlanner(deps: { llm: LlmClient; registry: Registry }) {
     return { plan, usage: res.usage, calls: res.calls, latencyMs: res.latencyMs, costUsd: res.costUsd, promptBytes: firstBytes, dropped: allDropped, tierCounts: { full: cur.full.length, stub: cur.stub.length }, promptTokensEst: Math.ceil(firstBytes / 4), widenedOnRepair }
   }
 
+}
+/** Assistant messages quote record names, so they are data. User messages are the user's own words. */
+export function historyMessages(history: ReadonlyArray<{ role: 'user' | 'assistant'; content: string }>): Array<{ role: 'user' | 'assistant'; content: string }> {
+  return history.map((m) => ({ role: m.role, content: m.role === 'assistant' ? untrusted(m.content, { maxChars: 1000 }) : m.content.slice(0, 1000) }))
 }
 export type Planner = ReturnType<typeof createPlanner>
