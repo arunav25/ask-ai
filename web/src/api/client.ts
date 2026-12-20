@@ -29,6 +29,8 @@ export interface Confirmation {
   reasons: string[]
   count: number
   examples: Array<{ id: string; label: string }>
+  /** J4: the lead to rep list computed by the server. Approval runs exactly this. */
+  assignments?: Array<{ leadId: string; ownerId: string }>
   unknownScope: boolean
   expiresAt: string
 }

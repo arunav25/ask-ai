@@ -11,7 +11,8 @@ export interface StoredRun {
   confirmation?: Omit<ConfirmationView, 'token'>
 }
 
-const MAX_STEPS = 40
+/** Room for a 25 lead fan-out: the fan-out step, an assignment and a task per lead, and the reads. */
+const MAX_STEPS = 60
 const MAX_TARGETS = 25
 const MAX_STR = 200
 
@@ -31,6 +32,7 @@ function stepOf(s: RunStepView): RunStepView {
     ...(s.reason === undefined ? {} : { reason: clip(maskPii(s.reason) as string) }),
     ...(summary ? { summary } : {}),
     ...(s.targets?.length ? { targets: s.targets.slice(0, MAX_TARGETS) } : {}),
+    ...(s.parent ? { parent: s.parent } : {}),
   }
 }
 
@@ -52,6 +54,7 @@ export function toStoredRun(run: RunView): StoredRun {
             reasons: c.reasons,
             count: c.count,
             examples: c.examples.slice(0, 5).map((e) => ({ id: e.id, label: clip(e.label) })),
+            ...(c.assignments ? { assignments: c.assignments.slice(0, 25).map((a) => ({ leadId: clip(a.leadId), ownerId: clip(a.ownerId) })) } : {}),
             unknownScope: c.unknownScope,
             expiresAt: c.expiresAt,
           },
