@@ -21,7 +21,7 @@ const codes = async (p: Plan, over?: Partial<ValidationEnv>) => validatePlan(p, 
 describe('validatePlan', () => {
   it('accepts a valid dependent plan', async () => {
     const p = plan(
-      step('s1', 'M48.A03', { query: 'Ana' }),
+      step('s1', 'M48.A03', { q: 'Ana' }),
       step('s2', 'M01.A01', create),
       step('s3', 'M01.A07', { id: { $ref: 's2.id' }, ownerId: { $ref: 's1.items[].id' } }, ['s1', 's2']),
     )

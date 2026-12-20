@@ -35,7 +35,7 @@ export const createContact = (first: string, last: string, email: string) => ({
 export const createContactWithOwner = (first: string, last: string, email: string, ownerQuery: string) => ({
   kind: 'plan',
   steps: [
-    { id: 's1', actionId: 'M48.A03', args: { query: ownerQuery }, dependsOn: [] },
+    { id: 's1', actionId: 'M48.A03', args: { q: ownerQuery, active: true }, dependsOn: [] },
     { id: 's2', actionId: 'M01.A01', args: { firstName: first, lastName: last, email }, dependsOn: [] },
     { id: 's3', actionId: 'M01.A07', args: { id: { $ref: 's2.id' }, ownerId: { $ref: 's1.items[].id' } }, dependsOn: ['s1', 's2'] },
   ],

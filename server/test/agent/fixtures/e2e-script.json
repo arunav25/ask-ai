@@ -6,7 +6,7 @@
     "plan": {
       "kind": "plan",
       "steps": [
-        { "id": "s1", "actionId": "M48.A03", "args": { "query": "Ana" }, "dependsOn": [] },
+        { "id": "s1", "actionId": "M48.A03", "args": { "q": "Ana", "active": true }, "dependsOn": [] },
         { "id": "s2", "actionId": "M01.A01", "args": { "firstName": "Priya", "lastName": "Nair", "email": "priya.e2e@example.test" }, "dependsOn": [] },
         { "id": "s3", "actionId": "M01.A07", "args": { "id": { "$ref": "s2.id" }, "ownerId": { "$ref": "s1.items[].id" } }, "dependsOn": ["s1", "s2"] }
       ]
