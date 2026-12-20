@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { fixedClock } from '../runtime.js'
 import { DB_FILES, assertSafeDataDir, assertWritableDataDir } from './dataDir.js'
 import { type Db, openDb } from './db.js'
+import { seedCatalog } from './fixtures/catalog.js'
 import { SEED_CLOCK_ISO, seedDomain } from './fixtures/index.js'
 import { dumpLogicalState } from './stateHash.js'
 import { runMigrations } from './migrate.js'
@@ -38,7 +39,9 @@ export function seedDatabase(db: Db): Record<string, number> {
       SEED_REPLY_ISO,
     )
   })
-  return { conversations: 1, messages: 2, ...seedDomain(db) }
+  const domain = seedDomain(db)
+  seedCatalog(db)
+  return { conversations: 1, messages: 2, ...domain }
 }
 
 export { dumpLogicalState }
