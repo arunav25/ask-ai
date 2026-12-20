@@ -42,6 +42,9 @@ steps:
       model call per stage, send only shortlisted action schemas to the model, and keep dates,
       joins, permissions and state transitions in deterministic code.
 
+      Keep the file under 40,000 characters: SuperPlane stores at most 64 KiB per artifact and
+      rejects anything larger, which fails the task. Prefer tables and terse bullets, do not
+      restate the task or earlier artifacts, and do not paste full code listings.
       Write the design as Markdown to $SUPERPLANE_TASK_DIR/design/design.md with these sections:
       ## Current state
       ## Files to add or change (path -> purpose)
@@ -62,6 +65,9 @@ steps:
       const file = process.env.SUPERPLANE_TASK_DIR + "/design/design.md";
       if (!fs.existsSync(file) || fs.readFileSync(file, "utf8").trim().length < 200) {
         throw new Error("The designer did not write a usable design.");
+      }
+      if (Buffer.byteLength(fs.readFileSync(file, "utf8")) > 60000) {
+        throw new Error("The design is over 60,000 bytes; SuperPlane rejects artifacts over 64 KiB. Re-run the stage.");
       }
       await superplane.artifacts.add({ type: "markdown", key: "design", title: "Design", body: fs.readFileSync(file, "utf8") });
       console.log("Saved the design artifact.");

@@ -207,7 +207,8 @@ steps:
         ...riskDims.map(d => `| ${d.name.replace("Risk: ", "")} | ${d.score}/5 | ${d.reason.replace(/\|/g, "/").replace(/\n/g, " ").slice(0, 300)} |`),
       ].filter(s => s !== "").join("\n");
 
-      await superplane.artifacts.add({ type: "markdown", key: "verify-report", title: "Verify report", body: report });
+      const cap = (s) => Buffer.byteLength(s) <= 60000 ? s : Buffer.from(s).subarray(0, 59000).toString() + "\n\n_(Truncated to fit SuperPlane's 64 KiB artifact limit.)_";
+      await superplane.artifacts.add({ type: "markdown", key: "verify-report", title: "Verify report", body: cap(report) });
       const check = (key, name, ok, reason) => ({ key, name, score: ok ? 5 : 1, max_score: 5, level: ok ? "positive" : "critical", reason: reason.slice(0, 300) });
       await superplane.checks.add({ checks: [
         check("verify-smoke", "Verify: PR smoke run", smokeOk, smokeOk ? "PR build boots, /health is ok, the chat page is served and logs are clean." : "PR build failed to boot, /health or the chat page failed, or error logs."),
@@ -231,6 +232,6 @@ steps:
       const max = Number("{{ inputs.max_send_backs }}") || 2;
       if (round >= max) throw new Error(`Verification still fails after ${round} fix attempts. A human must decide. See the Verify report.`);
       await superplane.artifacts.add({ type: "markdown", key: "verify-round", title: "Verify round", body: String(round + 1) });
-      await superplane.artifacts.add({ type: "markdown", key: "verify-feedback", title: "Verify feedback", body: report });
+      await superplane.artifacts.add({ type: "markdown", key: "verify-feedback", title: "Verify feedback", body: cap(report) });
       await superplane.tasks.move({ stage: "Implement" });
       console.log(`Verification failed. Sent back to Implement (attempt ${round + 1} of ${max}).`);
