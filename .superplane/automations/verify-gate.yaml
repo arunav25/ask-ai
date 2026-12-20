@@ -81,6 +81,19 @@ steps:
       out="$SUPERPLANE_TASK_DIR/gate"
       pr="$(cat "$out/pr")"
       head="$(gh api "repos/$REPO/pulls/$pr" --jq .head.sha)"
+      echo "$head" > "$out/head"
+      # Check mergeability first: GitHub runs no pull_request workflows on a PR that conflicts with
+      # master, so waiting for CI there would only burn ci_wait_minutes before the conflict is seen.
+      # GitHub computes mergeability lazily: null means not computed yet, so ask again.
+      mergeable=null
+      for i in 1 2 3 4 5 6; do
+        mergeable="$(gh api "repos/$REPO/pulls/$pr" --jq '.mergeable' 2>/dev/null || echo null)"
+        [ "$mergeable" != "null" ] && break; sleep 5
+      done
+      echo "$mergeable" > "$out/mergeable"
+      echo "mergeable into master: $mergeable"
+      echo '[]' > "$out/ci.json"; echo '[]' > "$out/statuses.json"
+      if [ "$mergeable" = "false" ]; then echo "PR conflicts with master: not waiting for CI"; exit 0; fi
       deadline=$(( $(date +%s) + {{ inputs.ci_wait_minutes }} * 60 ))
       while :; do
         # Only GitHub Actions check runs count as CI. In PAT mode SuperPlane's own checks are commit
@@ -94,15 +107,6 @@ steps:
         if [ "$(date +%s)" -ge "$deadline" ]; then break; fi
         sleep 30
       done
-      echo "$head" > "$out/head"
-      # GitHub computes mergeability lazily: null means not computed yet, so ask again.
-      mergeable=null
-      for i in 1 2 3 4 5 6; do
-        mergeable="$(gh api "repos/$REPO/pulls/$pr" --jq '.mergeable' 2>/dev/null || echo null)"
-        [ "$mergeable" != "null" ] && break; sleep 5
-      done
-      echo "$mergeable" > "$out/mergeable"
-      echo "mergeable into master: $mergeable"
       jq -r '.[] | "\(.conclusion // .status)\t\(.name)"' "$out/ci.json"
       exit 0
 
