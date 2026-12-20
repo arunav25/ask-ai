@@ -1,63 +1,86 @@
 import { pino } from 'pino'
 import { expect } from 'vitest'
 import { createDispatcher, createExecutionContext, loadRegistry } from '../../src/registry/index.js'
-import { fixedClock, sequentialIds } from '../../src/runtime.js'
+import type { DispatchFailure, Dispatcher } from '../../src/registry/dispatcher.js'
+import type { ExecutionContext } from '../../src/registry/types.js'
+import { fixedClock } from '../../src/runtime.js'
 import { type Db, openDb } from '../../src/storage/db.js'
-import { createRepos } from '../../src/storage/repos/index.js'
-import { SEED_CLOCK_ISO, seedDataDir } from '../../src/storage/seed.js'
-import { stateHash } from '../../src/storage/stateHash.js'
+import { SEED_CLOCK_ISO, SEED_TIMEZONE } from '../../src/storage/fixtures/index.js'
+import { seedDataDir } from '../../src/storage/seed.js'
+import { createRepos, type Repos } from '../../src/storage/repos/index.js'
+import { sequentialIds } from '../../src/runtime.js'
 import { tempDir } from '../helpers.js'
-
-export const registry = await loadRegistry()
-export const SEED = new Date(SEED_CLOCK_ISO)
-/** ISO instant `days` days from the seed clock. */
-export const rel = (days: number, ms = 0): string => new Date(SEED.getTime() + days * 86_400_000 + ms).toISOString()
 
 export interface Harness {
   db: Db
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  ok<T = Record<string, any>>(id: string, input?: unknown, workspace?: string): Promise<T>
-  fail(id: string, input?: unknown, workspace?: string): Promise<{ code: string; reason?: string; paths: string[]; details?: unknown }>
-  /** Expects a handler_error with this reason. */
-  reason(id: string, input: unknown, reason: string): Promise<void>
-  /** Expects input_invalid with an issue at this path. */
+  dispatcher: Dispatcher
+  /** Fresh execution context. Each call gets a new request id, so generated ids never collide. */
+  ctx(over?: { workspaceId?: string }): ExecutionContext
+  /** Repos for independent reads, bound to a workspace. */
+  repos(workspaceId?: string): Repos
+  /** Dispatches and expects success. Returns the typed output. */
+  ok<T = Record<string, any>>(id: string, input: unknown, ctx?: ExecutionContext): Promise<T> // eslint-disable-line @typescript-eslint/no-explicit-any
+  /** Dispatches and expects a failure. */
+  fail(id: string, input: unknown, ctx?: ExecutionContext): Promise<DispatchFailure>
+  /** Expects input_invalid with an issue at `path`. */
   invalid(id: string, input: unknown, path: string): Promise<void>
-  repos(workspace?: string): ReturnType<typeof createRepos>
-  hash(): string
+  /** Expects a handler_error with a typed reason. */
+  reason(id: string, input: unknown, reason: string, ctx?: ExecutionContext): Promise<DispatchFailure>
+  /** Creates a second workspace and returns a context for it. */
+  otherWorkspace(): ExecutionContext
+  close(): void
 }
 
-/** A fresh seeded temp database and a dispatcher over the real catalog, with a fixed clock. */
-export function harness(): Harness {
+const registryPromise = loadRegistry()
+
+/** A freshly seeded temp database, the real registry and the real dispatcher. No network, no model. */
+export async function catalogHarness(): Promise<Harness> {
   const dir = tempDir()
   seedDataDir(dir)
   const db = openDb(dir)
+  const registry = await registryPromise
   const dispatcher = createDispatcher({ registry, log: pino({ level: 'silent' }) })
-  const ctx = (workspace = 'default') =>
-    createExecutionContext({ storage: db, clock: fixedClock(SEED_CLOCK_ISO), requestId: 'test', workspace: { id: workspace, timezone: 'UTC' } })
-  const run = (id: string, input: unknown, ws?: string) => dispatcher.dispatch(id, input ?? {}, ctx(ws))
+  let n = 0
+  const ctx = (over: { workspaceId?: string } = {}): ExecutionContext =>
+    createExecutionContext({
+      storage: db,
+      clock: fixedClock(SEED_CLOCK_ISO),
+      requestId: `req-${++n}`,
+      actor: { id: 'u-mgr-fay', role: 'manager', kind: 'user' },
+      workspace: { id: over.workspaceId ?? 'default', timezone: SEED_TIMEZONE },
+    })
   const h: Harness = {
     db,
-    async ok(id, input, ws) {
-      const res = await run(id, input, ws)
-      if (!res.ok) throw new Error(`${id} failed: ${JSON.stringify(res.error)}`)
-      return res.output as never
+    dispatcher,
+    ctx,
+    repos: (ws = 'default') => createRepos(db, fixedClock(SEED_CLOCK_ISO), sequentialIds('h'), ws),
+    async ok(id, input, c = ctx()) {
+      const r = await dispatcher.dispatch(id, input, c)
+      if (!r.ok) throw new Error(`${id} failed: ${JSON.stringify(r.error)}`)
+      return r.output as never
     },
-    async fail(id, input, ws) {
-      const res = await run(id, input, ws)
-      if (res.ok) throw new Error(`${id} unexpectedly succeeded`)
-      return { code: res.error.code, reason: res.error.reason, paths: (res.error.issues ?? []).map((i) => i.path), details: undefined }
-    },
-    async reason(id, input, reason) {
-      const f = await h.fail(id, input)
-      expect({ code: f.code, reason: f.reason }).toEqual({ code: 'handler_error', reason })
+    async fail(id, input, c = ctx()) {
+      const r = await dispatcher.dispatch(id, input, c)
+      if (r.ok) throw new Error(`${id} unexpectedly succeeded`)
+      return r.error
     },
     async invalid(id, input, path) {
-      const f = await h.fail(id, input)
-      expect(f.code).toBe('input_invalid')
-      expect(f.paths).toContain(path)
+      const e = await h.fail(id, input)
+      expect(e.code).toBe('input_invalid')
+      expect(e.issues?.map((i) => i.path)).toContain(path)
     },
-    repos: (ws = 'default') => createRepos(db, fixedClock(SEED_CLOCK_ISO), sequentialIds('t'), ws),
-    hash: () => stateHash(db),
+    async reason(id, input, reason, c) {
+      const e = await h.fail(id, input, c)
+      expect(e.code).toBe('handler_error')
+      expect(e.reason).toBe(reason)
+      return e
+    },
+    otherWorkspace() {
+      const now = SEED_CLOCK_ISO
+      db.run("INSERT OR IGNORE INTO workspace_settings (id, timezone, week_start, version, created_at, updated_at) VALUES ('ws-other', 'UTC', 'monday', 1, ?, ?)", now, now)
+      return ctx({ workspaceId: 'ws-other' })
+    },
+    close: () => db.close(),
   }
   return h
 }

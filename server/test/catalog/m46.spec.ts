@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { type Harness, harness, rel } from './_harness.js'
+import { type Harness, harness, rel } from './_harnessG.js'
 
 let h: Harness
 beforeEach(() => { h = harness() })

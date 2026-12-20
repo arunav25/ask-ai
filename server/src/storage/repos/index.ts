@@ -8,13 +8,17 @@ import { type EntityRepo, type TableSpec, createEntityRepo } from './base.js'
 import { type CommerceRepos, createCommerceRepos } from './commerce.js'
 
 const SPECS = {
-  users: { table: 'users', columns: ['name', 'email', 'role', 'active'], booleans: ['active'] },
-  teams: { table: 'teams', columns: ['name', 'assignmentStrategy'] },
+  users: {
+    table: 'users',
+    columns: ['name', 'email', 'role', 'active', 'title', 'phone', 'deactivatedAt'],
+    booleans: ['active'],
+  },
+  teams: { table: 'teams', columns: ['name', 'assignmentStrategy', 'managerId', 'archived'], booleans: ['archived'] },
   teamMembers: { table: 'team_members', columns: ['teamId', 'userId', 'active'], booleans: ['active'] },
-  companies: { table: 'companies', columns: ['name', 'domain', 'ownerId'] },
+  companies: { table: 'companies', columns: ['name', 'domain', 'ownerId', 'archived', 'accountManagerId', 'mergedIntoId'], booleans: ['archived'] },
   contacts: {
     table: 'contacts',
-    columns: ['firstName', 'lastName', 'email', 'phone', 'companyId', 'ownerId', 'marketingOptIn', 'archived'],
+    columns: ['firstName', 'lastName', 'email', 'phone', 'companyId', 'ownerId', 'marketingOptIn', 'archived', 'communicationPreferences', 'mergedIntoId'],
     booleans: ['marketingOptIn', 'archived'],
   },
   campaigns: {
@@ -62,7 +66,9 @@ const SPECS = {
     columns: ['surveyId', 'contactId', 'answers', 'completed', 'submittedAt'],
     booleans: ['completed'],
   },
-  leads: { table: 'leads', columns: ['contactId', 'campaignId', 'status', 'ownerId', 'source'] },
+  leads: {
+    table: 'leads', columns: ['contactId', 'campaignId', 'status', 'ownerId', 'source', 'score', 'qualificationJson', 'disqualifiedReason', 'convertedOpportunityId'],
+  },
   templates: { table: 'message_templates', columns: ['name', 'kind', 'subject', 'body'] },
   crmConversations: { table: 'crm_conversations', columns: ['contactId', 'leadId', 'channel', 'lastMessageAt'] },
   crmMessages: { table: 'crm_messages', columns: ['conversationId', 'direction', 'channel', 'body', 'sentAt'] },
@@ -74,7 +80,7 @@ const SPECS = {
   availability: { table: 'availability', columns: ['userId', 'kind', 'startsAt', 'endsAt'] },
   tasks: {
     table: 'tasks',
-    columns: ['title', 'leadId', 'contactId', 'ownerId', 'dueDate', 'status', 'idempotencyKey'],
+    columns: ['title', 'leadId', 'contactId', 'ownerId', 'dueDate', 'status', 'idempotencyKey', 'description', 'priority', 'completedAt'],
   },
   invoices: {
     table: 'invoices',
@@ -83,6 +89,43 @@ const SPECS = {
       'subtotalCents', 'taxCents', 'discountCents', 'region', 'quoteId', 'notes',
     ],
   },
+  tickets: {
+    table: 'tickets',
+    columns: [
+      'number', 'subject', 'description', 'contactId', 'requesterEmail', 'ownerId',
+      'priority', 'status', 'firstResponseAt', 'resolvedAt', 'idempotencyKey',
+    ],
+  },
+  ticketNotes: { table: 'ticket_notes', columns: ['ticketId', 'authorId', 'body'] },
+  ticketReplies: { table: 'ticket_replies', columns: ['ticketId', 'toEmail', 'body', 'status', 'idempotencyKey'] },
+  userInvites: { table: 'user_invites', columns: ['email', 'name', 'role', 'status', 'idempotencyKey'] },
+  auditEvents: {
+    table: 'audit_events',
+    columns: ['actorId', 'actionId', 'entityType', 'entityId', 'targetUserId', 'requestId', 'summary'],
+  },
+  reports: { table: 'reports', columns: ['name', 'metric', 'filters', 'dateFrom', 'dateTo', 'groupBy'] },
+  reportExports: { table: 'report_exports', columns: ['reportId', 'format', 'rowCount', 'snapshot', 'idempotencyKey'] },
+  reportSchedules: { table: 'report_schedules', columns: ['reportId', 'cadence', 'recipients', 'status', 'idempotencyKey'] },
+  contactRelationships: { table: 'contact_relationships', columns: ['contactId', 'relatedContactId', 'type'] },
+  activityEvents: { table: 'activity_events', columns: ['entityType', 'entityId', 'contactId', 'kind', 'summary', 'actorId', 'occurredAt'] },
+  pipelines: { table: 'pipelines', columns: ['name', 'archived', 'isDefault'], booleans: ['archived', 'isDefault'] },
+  pipelineStages: { table: 'pipeline_stages', columns: ['pipelineId', 'name', 'position', 'winProbability', 'archived'], booleans: ['archived'] },
+  opportunities: {
+    table: 'opportunities',
+    columns: ['name', 'contactId', 'companyId', 'leadId', 'pipelineId', 'stageId', 'ownerId', 'valueCents', 'currency', 'expectedClose', 'status', 'lostReason', 'closedAt'],
+  },
+  notes: { table: 'notes', columns: ['title', 'body', 'pinned', 'authorId'], booleans: ['pinned'] },
+  noteRevisions: { table: 'note_revisions', columns: ['noteId', 'revision', 'title', 'body', 'editedBy'] },
+  noteLinks: { table: 'note_links', columns: ['noteId', 'entityType', 'entityId'] },
+  tags: { table: 'tags', columns: ['name', 'nameKey', 'color'] },
+  tagAssignments: { table: 'tag_assignments', columns: ['tagId', 'entityType', 'entityId'] },
+  smartLists: { table: 'smart_lists', columns: ['name', 'module', 'filterJson'] },
+  customFieldDefs: {
+    table: 'custom_field_defs',
+    columns: ['module', 'key', 'label', 'type', 'help', 'validationJson', 'optionsJson', 'archived'],
+    booleans: ['archived'],
+  },
+  customFieldValues: { table: 'custom_field_values', columns: ['fieldId', 'entityType', 'entityId', 'valueText'] },
 } satisfies Record<string, TableSpec>
 
 export interface Repos extends CommerceRepos, BatchGRepos {
@@ -90,8 +133,8 @@ export interface Repos extends CommerceRepos, BatchGRepos {
   users: EntityRepo<T.User>
   teams: EntityRepo<T.Team>
   teamMembers: EntityRepo<T.TeamMember>
-  companies: EntityRepo<T.Company>
-  contacts: EntityRepo<T.Contact> & { findByName(first: string, last?: string): T.Contact[] }
+  companies: EntityRepo<T.Company, 'archived' | 'accountManagerId' | 'mergedIntoId'>
+  contacts: EntityRepo<T.Contact, 'communicationPreferences' | 'mergedIntoId'> & { findByName(first: string, last?: string): T.Contact[] }
   campaigns: EntityRepo<T.Campaign> & { findByExternalId(id: string): T.Campaign | undefined }
   campaignAudience: EntityRepo<T.CampaignAudienceMember>
   campaignSteps: EntityRepo<T.CampaignStep>
@@ -107,15 +150,36 @@ export interface Repos extends CommerceRepos, BatchGRepos {
   surveys: EntityRepo<T.Survey>
   surveyQuestions: EntityRepo<T.SurveyQuestion>
   surveyResponses: EntityRepo<T.SurveyResponse>
-  leads: EntityRepo<T.Lead>
+  leads: EntityRepo<T.Lead, 'score' | 'qualificationJson' | 'disqualifiedReason' | 'convertedOpportunityId'>
   templates: EntityRepo<T.MessageTemplate>
   crmConversations: EntityRepo<T.CrmConversation>
   crmMessages: EntityRepo<T.CrmMessage>
   emails: EntityRepo<T.Email>
   appointments: EntityRepo<T.Appointment>
   availability: EntityRepo<T.Availability>
-  tasks: EntityRepo<T.Task> & { findByIdempotencyKey(key: string): T.Task | undefined }
+  tasks: EntityRepo<T.Task, 'description' | 'priority' | 'completedAt'> & { findByIdempotencyKey(key: string): T.Task | undefined }
   invoices: EntityRepo<T.Invoice>
+  tickets: EntityRepo<T.Ticket>
+  ticketNotes: EntityRepo<T.TicketNote>
+  ticketReplies: EntityRepo<T.TicketReply>
+  userInvites: EntityRepo<T.UserInvite>
+  auditEvents: EntityRepo<T.AuditEvent>
+  reports: EntityRepo<T.Report>
+  reportExports: EntityRepo<T.ReportExport>
+  reportSchedules: EntityRepo<T.ReportSchedule>
+  contactRelationships: EntityRepo<T.ContactRelationship>
+  activityEvents: EntityRepo<T.ActivityEvent, 'contactId' | 'actorId'>
+  pipelines: EntityRepo<T.Pipeline, 'archived' | 'isDefault'>
+  pipelineStages: EntityRepo<T.PipelineStage, 'winProbability' | 'archived'>
+  opportunities: EntityRepo<T.Opportunity, 'lostReason' | 'closedAt'>
+  notes: EntityRepo<T.Note, 'pinned'>
+  noteRevisions: EntityRepo<T.NoteRevision>
+  noteLinks: EntityRepo<T.NoteLink>
+  tags: EntityRepo<T.Tag>
+  tagAssignments: EntityRepo<T.TagAssignment>
+  smartLists: EntityRepo<T.SmartList>
+  customFieldDefs: EntityRepo<T.CustomFieldDef, 'archived'>
+  customFieldValues: EntityRepo<T.CustomFieldValue>
   /** Wraps dependent writes. Nested calls join the outer transaction. */
   transaction<T>(fn: () => T): T
   queries: DomainQueries
@@ -123,11 +187,11 @@ export interface Repos extends CommerceRepos, BatchGRepos {
 
 /** Every repo is bound to one workspace, and every statement filters by it. */
 export function createRepos(db: Db, clock: Clock, ids: IdGenerator, workspaceId = 'default'): Repos {
-  const mk = <R extends T.BaseRow>(spec: TableSpec): EntityRepo<R> =>
-    createEntityRepo<R>(db, clock, ids, workspaceId, spec)
-  const contacts = mk<T.Contact>(SPECS.contacts)
+  const mk = <R extends T.BaseRow, D extends keyof R = never>(spec: TableSpec): EntityRepo<R, D> =>
+    createEntityRepo<R, D>(db, clock, ids, workspaceId, spec)
+  const contacts = mk<T.Contact, 'communicationPreferences' | 'mergedIntoId'>(SPECS.contacts)
   const campaigns = mk<T.Campaign>(SPECS.campaigns)
-  const tasks = mk<T.Task>(SPECS.tasks)
+  const tasks = mk<T.Task, 'description' | 'priority' | 'completedAt'>(SPECS.tasks)
   return {
     ...createCommerceRepos(mk),
     workspace: {
@@ -140,7 +204,7 @@ export function createRepos(db: Db, clock: Clock, ids: IdGenerator, workspaceId 
     users: mk<T.User>(SPECS.users),
     teams: mk<T.Team>(SPECS.teams),
     teamMembers: mk<T.TeamMember>(SPECS.teamMembers),
-    companies: mk<T.Company>(SPECS.companies),
+    companies: mk<T.Company, 'archived' | 'accountManagerId' | 'mergedIntoId'>(SPECS.companies),
     contacts: {
       ...contacts,
       findByName(first, last) {
@@ -168,7 +232,7 @@ export function createRepos(db: Db, clock: Clock, ids: IdGenerator, workspaceId 
     surveys: mk<T.Survey>(SPECS.surveys),
     surveyQuestions: mk<T.SurveyQuestion>(SPECS.surveyQuestions),
     surveyResponses: mk<T.SurveyResponse>(SPECS.surveyResponses),
-    leads: mk<T.Lead>(SPECS.leads),
+    leads: mk<T.Lead, 'score' | 'qualificationJson' | 'disqualifiedReason' | 'convertedOpportunityId'>(SPECS.leads),
     templates: mk<T.MessageTemplate>(SPECS.templates),
     crmConversations: mk<T.CrmConversation>(SPECS.crmConversations),
     crmMessages: mk<T.CrmMessage>(SPECS.crmMessages),
@@ -177,6 +241,27 @@ export function createRepos(db: Db, clock: Clock, ids: IdGenerator, workspaceId 
     availability: mk<T.Availability>(SPECS.availability),
     tasks: { ...tasks, findByIdempotencyKey: (key) => tasks.find({ idempotencyKey: key }) },
     invoices: mk<T.Invoice>(SPECS.invoices),
+    tickets: mk<T.Ticket>(SPECS.tickets),
+    ticketNotes: mk<T.TicketNote>(SPECS.ticketNotes),
+    ticketReplies: mk<T.TicketReply>(SPECS.ticketReplies),
+    userInvites: mk<T.UserInvite>(SPECS.userInvites),
+    auditEvents: mk<T.AuditEvent>(SPECS.auditEvents),
+    reports: mk<T.Report>(SPECS.reports),
+    reportExports: mk<T.ReportExport>(SPECS.reportExports),
+    reportSchedules: mk<T.ReportSchedule>(SPECS.reportSchedules),
+    contactRelationships: mk<T.ContactRelationship>(SPECS.contactRelationships),
+    activityEvents: mk<T.ActivityEvent, 'contactId' | 'actorId'>(SPECS.activityEvents),
+    pipelines: mk<T.Pipeline, 'archived' | 'isDefault'>(SPECS.pipelines),
+    pipelineStages: mk<T.PipelineStage, 'winProbability' | 'archived'>(SPECS.pipelineStages),
+    opportunities: mk<T.Opportunity, 'lostReason' | 'closedAt'>(SPECS.opportunities),
+    notes: mk<T.Note, 'pinned'>(SPECS.notes),
+    noteRevisions: mk<T.NoteRevision>(SPECS.noteRevisions),
+    noteLinks: mk<T.NoteLink>(SPECS.noteLinks),
+    tags: mk<T.Tag>(SPECS.tags),
+    tagAssignments: mk<T.TagAssignment>(SPECS.tagAssignments),
+    smartLists: mk<T.SmartList>(SPECS.smartLists),
+    customFieldDefs: mk<T.CustomFieldDef, 'archived'>(SPECS.customFieldDefs),
+    customFieldValues: mk<T.CustomFieldValue>(SPECS.customFieldValues),
     ...createBatchGRepos(db, clock, ids, workspaceId),
     transaction: (fn) => db.transaction(fn),
     queries: createQueries(db, workspaceId),

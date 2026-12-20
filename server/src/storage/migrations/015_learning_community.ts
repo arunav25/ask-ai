@@ -2,8 +2,8 @@ import * as D from '../../domain/batchG.js'
 import type { Migration } from '../migrate.js'
 import { BASE_COLUMNS, inList } from './base.js'
 
-export const migration011: Migration = {
-  version: 11,
+export const migration015: Migration = {
+  version: 15,
   name: 'learning_community',
   up(db) {
     db.exec(`

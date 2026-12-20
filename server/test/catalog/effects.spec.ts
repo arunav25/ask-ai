@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { isMutating } from '../../src/registry/ids.js'
 import { readTodoCatalog } from '../../src/registry/todoCatalog.js'
-import { registry } from './_harness.js'
+import { registry } from './_harnessG.js'
 
 const EXPECTED: Record<string, string> = {
   'M40.A01': 'write', 'M40.A02': 'read', 'M40.A03': 'read', 'M40.A04': 'write', 'M40.A05': 'write', 'M40.A06': 'write', 'M40.A07': 'write', 'M40.A08': 'write', 'M40.A09': 'external', 'M40.A10': 'destructive',
