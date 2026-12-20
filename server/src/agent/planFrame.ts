@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import type { ConfirmationRow } from './confirmations.js'
-import type { Plan, PlanStep, StepRecord } from './types.js'
+import { FAN_OUT_ID, type Plan, type PlanStep, type StepRecord } from './types.js'
 
 /**
  * What the conversation knows about a follow-up job: the audience, user exclusions, the due date and, after
@@ -116,8 +116,11 @@ export function mergeFrame(prev: PlanFrame | undefined, plan: Plan, conversation
       frame.audience = { ...frame.audience, ...pick('createdFrom'), ...pick('createdTo'), ...pick('campaignId'), ...pick('source'), ...pick('quietDays') } as PlanFrame['audience']
     }
     if ((s.actionId === 'M06.A01' || s.actionId === 'M06.A06') && lit(s.args.dueDate) !== undefined) frame.dueDate = lit(s.args.dueDate)
+    const due = s.actionId === FAN_OUT_ID && typeof s.args.task === 'object' && s.args.task !== null ? lit((s.args.task as Record<string, unknown>).dueDate) : undefined
+    if (due !== undefined) frame.dueDate = due
   }
-  frame.actions = [...new Set(steps.map((x) => x.actionId))].slice(0, 12)
+  // The fan-out is not a catalog action: a follow-up needs the actions it expands into.
+  frame.actions = [...new Set(steps.flatMap((x) => (x.actionId === FAN_OUT_ID ? ['M03.A05', 'M06.A01'] : [x.actionId])))].slice(0, 12)
   return { plan: { ...plan, steps }, frame, dropped }
 }
 

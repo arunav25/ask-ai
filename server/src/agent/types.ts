@@ -1,6 +1,9 @@
 import { z } from 'zod'
 import type { PlanFrame } from './planFrame.js'
 
+/** Id of the derived fan-out step (J4). It is not a catalog action: code expands it. */
+export const FAN_OUT_ID = 'D01'
+
 export type PlanKind = 'plan' | 'clarify' | 'answer' | 'unsupported'
 
 /** A reference to an earlier step output: "s1.id" or "s1.items[].id". "[]" selects exactly one element. */
@@ -12,6 +15,10 @@ export interface PlanStep {
   actionId: string
   args: Record<string, unknown>
   dependsOn: string[]
+  /** Internal, set by code only (`planSchema` rejects it). The step belongs to the fan-out of this lead. */
+  group?: string
+  /** Internal, set by code only. Records the step changes, when its args do not name them. */
+  scopeTarget?: string[]
 }
 export interface Plan {
   kind: PlanKind
@@ -94,6 +101,8 @@ export interface StepRecord {
   durationMs?: number
   /** Records this step changed, as "<module>:<id>". */
   targets?: string[]
+  /** The fan-out step that created this step. */
+  parent?: string
 }
 
 export type RunStatus =
@@ -118,6 +127,7 @@ export interface RunStepView {
   reason?: string
   summary?: StepRecord['summary']
   targets?: string[]
+  parent?: string
 }
 export type ConfirmationStatus = 'pending' | 'approved' | 'declined' | 'superseded' | 'expired' | 'consumed'
 export type GateReason = 'destructive' | 'external' | 'bulk' | 'unknown_scope'
@@ -132,6 +142,8 @@ export interface ConfirmationView {
   count: number
   examples: Array<{ id: string; label: string }>
   unknownScope: boolean
+  /** J4: the lead to rep list computed in code. Approval executes exactly this list. */
+  assignments?: Array<{ leadId: string; ownerId: string }>
   expiresAt: string
 }
 export interface RunView {

@@ -272,6 +272,7 @@ export function createAgent(deps: {
           requestId: input.requestId,
           ctx,
           actor,
+          exclusions: new Set(frame.exclusions),
           guard: chainGuards(scopeGuard(frame, { runOnly: mode === 'followup_run' && refersToRun(ctx.frame, plan) }), ownerGuard(deps.db, clock)),
           // A reversal of earlier writes always asks first, however small it is.
           decide: (scope) => (reversal || classify(scope, policyCfg).needsConfirmation ? 'hold' : 'run'),
@@ -295,7 +296,8 @@ export function createAgent(deps: {
           }
         }
       } else if (plan.kind === 'clarify') {
-        next = { ...ctx, pending: { question: plan.question ?? '', candidateActionIds: shortlist, known: plan.known } }
+        // Exclusions named while asking a question stay for the plan that follows.
+        next = { ...ctx, pending: { question: plan.question ?? '', candidateActionIds: shortlist, known: plan.known }, ...(planned.plan.exclude?.length ? { frame } : {}) }
       } else {
         next = { ...ctx, pending: undefined }
       }

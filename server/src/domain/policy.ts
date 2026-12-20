@@ -26,6 +26,8 @@ export const POLICY = {
   neverContacted: 'include',
   /** J4: reps are picked from this team. */
   defaultAssignTeamId: 'team-sales',
+  /** J4: one confirmed run assigns at most this many leads. Further leads are reported, not written. */
+  maxFanOutLeads: 25,
 } as const
 
 /** Closed set of reasons a lead is left out or left unassigned. */
@@ -39,6 +41,16 @@ export const REASON_TEXT: Readonly<Record<LeadReason, string>> = {
   not_quiet: 'The lead was contacted too recently to count as quiet.',
   no_eligible_rep: 'No rep is active and available, so the lead stays unassigned.',
   rep_overloaded: 'Every available rep is at the open-task limit, so the lead stays unassigned.',
+}
+
+/** Why a lead of a J4 fan-out got no owner. */
+export type UnassignedReason = 'no_eligible_rep' | 'rep_overloaded' | 'over_cap' | 'skipped_by_guard'
+export const UNASSIGNED_REASONS: readonly UnassignedReason[] = ['no_eligible_rep', 'rep_overloaded', 'over_cap', 'skipped_by_guard']
+export const UNASSIGNED_TEXT: Readonly<Record<UnassignedReason, string>> = {
+  no_eligible_rep: REASON_TEXT.no_eligible_rep,
+  rep_overloaded: REASON_TEXT.rep_overloaded,
+  over_cap: `One run assigns at most ${POLICY.maxFanOutLeads} leads, so the lead was not changed. Ask again for the rest.`,
+  skipped_by_guard: 'A check stopped the change, so the lead was left unchanged.',
 }
 
 export type GateReason = 'destructive' | 'external' | 'bulk' | 'unknown_scope'

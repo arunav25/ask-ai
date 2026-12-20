@@ -1,6 +1,7 @@
 import type { Registry } from '../registry/registry.js'
 import type { JsonSchema } from '../registry/validate.js'
 import type { Effect } from '../registry/types.js'
+import { FAN_OUT_ID, fanOutInput, fanOutOffered } from './derived.js'
 import type { Plan, PlanStep } from './types.js'
 
 export type PlanIssueCode =
@@ -23,6 +24,7 @@ export type PlanIssueCode =
   | 'missing_text'
   | 'missing_question'
   | 'unexpected_field'
+  | 'fanout_ref_invalid'
 
 /** Codes and paths only. Never user values, so it is safe to send back to the model. */
 export interface PlanIssue {
@@ -134,15 +136,15 @@ export function validatePlan(plan: Plan, env: ValidationEnv): PlanIssue[] {
     if (plan.steps?.length) add('unexpected_field', 'steps')
     return issues
   }
+  plan.exclude?.forEach((id, i) => {
+    if (!env.knownIds.has(id) && plan.kind !== 'answer') add('foreign_id', `exclude.${i}`)
+  })
   if (plan.kind === 'clarify') {
     if (!plan.question?.trim()) add('missing_question', 'question')
     if (plan.steps?.length) add('unexpected_field', 'steps')
     return issues
   }
 
-  plan.exclude?.forEach((id, i) => {
-    if (!env.knownIds.has(id)) add('foreign_id', `exclude.${i}`)
-  })
   const steps = plan.steps ?? []
   if (env.noCandidates && steps.length) add('steps_forbidden', 'steps')
   if (steps.length === 0) add('empty_plan', 'steps')
@@ -158,7 +160,9 @@ export function validatePlan(plan: Plan, env: ValidationEnv): PlanIssue[] {
   steps.forEach((s, i) => {
     const base = `steps.${i}`
     const entry = env.registry.get(s.actionId)
-    if (!entry) add('unknown_action', `${base}.actionId`, s.id)
+    if (s.actionId === FAN_OUT_ID) {
+      if (!fanOutOffered(env.shortlist)) add('not_shortlisted', `${base}.actionId`, s.id)
+    } else if (!entry) add('unknown_action', `${base}.actionId`, s.id)
     else if (!env.shortlist.has(s.actionId)) add('not_shortlisted', `${base}.actionId`, s.id)
     s.dependsOn.forEach((d, j) => {
       if (d === s.id) add('self_dependency', `${base}.dependsOn.${j}`, s.id)
@@ -188,6 +192,10 @@ export function validatePlan(plan: Plan, env: ValidationEnv): PlanIssue[] {
 
   // References and args.
   steps.forEach((s, i) => {
+    if (s.actionId === FAN_OUT_ID) {
+      validateFanOut(s, i, byId, add)
+      return
+    }
     const entry = env.registry.get(s.actionId)
     if (!entry) return
     const inProps = (entry.description.inputSchema.properties ?? {}) as Record<string, JsonSchema>
@@ -218,7 +226,8 @@ export function validatePlan(plan: Plan, env: ValidationEnv): PlanIssue[] {
         continue
       }
       const want = r.pointer.length === 1 ? (nonNull(inProps[String(r.pointer[0])] ?? {}).type as string | undefined) : undefined
-      const have = node.type as string | undefined
+      // A nullable output is {"type":["string","null"]}. Its value type is the non-null one.
+      const have = (Array.isArray(node.type) ? node.type.find((x) => x !== 'null') : node.type) as string | undefined
       if (want && have && want !== have && !(want === 'number' && have === 'integer')) {
         add('ref_type_mismatch', path, s.id)
         continue
@@ -239,4 +248,25 @@ export function validatePlan(plan: Plan, env: ValidationEnv): PlanIssue[] {
     }
   })
   return issues
+}
+
+/** The fan-out names its audience and reps by reference. Its template holds a title and a due date only. */
+function validateFanOut(s: PlanStep, i: number, byId: ReadonlyMap<string, PlanStep>, add: (code: PlanIssueCode, path: string, stepId?: string) => void): void {
+  const base = `steps.${i}.args`
+  const parsed = fanOutInput.safeParse(s.args)
+  if (!parsed.success) {
+    for (const iss of parsed.error.issues) add('args_invalid', `${base}.${iss.path.map(String).join('.')}`.replace(/\.$/, ''), s.id)
+    return
+  }
+  const want: Array<[string, { $ref: string } | undefined, string, string]> = [
+    ['audience', parsed.data.audience, 'M03.A03', 'items'],
+    ['total', parsed.data.total, 'M03.A03', 'total'],
+    ['reps', parsed.data.reps, 'M49.A09', 'members'],
+  ]
+  for (const [name, r, action, key] of want) {
+    if (!r) continue
+    const p = parseRef(r.$ref)
+    const producer = p && byId.get(p.stepId)
+    if (!p || !producer || producer.actionId !== action || p.segments.length !== 1 || p.segments[0]?.key !== key || p.segments[0].one || !s.dependsOn.includes(p.stepId)) add('fanout_ref_invalid', `${base}.${name}`, s.id)
+  }
 }

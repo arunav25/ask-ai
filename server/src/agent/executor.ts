@@ -9,7 +9,9 @@ import type { Clock } from '../runtime.js'
 import type { Db } from '../storage/db.js'
 import { canonicalJson } from '../storage/stateHash.js'
 import type { ConfirmationGrant } from './confirmGrant.js'
+import { FAN_OUT_ID, FAN_OUT_NAME, type FanOutRecord, expandFanOut } from './derived.js'
 import { type OperationRepo, confirmedKey, operationKey } from './operations.js'
+import { isReversal } from './planFrame.js'
 import { effectAllowed, isRef, parseRef, readRef } from './planValidator.js'
 import { toStepView } from './reporter.js'
 import { scopeStepOf } from './scope.js'
@@ -40,6 +42,8 @@ export interface ExecInput {
   decide?: (scope: ScopeStep[]) => 'run' | 'hold'
   /** Checked on resolved args before each write. A reason skips the step. */
   guard?: (actionId: string, args: Record<string, unknown>) => string | undefined
+  /** Turn mode: lead ids the user excluded. The fan-out leaves them out. */
+  exclusions?: ReadonlySet<string>
   /** Improved path switches. Missing means baseline: strictly serial, no read cache. */
   flags?: ImprovedFlags
   /** Most read steps in flight at once. Only used with `flags.concurrentReads`. */
@@ -119,6 +123,11 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
       const steps = order(plan.steps ?? [])
       const records = new Map<string, StepRecord>()
       let pending: ConversationContext['pending']
+      /** Fan-out child step id -> the fan-out step that made it. */
+      const parentOf = new Map<string, string>()
+      // A stored confirmation carries its children after the fan-out marker.
+      const marker = mode === 'confirmed' ? steps.find((s) => s.actionId === FAN_OUT_ID) : undefined
+      if (marker) for (const s of steps) if (s.group !== undefined) parentOf.set(s.id, marker.id)
       let sub = 0
       const exec = (suffix: string) =>
         createExecutionContext({ storage: db, clock, requestId: `${requestId}:${suffix}:${++sub}`, actor, confirmation: confirmation?.grant })
@@ -280,7 +289,7 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
       const prepare = async (step: PlanStep, i: number): Promise<(() => Promise<void>) | undefined> => {
         const entry = registry.get(step.actionId)
         const t0 = performance.now()
-        const rec: StepRecord = { id: step.id, actionId: step.actionId, name: entry?.summary.name ?? step.actionId, status: 'failed', verified: 'not_available' }
+        const rec: StepRecord = { id: step.id, actionId: step.actionId, name: entry?.summary.name ?? step.actionId, status: 'failed', verified: 'not_available', ...(parentOf.has(step.id) ? { parent: parentOf.get(step.id) } : {}) }
         records.set(step.id, rec)
         settle()
         emit({ type: 'step_started', step: { id: rec.id, actionId: rec.actionId, name: rec.name } })
@@ -372,6 +381,12 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
         }
         rec.args = args
 
+        // A value that came from a reference can turn a write into a reversal (a null owner). It asks first.
+        if (mode === 'turn' && isMutating(entry.summary.effects) && isReversal({ actionId: step.actionId, args })) {
+          holdStep()
+          return undefined
+        }
+
         if (isMutating(entry.summary.effects)) {
           const barred = guard?.(step.actionId, args)
           if (barred) {
@@ -415,8 +430,65 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
       const readLimit = Math.max(1, Math.min(MAX_READ_CONCURRENCY, input.readConcurrency ?? 1))
       const waves: Wave[] = flags?.concurrentReads ? planWaves(steps, registry) : steps.map((step) => ({ kind: 'single' as const, step }))
       const pool: PoolStats = { maxInFlight: 0 }
-      const indexOf = new Map(steps.map((s, i) => [s.id, i]))
+      const indexOf = new Map<string, number>()
+      const reindex = () => {
+        indexOf.clear()
+        steps.forEach((s, i) => indexOf.set(s.id, i))
+      }
+      reindex()
+
+      /**
+       * The derived fan-out step. Turn mode: code reads the audience and reps and builds one assignment and one task per lead,
+       * spliced in after this step so the confirmation gate sees the real list. Confirmed mode: the stored list is replayed, never rebuilt.
+       */
+      const fanOut = async (step: PlanStep): Promise<void> => {
+        const t0 = performance.now()
+        const rec: StepRecord = { id: step.id, actionId: FAN_OUT_ID, name: FAN_OUT_NAME, status: 'failed', verified: 'not_available' }
+        records.set(step.id, rec)
+        settle()
+        emit({ type: 'step_started', step: { id: rec.id, actionId: rec.actionId, name: rec.name } })
+        previous = rec
+        const finish = (): void => {
+          rec.durationMs = Math.round(performance.now() - t0)
+        }
+        const found = (r: FanOutRecord): void => {
+          Object.assign(rec, { status: 'succeeded', outcome: 'found', output: r, summary: { assigned: r.assignments.length, unassigned: r.unassigned.length } })
+        }
+        if (mode === 'confirmed') {
+          // Only a stored confirmation carries `expanded`. A planner cannot reach this branch in turn mode.
+          const stored = isObj(step.args.expanded) ? (step.args.expanded as unknown as FanOutRecord) : undefined
+          if (stored) found(stored)
+          else rec.reason = 'The approved list is missing. Nothing was changed.'
+          return finish()
+        }
+        if (step.dependsOn.some((d) => records.get(d)?.status !== 'succeeded')) {
+          Object.assign(rec, { status: 'skipped', reason: SKIP_REASON })
+          return finish()
+        }
+        const res = expandFanOut({ step, args: peek(step.args), exclusions: input.exclusions ?? new Set(), conversationId })
+        if (!res.ok) {
+          rec.reason = res.reason
+          return finish()
+        }
+        found(res.record)
+        finish()
+        steps.splice((indexOf.get(step.id) as number) + 1, 0, ...res.children)
+        reindex()
+        for (const c of res.children) parentOf.set(c.id, step.id)
+        for (const c of res.children) {
+          const run = await prepare(c, indexOf.get(c.id) as number)
+          if (run) await run()
+        }
+        if (res.children.some((c) => records.get(c.id)?.status === 'awaiting_confirmation')) {
+          held.unshift({ id: step.id, actionId: FAN_OUT_ID, args: { expanded: res.record }, dependsOn: [] })
+        }
+      }
+
       for (const w of waves) {
+        if (w.kind === 'single' && w.step.actionId === FAN_OUT_ID) {
+          await fanOut(w.step)
+          continue
+        }
         if (w.kind === 'single') {
           const run = await prepare(w.step, indexOf.get(w.step.id) as number)
           if (run) await run()

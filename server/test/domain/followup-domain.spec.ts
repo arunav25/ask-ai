@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { assignLeads } from '../../src/domain/assignment.js'
 import { renderDates, workspaceDates } from '../../src/domain/dates.js'
 import { type LeadFacts, classifyLeads, outreachState } from '../../src/domain/leadEligibility.js'
-import { LEAD_REASONS, REASON_TEXT } from '../../src/domain/policy.js'
+import { LEAD_REASONS, POLICY, REASON_TEXT, UNASSIGNED_REASONS, UNASSIGNED_TEXT } from '../../src/domain/policy.js'
 
 const NY = 'America/New_York'
 const lead = (id: string, o: Partial<LeadFacts> = {}): LeadFacts => ({ id, createdAt: '2025-12-30T12:00:00.000Z', campaignId: null, source: null, firstOutboundAt: null, lastInboundAt: null, hasActiveBooking: false, ...o })
@@ -80,5 +80,14 @@ describe('assignLeads', () => {
     const r = assignLeads(leads, [rep('u-off', 0, { unavailable: true }), rep('u-gone', 0, { active: false })])
     expect(r.assignments).toEqual([])
     expect(r.unassigned.map((u) => u.reason)).toEqual(['no_eligible_rep', 'no_eligible_rep', 'no_eligible_rep', 'no_eligible_rep'])
+  })
+})
+
+describe('reasons a lead stays unassigned', () => {
+  it('has text for every reason, and the cap text names the cap', () => {
+    for (const r of UNASSIGNED_REASONS) expect(UNASSIGNED_TEXT[r]).toBeTruthy()
+    expect(UNASSIGNED_TEXT.over_cap).toContain(String(POLICY.maxFanOutLeads))
+    expect(UNASSIGNED_TEXT.no_eligible_rep).toBe(REASON_TEXT.no_eligible_rep)
+    expect(LEAD_REASONS).not.toContain('over_cap')
   })
 })
