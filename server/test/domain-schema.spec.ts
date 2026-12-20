@@ -35,7 +35,7 @@ describe('domain schema', () => {
 })
 
 describe('migration failure', () => {
-  const bad: Migration = { version: 99, name: 'bad', up: (d) => { d.exec('CREATE TABLE half_done (a)'); throw new Error('boom') } }
+  const bad: Migration = { id: '999999999999_bad', name: 'bad', up: (d) => { d.exec('CREATE TABLE half_done (a)'); throw new Error('boom') } }
   it('rolls back and leaves no version row', () => {
     const dir = tempDir()
     const db = openDb(dir)

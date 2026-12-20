@@ -11,12 +11,12 @@ import {
   REFUND_STATUSES,
   SUBSCRIPTION_STATUSES,
 } from '../../domain/commerce.js'
-import type { Migration } from '../migrate.js'
+import type { MigrationDefinition } from '../migrate.js'
 import { BASE_COLUMNS, inList } from './base.js'
 
 const DATE = "GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'"
 
-export const migration010: Migration = {
+export const migration010: MigrationDefinition = {
   version: 10,
   name: 'commerce',
   up(db) {
@@ -236,3 +236,5 @@ export const migration010: Migration = {
     `)
   },
 }
+
+export default migration010

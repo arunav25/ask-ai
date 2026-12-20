@@ -1,8 +1,8 @@
 import { APPOINTMENT_STATUSES, AVAILABILITY_KINDS } from '../../domain/types.js'
-import type { Migration } from '../migrate.js'
+import type { MigrationDefinition } from '../migrate.js'
 import { BASE_COLUMNS, inList } from './base.js'
 
-export const migration004: Migration = {
+export const migration004: MigrationDefinition = {
   version: 4,
   name: 'scheduling',
   up(db) {
@@ -29,3 +29,5 @@ export const migration004: Migration = {
     `)
   },
 }
+
+export default migration004

@@ -7,7 +7,7 @@ import { fixedClock } from '../src/runtime.js'
 import { openDb } from '../src/storage/db.js'
 import { MIGRATIONS, runMigrations } from '../src/storage/migrate.js'
 import { SEED_CLOCK_ISO } from '../src/storage/seed.js'
-import { seededDb, sharedRegistry, tempDir } from './helpers.js'
+import { migrationIdsFrom, migrationsBefore, seededDb, sharedRegistry, tempDir } from './helpers.js'
 
 const step = (over: Partial<ScopeStep> = {}): ScopeStep => ({ stepId: 's', actionId: 'X', effects: ['write'], targets: ['M06:a'], unknownScope: false, argNames: ['taskId'], ...over })
 const many = (n: number, over: Partial<ScopeStep> = {}) => Array.from({ length: n }, (_, i) => step({ stepId: `s${i}`, targets: [`M06:t${i}`], ...over }))
@@ -116,10 +116,10 @@ describe('confirmation repo and migration 018', () => {
   })
   it('upgrades a version 17 database and keeps its operation rows', () => {
     const db = openDb(tempDir())
-    runMigrations(db, MIGRATIONS.filter((m) => m.version <= 17), fixedClock(SEED_CLOCK_ISO))
+    runMigrations(db, migrationsBefore('018'), fixedClock(SEED_CLOCK_ISO))
     db.run('INSERT INTO conversations (id, created_at, updated_at) VALUES (?, ?, ?)', 'c1', 'x', 'x')
     db.run("INSERT INTO agent_operations (conversation_id, op_key, action_id, status, created_at, updated_at) VALUES ('c1', 'k', 'M06.A05', 'done', 'x', 'x')")
-    expect(runMigrations(db, MIGRATIONS, fixedClock(SEED_CLOCK_ISO)).applied).toEqual([18, 19, 20, 21])
+    expect(runMigrations(db, MIGRATIONS, fixedClock(SEED_CLOCK_ISO)).applied).toEqual(migrationIdsFrom('018'))
     expect(db.get('SELECT status, confirmation_id FROM agent_operations')).toMatchObject({ status: 'done', confirmation_id: null })
   })
 })

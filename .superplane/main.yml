@@ -88,9 +88,13 @@ stages:
               refuses commits that came from master.
               Whenever you work on an existing pull request branch, first bring it up to date: `git fetch origin master
               && git merge origin/master`. Other tasks merge in parallel and touch the same files. Resolve every conflict
-              keeping both sides' work (master's code is already released, so adapt this task's changes to it): renumber
-              this task's new migrations to follow master's highest one, and merge registry, seed, test and TODO.md
-              entries as a union. Commit the merge, run the full checks below, and push (never force-push).
+              keeping both sides' work (master's code is already released, so adapt this task's changes to it), and merge
+              registry, seed, test and TODO.md entries as a union.
+              New database migrations are one file each in server/src/storage/migrations named
+              `<UTC YYYYMMDDHHMM>_<task>_<slug>.ts` (for example `202612201230_t15_journeys.ts`) that default-exports
+              `{ up(db) }`. They are discovered automatically: never number them, never list them anywhere, and never
+              write tests that expect the exact set of later migrations (use migrationsBefore / migrationIdsFrom from
+              server/test/helpers.ts). Commit the merge, run the full checks below, and push (never force-push).
               Only when the task has no open pull request: commit and call open_pull_request as soon as
               checks pass; do not leave it to the last step.
 
