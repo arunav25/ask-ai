@@ -78,8 +78,9 @@ describe('runCatalogCheck', () => {
     expect(JSON.parse((await run(['--json'])).out).totals.expected).toBe(500)
   })
   const cli = join(import.meta.dirname, '../dist/cli/catalogCheck.js')
-  it.skipIf(!existsSync(cli))('built CLI passes in partial mode and fails in strict mode', () => {
+  it.skipIf(!existsSync(cli))('built CLI passes in partial mode and passes in strict mode once the catalog is complete', () => {
     expect(spawnSync('node', [cli], { encoding: 'utf8' }).status).toBe(0)
-    expect(spawnSync('node', [cli, '--strict'], { encoding: 'utf8' }).status).toBe(1)
+    // Strict mode passes once every ID in TODO.md is registered (M20-M24 were the last modules).
+    expect(spawnSync('node', [cli, '--strict'], { encoding: 'utf8' }).status).toBe(0)
   })
 })

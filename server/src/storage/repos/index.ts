@@ -4,6 +4,7 @@ import type { Db } from '../db.js'
 import { type DomainQueries, createQueries } from '../queries.js'
 import { toRowCamel } from '../rowMap.js'
 import { type BatchFRepos, createBatchFRepos } from './batchF.js'
+import { type BatchDRepos, createBatchDRepos } from './batchD.js'
 import { type BatchGRepos, createBatchGRepos } from './batchG.js'
 import { type EntityRepo, type TableSpec, createEntityRepo } from './base.js'
 import { type CommerceRepos, createCommerceRepos } from './commerce.js'
@@ -78,7 +79,7 @@ const SPECS = {
     table: 'emails',
     columns: ['contactId', 'templateId', 'invoiceId', 'kind', 'status', 'subject', 'body', 'sentAt', 'direction', 'address', 'conversationId', 'scheduledAt', 'failedReason'],
   },
-  appointments: { table: 'appointments', columns: ['contactId', 'leadId', 'repId', 'status', 'startsAt', 'endsAt'] },
+  appointments: { table: 'appointments', columns: ['contactId', 'leadId', 'repId', 'status', 'startsAt', 'endsAt', 'calendarId', 'title', 'location', 'notes', 'cancelledReason', 'completedAt'] },
   availability: { table: 'availability', columns: ['userId', 'kind', 'startsAt', 'endsAt'] },
   tasks: {
     table: 'tasks',
@@ -134,7 +135,7 @@ type TemplateDefaults = 'archivedAt' | 'variablesJson' | 'headVersion'
 type ConversationDefaults = 'status' | 'ownerId' | 'unread' | 'closedAt'
 type EmailDefaults = 'direction' | 'address' | 'conversationId' | 'scheduledAt' | 'failedReason'
 
-export interface Repos extends CommsRepos, CommerceRepos, BatchGRepos, BatchFRepos {
+export interface Repos extends CommsRepos, CommerceRepos, BatchGRepos, BatchFRepos, BatchDRepos {
   workspace: { get(): T.WorkspaceSettings }
   users: EntityRepo<T.User>
   teams: EntityRepo<T.Team>
@@ -161,7 +162,7 @@ export interface Repos extends CommsRepos, CommerceRepos, BatchGRepos, BatchFRep
   crmConversations: EntityRepo<T.CrmConversation, ConversationDefaults>
   crmMessages: EntityRepo<T.CrmMessage, 'kind' | 'authorId'>
   emails: EntityRepo<T.Email, EmailDefaults>
-  appointments: EntityRepo<T.Appointment>
+  appointments: EntityRepo<T.Appointment, 'calendarId' | 'title' | 'location' | 'notes' | 'cancelledReason' | 'completedAt'>
   availability: EntityRepo<T.Availability>
   tasks: EntityRepo<T.Task, 'description' | 'priority' | 'completedAt'> & { findByIdempotencyKey(key: string): T.Task | undefined }
   invoices: EntityRepo<T.Invoice>
@@ -243,7 +244,7 @@ export function createRepos(db: Db, clock: Clock, ids: IdGenerator, workspaceId 
     crmConversations: mk<T.CrmConversation, ConversationDefaults>(SPECS.crmConversations),
     crmMessages: mk<T.CrmMessage, 'kind' | 'authorId'>(SPECS.crmMessages),
     emails: mk<T.Email, EmailDefaults>(SPECS.emails),
-    appointments: mk<T.Appointment>(SPECS.appointments),
+    appointments: mk<T.Appointment, 'calendarId' | 'title' | 'location' | 'notes' | 'cancelledReason' | 'completedAt'>(SPECS.appointments),
     availability: mk<T.Availability>(SPECS.availability),
     tasks: { ...tasks, findByIdempotencyKey: (key) => tasks.find({ idempotencyKey: key }) },
     invoices: mk<T.Invoice>(SPECS.invoices),
@@ -271,6 +272,7 @@ export function createRepos(db: Db, clock: Clock, ids: IdGenerator, workspaceId 
     ...createBatchGRepos(db, clock, ids, workspaceId),
     ...createBatchFRepos(db, clock, ids, workspaceId),
     ...createCommsRepos(db, clock, ids, workspaceId),
+    ...createBatchDRepos(db, clock, ids, workspaceId),
     transaction: (fn) => db.transaction(fn),
     queries: createQueries(db, workspaceId),
   }
