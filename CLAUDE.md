@@ -19,7 +19,7 @@ The pipeline's test gate, PR smoke run and release step depend on these. Keep th
 | LLM | `ASK_AI_LLM_PROVIDER=mock` selects a deterministic offline provider. It needs no API key, makes no network calls, and lets the app boot and answer a basic chat turn. |
 | Data | `ASK_AI_DATA_DIR` sets where persistent state lives (default `./data`, gitignored). `npm run seed` and `npm run reset` work on it and are deterministic. |
 | Logs | Structured JSON logs (pino levels: 50 = error, 60 = fatal). No secrets or sensitive fields in logs or traces. |
-| CI | `.github/workflows/ci.yml` runs `npm ci`, `typecheck`, `build` and then `test` (smoke tests may need the build) on pull requests to `master`. The Approve gate requires it to be green. |
+| CI | `.github/workflows/ci.yml` runs `npm ci`, `typecheck`, `lint`, `build`, `catalog:check` and then the quick suite (`npm run test:quick` and `npm run test:smoke-actions:quick`: every spec except the per-module catalog specs of modules the change does not touch, and the smoke suite's A01 of every module) on pull requests to `master`. The Approve gate requires it to be green. The full suite (`npm test`, `npm run test:smoke-actions`) runs locally in the factory's Test gate and in CI only on demand (Run workflow with full); run it before release. |
 | Node | Node version pinned in `.nvmrc` (22.x). |
 | Local runtime | Root `package.json` exposes `local:setup`, `local:start`, `local:stop`, `local:restart`, `local:status`, `local:logs`, `local:deploy`, `local:preview` and `local:verify`, each calling `bash scripts/local/askai-local.sh <command>` (see docs/LOCAL_SETUP.md). Browser tests are `npm run test:e2e` and honour `BASE_URL`. |
 
