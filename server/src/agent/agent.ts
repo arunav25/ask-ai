@@ -7,12 +7,13 @@ import type { Db } from '../storage/db.js'
 import { workspaceDates, renderDates } from '../domain/dates.js'
 import { POLICY, classify } from '../domain/policy.js'
 import { DEFAULT_WORKSPACE } from '../registry/context.js'
-import { type PlanFrame, followUpMode, isReversal, mergeFrame, recordRun, renderFrame, scopeGuard } from './planFrame.js'
+import { type PlanFrame, followUpMode, isReversal, mergeFrame, recordRun, refersToRun, renderFrame, scopeGuard } from './planFrame.js'
 import { isMutating } from '../registry/ids.js'
 import type { Actor } from '../registry/types.js'
 import { DEFAULT_ACTOR } from '../registry/context.js'
 import type { ConfirmService } from './confirmService.js'
 import type { ConfirmationRepo } from './confirmations.js'
+import { chainGuards, ownerGuard } from './ownerGuard.js'
 import { scopeStepOf } from './scope.js'
 import type { ContextRepo } from './context.js'
 import { summarizeContext } from './context.js'
@@ -51,6 +52,8 @@ export interface Agent {
 
 export const INVALID_PLAN_TEXT = 'I could not build a safe plan for that request, so I did nothing. Please rephrase it or give more detail.'
 
+const VAGUE_TIME = /\b(recent(ly)?|lately|a while (back|ago)|the other day|not long ago|some time ago)\b/i
+const VAGUE_QUESTION = 'Which dates do you mean? Give a start and end date, or say "last week" or "this week", and tell me which leads and who should follow up.'
 const ID_TOKEN = /[A-Za-z0-9_-]{3,64}/g
 
 export function createAgent(deps: {
@@ -157,7 +160,9 @@ export function createAgent(deps: {
       const tPlanned = performance.now()
       // The stored frame is applied by code: exclusions stay, task keys are fixed, follow-ups touch only the earlier run.
       const merged = mergeFrame(ctx.frame, planned.plan, input.conversationId, mode)
-      const plan: Plan = merged.plan
+      // A vague timeframe is caught in code, not left to the model: one clarification, no writes. After the user answered, the question is not repeated.
+      const vague = planned.plan.kind === 'plan' && !ctx.pending && !pendingConf && VAGUE_TIME.test(input.message) && (planned.plan.steps ?? []).some((s) => isMutating(deps.registry.get(s.actionId)?.summary.effects ?? []))
+      const plan: Plan = vague ? { kind: 'clarify', question: VAGUE_QUESTION } : merged.plan
       let frame: PlanFrame = merged.frame
       const reversal = plan.kind === 'plan' && (plan.steps ?? []).some(isReversal)
       let steps: StepRecord[] = []
@@ -173,7 +178,7 @@ export function createAgent(deps: {
           requestId: input.requestId,
           ctx,
           actor,
-          guard: scopeGuard(frame, { runOnly: mode === 'followup_run' }),
+          guard: chainGuards(scopeGuard(frame, { runOnly: mode === 'followup_run' && refersToRun(ctx.frame, plan) }), ownerGuard(deps.db, clock)),
           // A reversal of earlier writes always asks first, however small it is.
           decide: (scope) => (reversal || classify(scope, policyCfg).needsConfirmation ? 'hold' : 'run'),
         })

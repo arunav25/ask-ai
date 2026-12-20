@@ -348,7 +348,7 @@ describe('scope kept for plans that wire ids with $ref', () => {
     expect(rowHash('SELECT * FROM leads WHERE id = ?', L('never-1'))).toBe(before)
     expect(ownerOf(L('never-1'))).toBeNull()
   })
-  it('does not change a task outside the earlier run when its id comes from an earlier step', async () => {
+  it('treats a task outside the earlier run as a new request when its id comes from an earlier step', async () => {
     const b = await boot()
     const fb = await audience({ campaignId: 'camp-fb-spring' })
     const first = await b.say("Assign last week's leads that have not replied and create tasks.", () => writePlan(fb.assignments, '2026-01-07'), await b.look())
@@ -357,8 +357,9 @@ describe('scope kept for plans that wire ids with $ref', () => {
     await b.say('List all tasks.', () => ({ kind: 'plan', steps: [step('s1', 'M06.A03', { limit: 100 })] }), first.body.conversationId)
     const before = rowHash('SELECT * FROM tasks WHERE id = ?', other)
     const r = await b.say('Make that task due tomorrow.', () => ({ kind: 'plan', steps: [step('s1', 'M06.A02', { taskId: other }), step('s2', 'M06.A06', { taskId: { $ref: 's1.id' }, dueDate: '2026-01-06', expectedVersion: 1 }, ['s1'])] }), first.body.conversationId)
-    expect(JSON.stringify(r.body.run)).toContain('not from the earlier run')
-    expect(rowHash('SELECT * FROM tasks WHERE id = ?', other)).toBe(before)
+    // The request does not name any task of the earlier run, so it is a new request and is not blocked by the run scope.
+    expect(JSON.stringify(r.body.run)).not.toContain('not from the earlier run')
+    expect(rowHash('SELECT * FROM tasks WHERE id = ?', other)).not.toBe(before)
   })
 })
 
@@ -408,5 +409,64 @@ describe('J2: vague goal to a concrete, approved plan', () => {
     expect(r.body.run.steps).toEqual([])
     expect(r.body.usage.calls).toBe(1)
     expect(domainHash()).toBe(before)
+  })
+})
+
+describe('rep eligibility is enforced in code', () => {
+  it('skips an assignment and a task owned by an inactive or overloaded rep named by the planner', async () => {
+    const { say, look } = await boot()
+    const conv = await look()
+    const { leads } = await audience()
+    const lead = leads.items[0] as { id: string; version: number }
+    const before = rowHash('SELECT * FROM leads WHERE id = ?', lead.id)
+    for (const bad of ['u-rep-dev', 'u-rep-cleo']) {
+      const r = await say(`Assign ${lead.id} to ${bad}.`, () => writePlan([{ leadId: lead.id, leadVersion: lead.version, ownerId: bad }]), conv)
+      expect(JSON.stringify(r.body.run)).toMatch(/not an eligible rep|open-task limit/)
+    }
+    expect(rowHash('SELECT * FROM leads WHERE id = ?', lead.id)).toBe(before)
+    expect(runTasks()).toEqual([])
+  })
+})
+
+describe('follow-ups that are not about the earlier run', () => {
+  it('lets the user change an unrelated task after a run', async () => {
+    const b = await boot()
+    const fb = await audience({ campaignId: 'camp-fb-spring' })
+    const first = await b.say("Assign last week's leads that have not replied and create tasks.", () => writePlan(fb.assignments, '2026-01-07'), await b.look())
+    await b.decide('approve', first)
+    const other = t!.db.get<{ id: string; version: number }>("SELECT id, version FROM tasks WHERE id LIKE 'task-prior-%' ORDER BY id")!
+    const r = await b.say('Set the due date of an older task to tomorrow.', () => ({ kind: 'plan', steps: [step('s1', 'M06.A06', { taskId: other.id, dueDate: '2026-01-06', expectedVersion: other.version })] }), first.body.conversationId)
+    expect(JSON.stringify(r.body.run)).not.toContain('not from the earlier run')
+    if (r.body.run.confirmation) await b.decide('approve', r)
+    expect(t!.db.get<{ due_date: string }>('SELECT due_date FROM tasks WHERE id = ?', other.id)!.due_date).toBe('2026-01-06')
+  })
+})
+
+describe('ambiguous timeframe is caught in code', () => {
+  it('turns a write plan for "recently" into one clarification and writes nothing', async () => {
+    const { say, look } = await boot()
+    const conv = await look()
+    const { assignments } = await audience()
+    const before = domainHash()
+    const r = await say('Assign the leads we got recently that have not replied and have no booking to available reps, and create follow-up tasks.', () => writePlan(assignments), conv)
+    expect(r.body.run.status).toBe('clarify')
+    expect(r.body.run.steps).toEqual([])
+    expect(domainHash()).toBe(before)
+  })
+})
+
+describe('J2 decline and isolation', () => {
+  it('declining the plan creates no task, and another conversation cannot approve it', async () => {
+    const { say, decide, post, look } = await boot()
+    const { assignments } = await audience()
+    const conv = await look()
+    const r = await say("Assign last week's leads that have not replied and have no booking to available reps, and create follow-up tasks.", () => writePlan(assignments), conv)
+    expect(r.body.run.status).toBe('awaiting_confirmation')
+    const other = await post('/api/chat', { message: 'Hello there.' })
+    const stolen = await post(`/api/confirmations/${r.body.run.confirmation.id}/approve`, { conversationId: other.body.conversationId, token: r.body.run.confirmation.token })
+    expect(stolen.status).toBeGreaterThanOrEqual(400)
+    expect(runTasks()).toEqual([])
+    expect((await decide('decline', r)).body.run.status).toBe('declined')
+    expect(runTasks()).toEqual([])
   })
 })

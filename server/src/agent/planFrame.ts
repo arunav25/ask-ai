@@ -27,6 +27,15 @@ export function followUpMode(frame: PlanFrame | undefined, pending: Pick<Confirm
   return frame?.run?.tasks.length ? 'followup_run' : 'new'
 }
 
+/**
+ * A turn is a follow-up on the earlier run only when its task steps name tasks from that run. Any other request in
+ * the conversation, such as a task change for an unrelated task, stays a new request.
+ */
+export function refersToRun(frame: PlanFrame | undefined, plan: Pick<Plan, 'steps'>): boolean {
+  const runTasks = new Set((frame?.run?.tasks ?? []).map((t) => t.taskId))
+  return (plan.steps ?? []).some((s) => TASK_ARG_ACTIONS.test(s.actionId) && runTasks.has(lit(s.args.taskId) ?? ''))
+}
+
 const LEAD_ARG_ACTIONS = new Set(['M03.A05', 'M06.A01'])
 const TASK_ARG_ACTIONS = /^M06\.A0[4-9]$|^M06\.A10$/
 const lit = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined)
@@ -71,7 +80,8 @@ export interface MergeResult {
  * Applies the stored frame to a plan: user exclusions cannot be dropped by a rewrite, task keys are fixed per lead,
  * and in follow-up mode only the earlier run's tasks may change.
  */
-export function mergeFrame(prev: PlanFrame | undefined, plan: Plan, conversationId: string, mode: FollowUpMode): MergeResult {
+export function mergeFrame(prev: PlanFrame | undefined, plan: Plan, conversationId: string, requested: FollowUpMode): MergeResult {
+  const mode: FollowUpMode = requested === 'followup_run' && !refersToRun(prev, plan) ? 'new' : requested
   const frame: PlanFrame = { ...emptyFrame(), ...prev, audience: { ...(prev?.audience ?? {}) }, exclusions: [...(prev?.exclusions ?? [])] }
   for (const id of plan.exclude ?? []) if (!frame.exclusions.includes(id) && frame.exclusions.length < MAX_EXCLUSIONS) frame.exclusions.push(id)
   if (plan.kind !== 'plan') return { plan, frame, dropped: [] }
@@ -111,7 +121,7 @@ export function mergeFrame(prev: PlanFrame | undefined, plan: Plan, conversation
   return { plan: { ...plan, steps }, frame, dropped }
 }
 
-/** Records the tasks a run created. A run that creates nothing keeps the earlier record. */
+/** Records the tasks a run created, added to those of earlier runs. A run that creates nothing keeps the record. */
 export function recordRun(frame: PlanFrame, steps: readonly StepRecord[]): PlanFrame {
   const created = steps.flatMap((r) => {
     const o = r.output as { id?: unknown; leadId?: unknown } | undefined
@@ -119,7 +129,8 @@ export function recordRun(frame: PlanFrame, steps: readonly StepRecord[]): PlanF
   })
   if (created.length === 0) return frame
   const seen = new Set<string>()
-  const tasks = created.filter((t) => !seen.has(t.taskId) && seen.add(t.taskId)).slice(0, MAX_RUN_TASKS)
+  // Earlier runs stay known, so a second batch does not make the first one's tasks unreachable.
+  const tasks = [...(frame.run?.tasks ?? []), ...created].filter((t) => !seen.has(t.taskId) && seen.add(t.taskId)).slice(-MAX_RUN_TASKS)
   return { ...frame, run: { tasks } }
 }
 
