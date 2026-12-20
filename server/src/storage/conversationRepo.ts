@@ -133,8 +133,11 @@ export function createConversationRepo(db: Db, clock: Clock, ids: IdGenerator): 
       )
       const page = rows.slice(0, limit)
       const last = page[page.length - 1]
+      // Conversations from before titles were stored get theirs from the first user message.
+      const titleOf = (r: { id: string; title: string }): string =>
+        r.title || makeTitle(db.get<{ content: string }>("SELECT content FROM messages WHERE conversation_id = ? AND role = 'user' ORDER BY seq LIMIT 1", r.id)?.content ?? '')
       return {
-        items: page.map((r) => ({ id: r.id, title: r.title, updatedAt: r.updated_at, messageCount: r.n, status: r.pending ? 'awaiting_confirmation' : 'idle' })),
+        items: page.map((r) => ({ id: r.id, title: titleOf(r), updatedAt: r.updated_at, messageCount: r.n, status: r.pending ? 'awaiting_confirmation' : 'idle' })),
         ...(rows.length > limit && last ? { next: encodeCursor({ updatedAt: last.updated_at, id: last.id }) } : {}),
       }
     },

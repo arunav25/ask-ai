@@ -1,4 +1,3 @@
-import { makeTitle } from '../../chat/title.js'
 import type { Migration } from '../migrate.js'
 
 export const migration020: Migration = {
@@ -26,11 +25,6 @@ export const migration020: Migration = {
       );
       CREATE INDEX idx_turns_conv ON turns(conversation_id);
     `)
-    // Titles for conversations that exist already come from their first user message.
-    const rows = db.all<{ id: string; content: string }>(
-      `SELECT c.id AS id, m.content AS content FROM conversations c
-       JOIN messages m ON m.conversation_id = c.id AND m.seq = (SELECT MIN(seq) FROM messages WHERE conversation_id = c.id AND role = 'user')`,
-    )
-    for (const r of rows) db.run('UPDATE conversations SET title = ? WHERE id = ?', makeTitle(r.content), r.id)
+    // Titles of older conversations are derived on read, so an upgraded database equals a fresh seed.
   },
 }
