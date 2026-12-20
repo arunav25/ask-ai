@@ -7,6 +7,7 @@ import { migration003 } from './migrations/003_comms_finance.js'
 import { migration004 } from './migrations/004_scheduling.js'
 import { migration005 } from './migrations/005_tasks.js'
 import { migration006 } from './migrations/006_llm_ledger.js'
+import { migration007 } from './migrations/007_batch_h.js'
 
 export interface Migration {
   version: number
@@ -14,7 +15,7 @@ export interface Migration {
   up(db: Db): void
 }
 
-export const MIGRATIONS: Migration[] = [migration001, migration002, migration003, migration004, migration005, migration006]
+export const MIGRATIONS: Migration[] = [migration001, migration002, migration003, migration004, migration005, migration006, migration007]
 
 /** Forward-only. Each migration runs in its own transaction. Refuses a database from a newer build. */
 export function runMigrations(

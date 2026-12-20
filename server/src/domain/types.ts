@@ -10,6 +10,12 @@ export const AVAILABILITY_KINDS = ['working', 'time_off'] as const
 export const TASK_STATUSES = ['open', 'done', 'cancelled'] as const
 export const INVOICE_STATUSES = ['draft', 'open', 'paid', 'void'] as const
 export const ASSIGNMENT_STRATEGIES = ['round_robin', 'least_loaded'] as const
+export const TICKET_STATUSES = ['open', 'pending', 'in_progress', 'resolved', 'closed'] as const
+export const TICKET_PRIORITIES = ['low', 'normal', 'high', 'urgent'] as const
+export const INVITE_STATUSES = ['simulated', 'accepted', 'revoked'] as const
+export const REPORT_METRIC_IDS = ['tickets', 'leads', 'tasks', 'invoices_amount', 'appointments'] as const
+export const EXPORT_FORMATS = ['csv', 'json'] as const
+export const SCHEDULE_CADENCES = ['daily', 'weekly', 'monthly'] as const
 export const TEMPLATE_KINDS = ['email', 'sms'] as const
 
 export type UserRole = (typeof USER_ROLES)[number]
@@ -23,6 +29,12 @@ export type AvailabilityKind = (typeof AVAILABILITY_KINDS)[number]
 export type TaskStatus = (typeof TASK_STATUSES)[number]
 export type InvoiceStatus = (typeof INVOICE_STATUSES)[number]
 export type AssignmentStrategy = (typeof ASSIGNMENT_STRATEGIES)[number]
+export type TicketStatus = (typeof TICKET_STATUSES)[number]
+export type TicketPriority = (typeof TICKET_PRIORITIES)[number]
+export type InviteStatus = (typeof INVITE_STATUSES)[number]
+export type MetricId = (typeof REPORT_METRIC_IDS)[number]
+export type ExportFormat = (typeof EXPORT_FORMATS)[number]
+export type ScheduleCadence = (typeof SCHEDULE_CADENCES)[number]
 export type TemplateKind = (typeof TEMPLATE_KINDS)[number]
 
 /** Fields on every domain row. Instants are ISO UTC strings. */
@@ -43,8 +55,16 @@ export interface WorkspaceSettings {
   createdAt: string
   updatedAt: string
 }
-export interface User extends BaseRow { name: string; email: string; role: UserRole; active: boolean }
-export interface Team extends BaseRow { name: string; assignmentStrategy: AssignmentStrategy }
+export interface User extends BaseRow {
+  name: string
+  email: string
+  role: UserRole
+  active: boolean
+  title: string | null
+  phone: string | null
+  deactivatedAt: string | null
+}
+export interface Team extends BaseRow { name: string; assignmentStrategy: AssignmentStrategy; managerId: string | null; archived: boolean }
 export interface TeamMember extends BaseRow { teamId: string; userId: string; active: boolean }
 export interface Company extends BaseRow { name: string; domain: string | null; ownerId: string | null }
 export interface Contact extends BaseRow {
@@ -115,4 +135,66 @@ export interface Invoice extends BaseRow {
   dueDate: string
   amountCents: number
   currency: string
+}
+
+export interface Ticket extends BaseRow {
+  number: string
+  subject: string
+  description: string
+  contactId: string | null
+  requesterEmail: string | null
+  ownerId: string | null
+  priority: TicketPriority
+  status: TicketStatus
+  firstResponseAt: string | null
+  resolvedAt: string | null
+  idempotencyKey: string | null
+}
+export interface TicketNote extends BaseRow { ticketId: string; authorId: string | null; body: string }
+export interface TicketReply extends BaseRow {
+  ticketId: string
+  toEmail: string
+  body: string
+  status: 'simulated'
+  idempotencyKey: string | null
+}
+export interface UserInvite extends BaseRow {
+  email: string
+  name: string
+  role: UserRole
+  status: InviteStatus
+  idempotencyKey: string | null
+}
+export interface AuditEvent extends BaseRow {
+  actorId: string
+  actionId: string
+  entityType: string
+  entityId: string
+  targetUserId: string | null
+  requestId: string
+  summary: string
+}
+export interface Report extends BaseRow {
+  name: string
+  metric: MetricId
+  /** JSON object text. */
+  filters: string
+  dateFrom: string
+  dateTo: string
+  groupBy: string | null
+}
+export interface ReportExport extends BaseRow {
+  reportId: string
+  format: ExportFormat
+  rowCount: number
+  snapshot: string
+  idempotencyKey: string | null
+}
+export interface ReportSchedule extends BaseRow {
+  reportId: string
+  cadence: ScheduleCadence
+  /** JSON array text. */
+  recipients: string
+  status: 'simulated'
+  idempotencyKey: string | null
 }

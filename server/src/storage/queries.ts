@@ -1,6 +1,8 @@
 import {
   type Interval,
+  POLICY,
   type RepCandidate,
+  pickRep,
   addDays,
   dayBounds,
   formatDate,
@@ -26,11 +28,41 @@ export interface DomainQueries {
   /** Active user and membership, a working window on the local day of asOf, no time off that day. */
   eligibleReps(teamId: string | null, asOf: Date): RepCandidate[]
   openTaskCount(userId: string): number
+  /**
+   * Per member load and eligibility for J4 style assignment, using a fixed number of statements.
+   * Eligible = rep role, active user and membership, working and not on time off on the local day
+   * of asOf, team not archived, and open tasks under the overload threshold.
+   */
+  teamWorkload(teamId: string, asOf: Date): TeamWorkload
   /** Open invoices more than `moreThanDays` whole local days past due. */
   overdueInvoices(opts: { moreThanDays: number; now: Date }): Invoice[]
   /** A sent reminder email to the customer in the interval. Drafts do not count. */
   customerRemindedBetween(contactId: string, i: Interval): boolean
   tasksForLeads(leadIds: string[]): Task[]
+}
+
+export interface WorkloadRow {
+  userId: string
+  name: string
+  role: string
+  memberActive: boolean
+  userActive: boolean
+  availableToday: boolean
+  onTimeOff: boolean
+  openTasks: number
+  upcomingAppointments: number
+  overloaded: boolean
+  eligible: boolean
+  reason: string | null
+}
+export type WorkloadEmptyReason = 'team_archived' | 'no_active_members' | 'all_unavailable' | 'all_overloaded'
+export interface TeamWorkload {
+  teamArchived: boolean
+  members: WorkloadRow[]
+  /** Eligible user ids by (open tasks, user id). */
+  pickOrder: string[]
+  next: string | null
+  emptyReason: WorkloadEmptyReason | null
 }
 
 export function createQueries(db: Db, workspaceId: string): DomainQueries {
@@ -93,7 +125,8 @@ export function createQueries(db: Db, workspaceId: string): DomainQueries {
         `SELECT u.id, u.active FROM users u
          WHERE u.workspace_id = ? AND u.role = 'rep' AND u.active = 1
            AND (? IS NULL OR EXISTS (SELECT 1 FROM team_members tm
-                WHERE tm.user_id = u.id AND tm.team_id = ? AND tm.active = 1))
+                JOIN teams t ON t.id = tm.team_id
+                WHERE tm.user_id = u.id AND tm.team_id = ? AND tm.active = 1 AND t.archived = 0))
          ORDER BY u.id`,
         workspaceId,
         teamId,
@@ -102,6 +135,105 @@ export function createQueries(db: Db, workspaceId: string): DomainQueries {
       return rows
         .filter((u) => overlaps(u.id, 'working', day) && !overlaps(u.id, 'time_off', day))
         .map((u) => ({ userId: u.id, active: true, unavailable: false, openTasks: q.openTaskCount(u.id) }))
+    },
+    teamWorkload(teamId, asOf) {
+      const zone = tz()
+      const day = dayBounds(localDateOf(asOf, zone), zone)
+      const archived =
+        db.get<{ a: number }>('SELECT archived AS a FROM teams WHERE id = ? AND workspace_id = ?', teamId, workspaceId)?.a === 1
+      const people = db.all<{ id: string; name: string; role: string; uactive: number; mactive: number }>(
+        `SELECT u.id, u.name, u.role, u.active AS uactive, tm.active AS mactive
+         FROM team_members tm JOIN users u ON u.id = tm.user_id
+         WHERE tm.workspace_id = ? AND tm.team_id = ? ORDER BY u.id`,
+        workspaceId,
+        teamId,
+      )
+      const avail = db.all<{ user_id: string; kind: string }>(
+        `SELECT DISTINCT a.user_id, a.kind FROM availability a
+         WHERE a.workspace_id = ? AND a.starts_at < ? AND a.ends_at > ?
+           AND a.user_id IN (SELECT user_id FROM team_members WHERE workspace_id = ? AND team_id = ?)`,
+        workspaceId,
+        day.end,
+        day.start,
+        workspaceId,
+        teamId,
+      )
+      const working = new Set(avail.filter((a) => a.kind === 'working').map((a) => a.user_id))
+      const off = new Set(avail.filter((a) => a.kind === 'time_off').map((a) => a.user_id))
+      const tasks = new Map(
+        db
+          .all<{ owner_id: string; n: number }>(
+            `SELECT owner_id, COUNT(*) AS n FROM tasks WHERE workspace_id = ? AND status = 'open'
+             AND owner_id IN (SELECT user_id FROM team_members WHERE workspace_id = ? AND team_id = ?) GROUP BY owner_id`,
+            workspaceId,
+            workspaceId,
+            teamId,
+          )
+          .map((r) => [r.owner_id, r.n]),
+      )
+      const appts = new Map(
+        db
+          .all<{ rep_id: string; n: number }>(
+            `SELECT rep_id, COUNT(*) AS n FROM appointments WHERE workspace_id = ? AND status = 'booked' AND starts_at >= ?
+             AND rep_id IN (SELECT user_id FROM team_members WHERE workspace_id = ? AND team_id = ?) GROUP BY rep_id`,
+            workspaceId,
+            asOf.toISOString(),
+            workspaceId,
+            teamId,
+          )
+          .map((r) => [r.rep_id, r.n]),
+      )
+      const members: WorkloadRow[] = people.map((p) => {
+        const openTasks = tasks.get(p.id) ?? 0
+        const onTimeOff = off.has(p.id)
+        const availableToday = working.has(p.id) && !onTimeOff
+        const overloaded = openTasks >= POLICY.overloadThreshold
+        const reason = archived
+          ? 'team_archived'
+          : p.role !== 'rep'
+            ? 'not_a_rep'
+            : !p.uactive
+              ? 'user_inactive'
+              : !p.mactive
+                ? 'membership_inactive'
+                : onTimeOff
+                  ? 'time_off'
+                  : !availableToday
+                    ? 'not_working'
+                    : overloaded
+                      ? 'overloaded'
+                      : null
+        return {
+          userId: p.id,
+          name: p.name,
+          role: p.role,
+          memberActive: p.mactive === 1,
+          userActive: p.uactive === 1,
+          availableToday,
+          onTimeOff,
+          openTasks,
+          upcomingAppointments: appts.get(p.id) ?? 0,
+          overloaded,
+          eligible: reason === null,
+          reason,
+        }
+      })
+      const eligible = members.filter((m) => m.eligible)
+      const pickOrder = [...eligible].sort((a, b) => a.openTasks - b.openTasks || (a.userId < b.userId ? -1 : 1)).map((m) => m.userId)
+      const cands: RepCandidate[] = eligible.map((m) => ({ userId: m.userId, active: true, unavailable: false, openTasks: m.openTasks }))
+      const next = pickRep(cands, new Map())
+      let emptyReason: WorkloadEmptyReason | null = null
+      if (next === null) {
+        const live = members.filter((m) => m.role === 'rep' && m.userActive && m.memberActive)
+        emptyReason = archived
+          ? 'team_archived'
+          : live.length === 0
+            ? 'no_active_members'
+            : live.every((m) => !m.availableToday)
+              ? 'all_unavailable'
+              : 'all_overloaded'
+      }
+      return { teamArchived: archived, members, pickOrder, next, emptyReason }
     },
     openTaskCount(userId) {
       return (

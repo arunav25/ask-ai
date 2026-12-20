@@ -124,10 +124,10 @@ export function seedDomain(db: Db): Record<string, number> {
       now,
     )
     for (const [id, name, role, active] of REPS) {
-      r.users.insert({ id, name, email: `${id.replace(/^u-/, '')}@example.com`, role: role as 'rep' | 'manager', active })
+      r.users.insert({ id, name, email: `${id.replace(/^u-/, '')}@example.com`, role: role as 'rep' | 'manager', active, title: null, phone: null, deactivatedAt: null })
     }
-    r.teams.insert({ id: 'team-sales', name: 'Sales', assignmentStrategy: 'least_loaded' })
-    r.teams.insert({ id: 'team-support', name: 'Support', assignmentStrategy: 'round_robin' })
+    r.teams.insert({ id: 'team-sales', name: 'Sales', assignmentStrategy: 'least_loaded', managerId: null, archived: false })
+    r.teams.insert({ id: 'team-support', name: 'Support', assignmentStrategy: 'round_robin', managerId: null, archived: false })
     for (const u of REPS.map((x) => x[0])) r.teamMembers.insert({ id: `tm-sales-${u}`, teamId: 'team-sales', userId: u, active: true })
     for (const u of ['u-rep-dev', 'u-rep-eli']) r.teamMembers.insert({ id: `tm-support-${u}`, teamId: 'team-support', userId: u, active: true })
 
