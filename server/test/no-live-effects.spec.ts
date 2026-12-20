@@ -13,7 +13,7 @@ function files(dir: string): string[] {
 describe('no live effects in the data layer', () => {
   it('imports no network or process modules', () => {
     const banned = /node:(http|https|net|dns|child_process|tls)|\bfetch\(/
-    for (const f of [...files(join(root, 'storage')), ...files(join(root, 'domain'))]) {
+    for (const f of [...files(join(root, 'storage')), ...files(join(root, 'domain')), ...files(join(root, 'catalog'))]) {
       expect(banned.test(readFileSync(f, 'utf8')), f).toBe(false)
     }
   })
