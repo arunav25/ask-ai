@@ -39,8 +39,8 @@ For a fresh project, set up the repository structure and document the commands y
 ## Phase 5 | Evaluation and comparison
 
 - [ ] Run unit, integration, regression and browser tests. Run the separate 500-handler smoke suite and save results by ID. Smoke part done: `npm run test:smoke-actions` → docs/evidence/smoke-actions/report.{json,md} (500/500). Regression and browser runs stay open.
-- [ ] Build at least 100 reproducible cases across all 50 modules and seven categories. Aim for 200–250 after full required coverage. Validate coverage programmatically.
-- [ ] Add expected outputs, permitted actions, parameter checks, final-state assertions and forbidden side effects. Verify the runner detects an intentionally wrong result.
+- [x] Build at least 100 reproducible cases across all 50 modules and seven categories. Aim for 200–250 after full required coverage. Validate coverage programmatically. Done in T20 (168 scenarios, 30 held-out), see docs/EVAL.md. Evidence: `npm run eval:coverage` and `npx vitest run --project server server/test/eval/coverage.spec.ts`, report in docs/evidence/eval/coverage.md. The 200–250 aim stays open.
+- [x] Add expected outputs, permitted actions, parameter checks, final-state assertions and forbidden side effects. Verify the runner detects an intentionally wrong result. Done in T20. Evidence: `npm run eval -- --provider mock` (docs/evidence/eval/summary.md, 168/168 pass) and `npx vitest run --project server server/test/eval` (runner.spec.ts seeded wrong results, forbidden effects, state reset, unmeasured marking; dataset.spec.ts whole dataset). `npm run eval -- --seed-wrong` exits 1 by design.
 - [ ] Check the target record predates benchmarking. Run baseline and improved paths against identical cases and conditions. Save traces and failures.
 - [ ] Report direct and complex p50/p95 for first useful response and completion, including sample sizes and timeout counts.
 - [ ] Report tokens, calls, retries, model/API cost per request and per successful task. Document pricing, model, cache and test setup.
