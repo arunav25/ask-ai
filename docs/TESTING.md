@@ -49,3 +49,5 @@ Regenerate and commit these only on purpose:
 ## Test-only variables
 
 `ASK_AI_SMOKE_ONLY`, `ASK_AI_SMOKE_DEBUG` (smoke suite, see [README](../README.md#smoke-suite)), `BASE_URL` (e2e), `ASK_AI_MOCK_SCRIPT` (scripted mock model, refused in production), `ASK_AI_WRITE_EVIDENCE` (evidence output).
+
+The acceptance audit of R01–R14 is in [AUDIT.md](AUDIT.md). `npm run docs:check` guards it: each of R01–R14 once, evidence paths exist, no Pending row in the TODO.md Evidence index (spec in `server/test/docs/check.spec.ts`).
