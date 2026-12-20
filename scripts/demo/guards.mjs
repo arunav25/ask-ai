@@ -1,6 +1,6 @@
 import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { ROOT } from './env.mjs'
 
 /** The demo may only reset <repo>/data/demo or a temp dir named askai-demo-*. Returns the resolved path. */
@@ -11,7 +11,11 @@ export function assertDemoDir(dir) {
   const inTmp = resolve(abs, '..') === resolve(tmpdir()) && abs.split('/').pop().startsWith('askai-demo-')
   if (abs !== allowedRepo && !inTmp) throw new Error(`refusing ${abs}: the demo dir must be ${allowedRepo} or ${tmpdir()}/askai-demo-*`)
   if (existsSync(abs)) {
-    if (lstatSync(abs).isSymbolicLink() || realpathSync(abs) !== abs) throw new Error(`refusing ${abs}: symlinks are not allowed`)
+    // Only the demo dir itself may not be a symlink. Its parents may be: on macOS the temp dir
+    // (/var/folders/...) resolves through /var -> /private/var.
+    if (lstatSync(abs).isSymbolicLink() || realpathSync(abs) !== join(realpathSync(dirname(abs)), basename(abs))) {
+      throw new Error(`refusing ${abs}: symlinks are not allowed`)
+    }
     if (readdirSync(abs).length > 0 && !existsSync(join(abs, 'askai.db'))) throw new Error(`refusing ${abs}: not empty and no askai.db marker`)
   }
   return abs
