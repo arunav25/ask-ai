@@ -40,6 +40,26 @@ export function isReversal(step: Pick<PlanStep, 'actionId' | 'args'>): boolean {
   return (step.actionId === 'M03.A05' || step.actionId === 'M06.A05') && step.args.ownerId === null
 }
 
+/**
+ * A check on resolved args, run just before a write. It covers ids that came from $ref wiring, which mergeFrame cannot see.
+ * Returns a reason when the step must not run.
+ */
+export type ScopeGuard = (actionId: string, args: Record<string, unknown>) => string | undefined
+
+/** Builds the guard: excluded leads never change, and (when `runOnly`) only tasks of the earlier run may change. */
+export function scopeGuard(frame: PlanFrame | undefined, opts: { runOnly: boolean }): ScopeGuard | undefined {
+  const excluded = new Set(frame?.exclusions ?? [])
+  const runTasks = new Set((frame?.run?.tasks ?? []).map((t) => t.taskId))
+  if (excluded.size === 0 && !opts.runOnly) return undefined
+  return (actionId, args) => {
+    const leadId = lit(args.leadId)
+    if (LEAD_ARG_ACTIONS.has(actionId) && leadId !== undefined && excluded.has(leadId)) return 'You excluded this lead earlier, so it was left unchanged.'
+    const taskId = lit(args.taskId)
+    if (opts.runOnly && TASK_ARG_ACTIONS.test(actionId) && taskId !== undefined && !runTasks.has(taskId)) return 'This task is not from the earlier run, so it was left unchanged.'
+    return undefined
+  }
+}
+
 export interface MergeResult {
   plan: Plan
   frame: PlanFrame

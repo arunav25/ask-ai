@@ -337,6 +337,31 @@ describe('J5: follow-ups before and after execution', () => {
   })
 })
 
+describe('scope kept for plans that wire ids with $ref', () => {
+  it('does not change an excluded lead whose id comes from an earlier step', async () => {
+    const { say, look } = await boot()
+    const first = await say('Get lead details for never-1 and skip that lead.', () => ({ kind: 'plan', exclude: [L('never-1')], steps: [step('s1', 'M03.A02', { leadId: L('never-1') })] }), await look())
+    const conv = first.body.conversationId as string
+    const before = rowHash('SELECT * FROM leads WHERE id = ?', L('never-1'))
+    const r = await say('Assign that lead to Ana.', () => ({ kind: 'plan', steps: [step('s1', 'M03.A02', { leadId: L('never-1') }), step('s2', 'M03.A05', { leadId: { $ref: 's1.id' }, ownerId: 'u-rep-ana', expectedVersion: 1 }, ['s1'])] }), conv)
+    expect(JSON.stringify(r.body.run)).toContain('excluded this lead')
+    expect(rowHash('SELECT * FROM leads WHERE id = ?', L('never-1'))).toBe(before)
+    expect(ownerOf(L('never-1'))).toBeNull()
+  })
+  it('does not change a task outside the earlier run when its id comes from an earlier step', async () => {
+    const b = await boot()
+    const fb = await audience({ campaignId: 'camp-fb-spring' })
+    const first = await b.say("Assign last week's leads that have not replied and create tasks.", () => writePlan(fb.assignments, '2026-01-07'), await b.look())
+    await b.decide('approve', first)
+    const other = t!.db.get<{ id: string }>("SELECT id FROM tasks WHERE id LIKE 'task-prior-%' ORDER BY id")!.id
+    await b.say('List all tasks.', () => ({ kind: 'plan', steps: [step('s1', 'M06.A03', { limit: 100 })] }), first.body.conversationId)
+    const before = rowHash('SELECT * FROM tasks WHERE id = ?', other)
+    const r = await b.say('Make that task due tomorrow.', () => ({ kind: 'plan', steps: [step('s1', 'M06.A02', { taskId: other }), step('s2', 'M06.A06', { taskId: { $ref: 's1.id' }, dueDate: '2026-01-06', expectedVersion: 1 }, ['s1'])] }), first.body.conversationId)
+    expect(JSON.stringify(r.body.run)).toContain('not from the earlier run')
+    expect(rowHash('SELECT * FROM tasks WHERE id = ?', other)).toBe(before)
+  })
+})
+
 describe('J2: vague goal to a concrete, approved plan', () => {
   it('asks one question, proposes a concrete plan without writing, and creates only the approved tasks', async () => {
     const { say, decide, plans } = await boot()

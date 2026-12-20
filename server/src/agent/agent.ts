@@ -7,7 +7,7 @@ import type { Db } from '../storage/db.js'
 import { workspaceDates, renderDates } from '../domain/dates.js'
 import { POLICY, classify } from '../domain/policy.js'
 import { DEFAULT_WORKSPACE } from '../registry/context.js'
-import { type PlanFrame, followUpMode, isReversal, mergeFrame, recordRun, renderFrame } from './planFrame.js'
+import { type PlanFrame, followUpMode, isReversal, mergeFrame, recordRun, renderFrame, scopeGuard } from './planFrame.js'
 import { isMutating } from '../registry/ids.js'
 import type { Actor } from '../registry/types.js'
 import { DEFAULT_ACTOR } from '../registry/context.js'
@@ -173,6 +173,7 @@ export function createAgent(deps: {
           requestId: input.requestId,
           ctx,
           actor,
+          guard: scopeGuard(frame, { runOnly: mode === 'followup_run' }),
           // A reversal of earlier writes always asks first, however small it is.
           decide: (scope) => (reversal || classify(scope, policyCfg).needsConfirmation ? 'hold' : 'run'),
         })

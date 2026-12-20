@@ -11,7 +11,7 @@ import type { Clock } from '../runtime.js'
 import type { ConversationRepo, Message } from '../storage/conversationRepo.js'
 import type { Db } from '../storage/db.js'
 import { type ConfirmationRepo, type ConfirmationRow, newToken } from './confirmations.js'
-import { recordRun } from './planFrame.js'
+import { recordRun, scopeGuard } from './planFrame.js'
 import { mintGrant } from './confirmGrant.js'
 import type { ContextRepo } from './context.js'
 import type { Executor } from './executor.js'
@@ -240,6 +240,7 @@ export function createConfirmService(deps: {
           ctx,
           actor: a.actor,
           mode: 'confirmed',
+          guard: scopeGuard(ctx.frame, { runOnly: !!ctx.frame?.run && !(row.plan.steps ?? []).some((s) => s.actionId === 'M06.A01') }),
           confirmation: { id: row.id, grant, revision: row.revision, allowedTargets: new Set(row.scopeIds), skipped },
         })
         const rep = report(row.plan, res.steps)

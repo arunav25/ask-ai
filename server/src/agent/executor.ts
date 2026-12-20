@@ -35,6 +35,8 @@ export interface ExecInput {
   }
   /** Turn mode: decides once, at the first mutating step, whether the mutating steps run or are held. */
   decide?: (scope: ScopeStep[]) => 'run' | 'hold'
+  /** Checked on resolved args before each write. A reason skips the step. */
+  guard?: (actionId: string, args: Record<string, unknown>) => string | undefined
   /** Called synchronously around each step, in order. A throwing hook never breaks the run. */
   onEvent?: (e: ExecEvent) => void
 }
@@ -97,7 +99,7 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
   const { registry, dispatcher, ops, db, clock } = deps
 
   return {
-    async run({ plan, conversationId, requestId, ctx, actor, mode = 'turn', confirmation, decide, onEvent }) {
+    async run({ plan, conversationId, requestId, ctx, actor, mode = 'turn', confirmation, decide, guard, onEvent }) {
       const steps = order(plan.steps ?? [])
       const records = new Map<string, StepRecord>()
       let pending: ConversationContext['pending']
@@ -331,6 +333,12 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
         rec.args = args
 
         if (isMutating(entry.summary.effects)) {
+          const barred = guard?.(step.actionId, args)
+          if (barred) {
+            Object.assign(rec, { status: 'skipped', reason: barred })
+            finish()
+            continue
+          }
           if (confirmation) {
             const { targets } = scopeStepOf(entry, step, args)
             rec.targets = targets
