@@ -47,11 +47,16 @@ steps:
       // nothing about the finished PR, so the gate reports them without counting them.
       const INTAKE_ESTIMATES = new Set(["clarity", "complexity", "verifiability"]);
       const estimates = [];
+      // Blast radius measures how central the changed code is, not how good it is: core tasks
+      // (the agent, confirmations, retrieval) always score low on it. Reported, not gated.
+      const REPORT_ONLY = new Set(["risk-blast-radius"]);
+      const reportOnly = [];
       for (const c of checks) {
         const key = c.key ?? c.name;
         if (key === "github-ci") continue; // written by this gate; re-evaluated below
         if (String(key).endsWith("-review")) continue; // built-in Merge confidence; may be stale
         if (INTAKE_ESTIMATES.has(key)) { estimates.push(c); continue; } // pre-work triage, reported but not gated
+        if (REPORT_ONLY.has(key)) { reportOnly.push(c); continue; }
         const at = Date.parse(c.updated_at ?? c.updatedAt ?? c.created_at ?? c.createdAt ?? 0) || 0;
         const prev = latest.get(key);
         if (!prev || at >= prev.at) latest.set(key, { ...c, at });
@@ -65,7 +70,9 @@ steps:
       const failing = rows.filter(r => !r.ok);
       const est = [...new Map(estimates.map(c => [c.key ?? c.name, c])).values()]
         .map(c => ({ name: c.name ?? c.key, score: Number(c.score), max: Number(c.max_score ?? c.maxScore) || 1 }));
-      fs.writeFileSync(dir + "/scores.json", JSON.stringify({ rows, failing, estimates: est }, null, 2));
+      const info = [...new Map(reportOnly.map(c => [c.key ?? c.name, c])).values()]
+        .map(c => ({ name: c.name ?? c.key, score: Number(c.score), max: Number(c.max_score ?? c.maxScore) || 1, reason: c.reason ?? c.summary ?? "" }));
+      fs.writeFileSync(dir + "/scores.json", JSON.stringify({ rows, failing, estimates: est, info }, null, 2));
       for (const r of rows) console.log(`${r.ok ? "ok  " : "FAIL"} ${r.score}/${r.max} ${r.name}`);
 
       const { pull_requests: prs = [] } = await superplane.pullRequests.list();
@@ -116,7 +123,7 @@ steps:
       import superplane from "@superplane/sdk";
 
       const dir = process.env.SUPERPLANE_TASK_DIR + "/gate/";
-      const { rows, failing, estimates = [] } = JSON.parse(fs.readFileSync(dir + "scores.json", "utf8"));
+      const { rows, failing, estimates = [], info = [] } = JSON.parse(fs.readFileSync(dir + "scores.json", "utf8"));
       const ci = JSON.parse(fs.readFileSync(dir + "ci.json", "utf8"));
       const head = fs.readFileSync(dir + "head", "utf8").trim();
       const mergeable = fs.existsSync(dir + "mergeable") ? fs.readFileSync(dir + "mergeable", "utf8").trim() : "null";
@@ -156,6 +163,7 @@ steps:
         ...rows.map(r => `| ${r.name} | ${r.score}/${r.max} | ${r.ok ? "✅" : "❌ " + String(r.reason).replace(/\|/g, "/").slice(0, 200)} |`),
         `**GitHub CI:** ${ciOk ? "✅" : "❌"} ${ciReason}`,
         ...ci.map(r => `- ${r.name}: ${r.conclusion ?? r.status}`),
+        ...(info.length ? ["**Reported, not gated:** " + info.map(e => `${e.name} ${e.score}/${e.max}${e.reason ? ` (${String(e.reason).slice(0, 200)})` : ""}`).join("; ")] : []),
         ...(estimates.length ? ["**Intake estimates (not gated):** " + estimates.map(e => `${e.name} ${e.score}/${e.max}`).join(", ")] : []),
       ].join("\n");
       await superplane.artifacts.add({ type: "markdown", key: "verify-gate", title: "Verify gate", body });
