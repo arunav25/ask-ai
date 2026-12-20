@@ -1,3 +1,4 @@
+import type { PathName } from '../../src/bench/types.js'
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -17,14 +18,14 @@ const dirs: string[] = []
 const tmp = () => (dirs[dirs.push(mkdtempSync(join(tmpdir(), 'askai-bench-'))) - 1]!)
 afterAll(() => dirs.forEach((d) => rmSync(d, { recursive: true, force: true })))
 
-const opts = (outDir: string) => ({ paths: ['baseline', 'improved'] as const, reps: 2, timeoutMs: 20_000, outDir, pricing: targets.pricing, revision: ds.revision })
+const opts = (outDir: string) => ({ paths: ['baseline', 'improved'] as PathName[], reps: 2, timeoutMs: 20_000, outDir, pricing: targets.pricing, revision: ds.revision })
 const meta = (reps: number) => collectMeta({ repoRoot: REPO_ROOT, datasetVersion: ds.datasetVersion, datasetRevision: ds.revision, targetsFile: TARGETS_PATH, reps, timeoutMs: 20_000, pricing: targets.pricing, command: 'test' })
 
 describe('bench run on a subset', () => {
   const out = tmp()
   let traces: Awaited<ReturnType<typeof runBench>>
   it('runs the same ids on both paths and writes one trace per scenario, path and repetition', async () => {
-    traces = await runBench(list, { ...opts(out), paths: ['baseline', 'improved'] })
+    traces = await runBench(list, opts(out))
     expect(traces).toHaveLength(IDS.length * 2 * 2)
     for (const p of ['baseline', 'improved']) {
       const ids = traces.filter((t) => t.path === p && t.rep === 1).map((t) => t.scenarioId)
