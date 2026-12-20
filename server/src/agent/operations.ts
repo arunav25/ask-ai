@@ -15,6 +15,7 @@ export interface OperationMeta {
   planRevision?: number
   confirmationId?: string
   targetId?: string
+  stepId?: string
 }
 
 export interface OperationRepo {
@@ -23,6 +24,10 @@ export interface OperationRepo {
   complete(conversationId: string, key: string, result: unknown): void
   /** The handler failed for sure, so a retry may run it again. */
   release(conversationId: string, key: string): void
+  /** A write failed and may have committed. The row stays `started` so a retry reconciles before it writes. */
+  markUncertain(conversationId: string, key: string, errorClass: string, attempts: number): void
+  /** Operations of one confirmation, for status after a restart. */
+  byConfirmation(confirmationId: string): Array<{ key: string; stepId?: string; targetId?: string; state: 'started' | 'done'; errorClass?: string; attempts: number }>
 }
 
 interface Row {
@@ -36,7 +41,7 @@ export function createOperationRepo(db: Db, clock: Clock): OperationRepo {
       return db.transaction(() => {
         const now = clock.now().toISOString()
         const ins = db.run(
-          "INSERT OR IGNORE INTO agent_operations (conversation_id, op_key, action_id, status, created_at, updated_at, plan_revision, confirmation_id, target_id) VALUES (?, ?, ?, 'started', ?, ?, ?, ?, ?)",
+          "INSERT OR IGNORE INTO agent_operations (conversation_id, op_key, action_id, status, created_at, updated_at, plan_revision, confirmation_id, target_id, step_id) VALUES (?, ?, ?, 'started', ?, ?, ?, ?, ?, ?)",
           conversationId,
           key,
           actionId,
@@ -45,6 +50,7 @@ export function createOperationRepo(db: Db, clock: Clock): OperationRepo {
           meta?.planRevision ?? null,
           meta?.confirmationId ?? null,
           meta?.targetId ?? null,
+          meta?.stepId ?? null,
         )
         if (ins.changes === 1) return { state: 'new' as const }
         const row = db.get<Row>('SELECT status, result FROM agent_operations WHERE conversation_id = ? AND op_key = ?', conversationId, key)
@@ -63,6 +69,17 @@ export function createOperationRepo(db: Db, clock: Clock): OperationRepo {
     },
     release(conversationId, key) {
       db.run('DELETE FROM agent_operations WHERE conversation_id = ? AND op_key = ?', conversationId, key)
+    },
+    markUncertain(conversationId, key, errorClass, attempts) {
+      db.run("UPDATE agent_operations SET error_class = ?, attempts = ?, updated_at = ? WHERE conversation_id = ? AND op_key = ? AND status = 'started'", errorClass, attempts, clock.now().toISOString(), conversationId, key)
+    },
+    byConfirmation(confirmationId) {
+      return db
+        .all<{ op_key: string; step_id: string | null; target_id: string | null; status: 'started' | 'done'; error_class: string | null; attempts: number }>(
+          'SELECT op_key, step_id, target_id, status, error_class, attempts FROM agent_operations WHERE confirmation_id = ? ORDER BY created_at, op_key',
+          confirmationId,
+        )
+        .map((r) => ({ key: r.op_key, ...(r.step_id ? { stepId: r.step_id } : {}), ...(r.target_id ? { targetId: r.target_id } : {}), state: r.status, ...(r.error_class ? { errorClass: r.error_class } : {}), attempts: r.attempts }))
     },
   }
 }

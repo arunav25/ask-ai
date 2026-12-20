@@ -18,6 +18,7 @@ import { scopeStepOf } from './scope.js'
 import type { ContextRepo } from './context.js'
 import { summarizeContext } from './context.js'
 import type { Executor } from './executor.js'
+import type { RecoverySettings } from './recovery/runControl.js'
 import type { Planner } from './planner.js'
 import { report, toRunView } from './reporter.js'
 import type { Retrieval, Retriever } from './retrieval.js'
@@ -27,7 +28,7 @@ import { type RetrievalOutcome, classifyNoMatch, uncertainty } from './improved/
 import type { ReadCache } from './improved/dataCache.js'
 import { BASELINE_FLAGS, type ImprovedFlags, type Tuning } from './improved/flags.js'
 import { assignTiers } from './improved/tiers.js'
-import { type TraceRepo, type TraceView, maskPii } from './trace.js'
+import { type TraceRepo, type TraceView, maskPii, recoveryFields } from './trace.js'
 import type { ConversationContext, Plan, RunView, StepRecord, TurnProgress } from './types.js'
 
 export interface AgentTurnInput {
@@ -82,6 +83,7 @@ export function createAgent(deps: {
   retriever: Retriever
   planner: Planner
   executor: Executor
+  recovery?: RecoverySettings
   contexts: ContextRepo
   traces: TraceRepo
   confirm: ConfirmService
@@ -279,6 +281,8 @@ export function createAgent(deps: {
           flags: imp ? flags : undefined,
           readConcurrency: tuning?.readConcurrency,
           signal: input.signal,
+          limits: deps.recovery?.limits(),
+          sleep: deps.recovery?.sleep,
         })
         steps = res.steps
         next = res.ctx
@@ -338,6 +342,7 @@ export function createAgent(deps: {
           reason: s.reason === undefined ? undefined : (maskPii(s.reason) as string),
           durationMs: s.durationMs,
           mayHaveCommitted: s.mayHaveCommitted,
+          ...recoveryFields(s),
           ...(sensitiveRun && deps.registry.get(s.actionId) && isMutating(deps.registry.get(s.actionId)?.summary.effects ?? []) ? { sensitive: true } : {}),
         })),
         ...(prepared ? { confirmation: { id: prepared.view.id, event: 'requested' as const, revision: next.revision, count: prepared.view.count } } : {}),

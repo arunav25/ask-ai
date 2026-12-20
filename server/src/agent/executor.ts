@@ -1,6 +1,6 @@
 import { performance } from 'node:perf_hooks'
 import type { ScopeStep } from '../domain/policy.js'
-import type { Dispatcher } from '../registry/dispatcher.js'
+import type { DispatchFailure, DispatchResult, Dispatcher } from '../registry/dispatcher.js'
 import { DEFAULT_ACTOR, DEFAULT_WORKSPACE, createExecutionContext } from '../registry/context.js'
 import { isMutating } from '../registry/ids.js'
 import type { Registry } from '../registry/registry.js'
@@ -18,6 +18,8 @@ import { scopeStepOf } from './scope.js'
 import type { ReadCache } from './improved/dataCache.js'
 import { type ImprovedFlags, MAX_READ_CONCURRENCY } from './improved/flags.js'
 import { type PoolStats, type Wave, planWaves, runPool } from './improved/waves.js'
+import { type FailureClass, classifyFailure, retryableByUser } from './recovery/classify.js'
+import { type RetryLimits, type Sleep, runWithPolicy } from './recovery/policy.js'
 import { maskPii } from './trace.js'
 import type { ConversationContext, ExecEvent, Outcome, Plan, PlanStep, StepRecord } from './types.js'
 
@@ -49,6 +51,12 @@ export interface ExecInput {
   /** Most read steps in flight at once. Only used with `flags.concurrentReads`. */
   readConcurrency?: number
   signal?: AbortSignal
+  /** Bounded retry and timeout for handler calls. Absent means one attempt and no timeout. */
+  limits?: RetryLimits
+  /** Wait between attempts. Tests pass a fake. */
+  sleep?: Sleep
+  /** Steps that must not run again, such as failures a retry may not touch. Their record is copied as it was. */
+  carry?: ReadonlyMap<string, StepRecord>
   /** Called synchronously around each step, in order. A throwing hook never breaks the run. */
   onEvent?: (e: ExecEvent) => void
 }
@@ -69,16 +77,32 @@ export interface Executor {
   run(input: ExecInput): Promise<ExecResult>
 }
 
-const SKIP_REASON = 'A step it depends on did not finish.'
+export const SKIP_REASON = 'A step it depends on did not finish.'
 const MAX_IDS = 25
 
-/** Orders steps so each runs after its dependencies. Ties keep the plan order. */
-function order(steps: readonly PlanStep[]): PlanStep[] {
+/** The reason shown to the user. Built from the class and the field issues, plus the handler text that is already safe. */
+function failureText(e: DispatchFailure, cls: FailureClass, attempts: number): string {
+  if (cls === 'conflict') return 'This record was changed by someone else after it was read. Nothing was overwritten.'
+  const fields = e.issues?.map((i) => i.path).filter(Boolean).join(', ')
+  const base = fields ? `${e.message} Check: ${fields}.` : e.message
+  return attempts > 1 ? `${base} Stopped after ${attempts} attempts.` : base
+}
+
+/**
+ * Orders steps so each runs after its dependencies. Among ready steps, reads that feed another step go first, then
+ * steps that depend on others, then independent steps in plan order. A lookup that finds two records is then known before any write runs.
+ */
+function order(steps: readonly PlanStep[], isRead: (s: PlanStep) => boolean): PlanStep[] {
   const done = new Set<string>()
   const out: PlanStep[] = []
   const rest = [...steps]
+  const feeds = new Set(steps.flatMap((s) => s.dependsOn))
   while (rest.length) {
-    const i = rest.findIndex((s) => s.dependsOn.every((d) => done.has(d)))
+    const ready = (s: PlanStep) => s.dependsOn.every((d) => done.has(d))
+    let i = rest.findIndex((s) => ready(s) && isRead(s) && feeds.has(s.id))
+    // Then steps that depend on others (a lookup that finds two records surfaces here), then independent steps.
+    if (i < 0) i = rest.findIndex((s) => ready(s) && s.dependsOn.length > 0)
+    if (i < 0) i = rest.findIndex(ready)
     const [s] = rest.splice(i < 0 ? 0 : i, 1) as [PlanStep]
     done.add(s.id)
     out.push(s)
@@ -120,7 +144,12 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
   return {
     async run(input) {
       const { plan, conversationId, requestId, ctx, actor, mode = 'turn', confirmation, decide, guard, onEvent } = input
-      const steps = order(plan.steps ?? [])
+      const steps = order(plan.steps ?? [], (st) => {
+        const e = registry.get(st.actionId)
+        return !!e && !isMutating(e.summary.effects)
+      })
+      const { signal, limits, carry } = input
+      const sleep = input.sleep
       const records = new Map<string, StepRecord>()
       let pending: ConversationContext['pending']
       /** Fan-out child step id -> the fan-out step that made it. */
@@ -162,11 +191,38 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
         return id ? readBack(hint, { id }, stepId) : undefined
       }
 
+      const noLimits: RetryLimits = { maxAttempts: 1, timeoutMs: 0, backoffMs: 0, backoffCapMs: 0, runBudget: { left: 0 } }
+      /** One handler call with the retry policy. Without limits it is a single plain dispatch. */
+      const attempt = (step: PlanStep, mutating: boolean, call: () => Promise<DispatchResult>, reconcile?: () => Promise<'done' | 'absent' | 'unknown'>) =>
+        runWithPolicy(call, {
+          limits: limits ?? noLimits,
+          mutating,
+          signal,
+          sleep,
+          reconcile,
+          timeoutResult: (): DispatchResult => ({
+            ok: false,
+            error: { code: 'handler_timeout', message: 'The action took too long and was stopped waiting.', actionId: step.actionId, ...(mutating ? { mayHaveCommitted: true } : {}) },
+            meta: { actionId: step.actionId, requestId: '', effects: [], startedAt: '', durationMs: limits?.timeoutMs ?? 0 },
+          }),
+        })
+
+      /** The record this write produced, if it is already there: found by lookup, or an update whose target already holds the wanted values. */
+      const alreadyApplied = async (hint: VerifyHint, args: Record<string, unknown>, stepId: string): Promise<unknown | undefined> => {
+        const found = await findExisting(hint, args, stepId)
+        if (found || hint.findExisting || typeof args.id !== 'string') return found
+        const now = await readBack(hint, { id: args.id }, stepId)
+        const wanted = hint.compare.some((f) => args[f] !== undefined && args[f] !== null)
+        return wanted && now !== undefined && agreesWithArgs(hint, now, args) ? now : undefined
+      }
+
       async function runWrite(step: PlanStep, hint: VerifyHint | undefined, args: Record<string, unknown>, rec: StepRecord): Promise<void> {
         const key = confirmation
           ? confirmedKey({ conversationId, confirmationId: confirmation.id, stepId: step.id, actionId: step.actionId, target: (rec.targets ?? []).join(','), args })
           : operationKey(conversationId, step.actionId, args)
-        const meta = confirmation ? { planRevision: confirmation.revision, confirmationId: confirmation.id, targetId: (rec.targets ?? []).join(',') || undefined } : undefined
+        const meta = confirmation
+          ? { planRevision: confirmation.revision, confirmationId: confirmation.id, targetId: (rec.targets ?? []).join(',') || undefined, stepId: step.id }
+          : undefined
         // Storage enforces the key a second time where the action takes one.
         const sendArgs = confirmation && args.idempotencyKey === undefined && supportsKey(step.actionId) ? { ...args, idempotencyKey: key.slice(0, 32) } : args
         const succeed = (output: unknown, outcome: Outcome, verified: StepRecord['verified']) => {
@@ -189,7 +245,25 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
             return succeed(existing, 'already_existed', 'yes')
           }
         }
-        const r = await dispatcher.dispatch(step.actionId, sendArgs, exec(step.id))
+        // Reconcile before a repeat: a write that may have committed is looked up, never sent twice.
+        let reconciled: unknown
+        const pr = await attempt(
+          step,
+          true,
+          () => dispatcher.dispatch(step.actionId, sendArgs, exec(step.id)),
+          hint
+            ? async () => {
+                reconciled = await alreadyApplied(hint, args, step.id)
+                return reconciled ? 'done' : 'absent'
+              }
+            : undefined,
+        )
+        const r = pr.result
+        if (pr.attempts.length > 1) rec.attempts = pr.attempts.length
+        if (reconciled) {
+          ops.complete(conversationId, key, reconciled)
+          return succeed(reconciled, 'written', 'yes')
+        }
         if (r.ok) {
           ops.complete(conversationId, key, r.output)
           if (!hint) return succeed(r.output, 'written', 'not_available')
@@ -199,7 +273,8 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
           return
         }
         const e = r.error
-        const definite = e.code === 'input_invalid' || e.code === 'unknown_action' || e.code === 'permission_denied' || e.code === 'confirmation_required' || e.reason !== undefined
+        const cls = classifyFailure(e, true)
+        const definite = cls === 'definite' || cls === 'conflict'
         if (e.reason === 'duplicate' && hint) {
           const existing = await findExisting(hint, args, step.id)
           if (existing && !agreesWithArgs(hint, existing, args)) {
@@ -217,19 +292,23 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
             return succeed(existing, 'already_existed', 'yes')
           }
         } else if (!definite && hint) {
-          const existing = await findExisting(hint, args, step.id)
+          const existing = await alreadyApplied(hint, args, step.id)
           if (existing) {
             ops.complete(conversationId, key, existing)
             return succeed(existing, 'written', 'yes')
           }
         }
         if (definite) ops.release(conversationId, key)
-        const fields = e.issues?.map((i) => i.path).filter(Boolean).join(', ')
+        else ops.markUncertain(conversationId, key, cls, pr.attempts.length)
         Object.assign(rec, {
           status: 'failed',
           errorCode: e.code,
-          reason: fields ? `${e.message} Check: ${fields}.` : e.message,
+          reason: failureText(e, cls, pr.attempts.length),
           mayHaveCommitted: e.mayHaveCommitted ?? false,
+          errorClass: cls,
+          retryable: retryableByUser(cls),
+          // A write that may have committed and cannot be looked up stays unconfirmed. It is not retried blindly.
+          ...(cls === 'uncertain' && !hint ? { unconfirmed: true, retryable: false } : {}),
         })
       }
 
@@ -246,13 +325,15 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
           return
         }
         if (look) cacheStats.misses++
-        const r = await dispatcher.dispatch(step.actionId, args, exec(step.id))
+        const pr = await attempt(step, false, () => dispatcher.dispatch(step.actionId, args, exec(step.id)))
+        const r = pr.result
+        if (pr.attempts.length > 1) rec.attempts = pr.attempts.length
         if (r.ok) {
           if (look?.token) readCache?.populate(look.token, r.output)
           Object.assign(rec, { status: 'succeeded', outcome: 'found', output: r.output, summary: summarize(r.output) })
         } else {
-          const fields = r.error.issues?.map((i) => i.path).filter(Boolean).join(', ')
-          Object.assign(rec, { status: 'failed', errorCode: r.error.code, reason: fields ? `${r.error.message} Check: ${fields}.` : r.error.message })
+          const cls = classifyFailure(r.error, false)
+          Object.assign(rec, { status: 'failed', errorCode: r.error.code, reason: failureText(r.error, cls, pr.attempts.length), errorClass: cls, retryable: retryableByUser(cls) })
         }
       }
 
@@ -284,6 +365,8 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
       const held: PlanStep[] = []
       const heldScope: ScopeStep[] = []
       let decided: 'run' | 'hold' | undefined
+      /** Set once a lookup finds several records. No later write runs until the user chooses. */
+      let waiting = false
 
       /** Checks, holds and resolves references for one step in plan order. Returns the read to run later, or runs a write now. */
       const prepare = async (step: PlanStep, i: number): Promise<(() => Promise<void>) | undefined> => {
@@ -302,6 +385,17 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
           finish()
           return undefined
         }
+        const carried = carry?.get(step.id)
+        if (carried) {
+          Object.assign(rec, { ...carried, id: step.id, actionId: step.actionId, name: rec.name })
+          finish()
+          return undefined
+        }
+        if (signal?.aborted) {
+          Object.assign(rec, { status: 'cancelled', reason: 'The run was stopped before this step.', retryable: Boolean(confirmation) })
+          finish()
+          return undefined
+        }
         const holdStep = () => {
           const args = peek(step.args) as Record<string, unknown>
           const sc = scopeStepOf(entry, step, args)
@@ -316,6 +410,11 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
         }
         if (step.dependsOn.some((d) => records.get(d)?.status !== 'succeeded')) {
           Object.assign(rec, { status: 'skipped', reason: SKIP_REASON })
+          finish()
+          return undefined
+        }
+        if (waiting && isMutating(entry.summary.effects)) {
+          Object.assign(rec, { status: 'blocked', reason: 'Not run: waiting for your choice. Nothing was changed.' })
           finish()
           return undefined
         }
@@ -360,6 +459,7 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
               const items = list.found && Array.isArray(list.value) ? list.value.filter(isObj) : []
               const options = items.slice(0, 10).map((x) => ({ id: String(x.id), label: String(x.name ?? x.id) }))
               Object.assign(rec, { status: 'needs_input', reason: `${r.count} matches. Which one do you mean?`, options })
+              waiting = true
               pending = {
                 question: `${entry.summary.name}: ${r.count} matches. Which one do you mean?`,
                 candidateActionIds: [...new Set((plan.steps ?? []).map((s) => s.actionId))],

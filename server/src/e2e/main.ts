@@ -3,13 +3,14 @@ import '../warnings.js'
 import { buildApp } from '../app.js'
 import { loadConfig } from '../config.js'
 import type { SseHooks } from '../http/sse.js'
+import { createFaultPlan } from '../agent/recovery/faults.js'
 import { loadRegistry } from '../registry/index.js'
 import { openDb } from '../storage/db.js'
 import { runMigrations } from '../storage/migrate.js'
 
 /**
  * Browser-test entry. It is the normal server plus one fault hook: a POST that carries the header
- * `x-e2e-drop-after: N` has its stream cut before event N is written. The resume GET never carries it.
+ * `x-e2e-drop-after: N` has its stream cut before event N is written. It also injects the failures that e2e/recovery.spec.ts expects. The resume GET never carries it.
  * It is never imported by the production entry and refuses to start in production.
  */
 async function main(): Promise<void> {
@@ -27,7 +28,9 @@ async function main(): Promise<void> {
       return req.method === 'POST' && Number.isInteger(n) && n === seq ? 'drop' : undefined
     },
   }
-  const app = await buildApp({ config, db, registry, sseHooks: hooks })
+  // One contact per browser project fails its owner change three times (all the attempts of one run), then works.
+  const faults = createFaultPlan(['contact-comm-nophone', 'contact-cust-d16-void'].map((targetId) => ({ actionId: 'M01.A07', targetId, times: config.ASK_AI_ACTION_MAX_ATTEMPTS, effect: { kind: 'fail_transient' as const } })))
+  const app = await buildApp({ config, db, registry, sseHooks: hooks, faults })
   const stop = (): void => {
     void app.close().finally(() => {
       db.close()

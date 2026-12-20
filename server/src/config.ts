@@ -46,6 +46,12 @@ export const envSchema = z
     ASK_AI_LLM_MAX_RETRIES: z.coerce.number().int().min(0).max(5).default(2),
     ASK_AI_LLM_BACKOFF_MS: z.coerce.number().int().min(0).max(5_000).default(250),
     ASK_AI_LLM_BACKOFF_CAP_MS: z.coerce.number().int().min(0).max(30_000).default(2_000),
+    /** Handler recovery. Per attempt timeout, attempts per step, backoff and the extra attempts one run may use. */
+    ASK_AI_ACTION_TIMEOUT_MS: z.coerce.number().int().min(50).max(60_000).default(5_000),
+    ASK_AI_ACTION_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(5).default(3),
+    ASK_AI_RETRY_BACKOFF_MS: z.coerce.number().int().min(0).max(5_000).default(200),
+    ASK_AI_RETRY_BACKOFF_CAP_MS: z.coerce.number().int().min(0).max(30_000).default(2_000),
+    ASK_AI_RUN_MAX_RETRIES: z.coerce.number().int().min(0).max(200).default(20),
     ASK_AI_LLM_MAX_REPAIRS: z.coerce.number().int().min(0).max(3).default(1),
     ASK_AI_LLM_MAX_TOKENS: z.coerce.number().int().min(1).max(8_192).default(1_024),
     ASK_AI_LLM_TOTAL_TIMEOUT_MS: z.coerce.number().int().min(100).max(300_000).default(20_000),

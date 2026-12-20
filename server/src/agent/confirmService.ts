@@ -15,12 +15,14 @@ import { chainGuards, ownerGuard } from './ownerGuard.js'
 import { recordRun, refersToRun, scopeGuard } from './planFrame.js'
 import { mintGrant } from './confirmGrant.js'
 import type { ContextRepo } from './context.js'
-import type { Executor } from './executor.js'
+import { type Executor, SKIP_REASON } from './executor.js'
 import { toStoredRun } from '../chat/runStore.js'
 import { report, toRunView } from './reporter.js'
 import { operationHash, scopeHash, scopeStepOf } from './scope.js'
+import type { RecoverySettings, RunControl } from './recovery/runControl.js'
+import type { OperationRepo } from './operations.js'
 import type { TurnLock } from './turnLock.js'
-import { type TraceRepo, type TraceView, maskPii } from './trace.js'
+import { type TraceRepo, type TraceView, maskPii, recoveryFields } from './trace.js'
 import { FAN_OUT_ID, type ConfirmationView, type Plan, type RunView, type StepRecord } from './types.js'
 import { FAN_OUT_NAME } from './derived.js'
 import type { ScopeStep } from '../domain/policy.js'
@@ -41,6 +43,17 @@ export interface ConfirmService {
   decline(a: { id: string; conversationId: string; token: string; actor: Actor }): Promise<{ run: RunView; assistantMessage: Message }>
   /** The pending confirmation of a conversation with a new token, or null. */
   restore(a: { conversationId: string; actor: Actor }): ConfirmationView | null
+  /** Runs only the failed steps that may be retried. Succeeded steps replay by key and write nothing. */
+  retryFailed(a: { id: string; conversationId: string; actor: Actor }): Promise<{ run: RunView; assistantMessage: Message; retried: number }>
+  /** Continues an approved run that stopped midway (a restart or a crash). Done steps are not written again. */
+  resume(a: { id: string; conversationId: string; actor: Actor }): Promise<{ run: RunView; assistantMessage: Message }>
+  /** Read only. Never dispatches. */
+  status(a: { id: string; conversationId: string; actor: Actor }): RunStatusView
+}
+export interface RunStatusView {
+  state: 'running' | 'interrupted' | 'finished'
+  run?: RunView
+  steps: Array<{ id: string; name: string; state: 'done' | 'not_run' | 'unknown' }>
 }
 
 const forbidden = () => new AppError('confirmation_forbidden', 'This confirmation is not yours or the token is wrong.', 403)
@@ -59,9 +72,12 @@ export function createConfirmService(deps: {
   traces: TraceRepo
   repo: ConversationRepo
   lock: TurnLock
+  control?: RunControl
+  recovery?: RecoverySettings
+  ops?: OperationRepo
   cfg: Pick<Config, 'ASK_AI_BULK_THRESHOLD' | 'ASK_AI_CONFIRMATION_TTL_MS' | 'ASK_AI_MAX_CONFIRM_TARGETS'>
 }): ConfirmService {
-  const { db, clock, registry, dispatcher, executor, confirmations, contexts, traces, repo, lock, cfg } = deps
+  const { db, clock, registry, dispatcher, executor, confirmations, contexts, traces, repo, lock, cfg, control, recovery, ops } = deps
   const policyCfg = { bulkThreshold: cfg.ASK_AI_BULK_THRESHOLD, maxTargets: cfg.ASK_AI_MAX_CONFIRM_TARGETS }
 
   /** The hint of the action that owns a target, found through the plan. */
@@ -176,6 +192,93 @@ export function createConfirmService(deps: {
     })
   }
 
+
+  /** Runs the held plan of an approved confirmation and stores the result. Same keys on every call, so no write repeats. */
+  async function runConfirmed(
+    row: ConfirmationRow,
+    a: { conversationId: string; actor: Actor },
+    ctx: ReturnType<ContextRepo['load']>,
+    skipped: Map<string, string>,
+    opts: { carry?: Map<string, StepRecord>; traceSuffix?: string; previous?: RunView } = {},
+  ): Promise<{ run: RunView; assistantMessage: Message }> {
+    const grant = mintGrant({ confirmationId: row.id, actionIds: (row.plan.steps ?? []).map((s) => s.actionId) })
+    const requestId = `confirm-${row.id}${opts.traceSuffix ?? ''}`
+    const t0 = performance.now()
+    const active = control?.begin(a.conversationId)
+    let res: Awaited<ReturnType<typeof executor.run>>
+    try {
+    res = await executor.run({
+      plan: row.plan,
+      conversationId: a.conversationId,
+      requestId,
+      ctx,
+      actor: a.actor,
+      mode: 'confirmed',
+      guard: chainGuards(scopeGuard(ctx.frame, { runOnly: refersToRun(ctx.frame, row.plan) && !(row.plan.steps ?? []).some((s) => s.actionId === 'M06.A01') }), ownerGuard(db, clock)),
+      confirmation: { id: row.id, grant, revision: row.revision, allowedTargets: new Set(row.scopeIds), skipped },
+      signal: active?.signal,
+      limits: recovery?.limits(),
+      sleep: recovery?.sleep,
+      carry: opts.carry,
+    })
+    } finally {
+      active?.end()
+    }
+    if (opts.previous) keepEarlierOutcomes(res.steps, opts.previous)
+    const rep = report(row.plan, res.steps)
+    const run: RunView = { ...toRunView(rep.status, res.steps, requestId), confirmationId: row.id }
+    const trace: TraceView = {
+      id: requestId,
+      userMessageId: `confirm:${row.id}`,
+      status: rep.status,
+      createdAt: clock.now().toISOString(),
+      retrieval: { indexVersion: '', budget: 0, candidates: [], noMatch: false },
+      selected: [...new Set((row.plan.steps ?? []).map((s) => s.actionId))],
+      planner: { calls: 0, repairs: 0, tokens: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, costUsd: 0, latencyMs: 0, promptBytes: 0 },
+      steps: res.steps.map((s) => ({
+        id: s.id,
+        actionId: s.actionId,
+        status: s.status,
+        outcome: s.outcome,
+        verified: s.verified,
+        args: maskPii(s.args ?? null),
+        reason: s.reason === undefined ? undefined : (maskPii(s.reason) as string),
+        durationMs: s.durationMs,
+        mayHaveCommitted: s.mayHaveCommitted,
+        ...recoveryFields(s),
+        confirmationId: row.id,
+      })),
+      timings: { retrievalMs: 0, planMs: 0, executeMs: Math.round(performance.now() - t0), totalMs: Math.round(performance.now() - t0) },
+      confirmation: { id: row.id, event: 'approved', revision: row.revision, count: row.scopeIds.length, skipped: skipped.size },
+    }
+    const assistantMessage = db.transaction(() => {
+      const m = repo.appendMessage(a.conversationId, 'assistant', rep.text, toStoredRun(run))
+      if (!confirmations.finish(row.id, { run, message: m })) confirmations.saveResult(row.id, { run, message: m })
+      const frame = res.ctx.frame ?? ctx.frame
+      contexts.save(frame ? { ...res.ctx, frame: recordRun(frame, res.steps) } : res.ctx)
+      traces.save(a.conversationId, trace)
+      return m
+    })
+    return { run, assistantMessage }
+  }
+
+  /** A step that already succeeded replays on a retry. Keep what the first run reported, not "already done". */
+  function keepEarlierOutcomes(steps: StepRecord[], previous: RunView): void {
+    const before = new Map(previous.steps.map((p) => [p.id, p]))
+    for (const r of steps) {
+      const p = before.get(r.id)
+      if (r.outcome === 'replayed' && p?.status === 'succeeded' && p.outcome) r.outcome = p.outcome
+    }
+  }
+
+  /** Same answer for a missing row, another conversation and another actor, so ids cannot be probed. */
+  function owned(a: { id: string; conversationId: string; actor: Actor }): ConfirmationRow {
+    const row = confirmations.get(a.id)
+    if (!row) throw new AppError('confirmation_not_found', 'Confirmation not found.', 404)
+    if (row.conversationId !== a.conversationId || row.actorId !== a.actor.id) throw forbidden()
+    return row
+  }
+
   return {
     async prepare(a) {
       const { row, token } = await build(a)
@@ -238,52 +341,7 @@ export function createConfirmService(deps: {
           throw new AppError('scope_changed', 'Most of the records changed since the preview. Nothing was done. Review the new preview.', 409, { confirmation })
         }
 
-        const grant = mintGrant({ confirmationId: row.id, actionIds: (row.plan.steps ?? []).map((s) => s.actionId) })
-        const requestId = `confirm-${row.id}`
-        const t0 = performance.now()
-        const res = await executor.run({
-          plan: row.plan,
-          conversationId: a.conversationId,
-          requestId,
-          ctx,
-          actor: a.actor,
-          mode: 'confirmed',
-          guard: chainGuards(scopeGuard(ctx.frame, { runOnly: refersToRun(ctx.frame, row.plan) && !(row.plan.steps ?? []).some((s) => s.actionId === 'M06.A01') }), ownerGuard(db, clock)),
-          confirmation: { id: row.id, grant, revision: row.revision, allowedTargets: new Set(row.scopeIds), skipped },
-        })
-        const rep = report(row.plan, res.steps)
-        const run = toRunView(rep.status, res.steps, requestId)
-        const trace: TraceView = {
-          id: requestId,
-          userMessageId: `confirm:${row.id}`,
-          status: rep.status,
-          createdAt: clock.now().toISOString(),
-          retrieval: { indexVersion: '', budget: 0, candidates: [], noMatch: false },
-          selected: [...new Set((row.plan.steps ?? []).map((s) => s.actionId))],
-          planner: { calls: 0, repairs: 0, tokens: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, costUsd: 0, latencyMs: 0, promptBytes: 0 },
-          steps: res.steps.map((s) => ({
-            id: s.id,
-            actionId: s.actionId,
-            status: s.status,
-            outcome: s.outcome,
-            verified: s.verified,
-            args: maskPii(s.args ?? null),
-            reason: s.reason === undefined ? undefined : (maskPii(s.reason) as string),
-            durationMs: s.durationMs,
-            mayHaveCommitted: s.mayHaveCommitted,
-            confirmationId: row.id,
-          })),
-          timings: { retrievalMs: 0, planMs: 0, executeMs: Math.round(performance.now() - t0), totalMs: Math.round(performance.now() - t0) },
-          confirmation: { id: row.id, event: 'approved', revision: row.revision, count: row.scopeIds.length, skipped: skipped.size },
-        }
-        const assistantMessage = db.transaction(() => {
-          const m = repo.appendMessage(a.conversationId, 'assistant', rep.text, toStoredRun(run))
-          confirmations.finish(row.id, { run, message: m })
-          const frame = res.ctx.frame ?? ctx.frame
-          contexts.save(frame ? { ...res.ctx, frame: recordRun(frame, res.steps) } : res.ctx)
-          traces.save(a.conversationId, trace)
-          return m
-        })
+        const { run, assistantMessage } = await runConfirmed(row, a, ctx, skipped)
         return { run, assistantMessage, replayed: false }
       })
     },
@@ -309,6 +367,78 @@ export function createConfirmService(deps: {
         })
         return { run, assistantMessage }
       })
+    },
+
+    retryFailed(a) {
+      return lock.run(a.conversationId, async () => {
+        const row = owned(a)
+        if (row.status === 'declined' || row.status === 'pending' || row.status === 'expired' || row.status === 'superseded') throw new AppError('confirmation_decided', 'This confirmation was not approved. There is nothing to retry.', 409)
+        if (row.status === 'approved' && !row.result) throw new AppError('run_in_progress', 'This run stopped midway. Use resume instead.', 409)
+        const previous = row.result?.run
+        if (!previous) throw new AppError('confirmation_decided', 'This confirmation has no run to retry.', 409)
+        const eligible = previous.steps.filter((s) => (s.status === 'failed' || s.status === 'cancelled') && s.retryable === true)
+        if (eligible.length === 0) throw new AppError('nothing_to_retry', 'No failed step can be retried safely. Review the reasons and ask again.', 409)
+        const ids = new Set(eligible.map((s) => s.id))
+        // Only eligible failures and steps skipped for a failed dependency run again. Succeeded steps replay by key.
+        // Every other step (failed for good, skipped for scope, blocked, declined, needs input) keeps its status, so the
+        // retry never writes outside the scope the user approved.
+        const carry = new Map<string, StepRecord>()
+        const skipped = new Map<string, string>()
+        for (const s of previous.steps) {
+          if (ids.has(s.id) || s.status === 'succeeded') continue
+          if (s.status === 'skipped' && s.reason === SKIP_REASON) continue
+          carry.set(s.id, { id: s.id, actionId: s.actionId, name: s.name, status: s.status, verified: s.verified, reason: s.reason, errorClass: s.errorClass, attempts: s.attempts, unconfirmed: s.unconfirmed, targets: s.targets })
+          if (s.status === 'skipped') for (const t of s.targets ?? []) skipped.set(t, s.reason ?? 'This record was skipped in the first run.')
+        }
+        const ctx = contexts.load(a.conversationId)
+        // Only targets of retried steps are rechecked. Records the first run changed no longer "fit" and must not be skipped.
+        const hints = hintsOf(row.plan)
+        const retryTargets = new Set(eligible.flatMap((s) => s.targets ?? []))
+        for (const t of retryTargets) {
+          const h = hints.get(t)
+          if (!h) continue
+          const r = await readTarget(h as never, t, a.actor, `confirm-${row.id}:retry-recheck`)
+          if (r === null) skipped.set(t, 'This record no longer exists.')
+          else if (r && !r.matches) skipped.set(t, 'This record changed since the preview and no longer fits the operation.')
+        }
+        const n = Number(/:r(\d+)$/.exec(previous.traceId)?.[1] ?? 0) + 1
+        const out = await runConfirmed(row, a, ctx, skipped, { carry, traceSuffix: `:r${n}`, previous })
+        return { ...out, retried: eligible.length }
+      })
+    },
+
+    resume(a) {
+      return lock.run(a.conversationId, async () => {
+        const row = owned(a)
+        if (row.status === 'consumed' && row.result) return { run: row.result.run, assistantMessage: row.result.message }
+        if (row.status !== 'approved') throw new AppError('confirmation_decided', 'This confirmation was not approved. There is nothing to resume.', 409)
+        const ctx = contexts.load(a.conversationId)
+        guardRevision(row, ctx.revision)
+        // Targets of writes that already committed no longer "fit" the operation. Do not recheck them: replay by key.
+        const done = new Set((ops?.byConfirmation(row.id) ?? []).filter((o) => o.state === 'done').flatMap((o) => (o.targetId ? [o.targetId] : [])))
+        const skipped = new Map<string, string>()
+        const hints = hintsOf(row.plan)
+        for (const t of row.scopeIds) {
+          const h = hints.get(t)
+          if (!h || done.has(t)) continue
+          const r = await readTarget(h as never, t, a.actor, `confirm-${row.id}:resume-recheck`)
+          if (r === null) skipped.set(t, 'This record no longer exists.')
+          else if (r && !r.matches) skipped.set(t, 'This record changed since the preview and no longer fits the operation.')
+        }
+        return runConfirmed(row, a, ctx, skipped)
+      })
+    },
+
+    status(a) {
+      const row = owned(a)
+      if (row.result) return { state: 'finished', run: row.result.run, steps: row.result.run.steps.map((s) => ({ id: s.id, name: s.name, state: s.status === 'succeeded' ? ('done' as const) : s.status === 'failed' || s.unconfirmed ? ('unknown' as const) : ('not_run' as const) })) }
+      const logged = new Map((ops?.byConfirmation(row.id) ?? []).filter((o) => o.stepId).map((o) => [o.stepId as string, o]))
+      const steps = (row.plan.steps ?? []).map((s) => {
+        const o = logged.get(s.id)
+        const state: 'done' | 'not_run' | 'unknown' = !o ? 'not_run' : o.state === 'done' ? 'done' : 'unknown'
+        return { id: s.id, name: registry.get(s.actionId)?.summary.name ?? s.actionId, state }
+      })
+      return { state: row.status === 'approved' ? 'interrupted' : 'running', steps }
     },
 
     restore(a) {

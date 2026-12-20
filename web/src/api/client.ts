@@ -9,7 +9,7 @@ export interface ChatMessage {
   run?: Run | null
   runOmitted?: boolean
 }
-export type StepStatus = 'succeeded' | 'failed' | 'skipped' | 'blocked' | 'needs_input' | 'awaiting_confirmation' | 'declined'
+export type StepStatus = 'succeeded' | 'failed' | 'skipped' | 'blocked' | 'needs_input' | 'awaiting_confirmation' | 'declined' | 'cancelled'
 export interface RunStep {
   id: string
   actionId: string
@@ -20,6 +20,17 @@ export interface RunStep {
   reason?: string
   summary?: Record<string, string | number | boolean | null>
   targets?: string[]
+  errorClass?: 'definite' | 'conflict' | 'transient' | 'uncertain'
+  attempts?: number
+  unconfirmed?: boolean
+  retryable?: boolean
+}
+export interface FailureGroup {
+  reason: string
+  class: 'definite' | 'conflict' | 'transient' | 'uncertain'
+  count: number
+  retryable: boolean
+  action: string
 }
 export interface Confirmation {
   id: string
@@ -39,7 +50,9 @@ export interface Run {
   confirmation?: Confirmation
   clarification?: { question: string; options?: Array<{ id: string; label: string }> }
   steps: RunStep[]
-  counts: { succeeded: number; failed: number; skipped: number; blocked: number; pending: number; awaiting?: number; declined?: number }
+  counts: { succeeded: number; failed: number; skipped: number; blocked: number; pending: number; awaiting?: number; declined?: number; cancelled?: number; unconfirmed?: number; retryable?: number }
+  failures?: FailureGroup[]
+  confirmationId?: string
   traceId?: string
 }
 export interface ChatResponse {
@@ -182,6 +195,16 @@ export function approveConfirmation(c: { id: string; token: string; conversation
 
 export function declineConfirmation(c: { id: string; token: string; conversationId: string }): Promise<DecisionResponse> {
   return request<DecisionResponse>(`/api/confirmations/${encodeURIComponent(c.id)}/decline`, postInit({ conversationId: c.conversationId, token: c.token }))
+}
+
+/** Runs only the failed steps that are safe to repeat. Finished steps are not written again. */
+export function retryFailedSteps(c: { id: string; conversationId: string }): Promise<DecisionResponse & { retried: number }> {
+  return request<DecisionResponse & { retried: number }>(`/api/confirmations/${encodeURIComponent(c.id)}/retry-failed`, postInit({ conversationId: c.conversationId }))
+}
+
+/** Stops the run that is executing in this conversation. */
+export function cancelRun(conversationId: string): Promise<{ cancelled: boolean }> {
+  return request<{ cancelled: boolean }>(`/api/conversations/${encodeURIComponent(conversationId)}/cancel`, postInit({}))
 }
 
 /** Returns the pending confirmation with a new token. The old token stops working. */

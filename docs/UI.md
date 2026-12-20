@@ -30,3 +30,7 @@ Approve and decline still use the JSON routes and are idempotent through the con
 ## Tests
 
 `npm run test:e2e` runs Playwright at 1280x800 (`desktop`) and 375x667 (`mobile`), with axe checks and a console-error guard. The e2e server is `server/dist/e2e/main.js`. It adds one fault hook: a POST with header `x-e2e-drop-after: N` has its stream cut before event N. It refuses to start unless `ASK_AI_E2E_FAULTS=1` and `NODE_ENV` is not `production`.
+
+## Recovery controls
+
+A run card shows exact counts (done, failed, not run, pending, stopped). A failed step lists its reason. Failure groups say what to do next. "Retry failed (n)" is a button, shown only when the server marks steps retryable, and disabled while it works. An unconfirmed change is called out in text. See [RECOVERY.md](RECOVERY.md).

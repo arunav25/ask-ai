@@ -49,6 +49,11 @@ export interface TraceView {
     reason?: string
     durationMs?: number
     mayHaveCommitted?: boolean
+    /** Recovery history: handler attempts, how the failure was classified, and whether a retry is allowed. */
+    attempts?: number
+    errorClass?: string
+    retryable?: boolean
+    unconfirmed?: boolean
     /** The step changes records and its run needed confirmation. */
     sensitive?: boolean
     confirmationId?: string
@@ -95,4 +100,14 @@ export function unconfirmedSensitiveMutations(traces: readonly TraceView[]): num
     for (const s of t.steps) if (s.sensitive && !s.confirmationId && (s.status === 'succeeded' || s.mayHaveCommitted)) n++
   }
   return n
+}
+
+/** Recovery fields of a step for the trace. Only fields that are set appear. */
+export function recoveryFields(s: { attempts?: number; errorClass?: string; retryable?: boolean; unconfirmed?: boolean }): Pick<TraceView['steps'][number], 'attempts' | 'errorClass' | 'retryable' | 'unconfirmed'> {
+  return {
+    ...(s.attempts !== undefined ? { attempts: s.attempts } : {}),
+    ...(s.errorClass !== undefined ? { errorClass: s.errorClass } : {}),
+    ...(s.retryable !== undefined ? { retryable: s.retryable } : {}),
+    ...(s.unconfirmed ? { unconfirmed: true } : {}),
+  }
 }
