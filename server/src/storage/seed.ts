@@ -7,6 +7,7 @@ import { seedBatchD } from './fixtures/batchD.js'
 import { seedBatchF } from './fixtures/batchF.js'
 import { seedBatchG } from './fixtures/batchG.js'
 import { seedBatchH } from './fixtures/batchH.js'
+import { seedComms } from './fixtures/comms.js'
 import { seedAutomation } from './fixtures/automation.js'
 import { seedCatalog } from './fixtures/catalog.js'
 import { SEED_CLOCK_ISO, seedDomain } from './fixtures/index.js'
@@ -50,8 +51,9 @@ export function seedDatabase(db: Db): Record<string, number> {
   const batchH = seedBatchH(db)
   const batchG = seedBatchG(db)
   const batchF = seedBatchF(db)
+  const comms = seedComms(db)
   const batchD = seedBatchD(db)
-  return { conversations: 1, messages: 2, ...domain, ...automation, ...batchH, ...batchG, ...batchF, ...batchD }
+  return { conversations: 1, messages: 2, ...domain, ...automation, ...batchH, ...batchG, ...batchF, ...comms, ...batchD }
 }
 
 export { dumpLogicalState }

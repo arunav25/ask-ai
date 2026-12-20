@@ -12,7 +12,7 @@ import { seededDb, tempDir } from './helpers.js'
  * Hash of the canonical logical dump of the seeded database.
  * Changing a fixture changes it on purpose. To regenerate, run the test and copy the value it prints.
  */
-const EXPECTED_SEED_HASH = '284f8cc3267e4aff4c11377354c1255a5df5fef411848cb506df2854e2d13bb7'
+const EXPECTED_SEED_HASH = '4e4152b8cbfd50193b8fa3ac2466da12c0d44389ce45d05394612191af729b13'
 
 function hashOf(dir: string): string {
   const db = openDb(dir)

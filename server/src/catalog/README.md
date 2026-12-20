@@ -54,6 +54,16 @@ Rules:
 - Commerce modules (M25 to M34) use `commerceAction` from `_commerce/kit.ts`. It builds workspace-scoped repos, runs write actions in one transaction and maps storage errors to typed `ActionError` reasons (`not_found`, `version_conflict`, `duplicate`, `invalid_state`).
 - Effects: `read` for reads, `write` for creates and updates, `destructive` for archive, void, cancel, reject and deactivate, `external` for simulated sends and payments. External actions only write local records.
 
+## Communications (M11 to M14)
+
+- Helpers live in `_comms/`: `render.ts` (`{{path}}` renderer, unresolved variables are named, never blanked), `sms.ts` (GSM-7 and UCS-2 segments), `delivery.ts` (simulated delivery), `optout.ts`, `conversation.ts` and `messaging.ts` (the draft, send, schedule, cancel and inbound flows shared by M12 and M13).
+- Drafting never sends and never writes the conversation timeline. M12.A03 and M13.A03 are the only paths to `sent` here. They write local rows only. `sent` and the schedule actions declare `write` + `external`. Cancel and archive declare `write` + `destructive`.
+- A bounce is simulated: SMS numbers ending in `0199` and email addresses starting with `bounce` end as `failed`. `delivered` is never stored. M12.A08 and M13.A08 derive it from the send time and the clock.
+- The opt-out flag lives in `contacts.communication_preferences` (also set by M01.A08). `comm_opt_outs` is only an audit trail. Drafts and sends to an opted-out contact give `precondition_failed`.
+- Internal comments (`crm_messages.kind = 'internal_comment'`) are never traffic: queries about replies and outreach filter `kind = 'message'`.
+- Scheduled messages stay `scheduled` until sent or cancelled. No scheduler dispatches them.
+- One open reminder draft per invoice (partial unique index). A second one gives `conflict` and names the first.
+
 ## Scheduling conventions (M20 to M24)
 
 - Handlers use `_shared/core.ts` (`repos`, `must`, `fail`, `mapStorageErrors`, `checkVersion`). Helpers live in `_scheduling/`: `time.ts` (zones), `slots.ts` (slot and conflict engine), `guards.ts` (transitions, URL and intake checks, `bookAppointment`).

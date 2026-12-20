@@ -1,7 +1,6 @@
 import {
   CHANNELS,
   EMAIL_KINDS,
-  EMAIL_STATUSES,
   INVOICE_STATUSES,
   LEAD_STATUSES,
   MESSAGE_DIRECTIONS,
@@ -71,7 +70,7 @@ export const migration003: Migration = {
         template_id TEXT REFERENCES message_templates(id),
         invoice_id  TEXT REFERENCES invoices(id),
         kind        TEXT NOT NULL CHECK (kind IN (${inList(EMAIL_KINDS)})),
-        status      TEXT NOT NULL CHECK (status IN (${inList(EMAIL_STATUSES)})),
+        status      TEXT NOT NULL CHECK (status IN (${inList(['draft', 'sent', 'failed'])})),
         subject     TEXT NOT NULL,
         body        TEXT NOT NULL,
         sent_at     TEXT,

@@ -8,6 +8,7 @@ import { type BatchDRepos, createBatchDRepos } from './batchD.js'
 import { type BatchGRepos, createBatchGRepos } from './batchG.js'
 import { type EntityRepo, type TableSpec, createEntityRepo } from './base.js'
 import { type CommerceRepos, createCommerceRepos } from './commerce.js'
+import { type CommsRepos, createCommsRepos } from './comms.js'
 
 const SPECS = {
   users: {
@@ -71,12 +72,12 @@ const SPECS = {
   leads: {
     table: 'leads', columns: ['contactId', 'campaignId', 'status', 'ownerId', 'source', 'score', 'qualificationJson', 'disqualifiedReason', 'convertedOpportunityId'],
   },
-  templates: { table: 'message_templates', columns: ['name', 'kind', 'subject', 'body'] },
-  crmConversations: { table: 'crm_conversations', columns: ['contactId', 'leadId', 'channel', 'lastMessageAt'] },
-  crmMessages: { table: 'crm_messages', columns: ['conversationId', 'direction', 'channel', 'body', 'sentAt'] },
+  templates: { table: 'message_templates', columns: ['name', 'kind', 'subject', 'body', 'archivedAt', 'variablesJson', 'headVersion'] },
+  crmConversations: { table: 'crm_conversations', columns: ['contactId', 'leadId', 'channel', 'lastMessageAt', 'status', 'ownerId', 'unread', 'closedAt'], booleans: ['unread'] },
+  crmMessages: { table: 'crm_messages', columns: ['conversationId', 'direction', 'channel', 'body', 'sentAt', 'kind', 'authorId'] },
   emails: {
     table: 'emails',
-    columns: ['contactId', 'templateId', 'invoiceId', 'kind', 'status', 'subject', 'body', 'sentAt'],
+    columns: ['contactId', 'templateId', 'invoiceId', 'kind', 'status', 'subject', 'body', 'sentAt', 'direction', 'address', 'conversationId', 'scheduledAt', 'failedReason'],
   },
   appointments: { table: 'appointments', columns: ['contactId', 'leadId', 'repId', 'status', 'startsAt', 'endsAt', 'calendarId', 'title', 'location', 'notes', 'cancelledReason', 'completedAt'] },
   availability: { table: 'availability', columns: ['userId', 'kind', 'startsAt', 'endsAt'] },
@@ -130,7 +131,11 @@ const SPECS = {
   customFieldValues: { table: 'custom_field_values', columns: ['fieldId', 'entityType', 'entityId', 'valueText'] },
 } satisfies Record<string, TableSpec>
 
-export interface Repos extends CommerceRepos, BatchGRepos, BatchFRepos, BatchDRepos {
+type TemplateDefaults = 'archivedAt' | 'variablesJson' | 'headVersion'
+type ConversationDefaults = 'status' | 'ownerId' | 'unread' | 'closedAt'
+type EmailDefaults = 'direction' | 'address' | 'conversationId' | 'scheduledAt' | 'failedReason'
+
+export interface Repos extends CommsRepos, CommerceRepos, BatchGRepos, BatchFRepos, BatchDRepos {
   workspace: { get(): T.WorkspaceSettings }
   users: EntityRepo<T.User>
   teams: EntityRepo<T.Team>
@@ -153,10 +158,10 @@ export interface Repos extends CommerceRepos, BatchGRepos, BatchFRepos, BatchDRe
   surveyQuestions: EntityRepo<T.SurveyQuestion>
   surveyResponses: EntityRepo<T.SurveyResponse>
   leads: EntityRepo<T.Lead, 'score' | 'qualificationJson' | 'disqualifiedReason' | 'convertedOpportunityId'>
-  templates: EntityRepo<T.MessageTemplate>
-  crmConversations: EntityRepo<T.CrmConversation>
-  crmMessages: EntityRepo<T.CrmMessage>
-  emails: EntityRepo<T.Email>
+  templates: EntityRepo<T.MessageTemplate, TemplateDefaults>
+  crmConversations: EntityRepo<T.CrmConversation, ConversationDefaults>
+  crmMessages: EntityRepo<T.CrmMessage, 'kind' | 'authorId'>
+  emails: EntityRepo<T.Email, EmailDefaults>
   appointments: EntityRepo<T.Appointment, 'calendarId' | 'title' | 'location' | 'notes' | 'cancelledReason' | 'completedAt'>
   availability: EntityRepo<T.Availability>
   tasks: EntityRepo<T.Task, 'description' | 'priority' | 'completedAt'> & { findByIdempotencyKey(key: string): T.Task | undefined }
@@ -235,10 +240,10 @@ export function createRepos(db: Db, clock: Clock, ids: IdGenerator, workspaceId 
     surveyQuestions: mk<T.SurveyQuestion>(SPECS.surveyQuestions),
     surveyResponses: mk<T.SurveyResponse>(SPECS.surveyResponses),
     leads: mk<T.Lead, 'score' | 'qualificationJson' | 'disqualifiedReason' | 'convertedOpportunityId'>(SPECS.leads),
-    templates: mk<T.MessageTemplate>(SPECS.templates),
-    crmConversations: mk<T.CrmConversation>(SPECS.crmConversations),
-    crmMessages: mk<T.CrmMessage>(SPECS.crmMessages),
-    emails: mk<T.Email>(SPECS.emails),
+    templates: mk<T.MessageTemplate, TemplateDefaults>(SPECS.templates),
+    crmConversations: mk<T.CrmConversation, ConversationDefaults>(SPECS.crmConversations),
+    crmMessages: mk<T.CrmMessage, 'kind' | 'authorId'>(SPECS.crmMessages),
+    emails: mk<T.Email, EmailDefaults>(SPECS.emails),
     appointments: mk<T.Appointment, 'calendarId' | 'title' | 'location' | 'notes' | 'cancelledReason' | 'completedAt'>(SPECS.appointments),
     availability: mk<T.Availability>(SPECS.availability),
     tasks: { ...tasks, findByIdempotencyKey: (key) => tasks.find({ idempotencyKey: key }) },
@@ -266,6 +271,7 @@ export function createRepos(db: Db, clock: Clock, ids: IdGenerator, workspaceId 
     customFieldValues: mk<T.CustomFieldValue>(SPECS.customFieldValues),
     ...createBatchGRepos(db, clock, ids, workspaceId),
     ...createBatchFRepos(db, clock, ids, workspaceId),
+    ...createCommsRepos(db, clock, ids, workspaceId),
     ...createBatchDRepos(db, clock, ids, workspaceId),
     transaction: (fn) => db.transaction(fn),
     queries: createQueries(db, workspaceId),

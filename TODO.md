@@ -31,7 +31,7 @@ For a fresh project, set up the repository structure and document the commands y
 - [ ] Implement candidate retrieval, entity resolution, focused clarification, dependency validation and context retention. Partly done in T06: baseline retrieval, focused clarification, dependency validation and context retention (`npm test`: server/test/agent/retrieval.spec.ts, planValidator.spec.ts, agent.spec.ts, executor.spec.ts). Entity resolution beyond the owner lookup is still open.
 - [ ] Complete J2–J4. J3 is done at the backend level with the mock provider (`npm test -- -t J3`, server/test/agent/j3.spec.ts); J2 and J4 stay open. Verify reply direction, appointment exclusions, rep eligibility, assignments, task ownership and skipped records.
 - [ ] Complete J5 before and after execution. Verify date handling, previous filters, revised confirmation and absence of duplicate tasks.
-- [ ] Complete J6. Verify the strict 15-day boundary, customer-level reminder history, rendered email content and unsent draft state.
+- [ ] Complete J6. Verify the strict 15-day boundary, customer-level reminder history, rendered email content and unsent draft state. Partly done in T08: the data and handler part (M28.A10 → M13.A07 → M14.A09 → M13.A01, strict 15-day boundary, customer-level history, rendered content, unsent drafts, no M13.A03 or M28.A08 send) passes: `npm test -- j6-comms` (server/test/catalog/comms/j6-comms.spec.ts). The agent chat path is still open.
 - [ ] Complete J7. Exercise unknown tools, invalid arguments, no available reps, unsupported goals, cancellation and partial success.
 - [ ] Test timeouts, bounded retries, idempotency, conflicting edits, conversation isolation and recovery after interruption.
 - [ ] Add history, streamed progress where supported, inspectable action details, result tables, clarification controls, keyboard navigation and responsive layouts.
@@ -236,61 +236,69 @@ Extend record schemas with typed business data.
 
 Manage conversation threads across channels.
 
-- [ ] M11.A01 Get conversation
-- [ ] M11.A02 Search conversations
-- [ ] M11.A03 Assign conversation owner
-- [ ] M11.A04 Mark conversation read
-- [ ] M11.A05 Mark conversation unread
-- [ ] M11.A06 Close conversation
-- [ ] M11.A07 Reopen conversation
-- [ ] M11.A08 Add internal comment
-- [ ] M11.A09 Summarize conversation history
-- [ ] M11.A10 List unanswered conversations
+Evidence: `npm test -- m11` (server/test/catalog/m11.spec.ts), `npm run catalog:check`; shared: `npm test -- comms` (units, seed, effects, J6).
+
+- [x] M11.A01 Get conversation
+- [x] M11.A02 Search conversations
+- [x] M11.A03 Assign conversation owner
+- [x] M11.A04 Mark conversation read
+- [x] M11.A05 Mark conversation unread
+- [x] M11.A06 Close conversation
+- [x] M11.A07 Reopen conversation
+- [x] M11.A08 Add internal comment
+- [x] M11.A09 Summarize conversation history
+- [x] M11.A10 List unanswered conversations
 
 ### M12 · SMS
 
 Prepare, send, and track text messages.
 
-- [ ] M12.A01 Draft SMS
-- [ ] M12.A02 Preview SMS segmentation
-- [ ] M12.A03 Send SMS
-- [ ] M12.A04 Schedule SMS
-- [ ] M12.A05 Cancel scheduled SMS
-- [ ] M12.A06 Get SMS details
-- [ ] M12.A07 Search SMS messages
-- [ ] M12.A08 Get SMS delivery status
-- [ ] M12.A09 Receive simulated inbound SMS
-- [ ] M12.A10 Record SMS opt-out
+Evidence: `npm test -- m12` (server/test/catalog/m12.spec.ts), `npm run catalog:check`; shared: `npm test -- comms` (units, seed, effects, J6).
+
+- [x] M12.A01 Draft SMS
+- [x] M12.A02 Preview SMS segmentation
+- [x] M12.A03 Send SMS
+- [x] M12.A04 Schedule SMS
+- [x] M12.A05 Cancel scheduled SMS
+- [x] M12.A06 Get SMS details
+- [x] M12.A07 Search SMS messages
+- [x] M12.A08 Get SMS delivery status
+- [x] M12.A09 Receive simulated inbound SMS
+- [x] M12.A10 Record SMS opt-out
 
 ### M13 · Email
 
 Prepare, send, and track email messages.
 
-- [ ] M13.A01 Draft email
-- [ ] M13.A02 Preview email
-- [ ] M13.A03 Send email
-- [ ] M13.A04 Schedule email
-- [ ] M13.A05 Cancel scheduled email
-- [ ] M13.A06 Get email details
-- [ ] M13.A07 Search email messages
-- [ ] M13.A08 Get email delivery status
-- [ ] M13.A09 Receive simulated inbound email
-- [ ] M13.A10 Record email unsubscribe
+Evidence: `npm test -- m13` (server/test/catalog/m13.spec.ts), `npm run catalog:check`; shared: `npm test -- comms` (units, seed, effects, J6).
+
+- [x] M13.A01 Draft email
+- [x] M13.A02 Preview email
+- [x] M13.A03 Send email
+- [x] M13.A04 Schedule email
+- [x] M13.A05 Cancel scheduled email
+- [x] M13.A06 Get email details
+- [x] M13.A07 Search email messages
+- [x] M13.A08 Get email delivery status
+- [x] M13.A09 Receive simulated inbound email
+- [x] M13.A10 Record email unsubscribe
 
 ### M14 · Message Templates
 
 Manage reusable email and SMS content.
 
-- [ ] M14.A01 Create message template
-- [ ] M14.A02 Get template
-- [ ] M14.A03 Search templates
-- [ ] M14.A04 Update template content
-- [ ] M14.A05 Archive template
-- [ ] M14.A06 Duplicate template
-- [ ] M14.A07 Define template variables
-- [ ] M14.A08 Validate template variables
-- [ ] M14.A09 Render template with sample data
-- [ ] M14.A10 Restore template version
+Evidence: `npm test -- m14` (server/test/catalog/m14.spec.ts), `npm run catalog:check`; shared: `npm test -- comms` (units, seed, effects, J6).
+
+- [x] M14.A01 Create message template
+- [x] M14.A02 Get template
+- [x] M14.A03 Search templates
+- [x] M14.A04 Update template content
+- [x] M14.A05 Archive template
+- [x] M14.A06 Duplicate template
+- [x] M14.A07 Define template variables
+- [x] M14.A08 Validate template variables
+- [x] M14.A09 Render template with sample data
+- [x] M14.A10 Restore template version
 
 ### M15 · Campaigns
 

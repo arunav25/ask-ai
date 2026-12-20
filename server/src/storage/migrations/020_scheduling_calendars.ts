@@ -6,8 +6,8 @@ import { BASE_COLUMNS, inList } from './base.js'
 
 const HHMM = "GLOB '[0-2][0-9]:[0-5][0-9]'"
 
-export const migration019: Migration = {
-  version: 19,
+export const migration020: Migration = {
+  version: 20,
   name: 'scheduling_calendars',
   up(db) {
     db.exec(`

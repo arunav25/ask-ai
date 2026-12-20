@@ -8,16 +8,16 @@ import { tempDir } from './helpers.js'
 
 const ddl = (db: ReturnType<typeof openDb>, name: string) => db.get<{ sql: string }>("SELECT sql FROM sqlite_master WHERE name = ?", name)?.sql
 
-describe('migration 019 scheduling', () => {
-  it('upgrades a version 18 database that has data, keeps old rows and the availability table, then seeds once', () => {
+describe('migration 020 scheduling', () => {
+  it('upgrades a version 19 database that has data, keeps old rows and the availability table, then seeds once', () => {
     const db = openDb(tempDir())
     const clock = fixedClock(SEED_CLOCK_ISO)
-    runMigrations(db, MIGRATIONS.filter((m) => m.version <= 18), clock)
+    runMigrations(db, MIGRATIONS.filter((m) => m.version <= 19), clock)
     seedDatabase(db)
     const appts = db.all("SELECT id, status, lead_id, contact_id, rep_id FROM appointments ORDER BY id")
     const availability = ddl(db, 'availability')
     expect(appts.length).toBeGreaterThan(5)
-    expect(runMigrations(db, MIGRATIONS, clock).applied).toEqual([19])
+    expect(runMigrations(db, MIGRATIONS, clock).applied).toEqual([20])
     expect(db.all("SELECT id, status, lead_id, contact_id, rep_id FROM appointments ORDER BY id")).toEqual(appts)
     expect(ddl(db, 'availability')).toBe(availability)
     expect(db.get('SELECT calendar_id FROM appointments WHERE id = ?', 'appt-j3-booked-1')).toMatchObject({ calendar_id: null })
@@ -33,7 +33,7 @@ describe('migration 019 scheduling', () => {
 
   it('applies on an empty database', () => {
     const db = openDb(tempDir())
-    expect(runMigrations(db, MIGRATIONS, fixedClock(SEED_CLOCK_ISO)).applied).toContain(19)
+    expect(runMigrations(db, MIGRATIONS, fixedClock(SEED_CLOCK_ISO)).applied).toContain(20)
     expect(db.get<{ n: number }>('SELECT COUNT(*) AS n FROM calendars')?.n).toBe(0)
   })
 
