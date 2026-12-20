@@ -14,7 +14,7 @@ For a fresh project, set up the repository structure and document the commands y
 
 ## Phase 2 | First working chat flow
 
-- [ ] Build registry loading, schema validation, handler dispatch, permission checks and structured errors.
+- [x] Build registry loading, schema validation, handler dispatch, permission checks and structured errors. Evidence: `npm test` (server/test/registry.spec.ts), `npm run catalog:check`.
 - [ ] Complete J1 through the real chat and provider path. Test missing email, valid creation, owner assignment and duplicate retry.
 - [ ] Show meaningful progress, actual results and a recoverable failure in the UI. Verify the new contact via a separate read.
 - [ ] Implement confirmation preview, approve, decline and stale-plan handling before adding bulk operations.
@@ -23,8 +23,8 @@ For a fresh project, set up the repository structure and document the commands y
 
 - [ ] Load all entries listed below. Give each action a description, input/output schemas, effect classification and handler.
 - [ ] Seed linked records for every domain. Exercise each action against valid state, checking typed results or state changes. Include validation and failure tests.
-- [ ] Confirm all 50 modules contain exactly 10 distinct IDs each. Fail CI on missing, duplicate or extra IDs, dummy handlers or missing tests.
-- [ ] Demonstrate new registration without modifying core agent code, using a test-only extension outside the shipped catalog.
+- [ ] Confirm all 50 modules contain exactly 10 distinct IDs each (checker exists: `npm run catalog:check -- --strict`; stays open until modules land). Fail CI on missing, duplicate or extra IDs, dummy handlers or missing tests.
+- [ ] Demonstrate new registration without modifying core agent code, using a test-only extension outside the shipped catalog. Evidence: `npm test` (registry.spec.ts, fixture server/test/fixtures/extension/M99.ts).
 
 ## Phase 4 | Multi-turn planning and execution
 
