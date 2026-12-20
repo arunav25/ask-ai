@@ -32,8 +32,9 @@ test('a new chat starts empty and switching back shows the right history', async
   await expect(page.getByText('Which contact do you mean?')).toHaveCount(0)
 })
 
-test('an unknown conversation id in the URL shows an empty chat, not an error', async ({ page, allowConsole }) => {
+test('@portable an unknown conversation id in the URL shows an empty chat, not an error', async ({ page, allowConsole, allowFailure }) => {
   allowConsole(/404|Failed to load resource/)
+  allowFailure(/\/api\/conversations\/does-not-exist 404/)
   await page.goto('/#c=does-not-exist')
   await expect(page.getByText('No messages yet')).toBeVisible()
   await expect(page.getByRole('alert')).toHaveCount(0)

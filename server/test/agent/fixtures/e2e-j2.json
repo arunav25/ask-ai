@@ -1,0 +1,148 @@
+[
+  {
+    "match": {
+      "purpose": "plan",
+      "lastUserIncludes": "e2e-j2-vague"
+    },
+    "repeat": true,
+    "usage": {
+      "input": 900,
+      "output": 120
+    },
+    "plan": {
+      "kind": "clarify",
+      "question": "Which leads should I follow up with, and when should the tasks be due?",
+      "known": {
+        "goal": "follow up"
+      }
+    }
+  },
+  {
+    "match": {
+      "purpose": "plan",
+      "lastUserIncludes": "e2e-j2-answer"
+    },
+    "repeat": true,
+    "usage": {
+      "input": 900,
+      "output": 120
+    },
+    "plan": {
+      "kind": "plan",
+      "steps": [
+        {
+          "id": "s1",
+          "actionId": "M03.A03",
+          "args": {
+            "createdFrom": "2025-12-29T05:00:00.000Z",
+            "createdTo": "2026-01-05T05:00:00.000Z",
+            "excludeReplied": true,
+            "excludeActiveBooking": true,
+            "quietDays": 3,
+            "facts": true,
+            "limit": 100
+          },
+          "dependsOn": []
+        }
+      ]
+    }
+  },
+  {
+    "match": {
+      "purpose": "plan",
+      "lastUserIncludes": "e2e-j2-approve"
+    },
+    "repeat": true,
+    "usage": {
+      "input": 900,
+      "output": 120
+    },
+    "plan": {
+      "kind": "plan",
+      "exclude": [
+        "lead-j4-outbound-only-1",
+        "lead-j4-inbound-before-1",
+        "lead-j4-never-3-fb"
+      ],
+      "steps": [
+        {
+          "id": "t0",
+          "actionId": "M06.A01",
+          "args": {
+            "title": "J2 follow-up",
+            "leadId": "lead-j4-edge-start",
+            "dueDate": "2026-01-06",
+            "idempotencyKey": "e2e-j2-lead-j4-edge-start"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "t1",
+          "actionId": "M06.A01",
+          "args": {
+            "title": "J2 follow-up",
+            "leadId": "lead-j4-outbound-only-1",
+            "dueDate": "2026-01-06",
+            "idempotencyKey": "e2e-j2-lead-j4-outbound-only-1"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "t2",
+          "actionId": "M06.A01",
+          "args": {
+            "title": "J2 follow-up",
+            "leadId": "lead-j4-outbound-only-2",
+            "dueDate": "2026-01-06",
+            "idempotencyKey": "e2e-j2-lead-j4-outbound-only-2"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "t3",
+          "actionId": "M06.A01",
+          "args": {
+            "title": "J2 follow-up",
+            "leadId": "lead-j4-inbound-before-1",
+            "dueDate": "2026-01-06",
+            "idempotencyKey": "e2e-j2-lead-j4-inbound-before-1"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "t4",
+          "actionId": "M06.A01",
+          "args": {
+            "title": "J2 follow-up",
+            "leadId": "lead-j4-never-1",
+            "dueDate": "2026-01-06",
+            "idempotencyKey": "e2e-j2-lead-j4-never-1"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "t5",
+          "actionId": "M06.A01",
+          "args": {
+            "title": "J2 follow-up",
+            "leadId": "lead-j4-never-2",
+            "dueDate": "2026-01-06",
+            "idempotencyKey": "e2e-j2-lead-j4-never-2"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "t6",
+          "actionId": "M06.A01",
+          "args": {
+            "title": "J2 follow-up",
+            "leadId": "lead-j4-never-3-fb",
+            "dueDate": "2026-01-06",
+            "idempotencyKey": "e2e-j2-lead-j4-never-3-fb"
+          },
+          "dependsOn": []
+        }
+      ]
+    }
+  }
+]

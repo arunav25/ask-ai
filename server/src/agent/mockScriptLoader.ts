@@ -31,14 +31,21 @@ const lastUser = (req: LlmRequest): string => {
 }
 
 /**
- * Loads a JSON list of fixtures for the mock provider (tests and e2e only).
+ * Loads one JSON list of fixtures, or several files separated by commas, for the mock provider (tests and e2e only).
  * It holds data and generic matching only. It has no knowledge of any request.
  */
-export function loadMockScript(path: string): MockFixture[] {
+export function loadMockScript(pathOrList: string): MockFixture[] {
   if (process.env.NODE_ENV === 'production') throw new Error('ASK_AI_MOCK_SCRIPT is not allowed in production')
-  const st = statSync(path)
-  if (!st.isFile() || st.size > MAX_BYTES) throw new Error('ASK_AI_MOCK_SCRIPT must be a JSON file of at most 256 KiB')
-  const list = z.array(fixtureSchema).parse(JSON.parse(readFileSync(path, 'utf8')))
+  // A comma separated list of files is read in order, so each journey can keep its own file.
+  const list = pathOrList
+    .split(',')
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .flatMap((path) => {
+      const st = statSync(path)
+      if (!st.isFile() || st.size > MAX_BYTES) throw new Error('ASK_AI_MOCK_SCRIPT must be JSON files of at most 256 KiB each')
+      return z.array(fixtureSchema).parse(JSON.parse(readFileSync(path, 'utf8')))
+    })
   return list.map((f): MockFixture => {
     const when = (req: LlmRequest): boolean => {
       const m = f.match

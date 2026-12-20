@@ -2,8 +2,10 @@ import { audit, expect, openList, send, test, partialMessage, uniqueMessage } fr
 
 const NETWORK = /Failed to load resource|net::ERR/
 
-test('axe finds no serious or critical violations in the main states', async ({ page, allowConsole }) => {
+test('axe finds no serious or critical violations in the main states', async ({ page, allowConsole, allowFailure }) => {
   allowConsole(NETWORK)
+  // These tests cut the stream or the connection on purpose.
+  allowFailure(/\/api\/(chat\/stream|turns\/[\w-]+\/events).* net::ERR_(FAILED|INCOMPLETE_CHUNKED_ENCODING)/)
   await page.goto('/')
   await audit(page, 'empty')
 
@@ -28,8 +30,10 @@ test('axe finds no serious or critical violations in the main states', async ({ 
   await audit(page, 'network error')
 })
 
-test('axe on a streaming state', async ({ page, allowConsole }) => {
+test('axe on a streaming state', async ({ page, allowConsole, allowFailure }) => {
   allowConsole(NETWORK)
+  // These tests cut the stream or the connection on purpose.
+  allowFailure(/\/api\/(chat\/stream|turns\/[\w-]+\/events).* net::ERR_(FAILED|INCOMPLETE_CHUNKED_ENCODING)/)
   await page.goto('/')
   // Hold the stream open after the first event, so the progress timeline is on screen.
   await page.route('**/api/chat/stream', async (route) => {

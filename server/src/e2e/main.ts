@@ -7,6 +7,9 @@ import { createFaultPlan } from '../agent/recovery/faults.js'
 import { loadRegistry } from '../registry/index.js'
 import { openDb } from '../storage/db.js'
 import { runMigrations } from '../storage/migrate.js'
+import { SEED_CLOCK_ISO } from '../storage/seed.js'
+import { offsetClock } from './clock.js'
+import { registerE2eRoutes } from './routes.js'
 
 /**
  * Browser-test entry. It is the normal server plus one fault hook: a POST that carries the header
@@ -30,7 +33,10 @@ async function main(): Promise<void> {
   }
   // One contact per browser project fails its owner change three times (all the attempts of one run), then works.
   const faults = createFaultPlan(['contact-comm-nophone', 'contact-cust-d16-void'].map((targetId) => ({ actionId: 'M01.A07', targetId, times: config.ASK_AI_ACTION_MAX_ATTEMPTS, effect: { kind: 'fail_transient' as const } })))
-  const app = await buildApp({ config, db, registry, sseHooks: hooks, faults })
+  // Seed dates are anchored to SEED_CLOCK_ISO, so "last week" and "15 days overdue" must resolve against it.
+  const clock = offsetClock(SEED_CLOCK_ISO)
+  const app = await buildApp({ config, db, registry, sseHooks: hooks, faults, clock })
+  registerE2eRoutes(app, { db, clock })
   const stop = (): void => {
     void app.close().finally(() => {
       db.close()

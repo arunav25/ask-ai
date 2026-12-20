@@ -1,35 +1,6 @@
-import { type Page, expect, test } from '@playwright/test'
+import { expect, expectBudgets, send, test, traces } from './fixtures'
 
-async function send(page: Page, text: string): Promise<void> {
-  await page.getByLabel('Message').fill(text)
-  await page.getByRole('button', { name: 'Send' }).click()
-}
-
-async function conversationId(page: Page): Promise<string> {
-  const id = await page.evaluate(() => {
-    for (let i = 0; i < localStorage.length; i++) {
-      const v = localStorage.getItem(localStorage.key(i) as string)
-      if (v && /^[A-Za-z0-9_-]{8,64}$/.test(v)) return v
-    }
-    return null
-  })
-  expect(id).toBeTruthy()
-  return id as string
-}
-
-interface Trace {
-  status: string
-  steps: Array<{ actionId: string; status: string; outcome?: string; verified: string }>
-  planner: { calls: number; tokens: { input: number } }
-  retrieval: { candidates: Array<{ actionId: string }> }
-}
-async function traces(page: Page): Promise<Trace[]> {
-  const res = await page.request.get(`/api/conversations/${await conversationId(page)}/traces`)
-  expect(res.ok()).toBe(true)
-  return ((await res.json()) as { traces: Trace[] }).traces
-}
-
-test('J1: a missing email gives one question, then one verified contact', async ({ page }) => {
+test('J1: a missing email gives one question, then one verified contact', async ({ page, state, hasHooks }) => {
   await page.goto('/')
   await send(page, 'Create a contact named Sarah Chen')
   await expect(page.getByText('What email address should I use for Sarah Chen?').first()).toBeVisible()
@@ -49,12 +20,17 @@ test('J1: a missing email gives one question, then one verified contact', async 
   expect(t[1]?.planner.calls).toBe(1)
   expect(t[1]?.retrieval.candidates.map((c) => c.actionId)).toContain('M01.A01')
 
+  expectBudgets(t)
+
+  // The stored data agrees with the chat: one contact with that email.
+  if (hasHooks) expect(await state.rows('contacts', { email: 'sarah.e2e@example.test' })).toHaveLength(1)
+
   // The history survives a reload.
   await page.reload()
   await expect(page.getByText('Verified by a separate read.')).toBeVisible()
 })
 
-test('J1 owner variant: the owner is looked up and assigned with the returned contact id', async ({ page }) => {
+test('J1 owner variant: the owner is looked up and assigned with the returned contact id', async ({ page, state, hasHooks }) => {
   await page.goto('/')
   await send(page, 'Create a contact named Priya Nair, priya.e2e@example.test, owner Ana Reyes')
   const steps = page.getByTestId('step')
@@ -64,9 +40,13 @@ test('J1 owner variant: the owner is looked up and assigned with the returned co
   const t = await traces(page)
   expect(t[0]?.steps.map((s) => s.actionId)).toEqual(['M48.A03', 'M01.A01', 'M01.A07'])
   expect(t[0]?.steps.every((s) => s.status === 'succeeded')).toBe(true)
+  if (hasHooks) {
+    const [contact] = await state.rows<{ id: string; owner_id: string }>('contacts', { email: 'priya.e2e@example.test' })
+    expect(contact?.owner_id).toBeTruthy()
+  }
 })
 
-test('J1 duplicate retry does not create a second contact', async ({ page }) => {
+test('J1 duplicate retry does not create a second contact', async ({ page, state, hasHooks }) => {
   await page.goto('/')
   await send(page, 'Create a contact named Dana Cole, dana.e2e@example.test')
   await expect(page.getByTestId('step')).toContainText('Done · verified by a separate read')
@@ -75,4 +55,5 @@ test('J1 duplicate retry does not create a second contact', async ({ page }) => 
   await expect(page.getByTestId('step').nth(1)).toContainText('verified by a separate read')
   const t = await traces(page)
   expect(t.map((x) => x.steps[0]?.outcome)).toEqual(['written', 'replayed'])
+  if (hasHooks) expect(await state.rows('contacts', { email: 'dana.e2e@example.test' })).toHaveLength(1)
 })
