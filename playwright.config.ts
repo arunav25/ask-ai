@@ -21,7 +21,7 @@ if (!external && existsSync(join(__dirname, 'server/dist/cli/seed.js'))) {
 
 export default defineConfig({
   testDir: 'e2e',
-  testIgnore: '**/demo/**',
+  testIgnore: ['**/demo/**', '**/record/**'],
   fullyParallel: false,
   workers: 1,
   retries: 0,

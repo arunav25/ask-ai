@@ -105,6 +105,8 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - run: npm run demo:check
+      - name: Recorder smoke (segment 1 only; the full 4 minute recording is not run in CI)
+        run: npm run demo:record -- --smoke
       - name: Upload browser test report and traces
         if: always()
         uses: actions/upload-artifact@v4

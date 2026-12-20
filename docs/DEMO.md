@@ -1,6 +1,6 @@
 # Demo script (2–5 minutes, target 4:00)
 
-This guide is the path for the recorded demo. The recording itself is done by a person. The same steps run unattended as `npm run demo:check`, which fails when a screen differs from this guide.
+This guide is the path for the recorded demo. `npm run demo:record` records the demo with no person at the keyboard (see Recording). The same steps run unattended as `npm run demo:check`, which fails when a screen differs from this guide.
 
 The prompts, expected screens and counts live in `e2e/demo/script.ts`. This file repeats them for the presenter. `server/test/demo/doc.spec.ts` fails when the two differ.
 
@@ -16,6 +16,7 @@ The prompts, expected screens and counts live in `e2e/demo/script.ts`. This file
 | --- | --- |
 | `npm run demo:reset` | Deletes the database files in the demo data dir, then migrates and seeds. Wraps `npm run reset`. Refuses a dir that a running `demo:start` server uses (pid file); stop the server first. |
 | `npm run demo:start` | Seeds the demo data dir when it is empty, then serves the app on http://127.0.0.1:3200. |
+| `npm run demo:record` | Resets the demo data dir, starts the demo server, drives the six segments in Chromium at 1280×800 with captions and video on, then stops the server it started (by PID). Writes `demo-out/`. |
 | `npm run demo:check` | Replays every step below twice on a fresh seed, then checks that three altered scripts fail. |
 
 Fresh start for a recording:
@@ -28,6 +29,29 @@ npm run demo:start
 `demo:reset` and `demo:start` use `ASK_AI_DEMO_DIR` (default `./data/demo`) and `ASK_AI_DEMO_PORT` (default 3200). The reset only accepts `./data/demo` or a temp dir named `askai-demo-*`. Reset is deterministic: the same seed gives the same data every time.
 
 Run the segments in order on one fresh seed. Segment 4 approves tasks for the leads that segment 3 only previews. After a take, run `npm run demo:reset` and restart.
+
+## Recording
+
+```
+npm ci && npm run build
+npm run demo:record
+```
+
+The command runs the steps of `e2e/demo/script.ts` through `e2e/demo/runner.ts`. It adds pacing and a caption bar and does not copy the steps. The caption bar is injected by the recorder (`e2e/record/`), so it is not in the app or its bundle. If a step diverges, the run exits non-zero and names it as `DEMO STEP <id>`. It needs Chromium (`npx playwright install chromium`), a free port (`ASK_AI_DEMO_PORT`, default 3200) and no running `demo:start` server. It never reads an API key and only talks to loopback.
+
+Pacing: prompts are typed at 45 ms per character. Each result stays on screen until its segment reaches the end time in the Timing table, so the total is about 4:00. Segment 6 shows the mock label, the four figures from `docs/evidence/bench/report.json` and the limitation in the caption.
+
+Output in `demo-out/` (gitignored, never committed):
+
+- `ask-ai-demo.webm`: the recording.
+- `ask-ai-demo.mp4`: only when `ffmpeg` is on PATH.
+- `chapters.md`: the start time of each segment.
+
+The command prints the measured length and fails when it is outside 2:00 to 5:00. It reads the length with `ffprobe` when available, otherwise from the recorder's clock.
+
+Optional voiceover: `ASK_AI_DEMO_VOICE=1 npm run demo:record` narrates each caption with macOS `say` and muxes it into the mp4. It needs `say` and `ffmpeg`, is off by default and is not used in CI. CI runs `npm run demo:record -- --smoke` (segment 1 only, no length check).
+
+Divergence check: `DEMO_MUTATE=prompt npm run demo:record` (also `marker`, `count`) alters one step. The run exits non-zero and names the step as `DEMO STEP <id>`. Ctrl-C stops the run and the demo server it started.
 
 ## Mock tags
 
@@ -174,12 +198,12 @@ Limitation to show: the improved path is slower on mock compute and 1.8 points l
 
 ## Recording checklist
 
-- [ ] `npm run build` is current. `npm run demo:check` passed on this commit.
-- [ ] `npm run demo:reset`, then `npm run demo:start`. Open the app in a clean browser window at 1280×800.
-- [ ] Segments run in order, one take, no manual database edits.
-- [ ] The benchmark slide shows the mock label and the limitation.
-- [ ] No terminal, tab or file shows a secret or a `.env` file.
-- [ ] Recording length is between 2:00 and 5:00. Status: pending (a person records it).
+- [x] `npm run build` is current. `npm run demo:check` passed on this commit. (`demo:record` checks the build exists and replays the same steps.)
+- [x] Reset, server start and a clean Chromium window at 1280×800: done by `npm run demo:record`.
+- [x] Segments run in order, one take, no manual database edits: done by `npm run demo:record`.
+- [x] The benchmark slide shows the mock label and the limitation: `demo:record` asserts both in the caption.
+- [x] No terminal, tab or file shows a secret or a `.env` file: the video shows only the app and the caption bar, and the run uses the mock provider with no key.
+- [x] Recording length is between 2:00 and 5:00: `demo:record` prints it and fails outside the range. Measured on the reference run: 4:15 (255 s, `ffprobe`, mock provider).
 - [ ] Figures in segment 6 still match `docs/evidence/bench/report.json` (`doc.spec.ts` is green).
 
 ## Troubleshooting

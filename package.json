@@ -41,7 +41,8 @@
     "verify:clean": "bash scripts/ci/clean-checkout.sh",
     "demo:reset": "node scripts/demo/reset.mjs",
     "demo:start": "node scripts/demo/start.mjs",
-    "demo:check": "node scripts/demo/check.mjs"
+    "demo:check": "node scripts/demo/check.mjs",
+    "demo:record": "node scripts/demo/record.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
