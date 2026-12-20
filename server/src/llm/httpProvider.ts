@@ -1,3 +1,4 @@
+import { classify429 } from './quota.js'
 import { redactSecrets } from './redact.js'
 import { LlmError, type LlmOutput, type LlmRequest, type LlmSystemBlock } from './types.js'
 
@@ -21,11 +22,12 @@ export function parseRetryAfter(value: string | null | undefined, now = Date.now
 }
 
 /** Message from a fixed vocabulary. Never from the response body. */
-export function mapHttpError(label: string, status: number, retryAfter?: string | null): LlmError {
+export function mapHttpError(label: string, status: number, retryAfter?: string | null, body?: unknown): LlmError {
   if (status === 401 || status === 403) return new LlmError('not_configured', `${label} rejected the credentials (${status})`, false, { status })
   if (status === 429) {
-    const retryAfterMs = parseRetryAfter(retryAfter)
-    return new LlmError('rate_limited', `${label} rate limit (429)`, true, { status, ...(retryAfterMs === undefined ? {} : { retryAfterMs }) })
+    const quota = classify429(retryAfter, body)
+    const retryAfterMs = quota.retryDelayMs
+    return new LlmError('rate_limited', `${label} rate limit (429)`, true, { status, quota, ...(retryAfterMs === undefined ? {} : { retryAfterMs }) })
   }
   if (status >= 500) return new LlmError('provider_error', `${label} server error (${status})`, true, { status })
   return new LlmError('validation', `${label} rejected the request (${status})`, false, { status })
@@ -54,7 +56,17 @@ export async function postJson(
   } catch (e) {
     throw mapNetworkError(label, e, secrets)
   }
-  if (!res.ok) throw mapHttpError(label, res.status, res.headers.get('retry-after'))
+  if (!res.ok) {
+    let errBody: unknown
+    if (res.status === 429) {
+      try {
+        errBody = await res.json()
+      } catch {
+        errBody = undefined
+      }
+    }
+    throw mapHttpError(label, res.status, res.headers.get('retry-after'), errBody)
+  }
   try {
     return (await res.json()) as Record<string, unknown>
   } catch {

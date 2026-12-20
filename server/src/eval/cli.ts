@@ -1,4 +1,8 @@
 import { join } from 'node:path'
+import { liveGate } from '../bench/gate.js'
+import { parseLiveArgs } from '../bench/live/args.js'
+import { runLiveEval } from '../bench/live/evalRun.js'
+import type { LiveDeps } from '../bench/live/exec.js'
 import { UsageError, confineOut, parseArgs } from './args.js'
 import { coverageOf, runDataset, runMutationCheck, writeSummary } from './dataset.js'
 import { evalRegistry } from './harness.js'
@@ -13,13 +17,18 @@ export interface Io {
 }
 
 /** `npm run eval`. Exit codes: 0 all pass, 1 a scenario failed or coverage broke, 2 bad usage, 3 a seeded wrong result went unseen. */
-export async function runEval(argv: string[], io: Io): Promise<number> {
+export async function runEval(argv: string[], io: Io, env: NodeJS.ProcessEnv = process.env, deps: LiveDeps = {}): Promise<number> {
   try {
-    const a = parseArgs(argv)
-    if (a.provider !== 'mock') {
-      io.err(`provider "${a.provider}" is not implemented in this task; only "mock" is supported. No fallback was used.`)
-      return 2
+    const gate = liveGate(argv, env)
+    if (!gate.ok) {
+      io.err(gate.message)
+      return gate.exit
     }
+    if (gate.provider !== 'mock') {
+      const args = parseLiveArgs(argv, 'eval', deps.now?.())
+      return await runLiveEval({ args, argv, env, io, ds: loadDataset(), deps: { repoRoot: REPO_ROOT, ...deps } })
+    }
+    const a = parseArgs(argv)
     const outDir = a.out ? confineOut(a.out, REPO_ROOT) : undefined
     const ds = loadDataset()
     const registry = await evalRegistry()

@@ -79,6 +79,8 @@ export function createLlmClient(deps: {
   pricing: Pricing
   scheduler?: Scheduler
   sink?: AttemptSink
+  /** Awaited before every provider attempt, outside the attempt timeout. Rate limiting lives here. */
+  beforeAttempt?: (signal?: AbortSignal) => Promise<void>
 }): LlmClient {
   const { provider, cfg, pricing } = deps
   const sched = deps.scheduler ?? realScheduler
@@ -123,6 +125,13 @@ export function createLlmClient(deps: {
       for (;;) {
         const remaining = budget.remainingMs()
         if (remaining <= 0) fail(new LlmError('timeout', 'request time budget used up', false), 'total_time')
+        if (deps.beforeAttempt) {
+          try {
+            await deps.beforeAttempt(req.signal)
+          } catch (raw) {
+            fail(toLlmError(raw))
+          }
+        }
         const t0 = sched.now()
         let res
         try {

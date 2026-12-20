@@ -76,8 +76,15 @@ export type LlmErrorCode =
   | 'aborted'
 export type CapHit = 'max_retries' | 'max_repairs' | 'total_time'
 
+/** Parsed from a 429 body and headers. Fields only, never the body. */
+export interface QuotaInfo {
+  kind: 'per_minute' | 'per_day' | 'unknown'
+  retryDelayMs?: number
+}
+
 export interface LlmErrorInfo {
   status?: number
+  quota?: QuotaInfo
   /** Server hint from Retry-After. The retry waits at least this long. */
   retryAfterMs?: number
   attempts?: number
