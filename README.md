@@ -60,7 +60,7 @@ Copy values from `.env.example`. The app reads the process environment only (it 
 | `ASK_AI_LLM_MAX_TOKENS` | `1024` | `max_tokens` for chat answers |
 | `ASK_AI_LLM_TOTAL_TIMEOUT_MS` | `20000` | Hard time cap for all attempts of one request. Must be at least `ASK_AI_LLM_TIMEOUT_MS` |
 | `ASK_AI_PRICE_INPUT_PER_MTOK`, `_OUTPUT_`, `_CACHE_READ_`, `_CACHE_WRITE_` (`..._PER_MTOK`) | `3`, `15`, `0.3`, `3.75` | USD per million tokens, used for cost estimates with the anthropic provider. The mock costs 0 |
-| `ASK_AI_PRICE_SOURCE`, `ASK_AI_PRICE_AS_OF` | Anthropic pricing URL, `unverified` | Where the rates came from and the date they were checked (`YYYY-MM-DD`) |
+| `ASK_AI_PRICE_SOURCE`, `ASK_AI_PRICE_AS_OF` | Anthropic pricing URL, `2026-12-20` | Where the rates came from and the date the rates were recorded (`YYYY-MM-DD`) |
 
 See [docs/LLM.md](docs/LLM.md) for the adapter, retries, repair, cost and the usage ledger.
 

@@ -23,7 +23,7 @@ One interface serves two providers. `ASK_AI_LLM_PROVIDER=mock` is the default fo
 
 `cost = input*inputRate + output*outputRate + cacheRead*cacheReadRate + cacheWrite*cacheWriteRate` (rates per million tokens), rounded once to integer micro-USD. Anthropic reports `input_tokens` without cache tokens, so the four buckets are disjoint and nothing is counted twice. Request cost is the sum of all attempts, failed ones included. A failed attempt without usage counts as zero tokens. Costs are estimates.
 
-Pricing source: https://docs.claude.com/en/docs/about-claude/pricing. The default rates (3, 15, 0.30 and 3.75 USD per million tokens) are the Sonnet-tier rates. They were NOT checked against the page for `claude-sonnet-5-5` in this build, so `ASK_AI_PRICE_AS_OF` defaults to `unverified`. Before a benchmark, check the page, set the four rates and set `ASK_AI_PRICE_AS_OF` to the date.
+Pricing source: https://docs.claude.com/en/docs/about-claude/pricing. Recorded 2026-12-20 (`ASK_AI_PRICE_AS_OF`). The defaults (3, 15, 0.30 and 3.75 USD per million tokens for input, output, cache read and cache write) are the Sonnet-tier list rates. The automation that recorded them had no web access, so the page was not re-read for `claude-sonnet-5-5` that day. A human should confirm the rates and update the date before a benchmark. The ledger snapshots the rates, source and date in every record. Costs are estimates. The adapter sends no `temperature`, because some newer models reject it.
 
 ## Prompt caching
 

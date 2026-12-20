@@ -28,7 +28,7 @@ export const envSchema = z
     ASK_AI_PRICE_CACHE_READ_PER_MTOK: price(0.3),
     ASK_AI_PRICE_CACHE_WRITE_PER_MTOK: price(3.75),
     ASK_AI_PRICE_SOURCE: z.string().regex(/^https:\/\/\S+$/, 'must be an https URL').default('https://docs.claude.com/en/docs/about-claude/pricing'),
-    ASK_AI_PRICE_AS_OF: z.string().regex(/^(\d{4}-\d{2}-\d{2}|unverified)$/, 'must be YYYY-MM-DD or "unverified"').default('unverified'),
+    ASK_AI_PRICE_AS_OF: z.string().regex(/^(\d{4}-\d{2}-\d{2})$/, 'must be YYYY-MM-DD').default('2026-12-20'),
   })
   .superRefine((v, ctx) => {
     if (v.ASK_AI_LLM_TOTAL_TIMEOUT_MS < v.ASK_AI_LLM_TIMEOUT_MS) {

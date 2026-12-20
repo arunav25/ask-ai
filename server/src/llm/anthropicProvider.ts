@@ -66,7 +66,6 @@ function buildBody(req: LlmRequest, model: string): Record<string, unknown> {
   const body: Record<string, unknown> = {
     model,
     max_tokens: req.maxTokens,
-    temperature: 0,
     system,
     messages: req.messages.map((m) => ({ role: m.role, content: m.content })),
   }

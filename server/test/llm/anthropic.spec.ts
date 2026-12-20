@@ -35,7 +35,7 @@ describe('anthropic provider (fake client)', () => {
     expect(out.output).toEqual({ kind: 'text', text: 'hello' })
     expect(out.usage).toEqual({ input: 10, output: 5, cacheRead: 100, cacheWrite: 0 })
     const { body, opts } = seen[0]!
-    expect(body).toMatchObject({ model: 'claude-x', max_tokens: 77, temperature: 0, messages: [{ role: 'user', content: 'hi' }] })
+    expect(body).toMatchObject({ model: 'claude-x', max_tokens: 77, messages: [{ role: 'user', content: 'hi' }] })
     expect(body.system[0]).toMatchObject({ text: 'stable', cache_control: { type: 'ephemeral' } })
     expect(body.system[1]).not.toHaveProperty('cache_control')
     expect(opts?.signal).toBe(sig)
