@@ -38,7 +38,10 @@
     "local:preview": "bash scripts/local/askai-local.sh preview",
     "local:verify": "bash scripts/local/askai-local.sh verify",
     "docs:check": "node scripts/docs/check.mjs",
-    "verify:clean": "bash scripts/ci/clean-checkout.sh"
+    "verify:clean": "bash scripts/ci/clean-checkout.sh",
+    "demo:reset": "node scripts/demo/reset.mjs",
+    "demo:start": "node scripts/demo/start.mjs",
+    "demo:check": "node scripts/demo/check.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

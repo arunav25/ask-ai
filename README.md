@@ -86,6 +86,7 @@ Development with hot reload (server on :3000, Vite on :5173 with an API proxy): 
 | `npm run docs:check` | Checks links, anchors, `npm run` commands and the R12 index in README.md and docs/. Exits 1 on any failure |
 | `npm run verify:clean` | Runs the documented commands in a fresh clone of `HEAD` (see Verify a clean checkout) |
 | `npm run test:e2e` | Playwright against `BASE_URL`, or a server it starts itself on a temp data dir |
+| `npm run demo:reset` / `demo:start` / `demo:check` | Demo data reset, the demo server on port 3200 and the replay of the recording script. Mock provider only. See [docs/DEMO.md](docs/DEMO.md). Needs `npm run build` |
 | `npm run audit:check` | Runs `npm audit` and fails on a high or critical advisory without a documented exception (needs network; runs in CI) |
 | `npm run seed` | Writes the fixed demo conversation into `ASK_AI_DATA_DIR`. Safe to repeat |
 | `npm run reset` | Deletes the database files in `ASK_AI_DATA_DIR`, then re-seeds. Stop the server first |
@@ -124,6 +125,8 @@ Copy values from `.env.example`. The app reads the process environment only (it 
 | `ASK_AI_MAX_STREAMS_PER_ACTOR` | `4` | Open event streams per actor. More gets 429 `too_many_streams` (1..50) |
 | `ASK_AI_MOCK_SCRIPT` | none | Path to a JSON fixture list for the mock provider. Tests and e2e only. Refused when `NODE_ENV=production` |
 | `ASK_AI_BENCH_LIVE_AUTHORIZED` | none | Gate for a live benchmark. Only the user sets it. The live runner is not implemented (see docs/BENCHMARKS.md) |
+| `ASK_AI_DEMO_DIR` | `./data/demo` | Data dir of `npm run demo:reset` and `demo:start`. Only `./data/demo` or a temp `askai-demo-*` dir is accepted |
+| `ASK_AI_DEMO_PORT` | `3200` | Port of `npm run demo:start` |
 | `ANTHROPIC_API_KEY` | none | Required only when the provider is `anthropic` |
 | `ANTHROPIC_MODEL` | `claude-sonnet-5-5` | Model name sent to Anthropic |
 | `ASK_AI_LLM_MAX_RETRIES` | `2` | Retries of transient errors per request (0..5) |
