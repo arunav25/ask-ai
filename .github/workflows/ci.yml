@@ -34,6 +34,8 @@ jobs:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: bash scripts/ci/no-ai-attribution.sh origin/master
       - run: npm ci
+      - name: Docs links, anchors, commands and R12 index
+        run: npm run docs:check
       - run: npm run typecheck
       - run: npm run lint
       - name: Dependency audit (high and critical need a documented exception)
@@ -68,6 +70,24 @@ jobs:
         with:
           name: smoke-actions-report
           path: docs/evidence/smoke-actions/report.*
+
+  clean-checkout:
+    needs: check
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.full }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Clean checkout (docs commands in a fresh clone, mock provider)
+        run: npm run verify:clean
 
   e2e:
     runs-on: ubuntu-latest

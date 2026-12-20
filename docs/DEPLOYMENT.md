@@ -41,3 +41,7 @@ scripts/local/askai-local.sh deploy <older-master-sha>
 ```
 
 To restore data as well, stop the app, copy a directory from `~/.ask-ai-local/backups/` over `data/master`, and start again.
+
+## Docker and public hosting
+
+Docker is not provided. The app has no authentication, so do not expose it to untrusted networks. `ASK_AI_MOCK_SCRIPT` is refused when `NODE_ENV=production`. See [ARCHITECTURE.md](ARCHITECTURE.md#limitations).
