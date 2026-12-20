@@ -2,6 +2,150 @@
   {
     "match": {
       "purpose": "plan",
+      "lastUserIncludes": "e2e-flaky"
+    },
+    "error": {
+      "code": "provider_error",
+      "retryable": false
+    }
+  },
+  {
+    "match": {
+      "purpose": "plan",
+      "lastUserIncludes": "e2e-flaky"
+    },
+    "usage": {
+      "input": 900,
+      "output": 120
+    },
+    "plan": {
+      "kind": "answer",
+      "text": "Recovered. The model answered on the retry."
+    }
+  },
+  {
+    "match": {
+      "purpose": "plan",
+      "lastUserIncludes": "e2e-flaky"
+    },
+    "error": {
+      "code": "provider_error",
+      "retryable": false
+    }
+  },
+  {
+    "match": {
+      "purpose": "plan",
+      "lastUserIncludes": "e2e-flaky"
+    },
+    "usage": {
+      "input": 900,
+      "output": 120
+    },
+    "plan": {
+      "kind": "answer",
+      "text": "Recovered. The model answered on the retry."
+    }
+  },
+  {
+    "match": {
+      "purpose": "plan",
+      "lastUserIncludes": "e2e-flaky"
+    },
+    "error": {
+      "code": "provider_error",
+      "retryable": false
+    }
+  },
+  {
+    "match": {
+      "purpose": "plan",
+      "lastUserIncludes": "e2e-flaky"
+    },
+    "usage": {
+      "input": 900,
+      "output": 120
+    },
+    "plan": {
+      "kind": "answer",
+      "text": "Recovered. The model answered on the retry."
+    }
+  },
+  {
+    "match": {
+      "purpose": "plan",
+      "lastUserIncludes": "e2e-flaky"
+    },
+    "error": {
+      "code": "provider_error",
+      "retryable": false
+    }
+  },
+  {
+    "match": {
+      "purpose": "plan",
+      "lastUserIncludes": "e2e-flaky"
+    },
+    "usage": {
+      "input": 900,
+      "output": 120
+    },
+    "plan": {
+      "kind": "answer",
+      "text": "Recovered. The model answered on the retry."
+    }
+  },
+  {
+    "match": {
+      "purpose": "plan",
+      "lastUserIncludes": "e2e-flaky"
+    },
+    "error": {
+      "code": "provider_error",
+      "retryable": false
+    }
+  },
+  {
+    "match": {
+      "purpose": "plan",
+      "lastUserIncludes": "e2e-flaky"
+    },
+    "usage": {
+      "input": 900,
+      "output": 120
+    },
+    "plan": {
+      "kind": "answer",
+      "text": "Recovered. The model answered on the retry."
+    }
+  },
+  {
+    "match": {
+      "purpose": "plan",
+      "lastUserIncludes": "e2e-flaky"
+    },
+    "error": {
+      "code": "provider_error",
+      "retryable": false
+    }
+  },
+  {
+    "match": {
+      "purpose": "plan",
+      "lastUserIncludes": "e2e-flaky"
+    },
+    "usage": {
+      "input": 900,
+      "output": 120
+    },
+    "plan": {
+      "kind": "answer",
+      "text": "Recovered. The model answered on the retry."
+    }
+  },
+  {
+    "match": {
+      "purpose": "plan",
       "lastUserIncludes": "priya.e2e@example.test"
     },
     "repeat": true,
@@ -268,6 +412,132 @@
           "actionId": "M06.A03",
           "args": {
             "status": "cancelled"
+          },
+          "dependsOn": []
+        }
+      ]
+    }
+  },
+  {
+    "match": {
+      "purpose": "plan",
+      "lastUserIncludes": "e2e-answer"
+    },
+    "repeat": true,
+    "usage": {
+      "input": 900,
+      "output": 120
+    },
+    "plan": {
+      "kind": "answer",
+      "text": "Here is a short answer from the mock model."
+    }
+  },
+  {
+    "match": {
+      "purpose": "plan",
+      "lastUserIncludes": "e2e-clarify"
+    },
+    "repeat": true,
+    "usage": {
+      "input": 900,
+      "output": 120
+    },
+    "plan": {
+      "kind": "clarify",
+      "question": "Which contact do you mean?"
+    }
+  },
+  {
+    "match": {
+      "purpose": "plan",
+      "lastUserIncludes": "e2e-partial"
+    },
+    "repeat": true,
+    "usage": {
+      "input": 900,
+      "output": 120
+    },
+    "plan": {
+      "kind": "plan",
+      "steps": [
+        {
+          "id": "s1",
+          "actionId": "M06.A03",
+          "args": {
+            "status": "open"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "s2",
+          "actionId": "M06.A02",
+          "args": {
+            "taskId": "task-does-not-exist"
+          },
+          "dependsOn": []
+        }
+      ]
+    }
+  },
+  {
+    "match": {
+      "purpose": "plan",
+      "lastUserIncludes": "e2e-bulkb-approve"
+    },
+    "repeat": true,
+    "usage": {
+      "input": 900,
+      "output": 120
+    },
+    "plan": {
+      "kind": "plan",
+      "steps": [
+        {
+          "id": "s1",
+          "actionId": "M06.A10",
+          "args": {
+            "taskId": "task-dup-a"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "s2",
+          "actionId": "M06.A10",
+          "args": {
+            "taskId": "task-dup-b"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "s3",
+          "actionId": "M06.A10",
+          "args": {
+            "taskId": "task-okafor-contract"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "s4",
+          "actionId": "M06.A10",
+          "args": {
+            "taskId": "task-omar-intro"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "s5",
+          "actionId": "M06.A10",
+          "args": {
+            "taskId": "task-prior-1"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "s6",
+          "actionId": "M06.A10",
+          "args": {
+            "taskId": "task-prior-2"
           },
           "dependsOn": []
         }

@@ -1,10 +1,10 @@
 import { OPPORTUNITY_STATUSES, TASK_PRIORITIES } from '../../domain/types.js'
-import type { Migration } from '../migrate.js'
+import type { MigrationDefinition } from '../migrate.js'
 import { BASE_COLUMNS, inList } from './base.js'
 
 const DATE = "GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'"
 
-export const migration012: Migration = {
+export const migration012: MigrationDefinition = {
   version: 12,
   name: 'sales_pipeline',
   up(db) {
@@ -54,3 +54,5 @@ export const migration012: Migration = {
     `)
   },
 }
+
+export default migration012

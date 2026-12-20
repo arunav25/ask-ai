@@ -1,8 +1,8 @@
 import { EXECUTION_STATUSES, TRIGGER_EVENT_TYPES, WORKFLOW_STATUSES, WORKFLOW_STEP_TYPES } from '../../domain/types.js'
-import type { Migration } from '../migrate.js'
+import type { MigrationDefinition } from '../migrate.js'
 import { BASE_COLUMNS, inList } from './base.js'
 
-export const migration008: Migration = {
+export const migration008: MigrationDefinition = {
   version: 8,
   name: 'workflows_triggers',
   up(db) {
@@ -52,3 +52,5 @@ export const migration008: Migration = {
     `)
   },
 }
+
+export default migration008

@@ -11,7 +11,7 @@ import { type Registry, loadRegistry } from '../src/registry/index.js'
 import type { ActorResolver } from '../src/agent/confirmService.js'
 import { type Clock, fixedClock, sequentialIds } from '../src/runtime.js'
 import { type Db, openDb } from '../src/storage/db.js'
-import { runMigrations } from '../src/storage/migrate.js'
+import { MIGRATIONS, type Migration, runMigrations } from '../src/storage/migrate.js'
 import { seedDataDir } from '../src/storage/seed.js'
 
 export function tempDir(): string {
@@ -44,6 +44,10 @@ export function testConfig(dataDir: string, over: Partial<Config> = {}): Config 
     ASK_AI_BULK_THRESHOLD: 5,
     ASK_AI_CONFIRMATION_TTL_MS: 900_000,
     ASK_AI_MAX_CONFIRM_TARGETS: 50,
+    ASK_AI_SSE_HEARTBEAT_MS: 15_000,
+    ASK_AI_TURN_BUFFER_MAX: 200,
+    ASK_AI_TURN_TTL_MS: 600_000,
+    ASK_AI_MAX_STREAMS_PER_ACTOR: 4,
     ANTHROPIC_MODEL: 'claude-sonnet-5-5',
     dataDir,
     ...over,
@@ -109,3 +113,9 @@ export function seededDb(): { db: Db; dir: string } {
   seedDataDir(dir)
   return { db: openDb(dir), dir }
 }
+
+/** Migrations whose file name sorts before `prefix` (for example '015' = everything up to 014). */
+export const migrationsBefore = (prefix: string): Migration[] => MIGRATIONS.filter((m) => m.id < prefix)
+
+/** Ids of the migrations from `prefix` on, in order: what upgrading from just before `prefix` applies. */
+export const migrationIdsFrom = (prefix: string): string[] => MIGRATIONS.filter((m) => m.id >= prefix).map((m) => m.id)

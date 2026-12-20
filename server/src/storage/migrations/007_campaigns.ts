@@ -1,9 +1,9 @@
 import { CAMPAIGN_EVENT_TYPES, CAMPAIGN_STATUSES, CHANNELS } from '../../domain/types.js'
-import type { Migration } from '../migrate.js'
+import type { MigrationDefinition } from '../migrate.js'
 import { BASE_COLUMNS, inList } from './base.js'
 
 /** Extends the attribution campaigns with a lifecycle, and adds audience, steps and events. Additive only. */
-export const migration007: Migration = {
+export const migration007: MigrationDefinition = {
   version: 7,
   name: 'campaigns',
   up(db) {
@@ -39,3 +39,5 @@ export const migration007: Migration = {
     `)
   },
 }
+
+export default migration007

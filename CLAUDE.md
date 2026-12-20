@@ -25,6 +25,7 @@ The pipeline's test gate, PR smoke run and release step depend on these. Keep th
 
 ## Rules
 
+- Database migrations: one file per migration in `server/src/storage/migrations`, named `<UTC YYYYMMDDHHMM>_<task>_<slug>.ts` and default-exporting `{ up(db) }`. They load automatically in file-name order and are tracked by name, so never number them or add them to a list. Files 001–021 predate this rule. In tests, use `migrationsBefore(prefix)` and `migrationIdsFrom(prefix)` from `server/test/helpers.ts` instead of hard-coding later migrations.
 - Tests and CI use the mock provider: no real model calls, no API keys, no network. Live model runs belong only to benchmarks and are labelled as such.
 - Never commit secrets or `.env` files. Add every variable to `.env.example` with a placeholder and document it in the README.
 - Simulated platform only: never contact real recipients, send real messages or move money.

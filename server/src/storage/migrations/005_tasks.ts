@@ -1,8 +1,8 @@
 import { TASK_STATUSES } from '../../domain/types.js'
-import type { Migration } from '../migrate.js'
+import type { MigrationDefinition } from '../migrate.js'
 import { BASE_COLUMNS, inList } from './base.js'
 
-export const migration005: Migration = {
+export const migration005: MigrationDefinition = {
   version: 5,
   name: 'tasks',
   up(db) {
@@ -22,3 +22,5 @@ export const migration005: Migration = {
     `)
   },
 }
+
+export default migration005

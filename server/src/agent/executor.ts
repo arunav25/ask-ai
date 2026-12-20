@@ -11,9 +11,10 @@ import { canonicalJson } from '../storage/stateHash.js'
 import type { ConfirmationGrant } from './confirmGrant.js'
 import { type OperationRepo, confirmedKey, operationKey } from './operations.js'
 import { effectAllowed, isRef, parseRef, readRef } from './planValidator.js'
+import { toStepView } from './reporter.js'
 import { scopeStepOf } from './scope.js'
 import { maskPii } from './trace.js'
-import type { ConversationContext, Outcome, Plan, PlanStep, StepRecord } from './types.js'
+import type { ConversationContext, ExecEvent, Outcome, Plan, PlanStep, StepRecord } from './types.js'
 
 export interface ExecInput {
   plan: Plan
@@ -34,6 +35,8 @@ export interface ExecInput {
   }
   /** Turn mode: decides once, at the first mutating step, whether the mutating steps run or are held. */
   decide?: (scope: ScopeStep[]) => 'run' | 'hold'
+  /** Called synchronously around each step, in order. A throwing hook never breaks the run. */
+  onEvent?: (e: ExecEvent) => void
 }
 export interface ExecResult {
   steps: StepRecord[]
@@ -94,7 +97,7 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
   const { registry, dispatcher, ops, db, clock } = deps
 
   return {
-    async run({ plan, conversationId, requestId, ctx, actor, mode = 'turn', confirmation, decide }) {
+    async run({ plan, conversationId, requestId, ctx, actor, mode = 'turn', confirmation, decide, onEvent }) {
       const steps = order(plan.steps ?? [])
       const records = new Map<string, StepRecord>()
       let pending: ConversationContext['pending']
@@ -216,6 +219,18 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
         if (isObj(v)) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, peek(x)]))
         return v
       }
+      const emit = (e: ExecEvent): void => {
+        try {
+          onEvent?.(e)
+        } catch {
+          // A subscriber error must never break a turn.
+        }
+      }
+      let previous: StepRecord | undefined
+      const settle = (): void => {
+        if (previous) emit({ type: 'step_finished', step: toStepView(previous) })
+        previous = undefined
+      }
       const held: PlanStep[] = []
       const heldScope: ScopeStep[] = []
       let decided: 'run' | 'hold' | undefined
@@ -225,6 +240,9 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
         const t0 = performance.now()
         const rec: StepRecord = { id: step.id, actionId: step.actionId, name: entry?.summary.name ?? step.actionId, status: 'failed', verified: 'not_available' }
         records.set(step.id, rec)
+        settle()
+        emit({ type: 'step_started', step: { id: rec.id, actionId: rec.actionId, name: rec.name } })
+        previous = rec
         const finish = () => {
           rec.durationMs = Math.round(performance.now() - t0)
         }
@@ -335,6 +353,8 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
         }
         finish()
       }
+
+      settle()
 
       // Context: ids seen, last selection and outputs. Only ids and counts are kept.
       const next: ConversationContext = { ...ctx, revision: ctx.revision + 1, pending, selected: { ...ctx.selected }, lastOutputs: { ...ctx.lastOutputs }, seenIds: [...ctx.seenIds] }

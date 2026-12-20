@@ -162,3 +162,9 @@ export const emptyContext = (conversationId: string): ConversationContext => ({
   filters: {},
   lastOutputs: {},
 })
+
+/** Progress of a running plan. Public data only. */
+export type ExecEvent =
+  | { type: 'step_started'; step: { id: string; actionId: string; name: string } }
+  | { type: 'step_finished'; step: RunStepView }
+export type TurnProgress = { type: 'phase'; phase: 'planning' | 'executing' } | ExecEvent

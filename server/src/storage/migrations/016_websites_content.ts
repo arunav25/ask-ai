@@ -1,8 +1,8 @@
 import * as D from '../../domain/batchF.js'
-import type { Migration } from '../migrate.js'
+import type { MigrationDefinition } from '../migrate.js'
 import { BASE_COLUMNS, inList } from './base.js'
 
-export const migration016: Migration = {
+export const migration016: MigrationDefinition = {
   version: 16,
   name: 'websites_content',
   up(db) {
@@ -85,3 +85,5 @@ export const migration016: Migration = {
     `)
   },
 }
+
+export default migration016

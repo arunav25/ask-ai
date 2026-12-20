@@ -22,6 +22,8 @@ export type ErrorCode =
   | 'confirmation_in_progress'
   | 'confirmation_expired'
   | 'too_many_targets'
+  | 'turn_conflict'
+  | 'too_many_streams'
 
 export class AppError extends Error {
   constructor(
