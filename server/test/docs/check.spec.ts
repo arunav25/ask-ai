@@ -112,6 +112,19 @@ describe('docs:check', () => {
     expect(r.stderr).toContain('README.md:')
   })
 
+  it('guards the acceptance audit: R01–R14 once, evidence paths, no Pending row', async () => {
+    const rows = (ids: string[], path = 'docs/E.md') => ids.map((id) => `| ${id} | Verified | \`${path}\` |`).join('\n')
+    const all = Array.from({ length: 14 }, (_, i) => `R${String(i + 1).padStart(2, '0')}`)
+    const audit = (body: string) => `# Audit\n\n## Verdicts\n\n| ID | Verdict | Evidence |\n| --- | --- | --- |\n${body}\n`
+    const todo = (row: string) => `## Evidence index\n\n| A | B | C |\n| --- | --- | --- |\n${row}\n`
+    const run = async (a: string, t: string) => messages(tree(base(index(), { 'docs/AUDIT.md': a, 'TODO.md': t })))
+    expect(await run(audit(rows(all)), todo('| R01 | x | Verified |'))).toEqual([])
+    expect(await run(audit(rows(all.slice(1))), todo('| R01 | x | ok |'))).toEqual([expect.stringContaining('R01 must appear exactly once in Verdicts (found 0)')])
+    expect(await run(audit(`${rows(all)}\n${rows(['R02'])}`), todo('| R01 | x | ok |'))).toEqual([expect.stringContaining('R02 must appear exactly once in Verdicts (found 2)')])
+    expect(await run(audit(rows(all, 'docs/missing.md')), todo('| R01 | x | ok |'))).toHaveLength(14)
+    expect(await run(audit(rows(all)), todo('| R01 | x | Pending |'))).toEqual([expect.stringContaining('still says Pending')])
+  })
+
   it('the repository docs pass', async () => {
     expect(await messages(repoRoot)).toEqual([])
   })

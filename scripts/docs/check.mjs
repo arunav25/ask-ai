@@ -194,6 +194,37 @@ async function checkEnvVars(root, readme, failures) {
   })
 }
 
+/** docs/AUDIT.md: R01–R14 once each, linked paths exist; TODO.md Evidence index has no Pending. Skipped when the audit is absent. */
+async function checkAudit(root, failures) {
+  const audit = await readFile(path.join(root, 'docs/AUDIT.md'), 'utf8').catch(() => null)
+  if (audit === null) return
+  const counts = new Map()
+  const lines = audit.replace(/\r\n/g, '\n').split('\n')
+  const start = lines.findIndex((l) => /^##\s+Verdicts\s*$/.test(l))
+  if (start < 0) failures.push({ file: 'docs/AUDIT.md', line: 1, rule: 'audit', message: 'missing section "Verdicts"' })
+  for (let i = start + 1; start >= 0 && i < lines.length && !/^#{1,6}\s/.test(lines[i]); i++) {
+    if (!lines[i].startsWith('|')) continue
+    const c = cells(lines[i])
+    if (/^R\d{2}$/.test(c[0])) {
+      counts.set(c[0], (counts.get(c[0]) ?? 0) + 1)
+      if (!c[1] || !c[2]) failures.push({ file: 'docs/AUDIT.md', line: i + 1, rule: 'audit', message: `${c[0]} needs a verdict and evidence` })
+      for (const m of c[2]?.matchAll(/`((?:server|e2e|docs|scripts|web)\/[^`\s]+)`/g) ?? []) {
+        if (!(await existsExact(root, m[1].replace(/\/$/, '')))) failures.push({ file: 'docs/AUDIT.md', line: i + 1, rule: 'audit', message: `${c[0]} evidence path missing: ${m[1]}` })
+      }
+    }
+  }
+  for (let n = 1; n <= 14; n++) {
+    const id = `R${String(n).padStart(2, '0')}`
+    if (counts.get(id) !== 1) failures.push({ file: 'docs/AUDIT.md', line: start + 1, rule: 'audit', message: `${id} must appear exactly once in Verdicts (found ${counts.get(id) ?? 0})` })
+  }
+  const todo = await readFile(path.join(root, 'TODO.md'), 'utf8').catch(() => '')
+  const tl = todo.replace(/\r\n/g, '\n').split('\n')
+  const ts = tl.findIndex((l) => /^##\s+Evidence index\s*$/.test(l))
+  for (let i = ts + 1; ts >= 0 && i < tl.length && !/^#{1,6}\s/.test(tl[i]); i++) {
+    if (tl[i].startsWith('|') && /\bPending\b/.test(tl[i])) failures.push({ file: 'TODO.md', line: i + 1, rule: 'audit', message: 'Evidence index row still says Pending' })
+  }
+}
+
 /**
  * @param {string} root repository root
  * @returns {Promise<{ failures: {file:string,line:number,rule:string,message:string}[], files: number, links: number }>}
@@ -250,6 +281,7 @@ export async function checkDocs(root) {
     await checkR12(root, readme, failures, slugCache)
     await checkEnvVars(root, readme, failures)
   }
+  await checkAudit(root, failures)
   failures.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line || a.rule.localeCompare(b.rule))
   return { failures, files: files.length, links: linkCount }
 }

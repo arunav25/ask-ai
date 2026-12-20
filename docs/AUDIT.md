@@ -15,6 +15,8 @@ Verdicts: Verified, Failed, Unmeasured, Outstanding, Optional. A requirement can
 | `npm run bench -- --provider mock` | exit 0: baseline 168/168, improved 165/168, no missed targets |
 | `npm run verify:clean` (clone of HEAD, scrubbed env: seed, start, `GET /health`, chat, reset, re-seed hash, eval, bench, test, clean tree) | RESULT PASS |
 
+Full CI run by hand: unverified. The `CI` workflow's `workflow_dispatch` with `full` ticked could not be started from the audit environment (`gh workflow run ci.yml` returned HTTP 403, "Resource not accessible by integration"), so there is no run ID. The local `npm test` and `npm run test:smoke-actions` runs above cover the same suites. A person should run Actions > CI > Run workflow with full and record the run ID here.
+
 `npm run test:e2e` (browser) was not run in this audit. Its evidence is the committed [browser QA](evidence/browser-qa.md) and the CI `e2e` job.
 
 ## Verdicts
@@ -38,6 +40,7 @@ Verdicts: Verified, Failed, Unmeasured, Outstanding, Optional. A requirement can
 
 ## Outstanding work
 
+- Full CI run with `full` ticked: not started (see Commands run). Needs a person.
 - R13: the 2–5 minute demo video. Not recorded.
 - R14: submission package. The video is missing, and a person must confirm a reviewer can open the repository and the video.
 - TODO Phase 5: the regression run item stays open.
