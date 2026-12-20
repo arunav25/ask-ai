@@ -4,7 +4,7 @@ import { zeroPricing } from '../../src/llm/cost.js'
 import type { AttemptRecord } from '../../src/llm/types.js'
 import { fixedClock } from '../../src/runtime.js'
 import { type Db, openDb } from '../../src/storage/db.js'
-import { runMigrations } from '../../src/storage/migrate.js'
+import { MIGRATIONS, runMigrations } from '../../src/storage/migrate.js'
 import { resetDataDir } from '../../src/storage/seed.js'
 import { tempDir } from '../helpers.js'
 
@@ -85,7 +85,7 @@ describe('llm ledger', () => {
 
   it('migrates to the latest version and reset leaves an empty ledger', () => {
     const { db, dir, ledger } = open()
-    expect(db.get<{ v: number }>('SELECT MAX(version) AS v FROM schema_migrations')!.v).toBe(7)
+    expect(db.get<{ v: number }>('SELECT MAX(version) AS v FROM schema_migrations')!.v).toBe(Math.max(...MIGRATIONS.map((m) => m.version)))
     ledger.recordAttempt(rec(1))
     db.close()
     dbs = []

@@ -1,0 +1,181 @@
+import { describe, expect, it } from 'vitest'
+import { coverage, reason, useHarness } from './harness.js'
+
+describe('M18 Forms', () => {
+  const h = useHarness()
+  const c = coverage('M18', h)
+  const form = async (name = `F-${Math.random()}`) => h.ok('M18.A01', { name })
+  const field = (formId: string, key: string, over: Record<string, unknown> = {}) => h.ok('M18.A04', { formId, key, label: key, type: 'text', ...over })
+
+  c.smoke('M18.A01', 'creates a draft form readable by get', async () => {
+    const f = await form('Intake')
+    expect(f.status).toBe('draft')
+    expect(await h.ok('M18.A02', { formId: f.id })).toMatchObject({ name: 'Intake', fields: [] })
+  })
+  c.invalid('M18.A01', 'blank name', { name: '   ' }, 'name')
+  it('M18.A01 duplicate name is a conflict', async () => {
+    await form('Same')
+    expect(reason(await h.fail('M18.A01', { name: 'Same' }))).toBe('conflict')
+  })
+
+  c.smoke('M18.A02', 'returns the seeded form with ordered fields', async () => {
+    const f = await h.ok('M18.A02', { formId: 'form-contact-us' })
+    expect(f.fields.map((x: { key: string }) => x.key)).toEqual(['name', 'email', 'topic', 'subscribe'])
+    expect(f.fields[2]).toMatchObject({ type: 'select', options: ['sales', 'support', 'other'] })
+  })
+  c.invalid('M18.A02', 'missing id', {}, 'formId')
+  it('M18.A02 unknown and other-workspace forms are not_found', async () => {
+    expect(reason(await h.fail('M18.A02', { formId: 'nope' }))).toBe('not_found')
+    const other = await h.run('M18.A02', { formId: 'form-contact-us' }, h.otherWorkspace())
+    expect(other.ok).toBe(false)
+  })
+
+  c.smoke('M18.A03', 'lists forms with submission counts', async () => {
+    const all = await h.ok('M18.A03', {})
+    expect(all.items.find((f: { id: string }) => f.id === 'form-contact-us').submissionCount).toBe(3)
+    expect((await h.ok('M18.A03', { status: 'draft' })).items.map((f: { id: string }) => f.id)).toEqual(['form-draft-feedback'])
+  })
+  c.invalid('M18.A03', 'unknown status', { status: 'archived' }, 'status')
+
+  c.smoke('M18.A04', 'adds fields at a position', async () => {
+    const f = await form()
+    await field(f.id, 'a')
+    const b = await field(f.id, 'b', { type: 'select', options: ['x', 'y'], position: 1 })
+    expect(b).toMatchObject({ position: 1, fieldCount: 2 })
+    expect((await h.ok('M18.A02', { formId: f.id })).fields.map((x: { key: string }) => x.key)).toEqual(['b', 'a'])
+  })
+  c.invalid('M18.A04', 'bad key', { formId: 'a', key: 'Bad Key', label: 'x', type: 'text' }, 'key')
+  it('M18.A04 select needs options, duplicate keys conflict, published forms are locked', async () => {
+    const f = await form()
+    expect(reason(await h.fail('M18.A04', { formId: f.id, key: 'k', label: 'k', type: 'select' }))).toBe('validation_failed')
+    expect(reason(await h.fail('M18.A04', { formId: f.id, key: 'k', label: 'k', type: 'text', options: ['a'] }))).toBe('validation_failed')
+    await field(f.id, 'k')
+    expect(reason(await h.fail('M18.A04', { formId: f.id, key: 'k', label: 'again', type: 'text' }))).toBe('conflict')
+    expect(reason(await h.fail('M18.A04', { formId: 'form-contact-us', key: 'late', label: 'x', type: 'text' }))).toBe('invalid_state')
+    expect(reason(await h.fail('M18.A04', { formId: 'nope', key: 'k', label: 'x', type: 'text' }))).toBe('not_found')
+  })
+
+  c.smoke('M18.A05', 'updates label and required with a version bump', async () => {
+    const f = await form()
+    const fl = await field(f.id, 'k')
+    const u = await h.ok('M18.A05', { formId: f.id, fieldId: fl.id, expectedVersion: fl.version, label: 'New', required: true })
+    expect(u).toMatchObject({ label: 'New', required: true, version: fl.version + 1, key: 'k' })
+    expect((await h.ok('M18.A02', { formId: f.id })).fields[0].label).toBe('New')
+  })
+  c.invalid('M18.A05', 'no change given', { formId: 'a', fieldId: 'b', expectedVersion: 1 }, 'label')
+  it('M18.A05 stale version conflicts; options only on select fields; published is locked', async () => {
+    const f = await form()
+    const fl = await field(f.id, 'k')
+    expect(reason(await h.fail('M18.A05', { formId: f.id, fieldId: fl.id, expectedVersion: 3, label: 'x' }))).toBe('version_conflict')
+    expect(reason(await h.fail('M18.A05', { formId: f.id, fieldId: fl.id, expectedVersion: 1, options: ['a'] }))).toBe('validation_failed')
+    expect(reason(await h.fail('M18.A05', { formId: 'form-contact-us', fieldId: 'ffield-contact-name', expectedVersion: 1, label: 'x' }))).toBe('invalid_state')
+    expect(reason(await h.fail('M18.A05', { formId: f.id, fieldId: 'ffield-contact-name', expectedVersion: 1, label: 'x' }))).toBe('not_found')
+  })
+
+  c.smoke('M18.A06', 'applies a full permutation and bumps the form version', async () => {
+    const f = await form()
+    const a = await field(f.id, 'a')
+    const b = await field(f.id, 'b')
+    const r = await h.ok('M18.A06', { formId: f.id, fieldIds: [b.id, a.id], expectedVersion: 1 })
+    expect(r.version).toBe(2)
+    expect((await h.ok('M18.A02', { formId: f.id })).fields.map((x: { key: string }) => x.key)).toEqual(['b', 'a'])
+  })
+  c.invalid('M18.A06', 'empty list', { formId: 'a', fieldIds: [], expectedVersion: 1 }, 'fieldIds')
+  it('M18.A06 reports missing and unexpected ids and stale versions', async () => {
+    const f = await form()
+    const a = await field(f.id, 'a')
+    await field(f.id, 'b')
+    const e = await h.run('M18.A06', { formId: f.id, fieldIds: [a.id, 'ghost'], expectedVersion: 1 })
+    expect(e.ok).toBe(false)
+    if (!e.ok) expect(e.error).toMatchObject({ reason: 'validation_failed' })
+    expect(reason(await h.fail('M18.A06', { formId: f.id, fieldIds: [a.id], expectedVersion: 1 }))).toBe('validation_failed')
+    expect(reason(await h.fail('M18.A06', { formId: f.id, fieldIds: [a.id, a.id], expectedVersion: 1 }))).toBe('validation_failed')
+    expect(reason(await h.fail('M18.A06', { formId: f.id, fieldIds: [a.id], expectedVersion: 99 }))).toBe('version_conflict')
+  })
+
+  c.smoke('M18.A07', 'sets rules that submissions then enforce', async () => {
+    const f = await form()
+    const fl = await field(f.id, 'code')
+    const r = await h.ok('M18.A07', { formId: f.id, fieldId: fl.id, expectedVersion: 1, rules: { minLength: 3, pattern: '^[A-Z]+$' } })
+    expect(r.rules).toEqual({ minLength: 3, pattern: '^[A-Z]+$' })
+    await h.ok('M18.A08', { formId: f.id })
+    expect(reason(await h.fail('M18.A09', { formId: f.id, answers: { code: 'ab' } }))).toBe('validation_failed')
+    await h.ok('M18.A09', { formId: f.id, answers: { code: 'ABC' } })
+  })
+  c.invalid('M18.A07', 'unknown rule key', { formId: 'a', fieldId: 'b', expectedVersion: 1, rules: { bogus: 1 } }, 'rules')
+  it('M18.A07 rejects rules that do not fit the field type, bad ranges and unsafe patterns', async () => {
+    const f = await form()
+    const text = await field(f.id, 't')
+    const num = await field(f.id, 'n', { type: 'number' })
+    const call = (fieldId: string, rules: unknown, expectedVersion = 1) => h.fail('M18.A07', { formId: f.id, fieldId, expectedVersion, rules })
+    expect(reason(await call(num.id, { minLength: 1 }))).toBe('validation_failed')
+    expect(reason(await call(text.id, { min: 1 }))).toBe('validation_failed')
+    expect(reason(await call(text.id, { minLength: 9, maxLength: 3 }))).toBe('validation_failed')
+    expect(reason(await call(text.id, { pattern: '(a+)+$' }))).toBe('validation_failed')
+    expect(reason(await call(text.id, { pattern: '[' }))).toBe('validation_failed')
+    expect(reason(await call(text.id, { maxLength: 5 }, 4))).toBe('version_conflict')
+  })
+
+  c.smoke('M18.A08', 'publishes a form with fields and locks it', async () => {
+    const f = await form()
+    await field(f.id, 'a')
+    expect((await h.ok('M18.A08', { formId: f.id })).status).toBe('published')
+    expect((await h.ok('M18.A03', { status: 'published' })).items.map((x: { id: string }) => x.id)).toContain(f.id)
+    expect(reason(await h.fail('M18.A04', { formId: f.id, key: 'z', label: 'z', type: 'text' }))).toBe('invalid_state')
+  })
+  c.invalid('M18.A08', 'zero version', { formId: 'a', expectedVersion: 0 }, 'expectedVersion')
+  it('M18.A08 needs fields, a draft and the right version; declares an external effect', async () => {
+    expect(h.registry.get('M18.A08')?.summary.effects).toEqual(expect.arrayContaining(['write', 'external']))
+    const f = await form()
+    expect(reason(await h.fail('M18.A08', { formId: f.id }))).toBe('precondition_failed')
+    expect(reason(await h.fail('M18.A08', { formId: 'form-contact-us' }))).toBe('invalid_state')
+    await field(f.id, 'a')
+    expect(reason(await h.fail('M18.A08', { formId: f.id, expectedVersion: 5 }))).toBe('version_conflict')
+  })
+
+  c.smoke('M18.A09', 'stores a submission linked to a contact and lists it', async () => {
+    const s = await h.ok('M18.A09', { formId: 'form-contact-us', contactId: 'contact-sarah-chen', answers: { name: 'Sarah', email: 'sarah@example.com', topic: 'sales' } })
+    expect(s.contactLinked).toBe(true)
+    const list = await h.ok('M18.A10', { formId: 'form-contact-us', contactId: 'contact-sarah-chen' })
+    expect(list.items.map((x: { id: string }) => x.id)).toContain(s.submissionId)
+    expect(list.total).toBe(2)
+  })
+  c.invalid('M18.A09', 'answer of an unsupported shape', { formId: 'a', answers: { x: { y: 1 } } }, 'answers.x')
+  it('M18.A09 returns per-field errors, refuses drafts and unknown contacts, and writes nothing on failure', async () => {
+    const before = h.counts()
+    const r = await h.run('M18.A09', { formId: 'form-contact-us', answers: { email: 'nope', topic: 'bogus', extra: 1 } })
+    expect(r.ok).toBe(false)
+    expect(h.counts()).toEqual(before)
+    const e = await h.fail('M18.A09', { formId: 'form-contact-us', answers: { email: 'nope', topic: 'bogus', extra: 1 } })
+    expect(reason(e)).toBe('validation_failed')
+    expect(reason(await h.fail('M18.A09', { formId: 'form-draft-feedback', answers: { comment: 'x' } }))).toBe('invalid_state')
+    expect(reason(await h.fail('M18.A09', { formId: 'form-contact-us', contactId: 'ghost', answers: { name: 'Ann', email: 'a@b.co', topic: 'other' } }))).toBe('not_found')
+    expect(h.counts()).toEqual(before)
+  })
+  it('M18.A09 reports the field errors by key', async () => {
+    const { validateFormAnswers } = await import('../../src/catalog/_shared/rules.js')
+    const fields = (await h.ok('M18.A02', { formId: 'form-contact-us' })).fields.map((f: Record<string, unknown>) => ({ ...f, options: f.options && JSON.stringify(f.options), rules: f.rules && JSON.stringify(f.rules) }))
+    const errors = validateFormAnswers(fields, { email: 'nope', topic: 'bogus', extra: 1 })
+    expect(errors.map((e) => `${e.key}:${e.code}`).sort()).toEqual(['email:format', 'extra:unknown_field', 'name:required', 'topic:option'])
+  })
+
+  c.smoke('M18.A10', 'lists seeded submissions newest first, shortening long answers', async () => {
+    const list = await h.ok('M18.A10', { formId: 'form-contact-us' })
+    expect(list.total).toBe(3)
+    expect(list.items[0].id).toBe('fsub-3')
+    expect((await h.ok('M18.A10', { formId: 'form-contact-us', to: '2025-12-21T00:00:00.000Z' })).total).toBe(1)
+    expect((await h.ok('M18.A10', { formId: 'form-draft-feedback' })).items).toEqual([])
+    const long = 'x'.repeat(500)
+    const f = await form()
+    await field(f.id, 'note')
+    await h.ok('M18.A08', { formId: f.id })
+    await h.ok('M18.A09', { formId: f.id, answers: { note: long } })
+    expect((await h.ok('M18.A10', { formId: f.id })).items[0].answers.note.length).toBeLessThan(130)
+  })
+  c.invalid('M18.A10', 'limit zero', { formId: 'a', limit: 0 }, 'limit')
+  it('M18.A10 unknown form is not_found', async () => {
+    expect(reason(await h.fail('M18.A10', { formId: 'nope' }))).toBe('not_found')
+  })
+
+  c.complete()
+})

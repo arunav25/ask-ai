@@ -58,11 +58,13 @@ describe('registry load', () => {
     expect(r.size().actions).toBe(1)
     expect(r.version).toBe(v)
   })
-  it('loads the shipped catalog with every action registered once', async () => {
+  it('loads the shipped catalog without problems', async () => {
+    const registry = await loadRegistry()
     const descriptors = await loadDescriptors({ dir: DEFAULT_CATALOG_DIR })
+    expect(registry.size().modules).toBe(descriptors.length)
+    expect(registry.size().actions).toBe(descriptors.reduce((n, m) => n + m.actions.length, 0))
     const ids = descriptors.flatMap((m) => m.actions.map((a) => a.id))
     expect(new Set(ids).size).toBe(ids.length)
-    expect((await loadRegistry()).size().actions).toBe(ids.length)
   })
   it('fails on a missing explicit dir', async () => {
     await expect(loadDescriptors({ dir: new URL('./nope/', import.meta.url) })).rejects.toThrow(/does not exist/)

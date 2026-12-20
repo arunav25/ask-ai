@@ -19,7 +19,51 @@ const SPECS = {
     columns: ['firstName', 'lastName', 'email', 'phone', 'companyId', 'ownerId', 'marketingOptIn', 'archived'],
     booleans: ['marketingOptIn', 'archived'],
   },
-  campaigns: { table: 'campaigns', columns: ['name', 'channel', 'externalCampaignId'] },
+  campaigns: {
+    table: 'campaigns',
+    columns: ['name', 'channel', 'externalCampaignId', 'status', 'goal', 'startsAt', 'endsAt', 'launchedAt'],
+  },
+  campaignAudience: { table: 'campaign_audience_members', columns: ['campaignId', 'contactId'] },
+  campaignSteps: { table: 'campaign_steps', columns: ['campaignId', 'position', 'channel', 'templateId', 'delayHours'] },
+  campaignEvents: { table: 'campaign_events', columns: ['campaignId', 'contactId', 'stepId', 'type', 'occurredAt'] },
+  workflows: { table: 'workflows', columns: ['name', 'description', 'status', 'publishedAt'] },
+  workflowSteps: { table: 'workflow_steps', columns: ['workflowId', 'position', 'type', 'config'] },
+  workflowExecutions: {
+    table: 'workflow_executions',
+    columns: ['workflowId', 'triggerId', 'contactId', 'status', 'startedAt', 'finishedAt', 'error'],
+  },
+  triggers: {
+    table: 'event_triggers',
+    columns: ['name', 'eventType', 'conditions', 'workflowId', 'enabled'],
+    booleans: ['enabled'],
+  },
+  triggerFirings: {
+    table: 'trigger_firings',
+    columns: ['triggerId', 'eventType', 'payload', 'matched', 'simulated', 'firedAt'],
+    booleans: ['matched', 'simulated'],
+  },
+  forms: { table: 'forms', columns: ['name', 'description', 'status', 'publishedAt'] },
+  formFields: {
+    table: 'form_fields',
+    columns: ['formId', 'position', 'key', 'label', 'type', 'required', 'options', 'rules'],
+    booleans: ['required'],
+  },
+  formSubmissions: {
+    table: 'form_submissions',
+    columns: ['formId', 'contactId', 'answers', 'submittedAt', 'simulated'],
+    booleans: ['simulated'],
+  },
+  surveys: { table: 'surveys', columns: ['name', 'description', 'status', 'publishedAt', 'closedAt'] },
+  surveyQuestions: {
+    table: 'survey_questions',
+    columns: ['surveyId', 'position', 'key', 'prompt', 'type', 'required', 'options', 'branching'],
+    booleans: ['required'],
+  },
+  surveyResponses: {
+    table: 'survey_responses',
+    columns: ['surveyId', 'contactId', 'answers', 'completed', 'submittedAt'],
+    booleans: ['completed'],
+  },
   leads: { table: 'leads', columns: ['contactId', 'campaignId', 'status', 'ownerId', 'source'] },
   templates: { table: 'message_templates', columns: ['name', 'kind', 'subject', 'body'] },
   crmConversations: { table: 'crm_conversations', columns: ['contactId', 'leadId', 'channel', 'lastMessageAt'] },
@@ -65,6 +109,20 @@ export interface Repos {
   companies: EntityRepo<T.Company>
   contacts: EntityRepo<T.Contact> & { findByName(first: string, last?: string): T.Contact[] }
   campaigns: EntityRepo<T.Campaign> & { findByExternalId(id: string): T.Campaign | undefined }
+  campaignAudience: EntityRepo<T.CampaignAudienceMember>
+  campaignSteps: EntityRepo<T.CampaignStep>
+  campaignEvents: EntityRepo<T.CampaignEvent>
+  workflows: EntityRepo<T.Workflow>
+  workflowSteps: EntityRepo<T.WorkflowStep>
+  workflowExecutions: EntityRepo<T.WorkflowExecution>
+  triggers: EntityRepo<T.EventTrigger>
+  triggerFirings: EntityRepo<T.TriggerFiring>
+  forms: EntityRepo<T.Form>
+  formFields: EntityRepo<T.FormField>
+  formSubmissions: EntityRepo<T.FormSubmission>
+  surveys: EntityRepo<T.Survey>
+  surveyQuestions: EntityRepo<T.SurveyQuestion>
+  surveyResponses: EntityRepo<T.SurveyResponse>
   leads: EntityRepo<T.Lead>
   templates: EntityRepo<T.MessageTemplate>
   crmConversations: EntityRepo<T.CrmConversation>
@@ -119,6 +177,20 @@ export function createRepos(db: Db, clock: Clock, ids: IdGenerator, workspaceId 
       },
     },
     campaigns: { ...campaigns, findByExternalId: (id) => campaigns.find({ externalCampaignId: id }) },
+    campaignAudience: mk<T.CampaignAudienceMember>(SPECS.campaignAudience),
+    campaignSteps: mk<T.CampaignStep>(SPECS.campaignSteps),
+    campaignEvents: mk<T.CampaignEvent>(SPECS.campaignEvents),
+    workflows: mk<T.Workflow>(SPECS.workflows),
+    workflowSteps: mk<T.WorkflowStep>(SPECS.workflowSteps),
+    workflowExecutions: mk<T.WorkflowExecution>(SPECS.workflowExecutions),
+    triggers: mk<T.EventTrigger>(SPECS.triggers),
+    triggerFirings: mk<T.TriggerFiring>(SPECS.triggerFirings),
+    forms: mk<T.Form>(SPECS.forms),
+    formFields: mk<T.FormField>(SPECS.formFields),
+    formSubmissions: mk<T.FormSubmission>(SPECS.formSubmissions),
+    surveys: mk<T.Survey>(SPECS.surveys),
+    surveyQuestions: mk<T.SurveyQuestion>(SPECS.surveyQuestions),
+    surveyResponses: mk<T.SurveyResponse>(SPECS.surveyResponses),
     leads: mk<T.Lead>(SPECS.leads),
     templates: mk<T.MessageTemplate>(SPECS.templates),
     crmConversations: mk<T.CrmConversation>(SPECS.crmConversations),
