@@ -16,4 +16,12 @@ export default tseslint.config(
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
     rules: { 'vue/no-v-html': 'error' },
   },
+  {
+    // Browser tests wait on web-first assertions and expect.poll. A fixed sleep is a flaky wait.
+    files: ['e2e/**/*.ts'],
+    rules: {
+      'no-restricted-properties': ['error', { property: 'waitForTimeout', message: 'Use a web-first assertion or expect.poll, not a fixed sleep.' }],
+      'no-restricted-globals': ['error', { name: 'setTimeout', message: 'Use a web-first assertion or expect.poll, not a timer.' }],
+    },
+  },
 )

@@ -29,7 +29,22 @@ Approve and decline still use the JSON routes and are idempotent through the con
 
 ## Tests
 
-`npm run test:e2e` runs Playwright at 1280x800 (`desktop`) and 375x667 (`mobile`), with axe checks and a console-error guard. The e2e server is `server/dist/e2e/main.js`. It adds one fault hook: a POST with header `x-e2e-drop-after: N` has its stream cut before event N. It refuses to start unless `ASK_AI_E2E_FAULTS=1` and `NODE_ENV` is not `production`.
+`npm run test:e2e` runs Playwright at 1280x800 (`desktop`) and 375x667 (`mobile`), with axe checks. Run `npm run build` first. Install the browser once with `npx playwright install chromium`.
+
+Servers:
+- Without `BASE_URL`, the config seeds a temporary data dir and starts `server/dist/e2e/main.js` on port 3987 with the mock provider and the planner scripts `server/test/agent/fixtures/e2e-*.json`.
+- With `BASE_URL`, the config starts nothing. Specs that need the test-only routes (state reads, fault hooks) skip with a visible `@local` note when the server has no `/__e2e/ping`.
+
+The e2e server is the normal server plus test-only parts. It refuses to start unless `ASK_AI_E2E_FAULTS=1` and `NODE_ENV` is not `production`.
+- Fault hook: a POST with header `x-e2e-drop-after: N` has its stream cut before event N.
+- Clock: it starts at the seed date (2026-01-05) and then follows real time, so "last week" and "15 days overdue" match the seed data.
+- State routes: `GET /__e2e/state/:entity` (tasks, contacts, leads, emails, invoices, appointments; fixed columns and filters, read only), `GET /__e2e/hash` (hash and row count of every business table) and `GET /__e2e/ping`.
+
+Every test runs a guard (`e2e/fixtures.ts`). It fails the test on a console error, a page error, a failed request or an `/api` response with status 400 or higher. A test that causes one on purpose names it with `allowConsole` or `allowFailure`. `e2e/network-guard.spec.ts` proves the guard works. Lint bans `waitForTimeout` and timers in `e2e/`.
+
+Failures keep a screenshot and a trace in `test-results/`, and an HTML report in `playwright-report/`. Open a trace with `npx playwright show-trace <trace.zip>`. CI uploads both.
+
+Mutating journeys (J2 to J6, and J7 with a choice) change seed records, so each runs once per data dir. J5 and J4 share one file because they plan over the same leads: J5 only previews and declines, then J4 approves.
 
 ## Recovery controls
 

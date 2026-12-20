@@ -22,15 +22,18 @@ export default defineConfig({
   testDir: 'e2e',
   fullyParallel: false,
   workers: 1,
-  reporter: [['list']],
-  use: { baseURL },
+  retries: 0,
+  outputDir: 'test-results',
+  reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]],
+  // Failures keep a screenshot and a trace. Passing tests keep nothing.
+  use: { baseURL, trace: 'retain-on-failure', screenshot: 'only-on-failure', video: 'off' },
   projects: [
     // Desktop runs every spec. Mobile runs the UI specs that do not change shared seed records.
     { name: 'desktop', use: { browserName: 'chromium', viewport: { width: 1280, height: 800 } } },
     {
       name: 'mobile',
       use: { browserName: 'chromium', viewport: { width: 375, height: 667 }, hasTouch: true },
-      testMatch: ['chat-stream.spec.ts', 'retry.spec.ts', 'history.spec.ts', 'keyboard.spec.ts', 'a11y.spec.ts', 'layout.spec.ts', 'decline.spec.ts', 'recovery.spec.ts'],
+      testMatch: ['persistence.spec.ts', 'empty-states.spec.ts', 'loading.spec.ts', 'network-guard.spec.ts', 'chat-stream.spec.ts', 'retry.spec.ts', 'history.spec.ts', 'keyboard.spec.ts', 'a11y.spec.ts', 'layout.spec.ts', 'decline.spec.ts', 'recovery.spec.ts'],
     },
   ],
   webServer: external
@@ -47,7 +50,7 @@ export default defineConfig({
           ASK_AI_E2E_FAULTS: '1',
           ASK_AI_DATA_DIR: dataDir,
           // Deterministic planner fixtures for the J1 browser tests. Other messages are echoed.
-          ASK_AI_MOCK_SCRIPT: join(__dirname, 'server/test/agent/fixtures/e2e-script.json'),
+          ASK_AI_MOCK_SCRIPT: ['e2e-script', 'e2e-j2', 'e2e-j3', 'e2e-j4', 'e2e-j5', 'e2e-j6', 'e2e-j7', 'e2e-ui'].map((f) => join(__dirname, `server/test/agent/fixtures/${f}.json`)).join(','),
           ASK_AI_RETRY_BACKOFF_MS: '0',
           LOG_LEVEL: 'warn',
         },

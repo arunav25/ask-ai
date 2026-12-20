@@ -1,0 +1,80 @@
+[
+  {
+    "match": {
+      "purpose": "plan",
+      "lastUserIncludes": "Okafor"
+    },
+    "repeat": true,
+    "usage": {
+      "input": 900,
+      "output": 120
+    },
+    "plan": {
+      "kind": "plan",
+      "steps": [
+        {
+          "id": "s1",
+          "actionId": "M01.A07",
+          "args": {
+            "id": "contact-sarah-okafor",
+            "ownerId": "u-rep-eli"
+          },
+          "dependsOn": []
+        }
+      ]
+    }
+  },
+  {
+    "match": {
+      "purpose": "plan",
+      "lastUserIncludes": "e2e-j7-ambiguous",
+      "lastUserNotIncludes": "Okafor"
+    },
+    "repeat": true,
+    "usage": {
+      "input": 900,
+      "output": 120
+    },
+    "plan": {
+      "kind": "plan",
+      "steps": [
+        {
+          "id": "s1",
+          "actionId": "M01.A03",
+          "args": {
+            "query": "Sarah"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "s2",
+          "actionId": "M01.A07",
+          "args": {
+            "id": {
+              "$ref": "s1.items[].id"
+            },
+            "ownerId": "u-rep-eli"
+          },
+          "dependsOn": [
+            "s1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "match": {
+      "purpose": "plan",
+      "lastUserIncludes": "e2e-j7-unsupported"
+    },
+    "repeat": true,
+    "usage": {
+      "input": 900,
+      "output": 120
+    },
+    "plan": {
+      "kind": "unsupported",
+      "text": "I cannot book flights with the actions I have. Nothing was changed."
+    }
+  }
+]

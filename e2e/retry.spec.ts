@@ -2,8 +2,10 @@ import { counts, expect, send, test, partialMessage, uniqueMessage } from './fix
 
 const NETWORK = /Failed to load resource|net::ERR/
 
-test('a network error shows an actionable alert and Retry succeeds without a duplicate message', async ({ page, request, allowConsole }) => {
+test('a network error shows an actionable alert and Retry succeeds without a duplicate message', async ({ page, request, allowConsole, allowFailure }) => {
   allowConsole(NETWORK)
+  // These tests cut the stream or the connection on purpose.
+  allowFailure(/\/api\/(chat\/stream|turns\/[\w-]+\/events).* net::ERR_(FAILED|INCOMPLETE_CHUNKED_ENCODING)/)
   await page.goto('/')
   let blocked = true
   await page.route('**/api/chat/stream', (route) => (blocked ? route.abort('failed') : route.continue()))
@@ -23,8 +25,10 @@ test('a network error shows an actionable alert and Retry succeeds without a dup
   expect(mine[0]?.messageCount).toBe(2)
 })
 
-test('a provider failure is retryable and the retry adds no second user message', async ({ page, request, allowConsole }) => {
+test('a provider failure is retryable and the retry adds no second user message', async ({ page, request, allowConsole, allowFailure }) => {
   allowConsole(NETWORK)
+  // These tests cut the stream or the connection on purpose.
+  allowFailure(/\/api\/(chat\/stream|turns\/[\w-]+\/events).* net::ERR_(FAILED|INCOMPLETE_CHUNKED_ENCODING)/)
   await page.goto('/')
   const text = uniqueMessage('e2e-flaky', 'provider')
   await send(page, text)
@@ -36,8 +40,10 @@ test('a provider failure is retryable and the retry adds no second user message'
   expect(mine[0]?.messageCount).toBe(2)
 })
 
-test('a dropped stream resumes from the last event id with no duplicate writes', async ({ page, request, allowConsole }) => {
+test('a dropped stream resumes from the last event id with no duplicate writes', async ({ page, request, allowConsole, allowFailure }) => {
   allowConsole(NETWORK)
+  // These tests cut the stream or the connection on purpose.
+  allowFailure(/\/api\/(chat\/stream|turns\/[\w-]+\/events).* net::ERR_(FAILED|INCOMPLETE_CHUNKED_ENCODING)/)
   await page.goto('/')
   // The e2e server cuts the POST stream before event 4. The browser resumes with GET ...?after=3.
   await page.route('**/api/chat/stream', (route) => route.continue({ headers: { ...route.request().headers(), 'x-e2e-drop-after': '4' } }))

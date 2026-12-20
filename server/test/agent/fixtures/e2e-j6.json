@@ -1,0 +1,109 @@
+[
+  {
+    "match": {
+      "purpose": "plan",
+      "lastUserIncludes": "e2e-j6-draft"
+    },
+    "repeat": true,
+    "usage": {
+      "input": 900,
+      "output": 120
+    },
+    "plan": {
+      "kind": "plan",
+      "steps": [
+        {
+          "id": "s1",
+          "actionId": "M28.A10",
+          "args": {
+            "moreThanDays": 15,
+            "limit": 50
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "h0",
+          "actionId": "M13.A07",
+          "args": {
+            "contactId": "contact-cust-d16",
+            "kind": "reminder",
+            "status": "sent",
+            "from": "2026-01-05T05:00:00.000Z",
+            "to": "2026-01-12T05:00:00.000Z",
+            "limit": 1
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "r0",
+          "actionId": "M14.A09",
+          "args": {
+            "templateId": "tpl-invoice-reminder",
+            "invoiceId": "inv-j6-d16"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "d0",
+          "actionId": "M13.A01",
+          "args": {
+            "contactId": "contact-cust-d16",
+            "templateId": "tpl-invoice-reminder",
+            "subject": {
+              "$ref": "r0.subject"
+            },
+            "body": {
+              "$ref": "r0.body"
+            },
+            "kind": "reminder",
+            "invoiceId": "inv-j6-d16"
+          },
+          "dependsOn": [
+            "r0"
+          ]
+        },
+        {
+          "id": "h1",
+          "actionId": "M13.A07",
+          "args": {
+            "contactId": "contact-cust-d20-never-reminded",
+            "kind": "reminder",
+            "status": "sent",
+            "from": "2026-01-05T05:00:00.000Z",
+            "to": "2026-01-12T05:00:00.000Z",
+            "limit": 1
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "r1",
+          "actionId": "M14.A09",
+          "args": {
+            "templateId": "tpl-invoice-reminder",
+            "invoiceId": "inv-j6-d20-never-reminded"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "d1",
+          "actionId": "M13.A01",
+          "args": {
+            "contactId": "contact-cust-d20-never-reminded",
+            "templateId": "tpl-invoice-reminder",
+            "subject": {
+              "$ref": "r1.subject"
+            },
+            "body": {
+              "$ref": "r1.body"
+            },
+            "kind": "reminder",
+            "invoiceId": "inv-j6-d20-never-reminded"
+          },
+          "dependsOn": [
+            "r1"
+          ]
+        }
+      ]
+    }
+  }
+]

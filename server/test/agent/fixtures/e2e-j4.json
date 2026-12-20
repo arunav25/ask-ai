@@ -1,0 +1,98 @@
+[
+  {
+    "match": {
+      "purpose": "plan",
+      "lastUserIncludes": "e2e-j4-look"
+    },
+    "repeat": true,
+    "usage": {
+      "input": 900,
+      "output": 120
+    },
+    "plan": {
+      "kind": "plan",
+      "steps": [
+        {
+          "id": "s1",
+          "actionId": "M03.A03",
+          "args": {
+            "createdFrom": "2025-12-29T05:00:00.000Z",
+            "createdTo": "2026-01-05T05:00:00.000Z",
+            "excludeReplied": true,
+            "excludeActiveBooking": true,
+            "facts": true,
+            "limit": 100
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "s2",
+          "actionId": "M49.A09",
+          "args": {
+            "teamId": "team-sales"
+          },
+          "dependsOn": []
+        }
+      ]
+    }
+  },
+  {
+    "match": {
+      "purpose": "plan",
+      "lastUserIncludes": "e2e-j4-assign"
+    },
+    "repeat": true,
+    "usage": {
+      "input": 900,
+      "output": 120
+    },
+    "plan": {
+      "kind": "plan",
+      "steps": [
+        {
+          "id": "s1",
+          "actionId": "M03.A03",
+          "args": {
+            "createdFrom": "2025-12-29T05:00:00.000Z",
+            "createdTo": "2026-01-05T05:00:00.000Z",
+            "excludeReplied": true,
+            "excludeActiveBooking": true,
+            "facts": true,
+            "limit": 100
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "s2",
+          "actionId": "M49.A09",
+          "args": {
+            "teamId": "team-sales"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "f1",
+          "actionId": "D01",
+          "args": {
+            "audience": {
+              "$ref": "s1.items"
+            },
+            "total": {
+              "$ref": "s1.total"
+            },
+            "reps": {
+              "$ref": "s2.members"
+            },
+            "task": {
+              "title": "Follow up with lead"
+            }
+          },
+          "dependsOn": [
+            "s1",
+            "s2"
+          ]
+        }
+      ]
+    }
+  }
+]

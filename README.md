@@ -38,7 +38,7 @@ Development with hot reload (server on :3000, Vite on :5173 with an API proxy): 
 | `npm run reset` | Deletes the database files in `ASK_AI_DATA_DIR`, then re-seeds. Stop the server first |
 | `npm run local:*` | Persistent local runtime, see [docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md) |
 
-First e2e run: `npx playwright install chromium`. The e2e run needs `npm run build` first.
+First e2e run: `npx playwright install chromium`. The e2e run needs `npm run build` first. See docs/UI.md, section Tests, for the servers, the guard and the failure artifacts.
 
 ## Environment variables
 
