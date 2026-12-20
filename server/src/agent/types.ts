@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { PlanFrame } from './planFrame.js'
 
 export type PlanKind = 'plan' | 'clarify' | 'answer' | 'unsupported'
 
@@ -19,6 +20,8 @@ export interface Plan {
   text?: string
   /** Facts to keep when asking a question, so they are not asked again. */
   known?: Record<string, string | number | boolean>
+  /** Lead ids the user asked to skip. Kept across follow-ups. */
+  exclude?: string[]
 }
 
 const stepSchema = z
@@ -37,6 +40,7 @@ export const planSchema = z
     question: z.string().max(500).optional(),
     text: z.string().max(2000).optional(),
     known: z.record(z.string(), z.union([z.string().max(200), z.number(), z.boolean()])).optional(),
+    exclude: z.array(z.string().max(64)).max(50).optional(),
   })
   .strict()
 
@@ -61,6 +65,7 @@ export const planJsonSchema: Record<string, unknown> = {
     question: { type: 'string' },
     text: { type: 'string' },
     known: { type: 'object' },
+    exclude: { type: 'array', items: { type: 'string' } },
   },
   required: ['kind'],
 }
@@ -146,6 +151,8 @@ export interface ConversationContext {
   filters: Record<string, string>
   timeframe?: { from: string; to: string }
   lastOutputs: Record<string, { ids: string[]; count: number }>
+  /** Follow-up job state: audience, user exclusions, due date and the tasks of the last run. */
+  frame?: PlanFrame
   pending?: {
     question: string
     candidateActionIds: string[]

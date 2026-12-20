@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { type LeadFacts, classifyLeads } from '../domain/leadEligibility.js'
+import { LEAD_REASONS } from '../domain/policy.js'
 import { LEAD_STATUSES, type Lead, type LeadStatus } from '../domain/types.js'
 import { defineAction, defineModule } from '../registry/types.js'
 import { logActivity } from './_shared/activity.js'
@@ -74,9 +76,21 @@ export default defineModule({
       description: 'Searches leads by contact name, status, owner, campaign, contact or minimum score. Use when: listing leads. Returns: a page of summaries.',
       input: z.object({
         query: z.string().trim().max(100).optional(), status: z.enum(LEAD_STATUSES).optional(), ownerId: idSchema.optional(),
-        campaignId: idSchema.optional(), contactId: idSchema.optional(), minScore: z.number().int().min(0).max(100).optional(), ...pageInput,
-      }).strict(),
-      output: pageOutput(z.object({ id: z.string(), version: z.number().int(), contactName: z.string(), status: z.string(), score: z.number().int(), ownerId: nstr }).strict()),
+        campaignId: idSchema.optional(), contactId: idSchema.optional(), minScore: z.number().int().min(0).max(100).optional(),
+        createdFrom: z.iso.datetime().optional().describe('Created at or after this instant (inclusive).'),
+        createdTo: z.iso.datetime().optional().describe('Created before this instant (exclusive).'),
+        source: shortText.optional(),
+        facts: z.boolean().optional().describe('Adds createdAt, campaignId, source, outreach and hasActiveBooking to each item.'),
+        excludeReplied: z.boolean().optional().describe('Leaves out leads with an inbound message after the first outbound one.'),
+        excludeActiveBooking: z.boolean().optional().describe('Leaves out leads with a booked appointment.'),
+        quietDays: z.number().int().min(1).max(90).optional().describe('Keeps contacted leads silent for this many whole local days, and never-contacted leads.'),
+        ...pageInput,
+      }).strict().refine((v) => !v.createdFrom || !v.createdTo || v.createdFrom < v.createdTo, { message: 'createdFrom must be before createdTo', path: ['createdTo'] }),
+      output: pageOutput(z.object({
+        id: z.string(), version: z.number().int(), contactName: z.string(), status: z.string(), score: z.number().int(), ownerId: nstr,
+        createdAt: z.string().optional(), campaignId: nstr.optional(), source: nstr.optional(),
+        outreach: z.enum(['never', 'awaiting_reply', 'replied']).optional(), hasActiveBooking: z.boolean().optional(),
+      }).strict()).extend({ excluded: z.array(z.object({ leadId: z.string(), reason: z.enum(LEAD_REASONS) }).strict()).optional() }),
       effects: ['read'],
       execute: (i, ctx) => read(ctx, (s) => {
         const w = ['l.workspace_id = ?']
@@ -85,12 +99,41 @@ export default defineModule({
         if (i.query) { w.push("(c.first_name || ' ' || c.last_name) LIKE ? ESCAPE '\\'"); params.push(likeContains(i.query)) }
         eq('l.status', i.status); eq('l.owner_id', i.ownerId); eq('l.campaign_id', i.campaignId); eq('l.contact_id', i.contactId)
         if (i.minScore !== undefined) { w.push('l.score >= ?'); params.push(i.minScore) }
-        return paginate(s, {
-          select: "l.id, l.version, c.first_name || ' ' || c.last_name AS contact_name, l.status, l.score, l.owner_id",
-          from: 'leads l JOIN contacts c ON c.id = l.contact_id AND c.workspace_id = l.workspace_id',
-          where: w.join(' AND '), params, order: 'c.last_name, c.first_name, l.id',
-          map: (r) => ({ id: String(r.id), version: Number(r.version), contactName: String(r.contact_name), status: String(r.status), score: Number(r.score), ownerId: r.owner_id === null ? null : String(r.owner_id) }),
-        }, i)
+        const from = 'leads l JOIN contacts c ON c.id = l.contact_id AND c.workspace_id = l.workspace_id'
+        const map = (r: Record<string, unknown>) => ({ id: String(r.id), version: Number(r.version), contactName: String(r.contact_name), status: String(r.status), score: Number(r.score), ownerId: r.owner_id === null ? null : String(r.owner_id) })
+        const select = "l.id, l.version, c.first_name || ' ' || c.last_name AS contact_name, l.status, l.score, l.owner_id"
+        const rich = i.facts || i.excludeReplied || i.excludeActiveBooking || i.quietDays !== undefined || i.createdFrom !== undefined || i.createdTo !== undefined || i.source !== undefined
+        if (!rich) return paginate(s, { select, from, where: w.join(' AND '), params, order: 'c.last_name, c.first_name, l.id', map }, i)
+
+        // Facts come from two grouped subqueries, not one query per lead.
+        const rows = s.db.all<Record<string, unknown>>(
+          `SELECT ${select}, l.created_at, l.campaign_id, l.source,
+             (SELECT MIN(m.sent_at) FROM crm_messages m JOIN crm_conversations cv ON cv.id = m.conversation_id WHERE cv.lead_id = l.id AND cv.workspace_id = l.workspace_id AND m.direction = 'outbound') AS first_outbound,
+             (SELECT MAX(m.sent_at) FROM crm_messages m JOIN crm_conversations cv ON cv.id = m.conversation_id WHERE cv.lead_id = l.id AND cv.workspace_id = l.workspace_id AND m.direction = 'inbound') AS last_inbound,
+             EXISTS (SELECT 1 FROM appointments a WHERE a.lead_id = l.id AND a.workspace_id = l.workspace_id AND a.status = 'booked') AS booked
+           FROM ${from} WHERE ${w.join(' AND ')} ORDER BY l.created_at, l.id LIMIT 2000`,
+          ...params,
+        )
+        const facts: LeadFacts[] = rows.map((r) => ({
+          id: String(r.id), createdAt: String(r.created_at), campaignId: r.campaign_id === null ? null : String(r.campaign_id), source: r.source === null ? null : String(r.source),
+          firstOutboundAt: r.first_outbound === null ? null : String(r.first_outbound), lastInboundAt: r.last_inbound === null ? null : String(r.last_inbound), hasActiveBooking: Number(r.booked) === 1,
+        }))
+        const byId = new Map(rows.map((r) => [String(r.id), r]))
+        const res = classifyLeads(facts, {
+          window: i.createdFrom !== undefined || i.createdTo !== undefined ? { start: i.createdFrom ?? '0000-01-01T00:00:00.000Z', end: i.createdTo ?? '9999-12-31T23:59:59.999Z' } : undefined,
+          source: i.source, excludeReplied: i.excludeReplied ?? false, excludeActiveBooking: i.excludeActiveBooking ?? false,
+          quietDays: i.quietDays, now: new Date(s.now()), tz: s.repos.workspace.get().timezone,
+        })
+        const page = res.eligible.slice(i.offset, i.offset + i.limit)
+        const next = i.offset + page.length
+        return {
+          items: page.map((f) => ({
+            ...map(byId.get(f.id) as Record<string, unknown>),
+            createdAt: f.createdAt, campaignId: f.campaignId, source: f.source, outreach: f.outreach, hasActiveBooking: f.hasActiveBooking,
+          })),
+          total: res.eligible.length, limit: i.limit, offset: i.offset, nextOffset: next < res.eligible.length ? next : null,
+          excluded: res.excluded.slice(0, 200),
+        }
       }),
     }),
     defineAction({
@@ -124,6 +167,8 @@ export default defineModule({
       input: z.object({ ...leadId, ownerId: idSchema.nullable(), expectedVersion }).strict(),
       output: leadOut,
       effects: ['write'],
+      // The owner is a value to set, not a record the step changes.
+      scope: { noun: 'leads', targets: (i: { leadId: string }) => [i.leadId], describe: { readActionId: 'M03.A02', readInput: (id) => ({ leadId: id }), label: (l: { id: string; status: string; ownerId: string | null }) => `Lead ${l.id} (${l.status}${l.ownerId ? `, owner ${l.ownerId}` : ', no owner'})` } },
       execute: (i, ctx) => write(ctx, (s) => {
         const l = must(s, i.leadId)
         assertEditable(l)

@@ -11,6 +11,7 @@ import type { Clock } from '../runtime.js'
 import type { ConversationRepo, Message } from '../storage/conversationRepo.js'
 import type { Db } from '../storage/db.js'
 import { type ConfirmationRepo, type ConfirmationRow, newToken } from './confirmations.js'
+import { recordRun } from './planFrame.js'
 import { mintGrant } from './confirmGrant.js'
 import type { ContextRepo } from './context.js'
 import type { Executor } from './executor.js'
@@ -268,7 +269,8 @@ export function createConfirmService(deps: {
         const assistantMessage = db.transaction(() => {
           const m = repo.appendMessage(a.conversationId, 'assistant', rep.text)
           confirmations.finish(row.id, { run, message: m })
-          contexts.save(res.ctx)
+          const frame = res.ctx.frame ?? ctx.frame
+          contexts.save(frame ? { ...res.ctx, frame: recordRun(frame, res.steps) } : res.ctx)
           traces.save(a.conversationId, trace)
           return m
         })

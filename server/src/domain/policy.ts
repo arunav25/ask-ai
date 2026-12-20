@@ -20,7 +20,26 @@ export const POLICY = {
   /** A write whose arguments look like a filter has an unknown scope and needs confirmation. */
   unknownScopeArgPattern: /filter|query|all/i,
   previewExamples: 5,
+  /** "Gone quiet" (J2) means no reply for at least this many whole local days after the first outreach. */
+  quietDays: 3,
+  /** J4: a lead that was never contacted has not replied, so it is included and reported as its own group. */
+  neverContacted: 'include',
+  /** J4: reps are picked from this team. */
+  defaultAssignTeamId: 'team-sales',
 } as const
+
+/** Closed set of reasons a lead is left out or left unassigned. */
+export const LEAD_REASONS = ['replied', 'booked', 'outside_window', 'wrong_campaign', 'not_quiet', 'no_eligible_rep', 'rep_overloaded'] as const
+export type LeadReason = (typeof LEAD_REASONS)[number]
+export const REASON_TEXT: Readonly<Record<LeadReason, string>> = {
+  replied: 'The lead replied after our outreach.',
+  booked: 'The lead has an active booking.',
+  outside_window: 'The lead was created outside the requested time window.',
+  wrong_campaign: 'The lead does not belong to the requested campaign.',
+  not_quiet: 'The lead was contacted too recently to count as quiet.',
+  no_eligible_rep: 'No rep is active and available, so the lead stays unassigned.',
+  rep_overloaded: 'Every available rep is at the open-task limit, so the lead stays unassigned.',
+}
 
 export type GateReason = 'destructive' | 'external' | 'bulk' | 'unknown_scope'
 export interface ScopeStep {

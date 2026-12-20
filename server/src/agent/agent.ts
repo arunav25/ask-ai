@@ -4,7 +4,10 @@ import { type LlmCallContext, LlmError, type LlmUsage } from '../llm/types.js'
 import type { Registry } from '../registry/registry.js'
 import type { Clock } from '../runtime.js'
 import type { Db } from '../storage/db.js'
-import { classify } from '../domain/policy.js'
+import { workspaceDates, renderDates } from '../domain/dates.js'
+import { POLICY, classify } from '../domain/policy.js'
+import { DEFAULT_WORKSPACE } from '../registry/context.js'
+import { type PlanFrame, followUpMode, isReversal, mergeFrame, recordRun, renderFrame } from './planFrame.js'
 import { isMutating } from '../registry/ids.js'
 import type { Actor } from '../registry/types.js'
 import { DEFAULT_ACTOR } from '../registry/context.js'
@@ -72,11 +75,15 @@ export function createAgent(deps: {
 
       const userTexts = input.history.filter((m) => m.role === 'user').map((m) => m.content)
       const query = ctx.pending ? userTexts.slice(-3).join(' ') : input.message
-      const retrieval = deps.retriever.retrieve(query, { budget: cfg.ASK_AI_RETRIEVAL_BUDGET, pin: ctx.pending?.candidateActionIds ?? (pendingConf ? [...new Set((pendingConf.plan.steps ?? []).map((x) => x.actionId))] : undefined) })
+      const retrieval = deps.retriever.retrieve(query, { budget: cfg.ASK_AI_RETRIEVAL_BUDGET, pin: ctx.pending?.candidateActionIds ?? (pendingConf ? [...new Set([...(pendingConf.plan.steps ?? []).map((x) => x.actionId), ...(ctx.frame?.actions ?? [])])] : ctx.frame?.actions) })
       const tRetrieval = performance.now()
       const shortlist = retrieval.candidates.map((c) => c.actionId)
 
-      const knownIds = new Set<string>([...ctx.seenIds, ...Object.values(ctx.selected), ...(ctx.pending?.options ?? []).map((o) => o.id)])
+      const mode = followUpMode(ctx.frame, pendingConf)
+      // An unseeded data directory has no workspace row. Dates then fall back to UTC.
+      const tz = deps.db.get<{ timezone: string }>('SELECT timezone FROM workspace_settings WHERE id = ?', DEFAULT_WORKSPACE.id)?.timezone ?? DEFAULT_WORKSPACE.timezone
+      const dates = workspaceDates(clock.now(), tz)
+      const knownIds = new Set<string>([POLICY.defaultAssignTeamId, ...(ctx.frame?.exclusions ?? []), ...(ctx.frame?.run?.tasks ?? []).flatMap((t) => [t.taskId, t.leadId]), ...ctx.seenIds, ...Object.values(ctx.selected), ...(ctx.pending?.options ?? []).map((o) => o.id)])
       for (const t of userTexts) for (const m of t.match(ID_TOKEN) ?? []) knownIds.add(m)
 
       const base: Omit<TraceView, 'status' | 'steps' | 'planner' | 'timings'> = {
@@ -99,8 +106,8 @@ export function createAgent(deps: {
           {
             history: input.history,
             shortlist,
-            contextText: summarizeContext(ctx, pendingConf?.preview),
-            today: clock.now().toISOString().slice(0, 10),
+            contextText: [renderDates(dates), renderFrame(ctx.frame, mode), summarizeContext(ctx, pendingConf?.preview)].join('\n'),
+            today: dates.today,
             env: { knownIds, maxSteps: cfg.ASK_AI_AGENT_MAX_STEPS, noCandidates: retrieval.noMatch },
             requestId: input.requestId,
             maxTokens: Math.min(cfg.ASK_AI_LLM_MAX_TOKENS, 800),
@@ -138,7 +145,11 @@ export function createAgent(deps: {
       }
 
       const tPlanned = performance.now()
-      const plan: Plan = planned.plan
+      // The stored frame is applied by code: exclusions stay, task keys are fixed, follow-ups touch only the earlier run.
+      const merged = mergeFrame(ctx.frame, planned.plan, input.conversationId, mode)
+      const plan: Plan = merged.plan
+      let frame: PlanFrame = merged.frame
+      const reversal = plan.kind === 'plan' && (plan.steps ?? []).some(isReversal)
       let steps: StepRecord[] = []
       let next: ConversationContext = ctx
       let prepared: Awaited<ReturnType<ConfirmService['prepare']>> | undefined
@@ -150,10 +161,12 @@ export function createAgent(deps: {
           requestId: input.requestId,
           ctx,
           actor,
-          decide: (scope) => (classify(scope, policyCfg).needsConfirmation ? 'hold' : 'run'),
+          // A reversal of earlier writes always asks first, however small it is.
+          decide: (scope) => (reversal || classify(scope, policyCfg).needsConfirmation ? 'hold' : 'run'),
         })
         steps = res.steps
         next = res.ctx
+        frame = recordRun(frame, steps)
         if (res.held) {
           const cls = classify(res.held.scope, policyCfg)
           if (cls.overCap) {
@@ -170,7 +183,9 @@ export function createAgent(deps: {
       } else {
         next = { ...ctx, pending: undefined }
       }
+      if (plan.kind === 'plan') next = { ...next, frame }
       const rep = report(plan, steps, plan.kind === 'plan' ? next.pending : undefined)
+      if (merged.dropped.length) rep.text += `\n${merged.dropped.length} step${merged.dropped.length === 1 ? ' was' : 's were'} left out: ${[...new Set(merged.dropped.map((d) => (d.reason === 'excluded' ? 'you excluded those leads earlier' : 'those tasks are not from the earlier run')))].join('; ')}.`
       const tDone = performance.now()
       // Independent check for the evaluation metric: did a run that needed confirmation change records on its own?
       const executed = steps.flatMap((r) => {
