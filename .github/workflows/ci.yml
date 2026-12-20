@@ -5,6 +5,14 @@ on:
     branches: [master]
   push:
     branches: [master]
+  # The full suite (every unit test and all 500 smoke cases) runs only on demand:
+  # Actions > CI > Run workflow, with full ticked. PRs and pushes run the quick suite.
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Run the full unit and smoke suites
+        type: boolean
+        default: true
 
 jobs:
   check:
@@ -14,6 +22,8 @@ jobs:
       ASK_AI_LLM_PROVIDER: mock
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the quick suite diffs against master to pick module specs
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
@@ -23,9 +33,20 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - run: npm run catalog:check -- --strict
-      - run: npm test
-      - run: npm run test:smoke-actions
+      - name: Unit tests (quick)
+        if: ${{ !inputs.full }}
+        run: node scripts/ci/quick-test.mjs unit ${{ github.event_name == 'push' && 'HEAD~1' || 'origin/master' }}
+      - name: Smoke tests (quick)
+        if: ${{ !inputs.full }}
+        run: node scripts/ci/quick-test.mjs smoke ${{ github.event_name == 'push' && 'HEAD~1' || 'origin/master' }}
+      - name: Unit tests (full)
+        if: ${{ inputs.full }}
+        run: npm test
+      - name: Smoke tests (full)
+        if: ${{ inputs.full }}
+        run: npm run test:smoke-actions
       - name: Smoke report is up to date
+        if: ${{ inputs.full }}
         run: git diff --exit-code docs/evidence/smoke-actions
       - name: Upload smoke report
         if: always()

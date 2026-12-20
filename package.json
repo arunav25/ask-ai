@@ -18,6 +18,8 @@
     "lint": "eslint .",
     "test": "vitest run --project server --project web",
     "test:smoke-actions": "vitest run --project smoke",
+    "test:quick": "node scripts/ci/quick-test.mjs unit",
+    "test:smoke-actions:quick": "node scripts/ci/quick-test.mjs smoke",
     "test:e2e": "playwright test",
     "catalog:check": "node server/dist/cli/catalogCheck.js",
     "seed": "node server/dist/cli/seed.js",
