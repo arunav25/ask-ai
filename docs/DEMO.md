@@ -189,10 +189,10 @@ The figures below come from `docs/evidence/bench/report.json` (command `npm run 
 
 | Measure | Value (baseline, then improved) |
 | --- | --- |
-| Input tokens, relative change | `-36.4%` |
-| Cost per successful task | `$0.007225 to $0.004782` |
+| Input tokens, relative change | `-36.3%` |
+| Cost per successful task | `$0.007356 to $0.004882` |
 | Task success | `100.0% to 100.0%` |
-| Direct first useful response p50 / p95 ms | `6.0 / 11.0 ms to 12.0 / 16.0 ms` |
+| Direct first useful response p50 / p95 ms | `5.0 / 7.0 ms to 10.0 / 12.0 ms` |
 
 Limitation to show: the improved path is slower on mock compute and equal on task success to the baseline. The report adds: "Live results are unmeasured. A live run needs a budget the user states." Do not call any figure a live latency, cost or quality result.
 
