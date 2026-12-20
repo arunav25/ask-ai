@@ -4,6 +4,9 @@ import { DataDirError, assertWritableDataDir } from './storage/dataDir.js'
 const price = (def: number) => z.coerce.number().finite().min(0).default(def)
 const nonEmpty = (name: string) => z.string().min(1, `${name} must not be empty`)
 
+/** Strict boolean. z.coerce.boolean would turn "false" into true. */
+const flag = z.enum(['true', 'false', '1', '0']).transform((v) => v === 'true' || v === '1')
+
 export const envSchema = z
   .object({
     PORT: z.coerce.number().int().min(1).max(65535).default(3000),
@@ -19,6 +22,19 @@ export const envSchema = z
     ASK_AI_BULK_THRESHOLD: z.coerce.number().int().min(1).max(50).default(5),
     ASK_AI_CONFIRMATION_TTL_MS: z.coerce.number().int().min(60_000).max(86_400_000).default(900_000),
     ASK_AI_MAX_CONFIRM_TARGETS: z.coerce.number().int().min(1).max(200).default(50),
+    // Improved path. Every flag is off unless set. See docs/AGENT.md.
+    ASK_AI_IMPROVED: flag.optional(),
+    ASK_AI_OPT_CONTEXT_RETRIEVAL: flag.optional(),
+    ASK_AI_OPT_SELECTIVE_SCHEMAS: flag.optional(),
+    ASK_AI_OPT_BOUNDED_WIDENING: flag.optional(),
+    ASK_AI_OPT_CONCURRENT_READS: flag.optional(),
+    ASK_AI_OPT_CACHE: flag.optional(),
+    ASK_AI_OPT_DATA_CACHE: flag.optional(),
+    ASK_AI_READ_CONCURRENCY: z.coerce.number().int().min(1).max(8).optional(),
+    ASK_AI_FULL_SCHEMA_K: z.coerce.number().int().min(1).max(40).optional(),
+    ASK_AI_WIDEN_ROUNDS: z.coerce.number().int().min(0).max(2).optional(),
+    ASK_AI_CACHE_TTL_MS: z.coerce.number().int().min(0).max(3_600_000).optional(),
+    ASK_AI_CACHE_MAX_ENTRIES: z.coerce.number().int().min(1).max(10_000).optional(),
     /** Test and e2e only. A JSON fixture list for the mock provider. Refused in production. */
     ASK_AI_MOCK_SCRIPT: z.string().min(1).optional(),
     ANTHROPIC_API_KEY: z.string().min(1).optional(),

@@ -63,7 +63,7 @@ export interface TestApp {
 }
 
 export async function startApp(
-  opts: { dir?: string; provider?: LlmProvider; scheduler?: Scheduler; config?: Partial<Config>; webRoot?: string | null; logLevel?: Config['LOG_LEVEL']; clock?: Clock; actorOf?: ActorResolver } = {},
+  opts: { dir?: string; provider?: LlmProvider; scheduler?: Scheduler; config?: Partial<Config>; webRoot?: string | null; logLevel?: Config['LOG_LEVEL']; clock?: Clock; actorOf?: ActorResolver; registry?: Registry } = {},
 ): Promise<TestApp> {
   const dir = opts.dir ?? tempDir()
   const db = openDb(dir)
@@ -78,7 +78,7 @@ export async function startApp(
   const app = await buildApp({
     config: testConfig(dir, { LOG_LEVEL: opts.logLevel ?? 'silent', ...opts.config }),
     db,
-    registry: await sharedRegistry(),
+    registry: opts.registry ?? (await sharedRegistry()),
     clock: opts.clock ?? fixedClock('2026-01-05T09:00:00.000Z'),
     actorOf: opts.actorOf,
     ids: sequentialIds('id'),

@@ -14,6 +14,10 @@ import { createExecutor } from './agent/executor.js'
 import { createOperationRepo } from './agent/operations.js'
 import { createPlanner } from './agent/planner.js'
 import { createLexicalRetriever } from './agent/retrieval.js'
+import { createCatalogCache } from './agent/improved/catalogCache.js'
+import { createContextRetriever } from './agent/improved/contextRetriever.js'
+import { createReadCache } from './agent/improved/dataCache.js'
+import { resolveFlags } from './agent/improved/flags.js'
 import { createTraceRepo } from './agent/trace.js'
 import { createChatService } from './chat/chatService.js'
 import type { Config } from './config.js'
@@ -78,7 +82,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const lock = createTurnLock()
   const contexts = createContextRepo(db, clock)
   const confirmations = createConfirmationRepo(db, clock)
-  const executor = createExecutor({ registry, dispatcher, ops: createOperationRepo(db, clock), db, clock })
+  const resolved = resolveFlags(config)
+  const readCache = createReadCache({ clock, registry, ttlMs: resolved.tuning.cacheTtlMs, maxEntries: resolved.tuning.cacheMaxEntries })
+  const executor = createExecutor({ registry, dispatcher, ops: createOperationRepo(db, clock), db, clock, readCache })
   const confirm = createConfirmService({ db, clock, registry, dispatcher, executor, confirmations, contexts, traces, repo, lock, cfg: config })
   const actorOf = deps.actorOf ?? defaultActorResolver
   const agent = createAgent({
@@ -92,6 +98,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     traces,
     confirm,
     confirmations,
+    improved: { catalog: createCatalogCache(), contextRetriever: createContextRetriever(registry, resolved.tuning), readCache, tuning: resolved.tuning, defaults: resolved.flags },
     cfg: config,
   })
   const chat = createChatService({ db, repo, agent, ids, ledger, lock, cfg: config, log: (e) => app.log.error(e) })

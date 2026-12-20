@@ -54,6 +54,12 @@ Copy values from `.env.example`. The app reads the process environment only (it 
 | `ASK_AI_HISTORY_LIMIT` | `20` | Recent messages sent to the model |
 | `ASK_AI_RETRIEVAL_BUDGET` | `12` | Candidate actions shown to the planner (1..40) |
 | `ASK_AI_AGENT_MAX_STEPS` | `8` | Most steps in one plan (1..20) |
+| `ASK_AI_IMPROVED` | off | Turns on all six improved-path switches (see docs/AGENT.md). Booleans take `true`, `false`, `1` or `0` |
+| `ASK_AI_OPT_CONTEXT_RETRIEVAL`, `_SELECTIVE_SCHEMAS`, `_BOUNDED_WIDENING`, `_CONCURRENT_READS`, `_CACHE`, `_DATA_CACHE` | master value | One switch per optimization. `_CACHE` sets both caches unless `_DATA_CACHE` is given |
+| `ASK_AI_READ_CONCURRENCY` | `4` | Most read steps in flight at once (1..8) |
+| `ASK_AI_FULL_SCHEMA_K` | `4` | Actions that get a full schema when selective loading is on |
+| `ASK_AI_WIDEN_ROUNDS` | `1` | Widening rounds before a request is reported as a miss (0..2) |
+| `ASK_AI_CACHE_TTL_MS`, `ASK_AI_CACHE_MAX_ENTRIES` | `5000`, `500` | Read cache lifetime and size |
 | `ASK_AI_BULK_THRESHOLD` | `5` | A plan that changes this many records or more needs approval (1..50) |
 | `ASK_AI_CONFIRMATION_TTL_MS` | `900000` | How long an approval stays valid (60000..86400000) |
 | `ASK_AI_MAX_CONFIRM_TARGETS` | `50` | A plan over this many records is refused (1..200) |

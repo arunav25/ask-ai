@@ -96,6 +96,7 @@ export function createLlmClient(deps: {
       let costMicros = 0
       let kind: AttemptRecord['kind'] = 'first'
       let messages = req.messages
+      let system = req.system
       let backoffStep = 0
       let timeoutRetries = 0
 
@@ -128,7 +129,7 @@ export function createLlmClient(deps: {
           res = await callWithTimeout(
             Math.min(req.timeoutMs, remaining),
             req.signal,
-            (s) => provider.attempt({ ...req, messages }, s),
+            (s) => provider.attempt({ ...req, system, messages }, s),
             sched,
           )
         } catch (raw) {
@@ -189,6 +190,7 @@ export function createLlmClient(deps: {
         }
         budget.consumeRepair()
         messages = repairMessages(req, res.output, issues, cfg.maxRepairIssueChars)
+        system = req.onRepair?.(issues) ?? system
         kind = 'repair'
       }
     },
