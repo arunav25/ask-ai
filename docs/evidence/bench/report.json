@@ -2,7 +2,7 @@
   "label": "MOCK-LLM CHECK, NOT A LIVE BENCHMARK",
   "generatedFrom": "traces",
   "meta": {
-    "gitSha": "c8940025d4c31b63757fcd1287bd9ec68eb4f12c",
+    "gitSha": "cfde86bf209b14aa75f57694eb2bb04dc426ff2b",
     "datasetVersion": "1.0.0",
     "datasetRevision": 1,
     "targets": {
@@ -11,8 +11,8 @@
       "firstCommit": "9ff3641f5285e6166dc7e7b5052fbdd7ae588a1e"
     },
     "node": "v22.24.0",
-    "os": "linux arm64",
-    "cpu": "unknown x11",
+    "os": "darwin arm64",
+    "cpu": "Apple M3 Pro x11",
     "region": "n/a (local)",
     "concurrency": 1,
     "reps": 1,
@@ -28,7 +28,7 @@
       "source": "https://docs.claude.com/en/docs/about-claude/pricing",
       "asOf": "2026-12-20"
     },
-    "command": "npm run bench -- --provider mock --out docs/evidence/bench --publish",
+    "command": "npm run bench -- --provider mock --out docs/evidence/bench",
     "timingNote": "machine dependent: milliseconds from one host, mock compute only"
   },
   "mock": {
@@ -53,7 +53,7 @@
               },
               "p95": {
                 "status": "measured",
-                "value": 10
+                "value": 8
               },
               "timeouts": 0,
               "missingFirst": 6,
@@ -63,11 +63,11 @@
               "n": 135,
               "p50": {
                 "status": "measured",
-                "value": 11.8
+                "value": 6.6
               },
               "p95": {
                 "status": "measured",
-                "value": 19.3
+                "value": 9.9
               },
               "timeouts": 0,
               "missingFirst": 0,
@@ -83,7 +83,7 @@
               },
               "p95": {
                 "status": "measured",
-                "value": 9
+                "value": 8
               },
               "timeouts": 0,
               "missingFirst": 0,
@@ -93,11 +93,11 @@
               "n": 33,
               "p50": {
                 "status": "measured",
-                "value": 12.4
+                "value": 7.9
               },
               "p95": {
                 "status": "measured",
-                "value": 18.4
+                "value": 15
               },
               "timeouts": 0,
               "missingFirst": 0,
@@ -155,8 +155,8 @@
         "scenarios": 168,
         "requests": 185,
         "counts": {
-          "pass": 165,
-          "fail": 3,
+          "pass": 168,
+          "fail": 0,
           "error": 0,
           "timeout": 0
         },
@@ -166,11 +166,11 @@
               "n": 135,
               "p50": {
                 "status": "measured",
-                "value": 11
+                "value": 10
               },
               "p95": {
                 "status": "measured",
-                "value": 15
+                "value": 12
               },
               "timeouts": 0,
               "missingFirst": 6,
@@ -180,11 +180,11 @@
               "n": 135,
               "p50": {
                 "status": "measured",
-                "value": 17.6
+                "value": 11.8
               },
               "p95": {
                 "status": "measured",
-                "value": 22.6
+                "value": 14
               },
               "timeouts": 0,
               "missingFirst": 0,
@@ -196,25 +196,25 @@
               "n": 33,
               "p50": {
                 "status": "measured",
-                "value": 11
+                "value": 10
               },
               "p95": {
                 "status": "measured",
-                "value": 15
+                "value": 14
               },
               "timeouts": 0,
-              "missingFirst": 3,
+              "missingFirst": 0,
               "lowN": false
             },
             "completion": {
               "n": 33,
               "p50": {
                 "status": "measured",
-                "value": 19.5
+                "value": 13.3
               },
               "p95": {
                 "status": "measured",
-                "value": 25.7
+                "value": 18.8
               },
               "timeouts": 0,
               "missingFirst": 0,
@@ -224,45 +224,45 @@
         },
         "tokens": {
           "status": "mock-derived",
-          "calls": 182,
+          "calls": 185,
           "retries": 7,
-          "input": 234693,
+          "input": 238578,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "output": 5671
+          "output": 5848
         },
         "spend": {
           "status": "mock-derived estimate, not billing",
-          "totalMicros": 789144,
+          "totalMicros": 803454,
           "perRequestMicros": {
             "status": "measured",
-            "value": 4265.643243243243
+            "value": 4342.994594594595
           },
           "perSuccessMicros": {
             "status": "measured",
-            "value": 4782.690909090909
+            "value": 4782.464285714285
           }
         },
         "quality": {
           "selection": {
-            "num": 165,
+            "num": 168,
             "den": 168,
-            "value": 0.9821428571428571
+            "value": 1
           },
           "parameters": {
-            "num": 139,
+            "num": 140,
             "den": 140,
-            "value": 0.9928571428571429
+            "value": 1
           },
           "finalState": {
-            "num": 167,
+            "num": 168,
             "den": 168,
-            "value": 0.9940476190476191
+            "value": 1
           },
           "taskSuccess": {
-            "num": 165,
+            "num": 168,
             "den": 168,
-            "value": 0.9821428571428571
+            "value": 1
           },
           "unconfirmedSensitive": 0
         },
@@ -272,32 +272,32 @@
     "comparison": {
       "inputTokens": {
         "status": "measured",
-        "value": -0.37474224332230377
+        "value": -0.36439201393884174
       },
       "costPerSuccess": {
         "status": "measured",
-        "value": 4782.690909090909
+        "value": 4782.464285714285
       },
       "costReduction": {
         "status": "measured",
-        "value": 0.33802604361633903
+        "value": 0.3380574106388133
       },
       "qualityPp": {
         "selection": {
           "status": "measured",
-          "value": -1.7857142857142905
+          "value": 0
         },
         "parameters": {
           "status": "measured",
-          "value": -0.7142857142857117
+          "value": 0
         },
         "finalState": {
           "status": "measured",
-          "value": -0.5952380952380931
+          "value": 0
         },
         "taskSuccess": {
           "status": "measured",
-          "value": -1.7857142857142905
+          "value": 0
         }
       }
     },
@@ -313,14 +313,14 @@
           "baseline": {
             "value": {
               "status": "measured",
-              "value": 0.01
+              "value": 0.008
             },
             "verdict": "met"
           },
           "improved": {
             "value": {
               "status": "measured",
-              "value": 0.015
+              "value": 0.012
             },
             "verdict": "met"
           }
@@ -337,14 +337,14 @@
           "baseline": {
             "value": {
               "status": "measured",
-              "value": 0.0193
+              "value": 0.0099
             },
             "verdict": "met"
           },
           "improved": {
             "value": {
               "status": "measured",
-              "value": 0.022600000000000002
+              "value": 0.014
             },
             "verdict": "met"
           }
@@ -361,14 +361,14 @@
           "baseline": {
             "value": {
               "status": "measured",
-              "value": 0.009
+              "value": 0.008
             },
             "verdict": "met"
           },
           "improved": {
             "value": {
               "status": "measured",
-              "value": 0.015
+              "value": 0.014
             },
             "verdict": "met"
           }
@@ -385,14 +385,14 @@
           "baseline": {
             "value": {
               "status": "measured",
-              "value": 0.0184
+              "value": 0.015
             },
             "verdict": "met"
           },
           "improved": {
             "value": {
               "status": "measured",
-              "value": 0.0257
+              "value": 0.0188
             },
             "verdict": "met"
           }
@@ -416,7 +416,7 @@
           "improved": {
             "value": {
               "status": "measured",
-              "value": 0.9821428571428571
+              "value": 1
             },
             "verdict": "met"
           }
@@ -440,7 +440,7 @@
           "improved": {
             "value": {
               "status": "measured",
-              "value": 0.9928571428571429
+              "value": 1
             },
             "verdict": "met"
           }
@@ -464,7 +464,7 @@
           "improved": {
             "value": {
               "status": "measured",
-              "value": 0.9821428571428571
+              "value": 1
             },
             "verdict": "met"
           }
@@ -522,7 +522,7 @@
           "improved": {
             "value": {
               "status": "measured",
-              "value": 0.33802604361633903
+              "value": 0.3380574106388133
             },
             "verdict": "met"
           }
@@ -532,68 +532,31 @@
     "missedTargets": [],
     "regressions": [
       {
-        "id": "E-multi-005",
-        "kind": "task",
-        "base": "pass",
-        "now": "fail"
-      },
-      {
-        "id": "E-multi-006",
-        "kind": "task",
-        "base": "pass",
-        "now": "fail"
-      },
-      {
-        "id": "E-multi-013",
-        "kind": "task",
-        "base": "pass",
-        "now": "fail"
-      },
-      {
         "id": "direct_p95_first",
         "kind": "latency",
-        "base": "10 ms",
-        "now": "15 ms"
+        "base": "8 ms",
+        "now": "12 ms"
       },
       {
         "id": "direct_p95_completion",
         "kind": "latency",
-        "base": "19.3 ms",
-        "now": "22.6 ms"
+        "base": "9.9 ms",
+        "now": "14 ms"
       },
       {
         "id": "complex_p95_first",
         "kind": "latency",
-        "base": "9 ms",
-        "now": "15 ms"
+        "base": "8 ms",
+        "now": "14 ms"
       },
       {
         "id": "complex_p95_completion",
         "kind": "latency",
-        "base": "18.4 ms",
-        "now": "25.7 ms"
+        "base": "15 ms",
+        "now": "18.8 ms"
       }
     ],
-    "failures": [
-      {
-        "path": "improved",
-        "id": "E-multi-005",
-        "status": "fail",
-        "reason": "error:turn0.http, selection:turn0.actions, result:turn0.kind, result:turn0.step.M17.A03.succeeded, result:turn0.step.M18.A03.succeeded"
-      },
-      {
-        "path": "improved",
-        "id": "E-multi-006",
-        "status": "fail",
-        "reason": "error:turn0.http, selection:turn0.actions, result:turn0.kind, result:turn0.step.M21.A03.succeeded, result:turn0.step.M22.A02.succeeded"
-      },
-      {
-        "path": "improved",
-        "id": "E-multi-013",
-        "status": "fail",
-        "reason": "error:turn0.http, selection:turn0.actions, parameters:turn0.params, result:turn0.kind, state:state1.sql.value, state:state2.rowCounts"
-      }
-    ]
+    "failures": []
   },
   "live": {
     "status": "unmeasured",
