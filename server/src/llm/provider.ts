@@ -59,7 +59,7 @@ export function resilienceFromConfig(cfg: Config): ResilienceConfig {
 /** Resilient client over the configured (or injected raw) provider. */
 export function createLlm(
   cfg: Config,
-  deps: { provider?: LlmProvider; scheduler?: Scheduler; sink?: AttemptSink } = {},
+  deps: { provider?: LlmProvider; scheduler?: Scheduler; sink?: AttemptSink; beforeAttempt?: (signal?: AbortSignal) => Promise<void> } = {},
 ): LlmClient {
   return createLlmClient({
     provider: deps.provider ?? createProvider(cfg),
@@ -67,5 +67,6 @@ export function createLlm(
     pricing: pricingFromConfig(cfg),
     scheduler: deps.scheduler,
     sink: deps.sink,
+    beforeAttempt: deps.beforeAttempt,
   })
 }

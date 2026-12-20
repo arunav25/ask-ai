@@ -47,4 +47,4 @@ J4 is covered here by the three-module read. The confirmed fan-out write is cove
 
 ## Growing beyond 100 scenarios
 
-Add files under `server/eval/scenarios/`. The loader reads every `*.json`, sorts by id and rejects duplicates. Raise the minimums in `server/src/eval/coverage.ts` when the dataset grows. A live-model runner, baseline versus improved reports, latency and cost are later Phase 5 work. The summary shape (per-scenario ids, status, split, case type) is stable for them.
+Add files under `server/eval/scenarios/`. The loader reads every `*.json`, sorts by id and rejects duplicates. Raise the minimums in `server/src/eval/coverage.ts` when the dataset grows. Live runs (`npm run eval -- --provider gemini|openai|anthropic --budget-usd <n>`, gated by `ASK_AI_BENCH_LIVE_AUTHORIZED=yes`) write to `docs/evidence/eval-live/<label>/` and are described in docs/BENCHMARKS.md (Live runs). Baseline versus improved reports with latency and cost are in `npm run bench`. The summary shape (per-scenario ids, status, split, case type) is stable for them.

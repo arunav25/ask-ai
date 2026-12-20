@@ -1,6 +1,6 @@
 # Benchmarks: baseline versus improved (T21)
 
-**MOCK-LLM CHECK, NOT A LIVE BENCHMARK.** Every number in the committed report comes from the scripted mock planner. Timings are mock compute only and carry no model time. Tokens are character-based estimates. Cost is an estimate from those tokens, not billing data. Live results are `unmeasured`: a live run needs a budget that the user states.
+**MOCK-LLM CHECK, NOT A LIVE BENCHMARK.** Every number in the committed report comes from the scripted mock planner. Timings are mock compute only and carry no model time. Tokens are character-based estimates. Cost is an estimate from those tokens, not billing data. Live results are `unmeasured` until the user runs a live benchmark (see Live runs): it needs a budget that the user states.
 
 ## Run it
 
@@ -12,7 +12,7 @@ npm run bench -- --provider mock --out docs/evidence/bench --publish      # refr
 
 Flags: `--split dev|heldout|all`, `--ids a,b`, `--reps N` (default 1, max 20), `--timeout-ms N` (default 20000), `--out dir` (inside `bench-out/` or `docs/evidence/bench/`), `--publish`, `--cache cold` (warm runs are not implemented).
 
-Exit codes: 0 report written (missed targets do not change it), 1 harness error, 2 bad usage or live gate, 4 targets file missing or stale.
+Exit codes: 0 report written (missed targets and partial live runs do not change it), 1 harness error, 2 bad usage or live gate, 4 targets file missing or stale.
 
 The page `/#/benchmarks` shows `docs/benchmarks/latest.json` through `GET /api/benchmarks/latest`. The file must exist next to the server (`docs/benchmarks/`). Without it the page shows its empty state.
 
@@ -52,4 +52,49 @@ Latency targets are checked against mock compute seconds. They are met trivially
 
 ## Live runs
 
-A live run is out of scope without a budget. `npm run bench -- --provider live` exits 2 and prints `live values: unmeasured`. It needs both `--budget-usd <n>`, a budget the user states, and `ASK_AI_BENCH_LIVE_AUTHORIZED=yes`, which only the user sets. Even then the live runner is not implemented in this task: it exits 2 before any key is read or any call is made. Tests use the mock provider only.
+A live run uses a real provider (`gemini`, `openai` or `anthropic`) and measures real latency (model time included), tokens, cost and quality. It never runs in CI or in tests. Tests use an injected fake provider.
+
+```sh
+ASK_AI_BENCH_LIVE_AUTHORIZED=yes npm run bench -- --provider gemini --budget-usd 2 --subset smoke --label smoke-1
+ASK_AI_BENCH_LIVE_AUTHORIZED=yes npm run eval  -- --provider gemini --budget-usd 2 --subset smoke --label smoke-1
+```
+
+The gate stays as before and runs first. A live run needs all three: `--provider gemini|openai|anthropic`, `--budget-usd <n>` (a positive number the user states) and `ASK_AI_BENCH_LIVE_AUTHORIZED=yes` (set only by the user). Otherwise the command exits 2 and prints `Live values: unmeasured`. The old provider name `live` is refused. The provider key, model and prices come from the environment (`GEMINI_API_KEY`, `GEMINI_MODEL`, `ASK_AI_PRICE_*`, `ASK_AI_PRICE_SOURCE`, `ASK_AI_PRICE_AS_OF`; see docs/LLM.md). A Gemini or OpenAI run with unset prices exits 2, because cost and budget would mean nothing.
+
+| Flag | Meaning |
+| --- | --- |
+| `--label <name>` | Output folder name. 1 to 64 characters of `a-z0-9._-`, no `..`, no separator. Default: provider and start time. An existing non-empty folder is refused. |
+| `--resume <label>` | Continue that folder. Finished scenarios are skipped. Infra-failed and interrupted scenarios run again. Earlier spend counts against the budget. Refused if provider, model, prices, dataset, selection, repetitions or timeout differ. |
+| `--concurrency <n>` | Scenarios in parallel, 1 to 32. Default 1. |
+| `--max-rpm <n>` | Client-side cap on provider requests per minute, shared by all workers. Retries and repairs count. Default: unlimited. |
+| `--subset smoke` | A fixed list of 10 scenarios that covers all 7 case types (`server/src/bench/live/smoke.ts`). A cheap first run. |
+| `--split`, `--ids`, `--reps`, `--timeout-ms`, `--cache cold` | As in the mock run. The live timeout default is 180000 ms. Eval also takes `--case-type`. |
+
+`--out` and `--publish` are refused in a live run.
+
+Output goes to `docs/evidence/bench-live/<label>/` (bench) and `docs/evidence/eval-live/<label>/` (eval). It is never mixed with the mock evidence, and `docs/benchmarks/latest.json` is never written. The folder holds `run.json` (the manifest), `spend.jsonl` (one line per finished attempt of a scenario), `traces/`, and `report.json` and `report.md` (eval: `summary.json` and `summary.md`). The report header says `LIVE BENCHMARK` (eval: `LIVE EVAL`) and gives provider, model, pricing source and date, concurrency, `--max-rpm`, cache state, region (unknown: the endpoint is provider managed), git SHA, command, and the start and end time.
+
+Before the first call the command prints an estimate of model calls for the chosen scenarios and paths. The estimate comes from a mock run of the same selection (offline, no provider call) and is a lower bound: retries and repairs add calls. Compare it with your provider's requests-per-day quota.
+
+### Same conditions for both paths
+
+Baseline and improved run on the same scenarios, provider, model and settings. Jobs are ordered scenario by scenario, so provider drift hits both paths alike. Every scenario boots a fresh app (cold). The seed is best effort: the dataset fixes clocks and ids, but a provider may ignore a sampling seed. Latency is wall-clock time of the chat request, so model time and network time are included. Time spent waiting for `--max-rpm` or a rate-limit pause is removed from the timings and reported as queue wait.
+
+### Cost, budget and free tiers
+
+Cost is computed from ledger tokens and the `ASK_AI_PRICE_*` rates, and the report labels it "priced at list rates". A free-tier project is billed $0 by the provider, but the computed cost still shows what a task costs on the paid tier. Live pricing comes from the provider config, not from the Claude pricing block in `targets.json`. The report says so. `--budget-usd` applies to the computed cost.
+
+Before each scenario the runner checks the spend so far plus an estimate (the largest cost seen so far) against the budget. If the next scenario could exceed it, the run stops. In-flight scenarios finish, and the report states any overshoot. The partial report is marked `PARTIAL: budget reached`, and the command prints the `--resume <label>` command. Exit code 0.
+
+### Rate limits and quotas
+
+A 429 backs off and retries. The wait is the longest of the backoff, the `Retry-After` header and the Gemini `RetryInfo.retryDelay`, and all workers pause together. The runner tells a per-minute 429 from a daily quota: a Gemini `RESOURCE_EXHAUSTED` with a `QuotaFailure` whose quota id contains `PerDay` or `daily` (or an OpenAI `insufficient_quota` code) is a daily quota, and so is any retry delay over 5 minutes. A daily quota stops the run at once: no further provider call is made, the report is marked `PARTIAL: provider quota reached`, and the command prints the `--resume <label>` command for the next day. The runner never loops on a daily quota. Nothing assumes a free or a paid tier.
+
+### Infra failures
+
+A quota stop, a rate-limit give-up, a timeout while the model was working and a provider outage are infra failures, not task failures. They are counted separately by kind. They are left out of quality rates and latency, and a scenario with an infra failure on one path is left out on both paths. Their cost stays in total spend and in cost per successful task. A wrong model answer stays a task failure.
+
+### Targets
+
+`docs/benchmarks/targets.json` is not changed by a live run. The report compares live values with the same thresholds and shows met, missed or unmeasured. A live report cannot be published to `latest.json` by this command.
+

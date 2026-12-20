@@ -8,6 +8,8 @@ import type { FaultRule } from '../agent/recovery/faults.js'
 import { loadConfig } from '../config.js'
 import { type MockProvider, createMockProvider } from '../llm/mockProvider.js'
 import type { MockFixture } from '../llm/mockScript.js'
+import type { Scheduler } from '../llm/scheduler.js'
+import type { LlmProvider } from '../llm/types.js'
 import { type Registry, loadRegistry } from '../registry/index.js'
 import { fixedClock, sequentialIds } from '../runtime.js'
 import { type Db, openDb } from '../storage/db.js'
@@ -21,11 +23,22 @@ let registryPromise: Promise<Registry> | undefined
 /** The catalog loads once per process. */
 export const evalRegistry = (): Promise<Registry> => (registryPromise ??= loadRegistry())
 
+/** Live runs only: a real (or injected fake) provider replaces the scripted mock. */
+export interface LiveBoot {
+  /** Config env for the live provider: provider name, key, model, pricing, retry and timeout limits. */
+  env: Record<string, string>
+  provider: LlmProvider
+  scheduler?: Scheduler
+  /** Awaited before every provider attempt. */
+  gate?: (signal?: AbortSignal) => Promise<void>
+}
+
 export interface ScenarioApp {
   app: FastifyInstance
   db: Db
   dir: string
-  mock: MockProvider
+  /** Absent in live runs. */
+  mock?: MockProvider
   observer: Observer
   registry: Registry
   dispose(): Promise<void>
@@ -40,7 +53,7 @@ export function scriptFor(s: Scenario): MockFixture[] {
  * A fresh data dir per scenario: migrated, seeded, then the scenario timezone and clock applied.
  * The agent, validator, executor and handlers are the real ones. Only the planner model is scripted.
  */
-export async function bootScenarioApp(s: Scenario, registry: Registry, opts: { env?: Record<string, string> } = {}): Promise<ScenarioApp> {
+export async function bootScenarioApp(s: Scenario, registry: Registry, opts: { env?: Record<string, string>; live?: LiveBoot } = {}): Promise<ScenarioApp> {
   if (process.env.NODE_ENV === 'production') throw new Error('The evaluation harness is refused in production.')
   const dir = mkdtempSync(join(tmpdir(), 'askai-eval-'))
   let db: Db | undefined
@@ -58,7 +71,7 @@ export async function bootScenarioApp(s: Scenario, registry: Registry, opts: { e
       effect: f.effect === 'fail_definite' ? { kind: 'fail_definite' } : { kind: f.effect },
     }))
     const observer = createObserver(rules)
-    const mock = createMockProvider({ script: scriptFor(s) })
+    const mock = opts.live ? undefined : createMockProvider({ script: scriptFor(s) })
     const config = loadConfig({
       ASK_AI_LLM_PROVIDER: 'mock',
       ASK_AI_DATA_DIR: dir,
@@ -67,6 +80,7 @@ export async function bootScenarioApp(s: Scenario, registry: Registry, opts: { e
       ASK_AI_LLM_BACKOFF_CAP_MS: '0',
       ASK_AI_RETRY_BACKOFF_MS: '0',
       ASK_AI_RETRY_BACKOFF_CAP_MS: '0',
+      ...opts.live?.env,
       ...opts.env,
     })
     app = await buildApp({
@@ -75,7 +89,9 @@ export async function bootScenarioApp(s: Scenario, registry: Registry, opts: { e
       registry,
       clock: fixedClock(s.clock),
       ids: sequentialIds('id'),
-      provider: mock,
+      provider: opts.live ? opts.live.provider : mock,
+      scheduler: opts.live?.scheduler,
+      llmGate: opts.live?.gate,
       faults: observer.plan,
       retrySleep: async () => {},
       webRoot: null,

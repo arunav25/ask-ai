@@ -5,6 +5,9 @@ import { REPO_ROOT, loadDataset } from '../eval/loader.js'
 import { type Io } from '../eval/cli.js'
 import { BENCH_LABEL, type PathName } from './types.js'
 import { liveGate } from './gate.js'
+import { parseLiveArgs } from './live/args.js'
+import { runLiveBench } from './live/bench.js'
+import type { LiveDeps } from './live/exec.js'
 import { buildReport, collectMeta, readTraces, renderMarkdown } from './report.js'
 import { runBench } from './runner.js'
 import { TargetsError, loadTargets } from './targets.js'
@@ -72,17 +75,39 @@ function readSmoke(): { passed: number; total: number } | null {
   return typeof t?.passed === 'number' && typeof t?.expected === 'number' ? { passed: t.passed, total: t.expected } : null
 }
 
+/** The gated live path. The gate has passed. Exit: 0 report written (also a partial one), 2 usage, 4 targets file missing or stale. */
+async function runLive(argv: string[], io: Io, env: NodeJS.ProcessEnv, deps: LiveDeps): Promise<number> {
+  try {
+    const args = parseLiveArgs(argv, 'bench', deps.now?.())
+    const ds = loadDataset()
+    let targets
+    try {
+      targets = loadTargets(TARGETS_PATH, { version: ds.datasetVersion, revision: ds.revision })
+    } catch (e) {
+      if (e instanceof TargetsError) {
+        io.err(e.message)
+        return 4
+      }
+      throw e
+    }
+    return await runLiveBench({ args, argv, env, io, ds, targets, targetsPath: TARGETS_PATH, smoke: readSmoke(), deps })
+  } catch (e) {
+    if (e instanceof UsageError) {
+      io.err(`usage error: ${e.message}`)
+      return 2
+    }
+    throw e
+  }
+}
+
 /** `npm run bench`. Exit: 0 report written (missed targets do not change it), 1 a harness error, 2 usage or live gate, 4 targets file missing or stale. */
-export async function runBenchCli(argv: string[], io: Io, env: NodeJS.ProcessEnv = process.env): Promise<number> {
+export async function runBenchCli(argv: string[], io: Io, env: NodeJS.ProcessEnv = process.env, deps: LiveDeps = {}): Promise<number> {
   const gate = liveGate(argv, env)
   if (!gate.ok) {
     io.err(gate.message)
     return gate.exit
   }
-  if (gate.provider === 'live') {
-    io.err('the live runner is not implemented in this task. Live values: unmeasured. No call was made.')
-    return 2
-  }
+  if (gate.provider !== 'mock') return runLive(argv, io, env, { repoRoot: REPO_ROOT, ...deps })
   try {
     const a = parseBenchArgs(argv)
     const outDir = confineBenchOut(a.out, REPO_ROOT)

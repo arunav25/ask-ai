@@ -3,6 +3,7 @@ import type { ScenarioScores } from '../eval/scoring.js'
 import type { EvalTrace } from '../eval/trace.js'
 
 export const BENCH_LABEL = 'MOCK-LLM CHECK, NOT A LIVE BENCHMARK'
+export const LIVE_LABEL = 'LIVE BENCHMARK'
 export type PathName = 'baseline' | 'improved'
 export type Group = 'direct' | 'complex'
 
@@ -24,12 +25,24 @@ export interface TurnTiming {
   timedOut: boolean
 }
 
-export type BenchStatus = 'pass' | 'fail' | 'error' | 'timeout'
+/** `infra` is a quota, timeout or provider outage: not a task failure, and left out of quality rates. */
+export type BenchStatus = 'pass' | 'fail' | 'error' | 'timeout' | 'infra'
+export type InfraKind = 'quota' | 'rate_limited' | 'timeout' | 'provider_down'
+export type BenchProvider = 'mock' | 'gemini' | 'openai' | 'anthropic'
+
+/** Present in live traces only. */
+export interface LiveTraceExtras {
+  model: string
+  /** Time spent waiting for --max-rpm or a run-wide pause. Already removed from the timings. */
+  queueWaitMs: number
+  llmCalls: number
+  failedRequests: number
+}
 
 /** One file per scenario, path and repetition. */
 export interface BenchTrace {
   label: string
-  provider: 'mock'
+  provider: BenchProvider
   path: PathName
   rep: number
   scenarioId: string
@@ -40,9 +53,11 @@ export interface BenchTrace {
   flags: ImprovedFlags
   eval: EvalTrace
   timing: { turns: TurnTiming[]; workflowMs: number; firstUsefulMs: number | null; completionMs: number; timedOut: boolean }
-  usage: { status: 'mock-derived'; calls: number; retries: number; input: number; cacheRead: number; cacheWrite: number; output: number }
+  usage: { status: 'mock-derived' | 'measured'; calls: number; retries: number; input: number; cacheRead: number; cacheWrite: number; output: number }
   costMicros: number
   status: BenchStatus
   scores: ScenarioScores
   failureReason?: string
+  infraKind?: InfraKind
+  live?: LiveTraceExtras
 }
