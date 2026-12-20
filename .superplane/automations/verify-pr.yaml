@@ -219,6 +219,7 @@ steps:
       // The Approve gate compares this with the PR head, so a later push needs a new Review.
       await superplane.artifacts.add({ type: "markdown", key: "verify-head", title: "Verified commit", body: head });
       try { await superplane.artifacts.remove({ key: "verify-gate-result" }); } catch {} // a new verification needs a new gate run
+      try { await superplane.artifacts.remove({ key: "merge-conflict" }); } catch {} // resolved by the Implement round that produced this commit
       try { await superplane.pullRequests.addComment({ body: report.slice(0, 60000) }); } catch (e) { console.log("Could not comment on the PR: " + e.message); }
 
       if (smokeOk && acceptanceOk && reviewOk) {

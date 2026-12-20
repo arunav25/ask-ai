@@ -79,7 +79,16 @@ export interface Contact extends BaseRow {
   communicationPreferences: string
   mergedIntoId: string | null
 }
-export interface Campaign extends BaseRow { name: string; channel: Channel; externalCampaignId: string }
+export interface Campaign extends BaseRow {
+  name: string
+  channel: Channel
+  externalCampaignId: string
+  status: CampaignStatus
+  goal: string | null
+  startsAt: string | null
+  endsAt: string | null
+  launchedAt: string | null
+}
 export interface Lead extends BaseRow {
   contactId: string
   campaignId: string | null
@@ -204,3 +213,105 @@ export interface CustomFieldDef extends BaseRow {
   archived: boolean
 }
 export interface CustomFieldValue extends BaseRow { fieldId: string; entityType: EntityType; entityId: string; valueText: string }
+
+export const CAMPAIGN_STATUSES = ['draft', 'scheduled', 'active', 'paused', 'completed'] as const
+export const CAMPAIGN_EVENT_TYPES = ['launch', 'pause', 'resume', 'sent', 'open', 'click', 'reply'] as const
+export const WORKFLOW_STATUSES = ['draft', 'published', 'paused'] as const
+export const WORKFLOW_STEP_TYPES = ['send_email', 'send_sms', 'wait', 'branch', 'create_task', 'update_contact', 'add_tag', 'webhook'] as const
+export const EXECUTION_STATUSES = ['running', 'completed', 'failed'] as const
+export const TRIGGER_EVENT_TYPES = ['contact_created', 'lead_created', 'form_submitted', 'survey_completed', 'appointment_booked', 'invoice_overdue', 'tag_added', 'reply_received'] as const
+export const FORM_STATUSES = ['draft', 'published'] as const
+export const FIELD_TYPES = ['text', 'email', 'phone', 'number', 'select', 'checkbox', 'date'] as const
+export const SURVEY_STATUSES = ['draft', 'published', 'closed'] as const
+export const QUESTION_TYPES = ['rating', 'single_choice', 'multi_choice', 'text', 'yes_no'] as const
+
+export type CampaignStatus = (typeof CAMPAIGN_STATUSES)[number]
+export type CampaignEventType = (typeof CAMPAIGN_EVENT_TYPES)[number]
+export type WorkflowStatus = (typeof WORKFLOW_STATUSES)[number]
+export type WorkflowStepType = (typeof WORKFLOW_STEP_TYPES)[number]
+export type ExecutionStatus = (typeof EXECUTION_STATUSES)[number]
+export type TriggerEventType = (typeof TRIGGER_EVENT_TYPES)[number]
+export type FormStatus = (typeof FORM_STATUSES)[number]
+export type FieldType = (typeof FIELD_TYPES)[number]
+export type SurveyStatus = (typeof SURVEY_STATUSES)[number]
+export type QuestionType = (typeof QUESTION_TYPES)[number]
+
+export interface CampaignAudienceMember extends BaseRow { campaignId: string; contactId: string }
+export interface CampaignStep extends BaseRow { campaignId: string; position: number; channel: Channel; templateId: string; delayHours: number }
+export interface CampaignEvent extends BaseRow {
+  campaignId: string
+  contactId: string | null
+  stepId: string | null
+  type: CampaignEventType
+  occurredAt: string
+}
+export interface Workflow extends BaseRow { name: string; description: string | null; status: WorkflowStatus; publishedAt: string | null }
+/** `config` is JSON text. */
+export interface WorkflowStep extends BaseRow { workflowId: string; position: number; type: WorkflowStepType; config: string }
+export interface WorkflowExecution extends BaseRow {
+  workflowId: string
+  triggerId: string | null
+  contactId: string | null
+  status: ExecutionStatus
+  startedAt: string
+  finishedAt: string | null
+  error: string | null
+}
+/** `conditions` is JSON text. */
+export interface EventTrigger extends BaseRow {
+  name: string
+  eventType: TriggerEventType
+  conditions: string
+  workflowId: string | null
+  enabled: boolean
+}
+export interface TriggerFiring extends BaseRow {
+  triggerId: string
+  eventType: TriggerEventType
+  payload: string
+  matched: boolean
+  simulated: boolean
+  firedAt: string
+}
+export interface Form extends BaseRow { name: string; description: string | null; status: FormStatus; publishedAt: string | null }
+export interface FormField extends BaseRow {
+  formId: string
+  position: number
+  key: string
+  label: string
+  type: FieldType
+  required: boolean
+  options: string | null
+  rules: string | null
+}
+export interface FormSubmission extends BaseRow {
+  formId: string
+  contactId: string | null
+  answers: string
+  submittedAt: string
+  simulated: boolean
+}
+export interface Survey extends BaseRow {
+  name: string
+  description: string | null
+  status: SurveyStatus
+  publishedAt: string | null
+  closedAt: string | null
+}
+export interface SurveyQuestion extends BaseRow {
+  surveyId: string
+  position: number
+  key: string
+  prompt: string
+  type: QuestionType
+  required: boolean
+  options: string | null
+  branching: string | null
+}
+export interface SurveyResponse extends BaseRow {
+  surveyId: string
+  contactId: string | null
+  answers: string
+  completed: boolean
+  submittedAt: string
+}

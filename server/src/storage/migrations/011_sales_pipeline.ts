@@ -4,8 +4,8 @@ import { BASE_COLUMNS, inList } from './base.js'
 
 const DATE = "GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'"
 
-export const migration008: Migration = {
-  version: 8,
+export const migration011: Migration = {
+  version: 11,
   name: 'sales_pipeline',
   up(db) {
     db.exec(`

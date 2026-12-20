@@ -4,8 +4,8 @@ import { BASE_COLUMNS, inList } from './base.js'
 
 const ET = `CHECK (entity_type IN (${inList(ENTITY_TYPES)}))`
 
-export const migration009: Migration = {
-  version: 9,
+export const migration012: Migration = {
+  version: 12,
   name: 'notes_tags_lists_fields',
   up(db) {
     db.exec(`
