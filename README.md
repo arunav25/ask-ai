@@ -9,6 +9,53 @@ Conversational assistant that completes work across a simulated CRM. Users descr
 - [docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md): persistent local app on http://127.0.0.1:3000 and PR previews on :3100
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): pipeline in PAT mode, local deploys and rollback
 - [docs/SECURITY.md](docs/SECURITY.md): controls, fixed defects and the dependency audit exceptions
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): diagram, turn lifecycle, registration example, trade-offs, limitations, growth
+- [docs/AGENT.md](docs/AGENT.md), [docs/LLM.md](docs/LLM.md), [docs/RECOVERY.md](docs/RECOVERY.md), [docs/UI.md](docs/UI.md): agent, model adapter, recovery and chat UI
+- [docs/EVAL.md](docs/EVAL.md), [docs/BENCHMARKS.md](docs/BENCHMARKS.md): evaluation and benchmark runners
+- [docs/TESTING.md](docs/TESTING.md), [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md): test layers and common failures
+
+Every committed latency, cost and quality number comes from the mock provider. Live values are `unmeasured`.
+
+## R12 topic index
+
+Each topic names its document, one command and a file of evidence. `npm run docs:check` fails when a row, link or path is missing.
+
+| Topic | Doc | Command | Evidence |
+| --- | --- | --- | --- |
+| Architecture and agent design | [ARCHITECTURE](docs/ARCHITECTURE.md#overview), [AGENT](docs/AGENT.md) | `npm run test:e2e` | [browser QA](docs/evidence/browser-qa.md) |
+| Catalog | [ARCHITECTURE](docs/ARCHITECTURE.md#catalog-and-schemas) | `npm run catalog:check -- --strict` | [smoke report](docs/evidence/smoke-actions/report.md) |
+| Schemas | [ARCHITECTURE](docs/ARCHITECTURE.md#catalog-and-schemas) | `npm run test:smoke-actions` | [smoke report](docs/evidence/smoke-actions/report.md) |
+| Registration | [ARCHITECTURE](docs/ARCHITECTURE.md#registration-example) | `npm test` | [extension module](server/test/fixtures/extension/M99.ts) |
+| Tool selection | [ARCHITECTURE](docs/ARCHITECTURE.md#tool-selection) | `npm run eval:coverage` | [improved vs baseline](docs/evidence/improved-vs-baseline.md) |
+| Context | [ARCHITECTURE](docs/ARCHITECTURE.md#context) | `npm test` | [eval summary](docs/evidence/eval/summary.md) |
+| Execution | [ARCHITECTURE](docs/ARCHITECTURE.md#execution) | `npm run eval -- --provider mock` | [eval summary](docs/evidence/eval/summary.md) |
+| Real vs mocked | [ARCHITECTURE](docs/ARCHITECTURE.md#real-versus-mocked) | `npm run verify:clean` | [clean checkout](docs/evidence/clean-checkout.md) |
+| Evaluation reproduction | [EVAL](docs/EVAL.md), [BENCHMARKS](docs/BENCHMARKS.md) | `npm run bench -- --provider mock` | [bench report](docs/evidence/bench/report.md) |
+| Trade-offs | [ARCHITECTURE](docs/ARCHITECTURE.md#trade-offs) | `n/a` (discussion) | [bench report](docs/evidence/bench/report.md) |
+| Limitations | [ARCHITECTURE](docs/ARCHITECTURE.md#limitations) | `n/a` (discussion) | [SECURITY](docs/SECURITY.md) |
+| Growth beyond 500 actions | [ARCHITECTURE](docs/ARCHITECTURE.md#growth-beyond-500-actions) | `n/a` (design notes, not implemented) | [AGENT](docs/AGENT.md#improved-path) |
+
+## Verify a clean checkout
+
+`npm run verify:clean` clones the committed `HEAD` into a temp directory and runs these steps with the mock provider and a temp data dir. It prints `PASS` or `FAIL` per step. Browser tests and `audit:check` run in CI only. The live benchmark is never part of it. Step list: `bash scripts/ci/clean-checkout.sh --list`.
+
+```bash
+npm ci
+npm run typecheck
+npm run lint
+npm run docs:check
+npm run build
+npm run catalog:check -- --strict
+npm run seed
+# start the server, check /health, send one chat turn, stop it
+npm run reset
+npm run eval:coverage
+npm run eval -- --provider mock --out eval-out/clean-checkout
+npm run bench -- --provider mock --out bench-out/clean-checkout
+npm test
+```
+
+Transcript of a passing run: [docs/evidence/clean-checkout.md](docs/evidence/clean-checkout.md). Docker is not provided ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
 
 ## Setup
 
@@ -36,6 +83,8 @@ Development with hot reload (server on :3000, Vite on :5173 with an API proxy): 
 | `npm run catalog:check -- --strict` | Fails on a missing, duplicate or extra ID, a module without exactly 10 actions, or a permissive schema |
 | `npm run eval -- --provider mock` | Replays the 100+ evaluation scenarios against the real agent with a scripted mock planner. Labelled as a mock check. `npm run eval:coverage` checks modules by case types. See [docs/EVAL.md](docs/EVAL.md). Needs `npm run build` |
 | `npm run bench -- --provider mock` | Replays the evaluation scenarios on the baseline and the improved path, writes a latency, spend and quality report with traces (`bench-out/`, or `--out docs/evidence/bench --publish` for the committed copy), and lists missed targets and failures. Mock only, live is `unmeasured`. The page is `/#/benchmarks`. See [docs/BENCHMARKS.md](docs/BENCHMARKS.md). Needs `npm run build` |
+| `npm run docs:check` | Checks links, anchors, `npm run` commands and the R12 index in README.md and docs/. Exits 1 on any failure |
+| `npm run verify:clean` | Runs the documented commands in a fresh clone of `HEAD` (see Verify a clean checkout) |
 | `npm run test:e2e` | Playwright against `BASE_URL`, or a server it starts itself on a temp data dir |
 | `npm run demo:reset` / `demo:start` / `demo:check` | Demo data reset, the demo server on port 3200 and the replay of the recording script. Mock provider only. See [docs/DEMO.md](docs/DEMO.md). Needs `npm run build` |
 | `npm run audit:check` | Runs `npm audit` and fails on a high or critical advisory without a documented exception (needs network; runs in CI) |
@@ -62,7 +111,7 @@ Copy values from `.env.example`. The app reads the process environment only (it 
 | `ASK_AI_RETRIEVAL_BUDGET` | `12` | Candidate actions shown to the planner (1..40) |
 | `ASK_AI_AGENT_MAX_STEPS` | `8` | Most steps in one plan (1..20) |
 | `ASK_AI_IMPROVED` | off | Turns on all six improved-path switches (see docs/AGENT.md). Booleans take `true`, `false`, `1` or `0` |
-| `ASK_AI_OPT_CONTEXT_RETRIEVAL`, `_SELECTIVE_SCHEMAS`, `_BOUNDED_WIDENING`, `_CONCURRENT_READS`, `_CACHE`, `_DATA_CACHE` | master value | One switch per optimization. `_CACHE` sets both caches unless `_DATA_CACHE` is given |
+| `ASK_AI_OPT_CONTEXT_RETRIEVAL`, `ASK_AI_OPT_SELECTIVE_SCHEMAS`, `ASK_AI_OPT_BOUNDED_WIDENING`, `ASK_AI_OPT_CONCURRENT_READS`, `ASK_AI_OPT_CACHE`, `ASK_AI_OPT_DATA_CACHE` | master value | One switch per optimization. `ASK_AI_OPT_CACHE` sets both caches unless `ASK_AI_OPT_DATA_CACHE` is given |
 | `ASK_AI_READ_CONCURRENCY` | `4` | Most read steps in flight at once (1..8) |
 | `ASK_AI_FULL_SCHEMA_K` | `4` | Actions that get a full schema when selective loading is on |
 | `ASK_AI_WIDEN_ROUNDS` | `1` | Widening rounds before a request is reported as a miss (0..2) |
@@ -75,6 +124,7 @@ Copy values from `.env.example`. The app reads the process environment only (it 
 | `ASK_AI_TURN_TTL_MS` | `600000` | How long a finished turn's event buffer stays in memory (1000..86400000). Replay then comes from storage |
 | `ASK_AI_MAX_STREAMS_PER_ACTOR` | `4` | Open event streams per actor. More gets 429 `too_many_streams` (1..50) |
 | `ASK_AI_MOCK_SCRIPT` | none | Path to a JSON fixture list for the mock provider. Tests and e2e only. Refused when `NODE_ENV=production` |
+| `ASK_AI_BENCH_LIVE_AUTHORIZED` | none | Gate for a live benchmark. Only the user sets it. The live runner is not implemented (see docs/BENCHMARKS.md) |
 | `ASK_AI_DEMO_DIR` | `./data/demo` | Data dir of `npm run demo:reset` and `demo:start`. Only `./data/demo` or a temp `askai-demo-*` dir is accepted |
 | `ASK_AI_DEMO_PORT` | `3200` | Port of `npm run demo:start` |
 | `ANTHROPIC_API_KEY` | none | Required only when the provider is `anthropic` |
@@ -89,7 +139,7 @@ Copy values from `.env.example`. The app reads the process environment only (it 
 | `ASK_AI_LLM_MAX_REPAIRS` | `1` | Repair attempts for invalid output per request (0..3) |
 | `ASK_AI_LLM_MAX_TOKENS` | `1024` | `max_tokens` for chat answers |
 | `ASK_AI_LLM_TOTAL_TIMEOUT_MS` | `20000` | Hard time cap for all attempts of one request. Must be at least `ASK_AI_LLM_TIMEOUT_MS` |
-| `ASK_AI_PRICE_INPUT_PER_MTOK`, `_OUTPUT_`, `_CACHE_READ_`, `_CACHE_WRITE_` (`..._PER_MTOK`) | `3`, `15`, `0.3`, `3.75` | USD per million tokens, used for cost estimates with the anthropic provider. The mock costs 0 |
+| `ASK_AI_PRICE_INPUT_PER_MTOK`, `ASK_AI_PRICE_OUTPUT_PER_MTOK`, `ASK_AI_PRICE_CACHE_READ_PER_MTOK`, `ASK_AI_PRICE_CACHE_WRITE_PER_MTOK` | `3`, `15`, `0.3`, `3.75` | USD per million tokens, used for cost estimates with the anthropic provider. The mock costs 0 |
 | `ASK_AI_PRICE_SOURCE`, `ASK_AI_PRICE_AS_OF` | Anthropic pricing URL, `2026-12-20` | Where the rates came from and the date the rates were recorded (`YYYY-MM-DD`) |
 
 See [docs/LLM.md](docs/LLM.md) for the adapter, retries, repair, cost and the usage ledger.
