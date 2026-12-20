@@ -6,7 +6,7 @@ import { fixedClock } from '../runtime.js'
 import type { Db } from '../storage/db.js'
 import { dumpLogicalState, stateHash } from '../storage/stateHash.js'
 import { type Observation, type TurnObservation, evaluate } from './assertions.js'
-import { type ScenarioApp, bootScenarioApp, evalRegistry } from './harness.js'
+import { REUSABLE_FIXTURES, type ScenarioApp, bootScenarioApp, evalRegistry } from './harness.js'
 import { type EvalMutation, applyMutation } from './mutations.js'
 import { type ScenarioScores, ratio } from './scoring.js'
 import { type AssertionResult, DATASET_VERSION, EVAL_LABEL, type Scenario, UNMEASURED } from './schema.js'
@@ -174,7 +174,7 @@ async function drive(s: Scenario, h: ScenarioApp, o: RunOptions, trace: EvalTrac
     turns,
     invocations,
     diff: { changedTables: diff.changed.map((c) => c.table), rowDelta: diff.rowDelta },
-    scriptRemaining: h.mock.remaining(),
+    scriptRemaining: h.mock.remaining() - REUSABLE_FIXTURES,
     unconfirmedSensitive: unconfirmedSensitiveMutations(views),
     confirmationChecks: checks,
   }

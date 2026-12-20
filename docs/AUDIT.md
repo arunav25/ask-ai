@@ -50,7 +50,11 @@ Full CI run by hand: unverified. The `CI` workflow's `workflow_dispatch` with `f
 
 None of the commands above failed. One result needs triage:
 
-- The improved path fails 3 of 168 scenarios in the mock benchmark and the baseline passes them: E-multi-005, E-multi-006 and E-multi-013 (multi-module plans, `error:turn0.http`). The benchmark report lists them as regressions. They do not miss a declared target (task success 98.2% against 90%). This is a quality regression to fix in a later task. The eval run on the same dataset passes 168/168, so the two runners disagree for these scenarios. This audit did not find the cause.
+- Fixed (T31). The improved path failed 3 of 168 scenarios in the mock benchmark and the baseline passed them: E-multi-005, E-multi-006 and E-multi-013 (multi-module plans, `error:turn0.http`). The benchmark report listed them as regressions.
+  - Cause: a test harness fault, not a planner fault. The scripted model held one plan per turn. On the improved path, the second action of each two-module request ranks below the full-schema cut (`fullSchemaK` = 4) and is shown as a stub. A plan that names a stub action gets one correction round with the full schema, by design. That second model call found the script empty, the mock threw `mock script exhausted`, and the turn returned 502 `llm_error`. The eval run uses the baseline path, which has no stubs and no correction round, so it passed.
+  - Fix: `scriptFor` in `server/src/eval/harness.ts` now answers a correction round by replaying the turn's plan without using a fixture. The `script.consumed` check ignores that reusable fixture. Scenarios are unchanged.
+  - Regression spec: `server/test/bench/harness-agreement.spec.ts` runs the three scenarios through the eval harness and both bench paths and fails if any status differs or is not `pass`.
+  - Result: `npm run bench -- --provider mock` passes 168/168 on both paths.
 
 ## Unmeasured values
 
