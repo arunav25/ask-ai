@@ -7,8 +7,12 @@ import { type EntityRepo, type TableSpec, createEntityRepo } from './base.js'
 import { type CommerceRepos, createCommerceRepos } from './commerce.js'
 
 const SPECS = {
-  users: { table: 'users', columns: ['name', 'email', 'role', 'active'], booleans: ['active'] },
-  teams: { table: 'teams', columns: ['name', 'assignmentStrategy'] },
+  users: {
+    table: 'users',
+    columns: ['name', 'email', 'role', 'active', 'title', 'phone', 'deactivatedAt'],
+    booleans: ['active'],
+  },
+  teams: { table: 'teams', columns: ['name', 'assignmentStrategy', 'managerId', 'archived'], booleans: ['archived'] },
   teamMembers: { table: 'team_members', columns: ['teamId', 'userId', 'active'], booleans: ['active'] },
   companies: { table: 'companies', columns: ['name', 'domain', 'ownerId', 'archived', 'accountManagerId', 'mergedIntoId'], booleans: ['archived'] },
   contacts: {
@@ -84,6 +88,23 @@ const SPECS = {
       'subtotalCents', 'taxCents', 'discountCents', 'region', 'quoteId', 'notes',
     ],
   },
+  tickets: {
+    table: 'tickets',
+    columns: [
+      'number', 'subject', 'description', 'contactId', 'requesterEmail', 'ownerId',
+      'priority', 'status', 'firstResponseAt', 'resolvedAt', 'idempotencyKey',
+    ],
+  },
+  ticketNotes: { table: 'ticket_notes', columns: ['ticketId', 'authorId', 'body'] },
+  ticketReplies: { table: 'ticket_replies', columns: ['ticketId', 'toEmail', 'body', 'status', 'idempotencyKey'] },
+  userInvites: { table: 'user_invites', columns: ['email', 'name', 'role', 'status', 'idempotencyKey'] },
+  auditEvents: {
+    table: 'audit_events',
+    columns: ['actorId', 'actionId', 'entityType', 'entityId', 'targetUserId', 'requestId', 'summary'],
+  },
+  reports: { table: 'reports', columns: ['name', 'metric', 'filters', 'dateFrom', 'dateTo', 'groupBy'] },
+  reportExports: { table: 'report_exports', columns: ['reportId', 'format', 'rowCount', 'snapshot', 'idempotencyKey'] },
+  reportSchedules: { table: 'report_schedules', columns: ['reportId', 'cadence', 'recipients', 'status', 'idempotencyKey'] },
   contactRelationships: { table: 'contact_relationships', columns: ['contactId', 'relatedContactId', 'type'] },
   activityEvents: { table: 'activity_events', columns: ['entityType', 'entityId', 'contactId', 'kind', 'summary', 'actorId', 'occurredAt'] },
   pipelines: { table: 'pipelines', columns: ['name', 'archived', 'isDefault'], booleans: ['archived', 'isDefault'] },
@@ -137,6 +158,14 @@ export interface Repos extends CommerceRepos {
   availability: EntityRepo<T.Availability>
   tasks: EntityRepo<T.Task, 'description' | 'priority' | 'completedAt'> & { findByIdempotencyKey(key: string): T.Task | undefined }
   invoices: EntityRepo<T.Invoice>
+  tickets: EntityRepo<T.Ticket>
+  ticketNotes: EntityRepo<T.TicketNote>
+  ticketReplies: EntityRepo<T.TicketReply>
+  userInvites: EntityRepo<T.UserInvite>
+  auditEvents: EntityRepo<T.AuditEvent>
+  reports: EntityRepo<T.Report>
+  reportExports: EntityRepo<T.ReportExport>
+  reportSchedules: EntityRepo<T.ReportSchedule>
   contactRelationships: EntityRepo<T.ContactRelationship>
   activityEvents: EntityRepo<T.ActivityEvent, 'contactId' | 'actorId'>
   pipelines: EntityRepo<T.Pipeline, 'archived' | 'isDefault'>
@@ -211,6 +240,14 @@ export function createRepos(db: Db, clock: Clock, ids: IdGenerator, workspaceId 
     availability: mk<T.Availability>(SPECS.availability),
     tasks: { ...tasks, findByIdempotencyKey: (key) => tasks.find({ idempotencyKey: key }) },
     invoices: mk<T.Invoice>(SPECS.invoices),
+    tickets: mk<T.Ticket>(SPECS.tickets),
+    ticketNotes: mk<T.TicketNote>(SPECS.ticketNotes),
+    ticketReplies: mk<T.TicketReply>(SPECS.ticketReplies),
+    userInvites: mk<T.UserInvite>(SPECS.userInvites),
+    auditEvents: mk<T.AuditEvent>(SPECS.auditEvents),
+    reports: mk<T.Report>(SPECS.reports),
+    reportExports: mk<T.ReportExport>(SPECS.reportExports),
+    reportSchedules: mk<T.ReportSchedule>(SPECS.reportSchedules),
     contactRelationships: mk<T.ContactRelationship>(SPECS.contactRelationships),
     activityEvents: mk<T.ActivityEvent, 'contactId' | 'actorId'>(SPECS.activityEvents),
     pipelines: mk<T.Pipeline, 'archived' | 'isDefault'>(SPECS.pipelines),

@@ -806,58 +806,66 @@ Manage business profiles in simulated directories.
 
 Track customer issues and resolution work.
 
-- [ ] M47.A01 Create support ticket
-- [ ] M47.A02 Get ticket details
-- [ ] M47.A03 Search tickets
-- [ ] M47.A04 Assign ticket owner
-- [ ] M47.A05 Set ticket priority
-- [ ] M47.A06 Update ticket status
-- [ ] M47.A07 Add internal ticket note
-- [ ] M47.A08 Reply to ticket requester
-- [ ] M47.A09 Link ticket to contact
-- [ ] M47.A10 Get ticket SLA status
+- [x] M47.A01 Create support ticket
+- [x] M47.A02 Get ticket details
+- [x] M47.A03 Search tickets
+- [x] M47.A04 Assign ticket owner
+- [x] M47.A05 Set ticket priority
+- [x] M47.A06 Update ticket status
+- [x] M47.A07 Add internal ticket note
+- [x] M47.A08 Reply to ticket requester
+- [x] M47.A09 Link ticket to contact
+- [x] M47.A10 Get ticket SLA status
+
+Evidence: `npm run build && npx vitest run server/test/catalog/M47.spec.ts` (smoke and invalid-input tests per action), `npm run catalog:check` (M47 10/10), server/test/catalog/registry-batchH.spec.ts (effects), server/test/seed-batchH.spec.ts (seed determinism).
 
 ### M48 · Users
 
 Manage platform user accounts and access.
 
-- [ ] M48.A01 Invite user
-- [ ] M48.A02 Get user profile
-- [ ] M48.A03 List users
-- [ ] M48.A04 Update user profile
-- [ ] M48.A05 Assign user role
-- [ ] M48.A06 Revoke user role
-- [ ] M48.A07 Deactivate user
-- [ ] M48.A08 Reactivate user
-- [ ] M48.A09 List user permissions
-- [ ] M48.A10 View user audit activity
+- [x] M48.A01 Invite user
+- [x] M48.A02 Get user profile
+- [x] M48.A03 List users
+- [x] M48.A04 Update user profile
+- [x] M48.A05 Assign user role
+- [x] M48.A06 Revoke user role
+- [x] M48.A07 Deactivate user
+- [x] M48.A08 Reactivate user
+- [x] M48.A09 List user permissions
+- [x] M48.A10 View user audit activity
+
+Evidence: `npm run build && npx vitest run server/test/catalog/M48.spec.ts` (smoke and invalid-input tests per action), `npm run catalog:check` (M48 10/10), server/test/catalog/registry-batchH.spec.ts (effects), server/test/seed-batchH.spec.ts (seed determinism).
 
 ### M49 · Teams
 
 Organize users and shared work allocation.
 
-- [ ] M49.A01 Create team
-- [ ] M49.A02 Get team details
-- [ ] M49.A03 List teams
-- [ ] M49.A04 Rename team
-- [ ] M49.A05 Add team member
-- [ ] M49.A06 Remove team member
-- [ ] M49.A07 Assign team manager
-- [ ] M49.A08 Set team assignment strategy
-- [ ] M49.A09 Get team workload
-- [ ] M49.A10 Archive team
+- [x] M49.A01 Create team
+- [x] M49.A02 Get team details
+- [x] M49.A03 List teams
+- [x] M49.A04 Rename team
+- [x] M49.A05 Add team member
+- [x] M49.A06 Remove team member
+- [x] M49.A07 Assign team manager
+- [x] M49.A08 Set team assignment strategy
+- [x] M49.A09 Get team workload
+- [x] M49.A10 Archive team
+
+Evidence: `npm run build && npx vitest run server/test/catalog/M49.spec.ts` (smoke and invalid-input tests per action), `npm run catalog:check` (M49 10/10), server/test/catalog/registry-batchH.spec.ts (effects), server/test/seed-batchH.spec.ts (seed determinism).
 
 ### M50 · Reports
 
 Query business metrics and manage saved reports.
 
-- [ ] M50.A01 Create saved report
-- [ ] M50.A02 Get report definition
-- [ ] M50.A03 List saved reports
-- [ ] M50.A04 Update report filters
-- [ ] M50.A05 Set report date range
-- [ ] M50.A06 Set report grouping
-- [ ] M50.A07 Run report
-- [ ] M50.A08 Compare report periods
-- [ ] M50.A09 Export report results
-- [ ] M50.A10 Schedule report delivery
+- [x] M50.A01 Create saved report
+- [x] M50.A02 Get report definition
+- [x] M50.A03 List saved reports
+- [x] M50.A04 Update report filters
+- [x] M50.A05 Set report date range
+- [x] M50.A06 Set report grouping
+- [x] M50.A07 Run report
+- [x] M50.A08 Compare report periods
+- [x] M50.A09 Export report results
+- [x] M50.A10 Schedule report delivery
+
+Evidence: `npm run build && npx vitest run server/test/catalog/M50.spec.ts` (smoke and invalid-input tests per action), `npm run catalog:check` (M50 10/10), server/test/catalog/registry-batchH.spec.ts (effects), server/test/seed-batchH.spec.ts (seed determinism).

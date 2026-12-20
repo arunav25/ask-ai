@@ -63,6 +63,8 @@ describe('registry load', () => {
     const descriptors = await loadDescriptors({ dir: DEFAULT_CATALOG_DIR })
     expect(registry.size().modules).toBe(descriptors.length)
     expect(registry.size().actions).toBe(descriptors.reduce((n, m) => n + m.actions.length, 0))
+    const ids = descriptors.flatMap((m) => m.actions.map((a) => a.id))
+    expect(new Set(ids).size).toBe(ids.length)
   })
   it('fails on a missing explicit dir', async () => {
     await expect(loadDescriptors({ dir: new URL('./nope/', import.meta.url) })).rejects.toThrow(/does not exist/)
