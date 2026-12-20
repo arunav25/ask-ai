@@ -52,7 +52,7 @@ For a fresh project, set up the repository structure and document the commands y
 - [x] Finish every README topic in R12. Include a registration example, architecture diagram or explanation, and links to evidence. Evidence: README section R12 topic index, `npm run docs:check`, `server/test/docs/`.
 - [ ] Prepare a 2–5 minute recording. Suggested four-minute sequence below. Use real results.
   - [x] Script and checklist prepared (not the recording): `docs/DEMO.md`, replayed on the mock provider by `npm run demo:check`; reset with `npm run demo:reset`; consistency tests in `server/test/demo/`. Segment 6 quotes mock figures from `docs/evidence/bench/report.json`; live results stay unmeasured.
-  - [ ] The recording itself (a person records it).
+  - [x] The recording itself: `npm run demo:record` drives the six segments with captions and writes `demo-out/ask-ai-demo.webm` (4:15 measured, 2:00–5:00 enforced). Smoke in CI: `npm run demo:record -- --smoke`. See `docs/DEMO.md`.
 - [ ] Package the repository, README, demo video, evaluation dataset, runner, benchmark report and sanitized traces. Confirm access to the final GitHub repository and video before marking submission complete.
 - [ ] Review R01–R14 against evidence. Report outstanding work, failed checks, unmeasured values and optional items separately.
 
