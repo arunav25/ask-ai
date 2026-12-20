@@ -1,7 +1,7 @@
 import type { Migration } from '../migrate.js'
 
-export const migration020: Migration = {
-  version: 20,
+export const migration021: Migration = {
+  version: 21,
   name: 'chat_ui',
   up(db) {
     db.exec(`
