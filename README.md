@@ -31,6 +31,8 @@ Development with hot reload (server on :3000, Vite on :5173 with an API proxy): 
 | `npm run typecheck` | Type-checks server, server tests and web |
 | `npm run lint` | ESLint (includes `vue/no-v-html`) |
 | `npm test` | Vitest, server and web. Run `npm run build` first: the process test uses `server/dist` |
+| `npm run test:smoke-actions` | Runs all 500 handlers on seeded databases (mock provider, no network) and writes `docs/evidence/smoke-actions/report.{json,md}`. Needs `npm run build`. Exits nonzero and names the ID on any failure |
+| `npm run catalog:check -- --strict` | Fails on a missing, duplicate or extra ID, a module without exactly 10 actions, or a permissive schema |
 | `npm run test:e2e` | Playwright against `BASE_URL`, or a server it starts itself on a temp data dir |
 | `npm run seed` | Writes the fixed demo conversation into `ASK_AI_DATA_DIR`. Safe to repeat |
 | `npm run reset` | Deletes the database files in `ASK_AI_DATA_DIR`, then re-seeds. Stop the server first |
@@ -123,7 +125,11 @@ Fixtures per journey:
 
 Modules live in `server/src/catalog/`. Each file default-exports `defineModule({ id, name, description, actions })`. The server loads them at startup and fails with a list of problems if one is invalid (duplicate ID, prefix mismatch, bad schema, missing handler, bad effects). Test-only modules go in `server/test/fixtures/`.
 
-`npm run build && npm run catalog:check` compares registered IDs with `TODO.md`. Partial mode (default) fails on duplicate or extra IDs and reports implemented/expected per module. `--strict` also fails on missing IDs. Other flags: `--json`, `--dir`, `--todo`.
+`npm run build && npm run catalog:check` compares registered IDs with `TODO.md`. Partial mode (default) fails on duplicate or extra IDs and reports implemented/expected per module. `--strict` also fails on missing IDs, a module with other than 10 actions, a permissive output schema and an empty input schema on a mutating action. Other flags: `--json`, `--dir`, `--todo`.
+
+### Smoke suite
+
+`npm run test:smoke-actions` is a separate Vitest project (`smoke`). `npm test` does not run it. For each ID it finds two valid inputs from the input schema and the seeded database (`server/test/smoke/generate.ts`), runs the handler through the real dispatcher with the confirmation gate on, and checks the output schema, the state change and a placeholder verdict. A handler is a placeholder when its output is empty, a mutating action changes nothing, or two different valid inputs give the same output. When no second record is in the right state, the action must reject unknown ids instead. IDs the generator cannot satisfy have a reviewed fixture in `server/test/smoke/overrides.ts`; the list of allowed constant outputs is capped at 15 and shown in the report. The report holds no timestamps or durations, so a second run changes nothing. `ASK_AI_SMOKE_ONLY=M13` runs one module or ID and skips the report. `ASK_AI_SMOKE_REPORT_DIR` is set by the project config. `ASK_AI_SMOKE_DEBUG=1` prints why an ID found no input.
 
 ## Agent
 

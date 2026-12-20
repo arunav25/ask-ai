@@ -119,3 +119,5 @@ Save one structured trace per run with scenario, request and step IDs, timestamp
 ## Verification standard
 
 Run unit tests for routing, dates, schemas and policy, integration tests for tool execution and persistence, browser tests for chat journeys, and regression tests for every fixed defect. Include restart, duplicate retry, stale confirmation, concurrency and partial-failure cases. Check all catalog IDs against TODO.md. Document how to add a module and how the retrieval index, storage and evaluation suite would grow beyond 500 actions.
+
+The catalog gate runs in CI on every pull request: `npm run catalog:check -- --strict` (50 modules, 10 distinct IDs each, no missing, duplicate or extra ID, no permissive schema) and `npm run test:smoke-actions` (all 500 handlers, per-ID report in `docs/evidence/smoke-actions/`). A handler counts as a placeholder when its output is empty, a mutating action changes no state, or different valid inputs give the same output. Exceptions need a written reason and stay under a small cap.

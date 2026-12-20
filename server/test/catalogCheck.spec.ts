@@ -60,6 +60,66 @@ describe('compareCatalog', () => {
   })
 })
 
+describe('strict mode gate', () => {
+  const all = todo.actions.map((a) => a.id)
+  const strictText = async (descriptors: ModuleDescriptor[]) => {
+    const out: string[] = []
+    const code = await runCatalogCheck(['--strict'], { out: (s) => out.push(s), err: () => {}, loadDescriptors: async () => descriptors })
+    return { code, out: out.join('\n') }
+  }
+  const mutating = (id: string, over: Partial<Parameters<typeof defineAction>[0]> = {}) =>
+    defineAction({ id, moduleId: id.split('.')[0]!, name: todo.byId.get(id)?.name ?? 'x', description: 'd', input: z.object({ a: z.string() }), output: z.object({ ok: z.boolean() }), effects: ['write'], execute: async () => ({ ok: true }), ...over })
+
+  it('names a removed ID and exits 1 in strict mode only', async () => {
+    const r = await strictText(modOf(...all.filter((id) => id !== 'M07.A03')))
+    expect(r.code).toBe(1)
+    expect(r.out).toContain('M07.A03')
+    expect(r.out).toContain('M07 has 9 actions (expected 10)')
+    expect(compareCatalog(todo, modOf(...all.filter((id) => id !== 'M07.A03')), 'partial').ok).toBe(true)
+  })
+  it('names a duplicated ID', async () => {
+    const r = await strictText([...modOf(...all), defineModule({ id: 'M01', name: 'dup', description: 'd', actions: [act('M01.A01')] })])
+    expect(r.code).toBe(1)
+    expect(r.out).toContain('duplicate action IDs: M01.A01')
+  })
+  it('names an extra ID and the module with an 11th action', async () => {
+    const r = await strictText(modOf(...all, 'M12.A11'))
+    expect(r.code).toBe(1)
+    expect(r.out).toContain('M12.A11')
+    expect(r.out).toContain('M12 has 11 actions (expected 10)')
+  })
+  it('fails a module that is not in TODO.md', async () => {
+    const r = await strictText(modOf(...all, 'M99.A01'))
+    expect(r.code).toBe(1)
+    expect(r.out).toContain('M99 is not a module in TODO.md')
+  })
+  it('fails a permissive output schema and names the ID', () => {
+    const swap = (id: string, a: ReturnType<typeof defineAction>) => modOf(...all.filter((x) => x !== id)).map((m) => (m.id === id.split('.')[0] ? defineModule({ ...m, actions: [...m.actions, a] }) : m))
+    const bad = compareCatalog(todo, swap('M33.A04', mutating('M33.A04', { output: z.any() })), 'strict')
+    expect(bad.ok).toBe(false)
+    expect(bad.schemaIssues).toContainEqual(expect.objectContaining({ id: 'M33.A04', severity: 'error' }))
+    expect(bad.errors.join('\n')).toContain('M33.A04 output schema is permissive')
+    expect(compareCatalog(todo, swap('M33.A04', mutating('M33.A04', { output: z.any() })), 'partial').ok).toBe(true)
+  })
+  it('fails an empty input schema on a write but only warns on a read', () => {
+    const swap = (id: string, a: ReturnType<typeof defineAction>) => modOf(...all.filter((x) => x !== id)).map((m) => (m.id === id.split('.')[0] ? defineModule({ ...m, actions: [...m.actions, a] }) : m))
+    const write = compareCatalog(todo, swap('M02.A02', mutating('M02.A02', { input: z.object({}) })), 'strict')
+    expect(write.ok).toBe(false)
+    expect(write.errors.join('\n')).toContain('M02.A02 input schema has no fields on a mutating action')
+    const read = compareCatalog(todo, swap('M02.A02', mutating('M02.A02', { input: z.object({}), effects: ['read'] })), 'strict')
+    expect(read.ok).toBe(true)
+    expect(read.warnings.join('\n')).toContain('M02.A02 input schema has no fields')
+  })
+  it('pins the rules the registry already enforces at load time', () => {
+    const bad = (over: Partial<Parameters<typeof defineAction>[0]>) => compareCatalog(todo, [defineModule({ id: 'M01', name: 'x', description: 'd', actions: [mutating('M01.A01', over)] })], 'strict')
+    expect(bad({ description: '' }).errors.join('\n')).toContain('M01.A01')
+    expect(bad({ effects: [] }).errors.join('\n')).toContain('M01.A01')
+    expect(bad({ id: 'M01.A1' }).errors.join('\n')).toContain('M01.A1')
+    expect(bad({ id: 'M02.A01' }).errors.join('\n')).toContain('M02.A01')
+    expect(bad({ execute: undefined as never }).errors.join('\n')).toContain('M01.A01')
+  })
+})
+
 describe('runCatalogCheck', () => {
   const run = async (args: string[], descriptors: ModuleDescriptor[] = []) => {
     const out: string[] = []

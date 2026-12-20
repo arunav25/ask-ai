@@ -9,6 +9,7 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       ASK_AI_LLM_PROVIDER: mock
     steps:
@@ -21,8 +22,17 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run build
-      - run: npm run catalog:check
+      - run: npm run catalog:check -- --strict
       - run: npm test
+      - run: npm run test:smoke-actions
+      - name: Smoke report is up to date
+        run: git diff --exit-code docs/evidence/smoke-actions
+      - name: Upload smoke report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-actions-report
+          path: docs/evidence/smoke-actions/report.*
 
   e2e:
     runs-on: ubuntu-latest

@@ -1,0 +1,7843 @@
+{
+  "format": "smoke-actions/v1",
+  "confirmation": "enforced",
+  "totals": {
+    "expected": 500,
+    "passed": 500,
+    "failed": 0,
+    "placeholders": 0,
+    "allowlisted": 1
+  },
+  "modules": [
+    {
+      "id": "M01",
+      "name": "Contacts",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M02",
+      "name": "Companies",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M03",
+      "name": "Leads",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M04",
+      "name": "Opportunities",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M05",
+      "name": "Pipelines",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M06",
+      "name": "Tasks",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M07",
+      "name": "Notes",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M08",
+      "name": "Tags",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M09",
+      "name": "Smart Lists",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M10",
+      "name": "Custom Fields",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M11",
+      "name": "Conversations",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M12",
+      "name": "SMS",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M13",
+      "name": "Email",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M14",
+      "name": "Message Templates",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M15",
+      "name": "Campaigns",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M16",
+      "name": "Workflows",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M17",
+      "name": "Event Triggers",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M18",
+      "name": "Forms",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M19",
+      "name": "Surveys",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M20",
+      "name": "Calendars",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M21",
+      "name": "Appointments",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M22",
+      "name": "Availability",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M23",
+      "name": "Booking Pages",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M24",
+      "name": "Events",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M25",
+      "name": "Products",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M26",
+      "name": "Prices",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M27",
+      "name": "Quotes",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M28",
+      "name": "Invoices",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M29",
+      "name": "Payments",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M30",
+      "name": "Subscriptions",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M31",
+      "name": "Coupons",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M32",
+      "name": "Orders",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M33",
+      "name": "Refunds",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M34",
+      "name": "Tax Rules",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M35",
+      "name": "Websites",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M36",
+      "name": "Funnels",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M37",
+      "name": "Landing Pages",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M38",
+      "name": "Blogs",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M39",
+      "name": "Media Assets",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M40",
+      "name": "Courses",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M41",
+      "name": "Lessons",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M42",
+      "name": "Enrollments",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M43",
+      "name": "Communities",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M44",
+      "name": "Memberships",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M45",
+      "name": "Reviews",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M46",
+      "name": "Business Listings",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M47",
+      "name": "Support Tickets",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M48",
+      "name": "Users",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M49",
+      "name": "Teams",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "id": "M50",
+      "name": "Reports",
+      "passed": 10,
+      "failed": 0
+    }
+  ],
+  "allowlist": [
+    {
+      "id": "M42.A08",
+      "reason": "Each call completes one lesson of a four-lesson course, so progress and status match; the lessons and enrollments differ."
+    }
+  ],
+  "results": [
+    {
+      "id": "M01.A01",
+      "name": "Create contact",
+      "moduleId": "M01",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "activity_events +1; contacts +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M01.A02",
+      "name": "Get contact details",
+      "moduleId": "M01",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M01.A03",
+      "name": "Search contacts",
+      "moduleId": "M01",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M01.A04",
+      "name": "Update contact details",
+      "moduleId": "M01",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "activity_events +1; contacts ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M01.A05",
+      "name": "Archive contact",
+      "moduleId": "M01",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "activity_events +1; contacts ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M01.A06",
+      "name": "Merge duplicate contacts",
+      "moduleId": "M01",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "activity_events +1; contacts ~; crm_conversations ~; emails ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M01.A07",
+      "name": "Assign contact owner",
+      "moduleId": "M01",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "activity_events +1; contacts ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M01.A08",
+      "name": "Set communication preferences",
+      "moduleId": "M01",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "activity_events +1; contacts ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M01.A09",
+      "name": "Add contact relationship",
+      "moduleId": "M01",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "activity_events +1; contact_relationships +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M01.A10",
+      "name": "View contact activity timeline",
+      "moduleId": "M01",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M02.A01",
+      "name": "Create company",
+      "moduleId": "M02",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "activity_events +1; companies +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M02.A02",
+      "name": "Get company details",
+      "moduleId": "M02",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M02.A03",
+      "name": "Search companies",
+      "moduleId": "M02",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M02.A04",
+      "name": "Update company details",
+      "moduleId": "M02",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "activity_events +1; companies ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M02.A05",
+      "name": "Archive company",
+      "moduleId": "M02",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "activity_events +1; companies ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M02.A06",
+      "name": "Link contact to company",
+      "moduleId": "M02",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "activity_events +1; contacts ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M02.A07",
+      "name": "Unlink contact from company",
+      "moduleId": "M02",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "activity_events +1; contacts ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M02.A08",
+      "name": "Assign account manager",
+      "moduleId": "M02",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "activity_events +1; companies ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M02.A09",
+      "name": "Merge duplicate companies",
+      "moduleId": "M02",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "activity_events +1; companies ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M02.A10",
+      "name": "List company contacts",
+      "moduleId": "M02",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M03.A01",
+      "name": "Create lead",
+      "moduleId": "M03",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "activity_events +1; leads +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M03.A02",
+      "name": "Get lead details",
+      "moduleId": "M03",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M03.A03",
+      "name": "Search leads",
+      "moduleId": "M03",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M03.A04",
+      "name": "Update lead details",
+      "moduleId": "M03",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "activity_events +1; leads ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M03.A05",
+      "name": "Assign lead owner",
+      "moduleId": "M03",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "activity_events +1; leads ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M03.A06",
+      "name": "Set lead source",
+      "moduleId": "M03",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "leads ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M03.A07",
+      "name": "Record qualification answers",
+      "moduleId": "M03",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "activity_events +1; leads ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M03.A08",
+      "name": "Update lead score",
+      "moduleId": "M03",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "leads ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M03.A09",
+      "name": "Disqualify lead with reason",
+      "moduleId": "M03",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "activity_events +1; leads ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M03.A10",
+      "name": "Convert lead to opportunity",
+      "moduleId": "M03",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "activity_events +2; opportunities +1; leads ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M04.A01",
+      "name": "Create opportunity",
+      "moduleId": "M04",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "activity_events +1; opportunities +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M04.A02",
+      "name": "Get opportunity details",
+      "moduleId": "M04",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M04.A03",
+      "name": "Search opportunities",
+      "moduleId": "M04",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M04.A04",
+      "name": "Update opportunity value",
+      "moduleId": "M04",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "activity_events +1; opportunities ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M04.A05",
+      "name": "Move opportunity to stage",
+      "moduleId": "M04",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "activity_events +1; opportunities ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M04.A06",
+      "name": "Assign opportunity owner",
+      "moduleId": "M04",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "activity_events +1; opportunities ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M04.A07",
+      "name": "Set expected close date",
+      "moduleId": "M04",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "opportunities ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M04.A08",
+      "name": "Mark opportunity won",
+      "moduleId": "M04",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "activity_events +1; opportunities ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M04.A09",
+      "name": "Mark opportunity lost",
+      "moduleId": "M04",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "activity_events +1; opportunities ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M04.A10",
+      "name": "Reopen closed opportunity",
+      "moduleId": "M04",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "activity_events +1; opportunities ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M05.A01",
+      "name": "Create pipeline",
+      "moduleId": "M05",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "pipeline_stages +1; pipelines +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M05.A02",
+      "name": "Get pipeline configuration",
+      "moduleId": "M05",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M05.A03",
+      "name": "List pipelines",
+      "moduleId": "M05",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M05.A04",
+      "name": "Rename pipeline",
+      "moduleId": "M05",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "pipelines ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M05.A05",
+      "name": "Archive pipeline",
+      "moduleId": "M05",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "pipelines ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M05.A06",
+      "name": "Add pipeline stage",
+      "moduleId": "M05",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "pipeline_stages +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M05.A07",
+      "name": "Rename pipeline stage",
+      "moduleId": "M05",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "pipeline_stages ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M05.A08",
+      "name": "Reorder pipeline stages",
+      "moduleId": "M05",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "pipeline_stages ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M05.A09",
+      "name": "Remove empty pipeline stage",
+      "moduleId": "M05",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "pipeline_stages -1",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M05.A10",
+      "name": "Set stage win probability",
+      "moduleId": "M05",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "pipeline_stages ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M06.A01",
+      "name": "Create task",
+      "moduleId": "M06",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "activity_events +1; tasks +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M06.A02",
+      "name": "Get task details",
+      "moduleId": "M06",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M06.A03",
+      "name": "Search tasks",
+      "moduleId": "M06",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M06.A04",
+      "name": "Update task description",
+      "moduleId": "M06",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "tasks ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M06.A05",
+      "name": "Assign task owner",
+      "moduleId": "M06",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "tasks ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M06.A06",
+      "name": "Set task due date",
+      "moduleId": "M06",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "tasks ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M06.A07",
+      "name": "Set task priority",
+      "moduleId": "M06",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "tasks ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M06.A08",
+      "name": "Mark task complete",
+      "moduleId": "M06",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "activity_events +1; tasks ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M06.A09",
+      "name": "Reopen task",
+      "moduleId": "M06",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "activity_events +1; tasks ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M06.A10",
+      "name": "Cancel task",
+      "moduleId": "M06",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "activity_events +1; tasks ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M07.A01",
+      "name": "Create note",
+      "moduleId": "M07",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "note_revisions +1; notes +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M07.A02",
+      "name": "Get note",
+      "moduleId": "M07",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M07.A03",
+      "name": "Search notes",
+      "moduleId": "M07",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M07.A04",
+      "name": "Update note",
+      "moduleId": "M07",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "note_revisions +1; notes ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M07.A05",
+      "name": "Delete note",
+      "moduleId": "M07",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "note_links -1; note_revisions -1; notes -1",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M07.A06",
+      "name": "Attach note to record",
+      "moduleId": "M07",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "note_links +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M07.A07",
+      "name": "Detach note from record",
+      "moduleId": "M07",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "note_links -1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M07.A08",
+      "name": "Pin note",
+      "moduleId": "M07",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "notes ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M07.A09",
+      "name": "Unpin note",
+      "moduleId": "M07",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "notes ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M07.A10",
+      "name": "View note revision history",
+      "moduleId": "M07",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M08.A01",
+      "name": "Create tag",
+      "moduleId": "M08",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "tags +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M08.A02",
+      "name": "List tags",
+      "moduleId": "M08",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M08.A03",
+      "name": "Rename tag",
+      "moduleId": "M08",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "tags ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M08.A04",
+      "name": "Set tag color",
+      "moduleId": "M08",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "tags ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M08.A05",
+      "name": "Delete unused tag",
+      "moduleId": "M08",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "tags -1",
+      "confirmationGate": "enforced",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M08.A06",
+      "name": "Apply tag to record",
+      "moduleId": "M08",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "tag_assignments +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M08.A07",
+      "name": "Remove tag from record",
+      "moduleId": "M08",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "tag_assignments -1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M08.A08",
+      "name": "List records with tag",
+      "moduleId": "M08",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M08.A09",
+      "name": "Merge tags",
+      "moduleId": "M08",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "tags -1; tag_assignments ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M08.A10",
+      "name": "View tag usage counts",
+      "moduleId": "M08",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M09.A01",
+      "name": "Create smart list",
+      "moduleId": "M09",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "smart_lists +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M09.A02",
+      "name": "Get smart list definition",
+      "moduleId": "M09",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M09.A03",
+      "name": "List smart lists",
+      "moduleId": "M09",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M09.A04",
+      "name": "Rename smart list",
+      "moduleId": "M09",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "smart_lists ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M09.A05",
+      "name": "Update filter rules",
+      "moduleId": "M09",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "smart_lists ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M09.A06",
+      "name": "Preview matching records",
+      "moduleId": "M09",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M09.A07",
+      "name": "Count matching records",
+      "moduleId": "M09",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M09.A08",
+      "name": "Export matching records",
+      "moduleId": "M09",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M09.A09",
+      "name": "Duplicate smart list",
+      "moduleId": "M09",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "smart_lists +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M09.A10",
+      "name": "Delete smart list",
+      "moduleId": "M09",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "smart_lists -1",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M10.A01",
+      "name": "Create custom field",
+      "moduleId": "M10",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "custom_field_defs +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M10.A02",
+      "name": "Get field definition",
+      "moduleId": "M10",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M10.A03",
+      "name": "List fields for module",
+      "moduleId": "M10",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M10.A04",
+      "name": "Rename field label",
+      "moduleId": "M10",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "custom_field_defs ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M10.A05",
+      "name": "Update field help text",
+      "moduleId": "M10",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "custom_field_defs ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M10.A06",
+      "name": "Set field validation rules",
+      "moduleId": "M10",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "custom_field_defs ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M10.A07",
+      "name": "Add dropdown option",
+      "moduleId": "M10",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "custom_field_defs ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M10.A08",
+      "name": "Retire dropdown option",
+      "moduleId": "M10",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "custom_field_defs ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M10.A09",
+      "name": "Set record field value",
+      "moduleId": "M10",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "custom_field_values +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M10.A10",
+      "name": "Archive custom field",
+      "moduleId": "M10",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "custom_field_defs ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M11.A01",
+      "name": "Get conversation",
+      "moduleId": "M11",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M11.A02",
+      "name": "Search conversations",
+      "moduleId": "M11",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M11.A03",
+      "name": "Assign conversation owner",
+      "moduleId": "M11",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "crm_conversations ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M11.A04",
+      "name": "Mark conversation read",
+      "moduleId": "M11",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "crm_conversations ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M11.A05",
+      "name": "Mark conversation unread",
+      "moduleId": "M11",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "crm_conversations ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M11.A06",
+      "name": "Close conversation",
+      "moduleId": "M11",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "crm_conversations ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M11.A07",
+      "name": "Reopen conversation",
+      "moduleId": "M11",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "crm_conversations ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M11.A08",
+      "name": "Add internal comment",
+      "moduleId": "M11",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "crm_messages +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M11.A09",
+      "name": "Summarize conversation history",
+      "moduleId": "M11",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M11.A10",
+      "name": "List unanswered conversations",
+      "moduleId": "M11",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M12.A01",
+      "name": "Draft SMS",
+      "moduleId": "M12",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "sms_messages +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M12.A02",
+      "name": "Preview SMS segmentation",
+      "moduleId": "M12",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M12.A03",
+      "name": "Send SMS",
+      "moduleId": "M12",
+      "effects": [
+        "write",
+        "external"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "crm_messages +1; crm_conversations ~; sms_messages ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M12.A04",
+      "name": "Schedule SMS",
+      "moduleId": "M12",
+      "effects": [
+        "write",
+        "external"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "sms_messages ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M12.A05",
+      "name": "Cancel scheduled SMS",
+      "moduleId": "M12",
+      "effects": [
+        "write",
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "sms_messages ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M12.A06",
+      "name": "Get SMS details",
+      "moduleId": "M12",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M12.A07",
+      "name": "Search SMS messages",
+      "moduleId": "M12",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M12.A08",
+      "name": "Get SMS delivery status",
+      "moduleId": "M12",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M12.A09",
+      "name": "Receive simulated inbound SMS",
+      "moduleId": "M12",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "crm_messages +1; sms_messages +1; crm_conversations ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M12.A10",
+      "name": "Record SMS opt-out",
+      "moduleId": "M12",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "comm_opt_outs +1; contacts ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M13.A01",
+      "name": "Draft email",
+      "moduleId": "M13",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "emails +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M13.A02",
+      "name": "Preview email",
+      "moduleId": "M13",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M13.A03",
+      "name": "Send email",
+      "moduleId": "M13",
+      "effects": [
+        "write",
+        "external"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "crm_messages +1; crm_conversations ~; emails ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M13.A04",
+      "name": "Schedule email",
+      "moduleId": "M13",
+      "effects": [
+        "write",
+        "external"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "emails ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M13.A05",
+      "name": "Cancel scheduled email",
+      "moduleId": "M13",
+      "effects": [
+        "write",
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "emails ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M13.A06",
+      "name": "Get email details",
+      "moduleId": "M13",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M13.A07",
+      "name": "Search email messages",
+      "moduleId": "M13",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M13.A08",
+      "name": "Get email delivery status",
+      "moduleId": "M13",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M13.A09",
+      "name": "Receive simulated inbound email",
+      "moduleId": "M13",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "crm_messages +1; emails +1; crm_conversations ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M13.A10",
+      "name": "Record email unsubscribe",
+      "moduleId": "M13",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "comm_opt_outs +1; contacts ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M14.A01",
+      "name": "Create message template",
+      "moduleId": "M14",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "message_templates +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M14.A02",
+      "name": "Get template",
+      "moduleId": "M14",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M14.A03",
+      "name": "Search templates",
+      "moduleId": "M14",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M14.A04",
+      "name": "Update template content",
+      "moduleId": "M14",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "template_versions +1; message_templates ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M14.A05",
+      "name": "Archive template",
+      "moduleId": "M14",
+      "effects": [
+        "write",
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "message_templates ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M14.A06",
+      "name": "Duplicate template",
+      "moduleId": "M14",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "message_templates +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M14.A07",
+      "name": "Define template variables",
+      "moduleId": "M14",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "message_templates ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M14.A08",
+      "name": "Validate template variables",
+      "moduleId": "M14",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M14.A09",
+      "name": "Render template with sample data",
+      "moduleId": "M14",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M14.A10",
+      "name": "Restore template version",
+      "moduleId": "M14",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "template_versions +1; message_templates ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M15.A01",
+      "name": "Create campaign",
+      "moduleId": "M15",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "campaigns +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M15.A02",
+      "name": "Get campaign details",
+      "moduleId": "M15",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M15.A03",
+      "name": "List campaigns",
+      "moduleId": "M15",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M15.A04",
+      "name": "Set campaign audience",
+      "moduleId": "M15",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "campaign_audience_members +1; campaigns ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M15.A05",
+      "name": "Add campaign message step",
+      "moduleId": "M15",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "campaign_steps +1; campaigns ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M15.A06",
+      "name": "Set campaign schedule",
+      "moduleId": "M15",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "campaigns ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M15.A07",
+      "name": "Launch campaign",
+      "moduleId": "M15",
+      "effects": [
+        "write",
+        "external"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "campaign_events +3; campaigns ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M15.A08",
+      "name": "Pause campaign",
+      "moduleId": "M15",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "campaign_events +1; campaigns ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M15.A09",
+      "name": "Resume campaign",
+      "moduleId": "M15",
+      "effects": [
+        "write",
+        "external"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "campaign_events +1; campaigns ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M15.A10",
+      "name": "Get campaign performance",
+      "moduleId": "M15",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M16.A01",
+      "name": "Create workflow",
+      "moduleId": "M16",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "workflows +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M16.A02",
+      "name": "Get workflow definition",
+      "moduleId": "M16",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M16.A03",
+      "name": "List workflows",
+      "moduleId": "M16",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M16.A04",
+      "name": "Add workflow step",
+      "moduleId": "M16",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "workflow_steps +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M16.A05",
+      "name": "Update workflow step",
+      "moduleId": "M16",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "workflow_steps ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M16.A06",
+      "name": "Remove workflow step",
+      "moduleId": "M16",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "workflow_steps -1",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M16.A07",
+      "name": "Validate workflow",
+      "moduleId": "M16",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M16.A08",
+      "name": "Publish workflow",
+      "moduleId": "M16",
+      "effects": [
+        "write",
+        "external"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "workflows ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M16.A09",
+      "name": "Pause workflow",
+      "moduleId": "M16",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "workflows ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M16.A10",
+      "name": "Get workflow execution history",
+      "moduleId": "M16",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M17.A01",
+      "name": "Create event trigger",
+      "moduleId": "M17",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "event_triggers +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M17.A02",
+      "name": "Get trigger configuration",
+      "moduleId": "M17",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M17.A03",
+      "name": "List event triggers",
+      "moduleId": "M17",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M17.A04",
+      "name": "Set trigger event type",
+      "moduleId": "M17",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "event_triggers ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M17.A05",
+      "name": "Update trigger conditions",
+      "moduleId": "M17",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "event_triggers ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M17.A06",
+      "name": "Bind trigger to workflow",
+      "moduleId": "M17",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "event_triggers ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M17.A07",
+      "name": "Enable trigger",
+      "moduleId": "M17",
+      "effects": [
+        "write",
+        "external"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "event_triggers ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M17.A08",
+      "name": "Disable trigger",
+      "moduleId": "M17",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "event_triggers ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M17.A09",
+      "name": "Test trigger with sample event",
+      "moduleId": "M17",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "trigger_firings +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M17.A10",
+      "name": "Get trigger firing history",
+      "moduleId": "M17",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M18.A01",
+      "name": "Create form",
+      "moduleId": "M18",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "forms +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M18.A02",
+      "name": "Get form definition",
+      "moduleId": "M18",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M18.A03",
+      "name": "List forms",
+      "moduleId": "M18",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M18.A04",
+      "name": "Add form field",
+      "moduleId": "M18",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "form_fields +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M18.A05",
+      "name": "Update form field",
+      "moduleId": "M18",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "form_fields ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M18.A06",
+      "name": "Reorder form fields",
+      "moduleId": "M18",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "form_fields ~; forms ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M18.A07",
+      "name": "Set form validation rules",
+      "moduleId": "M18",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "form_fields ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M18.A08",
+      "name": "Publish form",
+      "moduleId": "M18",
+      "effects": [
+        "write",
+        "external"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "forms ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M18.A09",
+      "name": "Submit simulated form response",
+      "moduleId": "M18",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "form_submissions +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M18.A10",
+      "name": "List form submissions",
+      "moduleId": "M18",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M19.A01",
+      "name": "Create survey",
+      "moduleId": "M19",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "surveys +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M19.A02",
+      "name": "Get survey definition",
+      "moduleId": "M19",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M19.A03",
+      "name": "List surveys",
+      "moduleId": "M19",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M19.A04",
+      "name": "Add survey question",
+      "moduleId": "M19",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "survey_questions +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M19.A05",
+      "name": "Update survey question",
+      "moduleId": "M19",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "survey_questions ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M19.A06",
+      "name": "Set question branching rules",
+      "moduleId": "M19",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "survey_questions ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M19.A07",
+      "name": "Publish survey",
+      "moduleId": "M19",
+      "effects": [
+        "write",
+        "external"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "surveys ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M19.A08",
+      "name": "Close survey",
+      "moduleId": "M19",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "surveys ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M19.A09",
+      "name": "Submit simulated survey response",
+      "moduleId": "M19",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "survey_responses +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M19.A10",
+      "name": "Get survey response summary",
+      "moduleId": "M19",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M20.A01",
+      "name": "Create calendar",
+      "moduleId": "M20",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "calendars +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M20.A02",
+      "name": "Get calendar settings",
+      "moduleId": "M20",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M20.A03",
+      "name": "List calendars",
+      "moduleId": "M20",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M20.A04",
+      "name": "Update calendar details",
+      "moduleId": "M20",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "calendars ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M20.A05",
+      "name": "Set calendar timezone",
+      "moduleId": "M20",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "calendars ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M20.A06",
+      "name": "Assign calendar host",
+      "moduleId": "M20",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "calendars ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M20.A07",
+      "name": "Set appointment duration",
+      "moduleId": "M20",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "calendars ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M20.A08",
+      "name": "Set booking buffer",
+      "moduleId": "M20",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "calendars ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M20.A09",
+      "name": "Set calendar visibility",
+      "moduleId": "M20",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "calendars ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M20.A10",
+      "name": "Archive calendar",
+      "moduleId": "M20",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "calendars ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M21.A01",
+      "name": "Create appointment",
+      "moduleId": "M21",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "appointment_attendees +1; appointments +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M21.A02",
+      "name": "Get appointment details",
+      "moduleId": "M21",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M21.A03",
+      "name": "Search appointments",
+      "moduleId": "M21",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M21.A04",
+      "name": "Reschedule appointment",
+      "moduleId": "M21",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "appointments ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M21.A05",
+      "name": "Cancel appointment",
+      "moduleId": "M21",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "appointments ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M21.A06",
+      "name": "Assign appointment host",
+      "moduleId": "M21",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "appointments ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M21.A07",
+      "name": "Add appointment attendee",
+      "moduleId": "M21",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "appointment_attendees +1; appointments ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M21.A08",
+      "name": "Remove appointment attendee",
+      "moduleId": "M21",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "appointment_attendees -1; appointments ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M21.A09",
+      "name": "Mark attendee no-show",
+      "moduleId": "M21",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "appointment_attendees ~; appointments ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M21.A10",
+      "name": "Mark appointment completed",
+      "moduleId": "M21",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "appointment_attendees ~; appointments ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M22.A01",
+      "name": "Set weekly working hours",
+      "moduleId": "M22",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "availability_rules +1; calendars ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M22.A02",
+      "name": "Get weekly working hours",
+      "moduleId": "M22",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M22.A03",
+      "name": "Add date-specific availability",
+      "moduleId": "M22",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "calendar_time_rules +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M22.A04",
+      "name": "Remove date-specific availability",
+      "moduleId": "M22",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "calendar_time_rules -1",
+      "confirmationGate": "enforced",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M22.A05",
+      "name": "Block time range",
+      "moduleId": "M22",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "calendar_time_rules +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M22.A06",
+      "name": "Remove time block",
+      "moduleId": "M22",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "calendar_time_rules -1",
+      "confirmationGate": "enforced",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M22.A07",
+      "name": "Set minimum booking notice",
+      "moduleId": "M22",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "calendars ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M22.A08",
+      "name": "Set maximum booking horizon",
+      "moduleId": "M22",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "calendars ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M22.A09",
+      "name": "Find available slots",
+      "moduleId": "M22",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M22.A10",
+      "name": "Check scheduling conflicts",
+      "moduleId": "M22",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M23.A01",
+      "name": "Create booking page",
+      "moduleId": "M23",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "booking_pages +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M23.A02",
+      "name": "Get booking page",
+      "moduleId": "M23",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M23.A03",
+      "name": "List booking pages",
+      "moduleId": "M23",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M23.A04",
+      "name": "Update booking page content",
+      "moduleId": "M23",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "booking_pages ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M23.A05",
+      "name": "Link calendar to booking page",
+      "moduleId": "M23",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "booking_pages ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M23.A06",
+      "name": "Set booking intake fields",
+      "moduleId": "M23",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "booking_pages ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M23.A07",
+      "name": "Set booking confirmation message",
+      "moduleId": "M23",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "booking_pages ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M23.A08",
+      "name": "Set booking redirect URL",
+      "moduleId": "M23",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "booking_pages ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M23.A09",
+      "name": "Publish booking page",
+      "moduleId": "M23",
+      "effects": [
+        "write",
+        "external"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "booking_pages ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M23.A10",
+      "name": "Unpublish booking page",
+      "moduleId": "M23",
+      "effects": [
+        "write",
+        "external",
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "booking_pages ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M24.A01",
+      "name": "Create event",
+      "moduleId": "M24",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "events +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M24.A02",
+      "name": "Get event details",
+      "moduleId": "M24",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M24.A03",
+      "name": "Search events",
+      "moduleId": "M24",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M24.A04",
+      "name": "Update event details",
+      "moduleId": "M24",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "events ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M24.A05",
+      "name": "Set event capacity",
+      "moduleId": "M24",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "events ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M24.A06",
+      "name": "Register attendee",
+      "moduleId": "M24",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "event_registrations +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M24.A07",
+      "name": "Cancel attendee registration",
+      "moduleId": "M24",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "event_registrations ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M24.A08",
+      "name": "Add attendee to waitlist",
+      "moduleId": "M24",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "event_registrations +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M24.A09",
+      "name": "Promote waitlisted attendee",
+      "moduleId": "M24",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "event_registrations ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M24.A10",
+      "name": "Check in attendee",
+      "moduleId": "M24",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "event_registrations ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M25.A01",
+      "name": "Create product",
+      "moduleId": "M25",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "products +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M25.A02",
+      "name": "Get product details",
+      "moduleId": "M25",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M25.A03",
+      "name": "Search products",
+      "moduleId": "M25",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M25.A04",
+      "name": "Update product details",
+      "moduleId": "M25",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "products ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M25.A05",
+      "name": "Archive product",
+      "moduleId": "M25",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "prices ~; products ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M25.A06",
+      "name": "Add product variant",
+      "moduleId": "M25",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "product_variants +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M25.A07",
+      "name": "Update product variant",
+      "moduleId": "M25",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "product_variants ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M25.A08",
+      "name": "Set product SKU",
+      "moduleId": "M25",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "product_variants ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M25.A09",
+      "name": "Set inventory quantity",
+      "moduleId": "M25",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "product_variants ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M25.A10",
+      "name": "Get inventory availability",
+      "moduleId": "M25",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M26.A01",
+      "name": "Create product price",
+      "moduleId": "M26",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "prices +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M26.A02",
+      "name": "Get price details",
+      "moduleId": "M26",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M26.A03",
+      "name": "List product prices",
+      "moduleId": "M26",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M26.A04",
+      "name": "Update price label",
+      "moduleId": "M26",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "prices ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M26.A05",
+      "name": "Set price amount",
+      "moduleId": "M26",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "prices ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M26.A06",
+      "name": "Set price currency",
+      "moduleId": "M26",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "prices ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M26.A07",
+      "name": "Set billing interval",
+      "moduleId": "M26",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "prices ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M26.A08",
+      "name": "Set trial period",
+      "moduleId": "M26",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "prices ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M26.A09",
+      "name": "Set default product price",
+      "moduleId": "M26",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "prices ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M26.A10",
+      "name": "Archive price",
+      "moduleId": "M26",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "prices ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M27.A01",
+      "name": "Create quote",
+      "moduleId": "M27",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "quotes +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M27.A02",
+      "name": "Get quote details",
+      "moduleId": "M27",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M27.A03",
+      "name": "Search quotes",
+      "moduleId": "M27",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M27.A04",
+      "name": "Add quote line item",
+      "moduleId": "M27",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "quote_lines +1; quotes ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M27.A05",
+      "name": "Update quote line item",
+      "moduleId": "M27",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "quote_lines ~; quotes ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M27.A06",
+      "name": "Set quote expiry",
+      "moduleId": "M27",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "quotes ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M27.A07",
+      "name": "Apply quote discount",
+      "moduleId": "M27",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "quotes ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M27.A08",
+      "name": "Send quote for acceptance",
+      "moduleId": "M27",
+      "effects": [
+        "write",
+        "external"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "emails +1; quotes ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M27.A09",
+      "name": "Record quote acceptance",
+      "moduleId": "M27",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "quotes ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M27.A10",
+      "name": "Convert accepted quote to invoice",
+      "moduleId": "M27",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "invoice_lines +1; invoices +1; quotes ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M28.A01",
+      "name": "Create invoice",
+      "moduleId": "M28",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "invoices +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M28.A02",
+      "name": "Get invoice details",
+      "moduleId": "M28",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M28.A03",
+      "name": "Search invoices",
+      "moduleId": "M28",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M28.A04",
+      "name": "Add invoice line item",
+      "moduleId": "M28",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "invoice_lines +1; invoices ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M28.A05",
+      "name": "Update draft invoice",
+      "moduleId": "M28",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "invoice_lines ~; invoices ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M28.A06",
+      "name": "Set invoice due date",
+      "moduleId": "M28",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "invoices ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M28.A07",
+      "name": "Issue invoice",
+      "moduleId": "M28",
+      "effects": [
+        "write",
+        "external"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "emails +1; invoices ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M28.A08",
+      "name": "Send invoice reminder",
+      "moduleId": "M28",
+      "effects": [
+        "write",
+        "external"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "emails +1",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M28.A09",
+      "name": "Void unpaid invoice",
+      "moduleId": "M28",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "invoices ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M28.A10",
+      "name": "List overdue invoices",
+      "moduleId": "M28",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M29.A01",
+      "name": "Create payment request",
+      "moduleId": "M29",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "payment_requests +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M29.A02",
+      "name": "Get payment request",
+      "moduleId": "M29",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M29.A03",
+      "name": "Cancel unpaid payment request",
+      "moduleId": "M29",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "payment_requests ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M29.A04",
+      "name": "Record simulated payment",
+      "moduleId": "M29",
+      "effects": [
+        "write",
+        "external"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "payments +1",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M29.A05",
+      "name": "Get payment details",
+      "moduleId": "M29",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M29.A06",
+      "name": "Search payments",
+      "moduleId": "M29",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M29.A07",
+      "name": "Allocate payment to invoice",
+      "moduleId": "M29",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "payment_allocations +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M29.A08",
+      "name": "Remove payment allocation",
+      "moduleId": "M29",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "payment_allocations ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M29.A09",
+      "name": "Generate payment receipt",
+      "moduleId": "M29",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "receipts +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M29.A10",
+      "name": "Get payment failure details",
+      "moduleId": "M29",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M30.A01",
+      "name": "Create subscription",
+      "moduleId": "M30",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "subscriptions +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M30.A02",
+      "name": "Get subscription details",
+      "moduleId": "M30",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M30.A03",
+      "name": "Search subscriptions",
+      "moduleId": "M30",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M30.A04",
+      "name": "Change subscription plan",
+      "moduleId": "M30",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "subscriptions ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M30.A05",
+      "name": "Update subscription quantity",
+      "moduleId": "M30",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "subscriptions ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M30.A06",
+      "name": "Set subscription trial end",
+      "moduleId": "M30",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "subscriptions ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M30.A07",
+      "name": "Pause subscription",
+      "moduleId": "M30",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "subscriptions ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M30.A08",
+      "name": "Resume subscription",
+      "moduleId": "M30",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "subscriptions ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M30.A09",
+      "name": "Cancel subscription",
+      "moduleId": "M30",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "subscriptions ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M30.A10",
+      "name": "Preview next subscription invoice",
+      "moduleId": "M30",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M31.A01",
+      "name": "Create coupon",
+      "moduleId": "M31",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "coupons +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M31.A02",
+      "name": "Get coupon details",
+      "moduleId": "M31",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M31.A03",
+      "name": "Search coupons",
+      "moduleId": "M31",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M31.A04",
+      "name": "Update coupon description",
+      "moduleId": "M31",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "coupons ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M31.A05",
+      "name": "Set discount value",
+      "moduleId": "M31",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "coupons ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M31.A06",
+      "name": "Set coupon validity window",
+      "moduleId": "M31",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "coupons ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M31.A07",
+      "name": "Set redemption limit",
+      "moduleId": "M31",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "coupons ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M31.A08",
+      "name": "Restrict coupon to products",
+      "moduleId": "M31",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "coupon_products +1; coupons ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M31.A09",
+      "name": "Validate coupon for order",
+      "moduleId": "M31",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M31.A10",
+      "name": "Deactivate coupon",
+      "moduleId": "M31",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "coupons ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M32.A01",
+      "name": "Create draft order",
+      "moduleId": "M32",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "orders +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M32.A02",
+      "name": "Get order details",
+      "moduleId": "M32",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M32.A03",
+      "name": "Search orders",
+      "moduleId": "M32",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M32.A04",
+      "name": "Add order line item",
+      "moduleId": "M32",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "order_lines +1; orders ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M32.A05",
+      "name": "Update order quantity",
+      "moduleId": "M32",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "order_lines ~; orders ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M32.A06",
+      "name": "Set order shipping address",
+      "moduleId": "M32",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "orders ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M32.A07",
+      "name": "Apply coupon to order",
+      "moduleId": "M32",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "orders ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M32.A08",
+      "name": "Submit order",
+      "moduleId": "M32",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "orders ~; product_variants ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M32.A09",
+      "name": "Cancel order",
+      "moduleId": "M32",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "orders ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M32.A10",
+      "name": "Mark order fulfilled",
+      "moduleId": "M32",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "orders ~; product_variants ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M33.A01",
+      "name": "Create refund request",
+      "moduleId": "M33",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "refunds +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M33.A02",
+      "name": "Get refund request",
+      "moduleId": "M33",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M33.A03",
+      "name": "Search refund requests",
+      "moduleId": "M33",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M33.A04",
+      "name": "Set refund reason",
+      "moduleId": "M33",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "refunds ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M33.A05",
+      "name": "Set partial refund amount",
+      "moduleId": "M33",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "refunds ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M33.A06",
+      "name": "Check refundable balance",
+      "moduleId": "M33",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M33.A07",
+      "name": "Approve refund request",
+      "moduleId": "M33",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "refunds ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M33.A08",
+      "name": "Reject refund request",
+      "moduleId": "M33",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "refunds ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M33.A09",
+      "name": "Execute simulated refund",
+      "moduleId": "M33",
+      "effects": [
+        "write",
+        "external"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "refunds ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M33.A10",
+      "name": "Get refund execution status",
+      "moduleId": "M33",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M34.A01",
+      "name": "Create tax rule",
+      "moduleId": "M34",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "tax_rules +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M34.A02",
+      "name": "Get tax rule",
+      "moduleId": "M34",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M34.A03",
+      "name": "List tax rules",
+      "moduleId": "M34",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M34.A04",
+      "name": "Set tax rate",
+      "moduleId": "M34",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "tax_rules ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M34.A05",
+      "name": "Set applicable region",
+      "moduleId": "M34",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "tax_rules ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M34.A06",
+      "name": "Set product tax category",
+      "moduleId": "M34",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "tax_rules ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M34.A07",
+      "name": "Set tax-inclusive pricing",
+      "moduleId": "M34",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "tax_rules ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M34.A08",
+      "name": "Record customer tax exemption",
+      "moduleId": "M34",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "tax_exemptions +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M34.A09",
+      "name": "Calculate tax for order",
+      "moduleId": "M34",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M34.A10",
+      "name": "Deactivate tax rule",
+      "moduleId": "M34",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "tax_rules ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M35.A01",
+      "name": "Create website",
+      "moduleId": "M35",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "websites +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M35.A02",
+      "name": "Get website settings",
+      "moduleId": "M35",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M35.A03",
+      "name": "List websites",
+      "moduleId": "M35",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M35.A04",
+      "name": "Rename website",
+      "moduleId": "M35",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "websites ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M35.A05",
+      "name": "Add website page",
+      "moduleId": "M35",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "website_pages +1; websites ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M35.A06",
+      "name": "Set website home page",
+      "moduleId": "M35",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "websites ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M35.A07",
+      "name": "Update site navigation",
+      "moduleId": "M35",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "websites ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M35.A08",
+      "name": "Set site SEO defaults",
+      "moduleId": "M35",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "websites ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M35.A09",
+      "name": "Publish website",
+      "moduleId": "M35",
+      "effects": [
+        "external"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "websites ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M35.A10",
+      "name": "Unpublish website",
+      "moduleId": "M35",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "websites ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M36.A01",
+      "name": "Create funnel",
+      "moduleId": "M36",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "funnels +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M36.A02",
+      "name": "Get funnel definition",
+      "moduleId": "M36",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M36.A03",
+      "name": "List funnels",
+      "moduleId": "M36",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M36.A04",
+      "name": "Add funnel step",
+      "moduleId": "M36",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "funnel_steps +1; funnels ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M36.A05",
+      "name": "Reorder funnel steps",
+      "moduleId": "M36",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "funnel_steps ~; funnels ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M36.A06",
+      "name": "Remove funnel step",
+      "moduleId": "M36",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "funnel_steps -1; funnels ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M36.A07",
+      "name": "Link landing page to step",
+      "moduleId": "M36",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "funnel_steps ~; funnels ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M36.A08",
+      "name": "Set funnel conversion goal",
+      "moduleId": "M36",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "funnels ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M36.A09",
+      "name": "Publish funnel",
+      "moduleId": "M36",
+      "effects": [
+        "external"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "funnels ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M36.A10",
+      "name": "Get funnel conversion metrics",
+      "moduleId": "M36",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M37.A01",
+      "name": "Create landing page",
+      "moduleId": "M37",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "landing_pages +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M37.A02",
+      "name": "Get landing page",
+      "moduleId": "M37",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M37.A03",
+      "name": "Search landing pages",
+      "moduleId": "M37",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M37.A04",
+      "name": "Update page content",
+      "moduleId": "M37",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "landing_pages ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M37.A05",
+      "name": "Add page section",
+      "moduleId": "M37",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "page_sections +1; landing_pages ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M37.A06",
+      "name": "Reorder page sections",
+      "moduleId": "M37",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "landing_pages ~; page_sections ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M37.A07",
+      "name": "Attach form to page",
+      "moduleId": "M37",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "landing_pages ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M37.A08",
+      "name": "Set page SEO metadata",
+      "moduleId": "M37",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "landing_pages ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M37.A09",
+      "name": "Publish landing page",
+      "moduleId": "M37",
+      "effects": [
+        "external"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "landing_pages ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M37.A10",
+      "name": "Unpublish landing page",
+      "moduleId": "M37",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "landing_pages ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M38.A01",
+      "name": "Create blog post",
+      "moduleId": "M38",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "blog_posts +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M38.A02",
+      "name": "Get blog post",
+      "moduleId": "M38",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M38.A03",
+      "name": "Search blog posts",
+      "moduleId": "M38",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M38.A04",
+      "name": "Update blog post",
+      "moduleId": "M38",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "blog_posts ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M38.A05",
+      "name": "Assign post author",
+      "moduleId": "M38",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "blog_posts ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M38.A06",
+      "name": "Set post categories",
+      "moduleId": "M38",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "blog_posts ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M38.A07",
+      "name": "Set post SEO metadata",
+      "moduleId": "M38",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "blog_posts ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M38.A08",
+      "name": "Schedule post publication",
+      "moduleId": "M38",
+      "effects": [
+        "external"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "blog_posts ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M38.A09",
+      "name": "Publish post",
+      "moduleId": "M38",
+      "effects": [
+        "external"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "blog_posts ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M38.A10",
+      "name": "Unpublish post",
+      "moduleId": "M38",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "blog_posts ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M39.A01",
+      "name": "Upload media asset",
+      "moduleId": "M39",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "media_assets +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M39.A02",
+      "name": "Get asset metadata",
+      "moduleId": "M39",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M39.A03",
+      "name": "Search media assets",
+      "moduleId": "M39",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M39.A04",
+      "name": "Rename media asset",
+      "moduleId": "M39",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "media_assets ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M39.A05",
+      "name": "Set asset alt text",
+      "moduleId": "M39",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "media_assets ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M39.A06",
+      "name": "Move asset to folder",
+      "moduleId": "M39",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "media_assets ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M39.A07",
+      "name": "Replace asset file",
+      "moduleId": "M39",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "media_assets ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M39.A08",
+      "name": "List asset references",
+      "moduleId": "M39",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M39.A09",
+      "name": "Generate asset access link",
+      "moduleId": "M39",
+      "effects": [
+        "external"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "asset_access_links +1",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M39.A10",
+      "name": "Delete unreferenced asset",
+      "moduleId": "M39",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "asset_access_links -2; media_assets -1",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M40.A01",
+      "name": "Create course",
+      "moduleId": "M40",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "courses +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M40.A02",
+      "name": "Get course details",
+      "moduleId": "M40",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M40.A03",
+      "name": "Search courses",
+      "moduleId": "M40",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M40.A04",
+      "name": "Update course details",
+      "moduleId": "M40",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "courses ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M40.A05",
+      "name": "Add course section",
+      "moduleId": "M40",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "course_sections +1; courses ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M40.A06",
+      "name": "Reorder course sections",
+      "moduleId": "M40",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "course_sections ~; courses ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M40.A07",
+      "name": "Assign course instructor",
+      "moduleId": "M40",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "courses ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M40.A08",
+      "name": "Set course prerequisites",
+      "moduleId": "M40",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "course_prerequisites ~; courses ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M40.A09",
+      "name": "Publish course",
+      "moduleId": "M40",
+      "effects": [
+        "external"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "courses ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M40.A10",
+      "name": "Archive course",
+      "moduleId": "M40",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "courses ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M41.A01",
+      "name": "Create lesson",
+      "moduleId": "M41",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "lessons +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M41.A02",
+      "name": "Get lesson details",
+      "moduleId": "M41",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M41.A03",
+      "name": "Search lessons",
+      "moduleId": "M41",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M41.A04",
+      "name": "Update lesson content",
+      "moduleId": "M41",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "lessons ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M41.A05",
+      "name": "Attach lesson media",
+      "moduleId": "M41",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "lessons ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M41.A06",
+      "name": "Move lesson to course section",
+      "moduleId": "M41",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "lessons ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M41.A07",
+      "name": "Set lesson release schedule",
+      "moduleId": "M41",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "lessons ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M41.A08",
+      "name": "Set lesson completion criteria",
+      "moduleId": "M41",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "lessons ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M41.A09",
+      "name": "Publish lesson",
+      "moduleId": "M41",
+      "effects": [
+        "external"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "lessons ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M41.A10",
+      "name": "Unpublish lesson",
+      "moduleId": "M41",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "lessons ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M42.A01",
+      "name": "Enroll learner in course",
+      "moduleId": "M42",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "enrollments +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M42.A02",
+      "name": "Get enrollment details",
+      "moduleId": "M42",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M42.A03",
+      "name": "Search enrollments",
+      "moduleId": "M42",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M42.A04",
+      "name": "Set enrollment expiry",
+      "moduleId": "M42",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "enrollments ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M42.A05",
+      "name": "Suspend enrollment",
+      "moduleId": "M42",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "enrollments ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M42.A06",
+      "name": "Resume enrollment",
+      "moduleId": "M42",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "enrollments ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M42.A07",
+      "name": "Revoke enrollment",
+      "moduleId": "M42",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "enrollments ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M42.A08",
+      "name": "Record lesson completion",
+      "moduleId": "M42",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "allowed",
+        "reason": "Each call completes one lesson of a four-lesson course, so progress and status match; the lessons and enrollments differ."
+      },
+      "stateDelta": "lesson_completions +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "allowlisted",
+      "status": "pass"
+    },
+    {
+      "id": "M42.A09",
+      "name": "Get learner progress",
+      "moduleId": "M42",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M42.A10",
+      "name": "Issue course completion certificate",
+      "moduleId": "M42",
+      "effects": [
+        "external"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "certificates +1",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M43.A01",
+      "name": "Create community",
+      "moduleId": "M43",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "communities +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M43.A02",
+      "name": "Get community details",
+      "moduleId": "M43",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M43.A03",
+      "name": "Update community guidelines",
+      "moduleId": "M43",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "communities ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M43.A04",
+      "name": "Create discussion channel",
+      "moduleId": "M43",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "community_channels +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M43.A05",
+      "name": "Join community",
+      "moduleId": "M43",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "community_members +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M43.A06",
+      "name": "Leave community",
+      "moduleId": "M43",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "community_members ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M43.A07",
+      "name": "Create community post",
+      "moduleId": "M43",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "community_posts +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M43.A08",
+      "name": "Reply to community post",
+      "moduleId": "M43",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "community_posts +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M43.A09",
+      "name": "Pin community post",
+      "moduleId": "M43",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "community_posts ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M43.A10",
+      "name": "Remove reported post",
+      "moduleId": "M43",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "community_posts ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M44.A01",
+      "name": "Create membership plan",
+      "moduleId": "M44",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "membership_plans +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M44.A02",
+      "name": "Get membership plan",
+      "moduleId": "M44",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M44.A03",
+      "name": "List membership plans",
+      "moduleId": "M44",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M44.A04",
+      "name": "Update plan description",
+      "moduleId": "M44",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "membership_plans ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M44.A05",
+      "name": "Add plan entitlement",
+      "moduleId": "M44",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "plan_entitlements +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M44.A06",
+      "name": "Remove plan entitlement",
+      "moduleId": "M44",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "plan_entitlements -1",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M44.A07",
+      "name": "Grant membership to contact",
+      "moduleId": "M44",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "memberships +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M44.A08",
+      "name": "Set membership expiry",
+      "moduleId": "M44",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "memberships ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M44.A09",
+      "name": "Revoke membership",
+      "moduleId": "M44",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "memberships ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M44.A10",
+      "name": "Check member access",
+      "moduleId": "M44",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M45.A01",
+      "name": "Create review request",
+      "moduleId": "M45",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "review_requests +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M45.A02",
+      "name": "Send review request",
+      "moduleId": "M45",
+      "effects": [
+        "external"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "review_requests ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M45.A03",
+      "name": "Cancel unsent review request",
+      "moduleId": "M45",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "review_requests ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M45.A04",
+      "name": "List review requests",
+      "moduleId": "M45",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M45.A05",
+      "name": "Record simulated customer review",
+      "moduleId": "M45",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "reviews +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M45.A06",
+      "name": "Search reviews",
+      "moduleId": "M45",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M45.A07",
+      "name": "Get review details",
+      "moduleId": "M45",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M45.A08",
+      "name": "Draft review response",
+      "moduleId": "M45",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "review_responses +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M45.A09",
+      "name": "Publish review response",
+      "moduleId": "M45",
+      "effects": [
+        "external"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "review_responses ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M45.A10",
+      "name": "Get review rating summary",
+      "moduleId": "M45",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M46.A01",
+      "name": "Create business listing",
+      "moduleId": "M46",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "listings +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M46.A02",
+      "name": "Get listing details",
+      "moduleId": "M46",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M46.A03",
+      "name": "Search business listings",
+      "moduleId": "M46",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M46.A04",
+      "name": "Update listing name",
+      "moduleId": "M46",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "listings ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M46.A05",
+      "name": "Update listing address",
+      "moduleId": "M46",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "listings ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M46.A06",
+      "name": "Update listing phone",
+      "moduleId": "M46",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "listings ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M46.A07",
+      "name": "Set listing business hours",
+      "moduleId": "M46",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "listings ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M46.A08",
+      "name": "Set listing categories",
+      "moduleId": "M46",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "listings ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M46.A09",
+      "name": "Publish listing to simulated directory",
+      "moduleId": "M46",
+      "effects": [
+        "external"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "listings ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M46.A10",
+      "name": "Get listing sync status",
+      "moduleId": "M46",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M47.A01",
+      "name": "Create support ticket",
+      "moduleId": "M47",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "audit_events +1; tickets +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M47.A02",
+      "name": "Get ticket details",
+      "moduleId": "M47",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M47.A03",
+      "name": "Search tickets",
+      "moduleId": "M47",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M47.A04",
+      "name": "Assign ticket owner",
+      "moduleId": "M47",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "audit_events +1; tickets ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M47.A05",
+      "name": "Set ticket priority",
+      "moduleId": "M47",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "audit_events +1; tickets ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M47.A06",
+      "name": "Update ticket status",
+      "moduleId": "M47",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "audit_events +1; tickets ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M47.A07",
+      "name": "Add internal ticket note",
+      "moduleId": "M47",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "audit_events +1; ticket_notes +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M47.A08",
+      "name": "Reply to ticket requester",
+      "moduleId": "M47",
+      "effects": [
+        "external"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "audit_events +1; ticket_replies +1; tickets ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M47.A09",
+      "name": "Link ticket to contact",
+      "moduleId": "M47",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "audit_events +1; tickets ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M47.A10",
+      "name": "Get ticket SLA status",
+      "moduleId": "M47",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M48.A01",
+      "name": "Invite user",
+      "moduleId": "M48",
+      "effects": [
+        "external"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "audit_events +1; user_invites +1",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M48.A02",
+      "name": "Get user profile",
+      "moduleId": "M48",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M48.A03",
+      "name": "List users",
+      "moduleId": "M48",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M48.A04",
+      "name": "Update user profile",
+      "moduleId": "M48",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "audit_events +1; users ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M48.A05",
+      "name": "Assign user role",
+      "moduleId": "M48",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "audit_events +1; users ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M48.A06",
+      "name": "Revoke user role",
+      "moduleId": "M48",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "audit_events +1; users ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M48.A07",
+      "name": "Deactivate user",
+      "moduleId": "M48",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "audit_events +1; users ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M48.A08",
+      "name": "Reactivate user",
+      "moduleId": "M48",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "audit_events +1; users ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M48.A09",
+      "name": "List user permissions",
+      "moduleId": "M48",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M48.A10",
+      "name": "View user audit activity",
+      "moduleId": "M48",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M49.A01",
+      "name": "Create team",
+      "moduleId": "M49",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "audit_events +1; teams +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M49.A02",
+      "name": "Get team details",
+      "moduleId": "M49",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M49.A03",
+      "name": "List teams",
+      "moduleId": "M49",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M49.A04",
+      "name": "Rename team",
+      "moduleId": "M49",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "audit_events +1; teams ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M49.A05",
+      "name": "Add team member",
+      "moduleId": "M49",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "audit_events +1; team_members +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M49.A06",
+      "name": "Remove team member",
+      "moduleId": "M49",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "audit_events +1; team_members ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M49.A07",
+      "name": "Assign team manager",
+      "moduleId": "M49",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "audit_events +1; teams ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M49.A08",
+      "name": "Set team assignment strategy",
+      "moduleId": "M49",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "audit_events +1; teams ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M49.A09",
+      "name": "Get team workload",
+      "moduleId": "M49",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M49.A10",
+      "name": "Archive team",
+      "moduleId": "M49",
+      "effects": [
+        "destructive"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "audit_events +1; teams ~",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M50.A01",
+      "name": "Create saved report",
+      "moduleId": "M50",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "audit_events +1; reports +1",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M50.A02",
+      "name": "Get report definition",
+      "moduleId": "M50",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M50.A03",
+      "name": "List saved reports",
+      "moduleId": "M50",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M50.A04",
+      "name": "Update report filters",
+      "moduleId": "M50",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "audit_events +1; reports ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M50.A05",
+      "name": "Set report date range",
+      "moduleId": "M50",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "audit_events +1; reports ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M50.A06",
+      "name": "Set report grouping",
+      "moduleId": "M50",
+      "effects": [
+        "write"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "audit_events +1; reports ~",
+      "confirmationGate": "n/a",
+      "inputDependence": "unknown_id_rejected",
+      "status": "pass"
+    },
+    {
+      "id": "M50.A07",
+      "name": "Run report",
+      "moduleId": "M50",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M50.A08",
+      "name": "Compare report periods",
+      "moduleId": "M50",
+      "effects": [
+        "read"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "none",
+      "confirmationGate": "n/a",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M50.A09",
+      "name": "Export report results",
+      "moduleId": "M50",
+      "effects": [
+        "external"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "audit_events +1; report_exports +1",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    },
+    {
+      "id": "M50.A10",
+      "name": "Schedule report delivery",
+      "moduleId": "M50",
+      "effects": [
+        "external"
+      ],
+      "placeholder": {
+        "kind": "ok"
+      },
+      "stateDelta": "audit_events +1; report_schedules +1",
+      "confirmationGate": "enforced",
+      "inputDependence": "distinct_outputs",
+      "status": "pass"
+    }
+  ]
+}
