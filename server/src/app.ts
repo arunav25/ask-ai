@@ -11,6 +11,9 @@ import { createTurnLock } from './agent/turnLock.js'
 import { confirmationsRoute } from './http/routes/confirmations.js'
 import { createContextRepo } from './agent/context.js'
 import { createExecutor } from './agent/executor.js'
+import type { FaultPlan } from './agent/recovery/faults.js'
+import type { Sleep } from './agent/recovery/policy.js'
+import { createRunControl, recoveryFromConfig } from './agent/recovery/runControl.js'
 import { createOperationRepo } from './agent/operations.js'
 import { createPlanner } from './agent/planner.js'
 import { createLexicalRetriever } from './agent/retrieval.js'
@@ -60,6 +63,12 @@ export interface AppDeps {
   actorOf?: ActorResolver
   /** Test-only fault hooks for streams. Inert when absent. */
   sseHooks?: SseHooks
+  /** Test-only fault injection for handlers. `buildApp` refuses it in production. */
+  faults?: FaultPlan
+  /** Test-only wait between retries. Defaults to real timers. */
+  retrySleep?: Sleep
+  /** Test-only. Exposes the internal services on `app.askai` so tests can seed state. */
+  exposeServices?: boolean
 }
 
 const CSP =
@@ -82,15 +91,19 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const llm = createLlm(config, { provider: deps.provider, scheduler: deps.scheduler })
   const ledger = createLlmLedger(db, clock)
   const registry = deps.registry ?? (await loadRegistry())
-  const dispatcher = createDispatcher({ registry, log: app.log, requireConfirmation: true })
+  if (deps.faults && process.env.NODE_ENV === 'production') throw new Error('Fault injection is test-only and is refused in production.')
+  const dispatcher = createDispatcher({ registry, log: app.log, requireConfirmation: true, faults: deps.faults })
+  const control = createRunControl()
+  const recovery = recoveryFromConfig(config, deps.retrySleep)
   const traces = createTraceRepo(db, clock)
   const lock = createTurnLock()
   const contexts = createContextRepo(db, clock)
   const confirmations = createConfirmationRepo(db, clock)
   const resolved = resolveFlags(config)
   const readCache = createReadCache({ clock, registry, ttlMs: resolved.tuning.cacheTtlMs, maxEntries: resolved.tuning.cacheMaxEntries })
-  const executor = createExecutor({ registry, dispatcher, ops: createOperationRepo(db, clock), db, clock, readCache })
-  const confirm = createConfirmService({ db, clock, registry, dispatcher, executor, confirmations, contexts, traces, repo, lock, cfg: config })
+  const ops = createOperationRepo(db, clock)
+  const executor = createExecutor({ registry, dispatcher, ops, db, clock, readCache })
+  const confirm = createConfirmService({ db, clock, registry, dispatcher, executor, confirmations, contexts, traces, repo, lock, control, recovery, ops, cfg: config })
   const actorOf = deps.actorOf ?? defaultActorResolver
   const agent = createAgent({
     db,
@@ -99,6 +112,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     retriever: createLexicalRetriever(registry),
     planner: createPlanner({ llm, registry }),
     executor,
+    recovery,
     contexts,
     traces,
     confirm,
@@ -106,7 +120,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     improved: { catalog: createCatalogCache(), contextRetriever: createContextRetriever(registry, resolved.tuning), readCache, tuning: resolved.tuning, defaults: resolved.flags },
     cfg: config,
   })
-  const chat = createChatService({ db, repo, agent, ids, ledger, lock, cfg: config, log: (e) => app.log.error(e) })
+  const chat = createChatService({ db, repo, agent, ids, ledger, lock, control, cfg: config, log: (e) => app.log.error(e) })
 
   const turns = createTurnRegistry({
     db,
@@ -138,7 +152,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   healthRoute(app, readVersion())
   chatRoute(app, chat, config.ASK_AI_MAX_MESSAGE_CHARS, actorOf, { turns, heartbeatMs: config.ASK_AI_SSE_HEARTBEAT_MS, hooks: deps.sseHooks })
   turnsRoute(app, turns, actorOf, { heartbeatMs: config.ASK_AI_SSE_HEARTBEAT_MS, hooks: deps.sseHooks })
-  confirmationsRoute(app, confirm, repo, actorOf)
+  confirmationsRoute(app, confirm, repo, actorOf, control)
+  if (deps.exposeServices) app.decorate('askai', { confirm, executor, ops, control, contexts, confirmations })
   conversationsRoute(app, repo, actorOf)
   tracesRoute(app, repo, traces, actorOf)
 

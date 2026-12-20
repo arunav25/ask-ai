@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useId, watch } from 'vue'
 import type { Run, StepStatus } from '../api/client'
-import type { Decision } from '../state/useChat'
+import type { Decision, Retry } from '../state/useChat'
 import ResultTable from './ResultTable.vue'
 
-const props = defineProps<{ run: Run; disabled?: boolean; decision?: Decision; /** The card belongs to the newest message, so it may take focus. */ latest?: boolean }>()
-defineEmits<{ choose: [label: string]; approve: []; decline: []; refresh: []; askAgain: [] }>()
+const props = defineProps<{ run: Run; disabled?: boolean; decision?: Decision; retry?: Retry; /** The card belongs to the newest message, so it may take focus. */ latest?: boolean }>()
+defineEmits<{ choose: [label: string]; approve: []; decline: []; refresh: []; askAgain: []; retryFailed: [] }>()
 
 // Text labels carry the meaning. The mark is decoration.
 const LABEL: Record<StepStatus, string> = {
@@ -16,8 +16,9 @@ const LABEL: Record<StepStatus, string> = {
   needs_input: 'Needs your answer',
   awaiting_confirmation: 'Waiting for your approval',
   declined: 'Declined',
+  cancelled: 'Not run (stopped)',
 }
-const MARK: Record<StepStatus, string> = { succeeded: '✓', failed: '✗', skipped: '–', blocked: '–', needs_input: '?', awaiting_confirmation: '…', declined: '–' }
+const MARK: Record<StepStatus, string> = { succeeded: '✓', failed: '✗', skipped: '–', blocked: '–', needs_input: '?', awaiting_confirmation: '…', declined: '–', cancelled: '–' }
 const VERIFIED = { yes: 'verified by a separate read', no: 'not verified', not_available: '' } as const
 const REASON: Record<string, string> = { destructive: 'deletes or cancels records', external: 'is visible outside the workspace', bulk: 'changes many records', unknown_scope: 'may change more records than it can list' }
 
@@ -39,10 +40,16 @@ const showTable = computed(() => props.run.steps.some((s) => s.targets?.length) 
 const c = computed(() => props.run.counts)
 const countsText = computed(() => {
   const k = c.value
-  return `${k.succeeded} done, ${k.failed} failed, ${k.skipped + k.blocked} not run, ${k.pending + (k.awaiting ?? 0)} pending`
+  const stopped = k.cancelled ? `, ${k.cancelled} stopped` : ''
+  return `${k.succeeded} done, ${k.failed} failed, ${k.skipped + k.blocked} not run, ${k.pending + (k.awaiting ?? 0)} pending${stopped}`
 })
+// Only the server says what is safe to repeat. The button needs the run's confirmation and a step it marked retryable.
+const retryCount = computed(() => (props.run.confirmationId ? (props.run.counts.retryable ?? 0) : 0))
+const retryWorking = computed(() => props.retry?.state === 'working')
+const retried = computed(() => props.retry?.state === 'done')
 const partial = computed(() => props.run.status === 'partial' || props.run.status === 'failed')
 const failed = computed(() => props.run.steps.filter((s) => s.status === 'failed'))
+const unconfirmed = computed(() => props.run.steps.filter((s) => s.unconfirmed))
 
 const heading = ref<HTMLElement | null>(null)
 const titleId = useId()
@@ -92,7 +99,16 @@ watch(
       <ul>
         <li v-for="s in failed" :key="s.id">{{ s.name }}: {{ s.reason ?? 'No reason was given.' }}</li>
       </ul>
+      <ul v-if="run.failures?.length" class="failure-actions" data-testid="failure-actions">
+        <li v-for="g in run.failures" :key="g.class + g.reason">{{ g.count }} failed: {{ g.action }}</li>
+      </ul>
+      <p v-if="unconfirmed.length" data-testid="unconfirmed"><strong>Unconfirmed:</strong> {{ unconfirmed.length }} change{{ unconfirmed.length === 1 ? '' : 's' }} may or may not have been saved. Check the records before asking again.</p>
       <button type="button" class="secondary" :disabled="disabled" @click="$emit('askAgain')">Ask again</button>
+    </div>
+    <div v-if="retryCount > 0 && !retried" class="retry" data-testid="retry-failed" role="group" aria-label="Retry">
+      <button type="button" class="retry-failed" :disabled="disabled || retryWorking" :aria-busy="retryWorking" @click="$emit('retryFailed')">Retry failed ({{ retryCount }})</button>
+      <span class="retry-note">Only these steps run again. Finished steps are not repeated.</span>
+      <p class="retry-status" role="status" aria-live="polite" data-testid="retry-status">{{ retryWorking ? 'Working...' : (retry?.message ?? '') }}</p>
     </div>
     <ol v-if="run.steps.length" class="steps">
       <li v-for="s in run.steps" :key="s.id" :class="['step', s.status]" data-testid="step">

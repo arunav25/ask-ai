@@ -30,7 +30,7 @@ export default defineConfig({
     {
       name: 'mobile',
       use: { browserName: 'chromium', viewport: { width: 375, height: 667 }, hasTouch: true },
-      testMatch: ['chat-stream.spec.ts', 'retry.spec.ts', 'history.spec.ts', 'keyboard.spec.ts', 'a11y.spec.ts', 'layout.spec.ts', 'decline.spec.ts'],
+      testMatch: ['chat-stream.spec.ts', 'retry.spec.ts', 'history.spec.ts', 'keyboard.spec.ts', 'a11y.spec.ts', 'layout.spec.ts', 'decline.spec.ts', 'recovery.spec.ts'],
     },
   ],
   webServer: external
@@ -48,6 +48,7 @@ export default defineConfig({
           ASK_AI_DATA_DIR: dataDir,
           // Deterministic planner fixtures for the J1 browser tests. Other messages are echoed.
           ASK_AI_MOCK_SCRIPT: join(__dirname, 'server/test/agent/fixtures/e2e-script.json'),
+          ASK_AI_RETRY_BACKOFF_MS: '0',
           LOG_LEVEL: 'warn',
         },
       },

@@ -6,8 +6,9 @@ import { type PermissionHook, allowAll } from './permissions.js'
 import type { Registry } from './registry.js'
 import { ActionError, type Effect, type ExecutionContext } from './types.js'
 import { isMutating } from './ids.js'
+import type { FaultPlan } from '../agent/recovery/faults.js'
 
-export type DispatchErrorCode = 'unknown_action' | 'input_invalid' | 'permission_denied' | 'handler_error' | 'output_invalid' | 'confirmation_required'
+export type DispatchErrorCode = 'unknown_action' | 'input_invalid' | 'permission_denied' | 'handler_error' | 'output_invalid' | 'confirmation_required' | 'handler_timeout'
 export interface FieldIssue {
   path: string
   code: string
@@ -40,6 +41,8 @@ export interface DispatcherDeps {
   timer?: () => number
   /** Refuse destructive and external actions that carry no confirmation grant. The app turns this on. */
   requireConfirmation?: boolean
+  /** Test-only fault injection. Never set in production: `buildApp` refuses it there. */
+  faults?: FaultPlan
 }
 
 const MESSAGES: Record<DispatchErrorCode, string> = {
@@ -49,6 +52,7 @@ const MESSAGES: Record<DispatchErrorCode, string> = {
   handler_error: 'The action failed.',
   output_invalid: 'The action returned an unexpected result.',
   confirmation_required: 'This action needs the user to confirm it first.',
+  handler_timeout: 'The action took too long and was stopped waiting.',
 }
 
 function issuesOf(error: { issues: ReadonlyArray<{ path: PropertyKey[]; code: string; message: string }> }): FieldIssue[] {
@@ -108,7 +112,13 @@ export function createDispatcher(deps: DispatcherDeps): Dispatcher {
       }
       let result: unknown
       try {
+        const fx = deps.faults?.match(actionId, input)
+        if (fx?.kind === 'fail_transient') return fail({ code: 'handler_error', message: 'Injected transient failure.', mayHaveCommitted: false })
+        if (fx?.kind === 'fail_definite') return fail({ code: 'handler_error', message: 'Injected failure.', reason: fx.reason ?? 'invalid_state' })
+        if (fx?.kind === 'timeout') await new Promise<never>(() => undefined)
+        if (fx?.kind === 'before') fx.run(ctx, input)
         result = await action.execute(input, ctx)
+        if (fx?.kind === 'commit_then_fail') return fail({ code: 'handler_error', message: 'Injected failure after commit.', mayHaveCommitted: true })
       } catch (e) {
         if (e instanceof ActionError) {
           return fail({ code: 'handler_error', message: e.message, reason: e.reason, mayHaveCommitted: mutating || undefined })
@@ -125,7 +135,7 @@ export function createDispatcher(deps: DispatcherDeps): Dispatcher {
 }
 
 export function failureToAppError(f: DispatchFailure): AppError {
-  const status = { unknown_action: 404, input_invalid: 400, permission_denied: 403, handler_error: f.reason ? 422 : 500, output_invalid: 500, confirmation_required: 409 }[f.code]
+  const status = { unknown_action: 404, input_invalid: 400, permission_denied: 403, handler_error: f.reason ? 422 : 500, output_invalid: 500, confirmation_required: 409, handler_timeout: 504 }[f.code]
   const details: Record<string, unknown> = { actionId: f.actionId }
   if (f.issues) details.issues = f.issues
   if (f.reason) details.reason = f.reason

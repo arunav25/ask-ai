@@ -7,6 +7,8 @@ export interface StoredRun {
   status: RunView['status']
   steps: RunStepView[]
   counts: RunView['counts']
+  failures?: RunView['failures']
+  confirmationId?: string
   clarification?: RunView['clarification']
   confirmation?: Omit<ConfirmationView, 'token'>
 }
@@ -31,6 +33,10 @@ function stepOf(s: RunStepView): RunStepView {
     ...(s.reason === undefined ? {} : { reason: clip(maskPii(s.reason) as string) }),
     ...(summary ? { summary } : {}),
     ...(s.targets?.length ? { targets: s.targets.slice(0, MAX_TARGETS) } : {}),
+    ...(s.errorClass ? { errorClass: s.errorClass } : {}),
+    ...(s.attempts ? { attempts: s.attempts } : {}),
+    ...(s.unconfirmed ? { unconfirmed: true } : {}),
+    ...(s.retryable ? { retryable: true } : {}),
   }
 }
 
@@ -42,6 +48,8 @@ export function toStoredRun(run: RunView): StoredRun {
     status: run.status,
     steps: run.steps.slice(0, MAX_STEPS).map(stepOf),
     counts: run.counts,
+    ...(run.confirmationId ? { confirmationId: run.confirmationId } : {}),
+    ...(run.failures ? { failures: run.failures.slice(0, 10).map((f) => ({ ...f, reason: clip(maskPii(f.reason) as string) })) } : {}),
     ...(run.clarification ? { clarification: { question: clip(run.clarification.question), ...(run.clarification.options ? { options: run.clarification.options.slice(0, 10) } : {}) } } : {}),
     ...(c
       ? {

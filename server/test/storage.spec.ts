@@ -60,7 +60,8 @@ describe('migration discovery', () => {
     // T15 merges next with an earlier timestamp: it is still applied, and nothing reruns.
     expect(runMigrations(db, [...MIGRATIONS, a, b]).applied).toEqual([a.id])
     expect(runMigrations(db, [...MIGRATIONS, a, b]).applied).toEqual([])
-    expect(db.all<{ name: string }>("SELECT name FROM schema_migrations WHERE name LIKE '2026%' ORDER BY version").map((r) => r.name)).toEqual([b.id, a.id])
+    const real = new Set(MIGRATIONS.map((m) => m.id))
+    expect(db.all<{ name: string }>("SELECT name FROM schema_migrations WHERE name LIKE '2026%' ORDER BY version").map((r) => r.name).filter((n) => !real.has(n))).toEqual([b.id, a.id])
   })
 
   it('refuses a database that applied a migration this build does not have', () => {

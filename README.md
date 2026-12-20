@@ -73,6 +73,11 @@ Copy values from `.env.example`. The app reads the process environment only (it 
 | `ANTHROPIC_API_KEY` | none | Required only when the provider is `anthropic` |
 | `ANTHROPIC_MODEL` | `claude-sonnet-5-5` | Model name sent to Anthropic |
 | `ASK_AI_LLM_MAX_RETRIES` | `2` | Retries of transient errors per request (0..5) |
+| `ASK_AI_ACTION_TIMEOUT_MS` | `5000` | Wait limit per handler attempt (50..60000) |
+| `ASK_AI_ACTION_MAX_ATTEMPTS` | `3` | Attempts per step, first included (1..5). Only transient failures repeat |
+| `ASK_AI_RETRY_BACKOFF_MS` | `200` | Base delay between attempts. Doubles each time (0..5000) |
+| `ASK_AI_RETRY_BACKOFF_CAP_MS` | `2000` | Largest delay (0..30000) |
+| `ASK_AI_RUN_MAX_RETRIES` | `20` | Extra attempts one run may use in total (0..200) |
 | `ASK_AI_LLM_BACKOFF_MS` / `ASK_AI_LLM_BACKOFF_CAP_MS` | `250` / `2000` | Exponential backoff base and cap with full jitter |
 | `ASK_AI_LLM_MAX_REPAIRS` | `1` | Repair attempts for invalid output per request (0..3) |
 | `ASK_AI_LLM_MAX_TOKENS` | `1024` | `max_tokens` for chat answers |

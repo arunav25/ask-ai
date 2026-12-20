@@ -6,7 +6,7 @@ import RunCard from './RunCard.vue'
 import RunTimeline from './RunTimeline.vue'
 
 const chat = useChat()
-const { conversations, activeId, messages, runs, turn, liveSteps, phaseText, busy, error, decisions } = chat
+const { conversations, activeId, messages, runs, turn, liveSteps, phaseText, busy, error, decisions, retries } = chat
 const draft = ref('')
 const input = ref<HTMLTextAreaElement | null>(null)
 const log = ref<HTMLElement | null>(null)
@@ -64,6 +64,11 @@ async function onRetry(): Promise<void> {
 
 async function onDecide(id: string, action: 'approve' | 'decline'): Promise<void> {
   await chat.decide(id, action)
+  await refocus()
+}
+
+async function onRetryFailed(id: string): Promise<void> {
+  await chat.retryFailed(id)
   await refocus()
 }
 
@@ -134,6 +139,8 @@ function onKeydown(e: KeyboardEvent): void {
               @approve="onDecide(m.id, 'approve')"
               @decline="onDecide(m.id, 'decline')"
               @refresh="chat.refresh"
+              :retry="retries[m.id]"
+              @retry-failed="onRetryFailed(m.id)"
               @ask-again="onAskAgain(m.id)"
             />
           </div>

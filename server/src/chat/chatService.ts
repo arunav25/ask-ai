@@ -4,6 +4,7 @@ import { type LlmLedger, createLedgerSink } from '../llm/ledger.js'
 import { LlmError, type LlmUsage } from '../llm/types.js'
 import type { Actor } from '../registry/types.js'
 import type { IdGenerator } from '../runtime.js'
+import type { RunControl } from '../agent/recovery/runControl.js'
 import type { Agent } from '../agent/agent.js'
 import { type TurnLock, createTurnLock } from '../agent/turnLock.js'
 import type { RunView, TurnProgress } from '../agent/types.js'
@@ -41,6 +42,7 @@ export function createChatService(deps: {
   ids: IdGenerator
   ledger?: LlmLedger
   lock?: TurnLock
+  control?: RunControl
   log?: (e: object) => void
   cfg: Pick<Config, 'ASK_AI_HISTORY_LIMIT'>
 }): ChatService {
@@ -79,6 +81,7 @@ export function createChatService(deps: {
         }
         const t0 = performance.now()
         let outcome
+        const run = deps.control?.begin(convId, signal)
         try {
           outcome = await agent.turn({
             conversationId: convId,
@@ -87,7 +90,7 @@ export function createChatService(deps: {
             history: history.map((m) => ({ role: m.role, content: m.content })),
             requestId,
             actor,
-            signal,
+            signal: run?.signal ?? signal,
             onEvent,
             call: { sink: ledgerSink },
           })
@@ -100,6 +103,8 @@ export function createChatService(deps: {
           }
           finish({ success: false, errorCode: 'provider_error', latencyMs })
           throw new AppError('llm_error', 'The model could not answer.', 502, details)
+        } finally {
+          run?.end()
         }
         finish({ success: !outcome.llmFailure, ...outcome.llmFailure, latencyMs: outcome.latencyMs })
         const assistantMessage = db.transaction(() => {

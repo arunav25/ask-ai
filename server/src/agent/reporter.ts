@@ -1,5 +1,6 @@
 import { LEAD_REASONS, type LeadReason, REASON_TEXT } from '../domain/policy.js'
-import type { ConfirmationView, Plan, RunStatus, RunStepView, RunView, StepRecord } from './types.js'
+import { actionFor } from './recovery/classify.js'
+import type { ConfirmationView, FailureGroup, Plan, RunStatus, RunStepView, RunView, StepRecord } from './types.js'
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 
@@ -26,8 +27,11 @@ function describe(s: StepRecord): string {
       if (s.outcome === 'replayed') return `${s.name}: already done, nothing changed${l ? `: ${l}` : ''}. ${verified}`
       return `${s.name}: done${l ? `: ${l}` : ''}. ${verified}`
     }
-    case 'failed':
-      return `${s.name}: failed. ${s.reason ?? 'No reason was given.'}`
+    case 'failed': {
+      const tries = s.attempts && s.attempts > 1 ? ` (${s.attempts} attempts)` : ''
+      const unconfirmed = s.unconfirmed ? ' Unconfirmed: it is not known whether the change was saved.' : ''
+      return `${s.name}: failed${tries}. ${s.reason ?? 'No reason was given.'}${unconfirmed}`
+    }
     case 'skipped':
       return `${s.name}: skipped. ${s.reason ?? ''}`.trim()
     case 'blocked':
@@ -38,17 +42,37 @@ function describe(s: StepRecord): string {
       return `${s.name}: waiting for your approval. Not run yet.`
     case 'declined':
       return `${s.name}: declined. Nothing was changed.`
+    case 'cancelled':
+      return `${s.name}: not run. The run was stopped before this step.`
   }
 }
 
 export function countsOf(steps: readonly StepRecord[]): RunView['counts'] {
-  const c = { succeeded: 0, failed: 0, skipped: 0, blocked: 0, pending: 0, awaiting: 0, declined: 0 }
+  const c = { succeeded: 0, failed: 0, skipped: 0, blocked: 0, pending: 0, awaiting: 0, declined: 0, cancelled: 0, unconfirmed: 0, retryable: 0 }
   for (const s of steps) {
     if (s.status === 'needs_input') c.pending++
     else if (s.status === 'awaiting_confirmation') c.awaiting++
     else c[s.status]++
+    if (s.unconfirmed) c.unconfirmed++
+    if ((s.status === 'failed' || s.status === 'cancelled') && s.retryable) c.retryable++
   }
   return c
+}
+
+/** Failed steps grouped by reason and class. Built from step records, never from model text. */
+export function failuresOf(steps: readonly { id: string; status: string; reason?: string; errorClass?: StepRecord['errorClass']; retryable?: boolean }[]): FailureGroup[] {
+  const groups = new Map<string, FailureGroup>()
+  for (const s of steps) {
+    if (s.status !== 'failed') continue
+    const cls = s.errorClass ?? 'definite'
+    const reason = s.reason ?? 'No reason was given.'
+    const k = `${cls}|${reason}`
+    const g = groups.get(k) ?? { reason, class: cls, count: 0, stepIds: [], retryable: !!s.retryable, action: actionFor(cls) }
+    g.count++
+    if (g.stepIds.length < 10) g.stepIds.push(s.id)
+    groups.set(k, g)
+  }
+  return [...groups.values()]
 }
 
 export function statusOf(steps: readonly StepRecord[]): RunStatus {
@@ -100,6 +124,8 @@ export function report(plan: Plan, steps: readonly StepRecord[], pending?: { que
   if (plan.kind === 'unsupported') return { text: plan.text?.trim() || 'I cannot do that with the actions I have. Nothing was changed.', status: 'unsupported' }
   const status = statusOf(steps)
   const c = countsOf(steps)
+  const cancelled = c.cancelled ? ` ${c.cancelled} not run because the run was stopped.` : ''
+  const hint = c.retryable ? ` ${c.retryable} can be retried safely.` : ''
   const head =
     status === 'completed'
       ? `Done. ${c.succeeded} of ${steps.length} step${steps.length === 1 ? '' : 's'} completed.`
@@ -108,15 +134,15 @@ export function report(plan: Plan, steps: readonly StepRecord[], pending?: { que
         : status === 'declined'
           ? 'Nothing was changed.'
         : status === 'partial'
-            ? `Partly done. ${c.succeeded} of ${steps.length} steps completed${c.failed ? `, ${c.failed} failed` : ''}${c.skipped ? `, ${c.skipped} skipped` : ''}.`
-            : 'I could not complete this. No change was confirmed.'
+            ? `Partly done. ${c.succeeded} of ${steps.length} steps completed${c.failed ? `, ${c.failed} failed` : ''}${c.skipped ? `, ${c.skipped} skipped` : ''}.${cancelled}${hint}`
+            : `I could not complete this. No change was confirmed.${cancelled}${hint}`
   const lines = steps.map((s) => `- ${describe(s)}`)
   const clarification = pending ? { question: pending.question, options: pending.options } : undefined
   return { text: [head, ...lines, ...followUpLines(steps).map((l) => `- ${l}`)].join('\n'), status, clarification }
 }
 
 /** The public view of one step record. Never exposes args or output. */
-export const toStepView = (s: StepRecord): RunStepView => ({ id: s.id, actionId: s.actionId, name: s.name, status: s.status, outcome: s.outcome, verified: s.verified, reason: s.reason, summary: s.summary, ...(s.targets?.length ? { targets: s.targets } : {}) })
+export const toStepView = (s: StepRecord): RunStepView => ({ id: s.id, actionId: s.actionId, name: s.name, status: s.status, outcome: s.outcome, verified: s.verified, reason: s.reason, summary: s.summary, ...(s.targets?.length ? { targets: s.targets } : {}), ...(s.errorClass ? { errorClass: s.errorClass } : {}), ...(s.attempts ? { attempts: s.attempts } : {}), ...(s.unconfirmed ? { unconfirmed: true } : {}), ...(s.retryable ? { retryable: true } : {}) })
 
 export function toRunView(status: RunStatus, steps: readonly StepRecord[], traceId: string, clarification?: RunView['clarification'], confirmation?: ConfirmationView): RunView {
   return {
@@ -125,6 +151,7 @@ export function toRunView(status: RunStatus, steps: readonly StepRecord[], trace
     ...(confirmation ? { confirmation } : {}),
     steps: steps.map(toStepView),
     counts: countsOf(steps),
+    ...(steps.some((s) => s.status === 'failed') ? { failures: failuresOf(steps) } : {}),
     traceId,
   }
 }

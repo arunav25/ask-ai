@@ -18,7 +18,7 @@ export type TurnStepEvent = {
   id: string
   actionId: string
   name: string
-  status: 'running' | 'succeeded' | 'failed' | 'skipped' | 'blocked' | 'needs_input' | 'awaiting_confirmation' | 'declined'
+  status: 'running' | 'succeeded' | 'failed' | 'skipped' | 'blocked' | 'needs_input' | 'awaiting_confirmation' | 'declined' | 'cancelled'
   outcome?: string
   verified?: string
   reason?: string

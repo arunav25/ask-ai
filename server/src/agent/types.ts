@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { PlanFrame } from './planFrame.js'
+import type { FailureClass } from './recovery/classify.js'
 
 export type PlanKind = 'plan' | 'clarify' | 'answer' | 'unsupported'
 
@@ -70,7 +71,7 @@ export const planJsonSchema: Record<string, unknown> = {
   required: ['kind'],
 }
 
-export type StepStatus = 'succeeded' | 'failed' | 'skipped' | 'blocked' | 'needs_input' | 'awaiting_confirmation' | 'declined'
+export type StepStatus = 'succeeded' | 'failed' | 'skipped' | 'blocked' | 'needs_input' | 'awaiting_confirmation' | 'declined' | 'cancelled'
 export type Verified = 'yes' | 'no' | 'not_available'
 export type Outcome = 'written' | 'found' | 'already_existed' | 'replayed'
 
@@ -94,6 +95,14 @@ export interface StepRecord {
   durationMs?: number
   /** Records this step changed, as "<module>:<id>". */
   targets?: string[]
+  /** How the failure was classified. Only on failed steps. */
+  errorClass?: FailureClass
+  /** Handler attempts made for this step. Set when more than one was needed. */
+  attempts?: number
+  /** A write whose outcome could not be confirmed. Never retried blindly. */
+  unconfirmed?: boolean
+  /** The user may ask to run this failed step again. */
+  retryable?: boolean
 }
 
 export type RunStatus =
@@ -118,6 +127,21 @@ export interface RunStepView {
   reason?: string
   summary?: StepRecord['summary']
   targets?: string[]
+  errorClass?: FailureClass
+  attempts?: number
+  unconfirmed?: boolean
+  retryable?: boolean
+}
+/** Failed steps with the same reason and class, for the report. */
+export interface FailureGroup {
+  reason: string
+  class: FailureClass
+  count: number
+  /** First step ids of the group. */
+  stepIds: string[]
+  retryable: boolean
+  /** What the user can do next. */
+  action: string
 }
 export type ConfirmationStatus = 'pending' | 'approved' | 'declined' | 'superseded' | 'expired' | 'consumed'
 export type GateReason = 'destructive' | 'external' | 'bulk' | 'unknown_scope'
@@ -139,7 +163,10 @@ export interface RunView {
   confirmation?: ConfirmationView
   clarification?: { question: string; options?: Array<{ id: string; label: string }> }
   steps: RunStepView[]
-  counts: { succeeded: number; failed: number; skipped: number; blocked: number; pending: number; awaiting: number; declined: number }
+  counts: { succeeded: number; failed: number; skipped: number; blocked: number; pending: number; awaiting: number; declined: number; cancelled?: number; unconfirmed?: number; retryable?: number }
+  failures?: FailureGroup[]
+  /** The approved confirmation this run came from. Lets the UI offer a retry of failed steps. */
+  confirmationId?: string
   traceId: string
 }
 

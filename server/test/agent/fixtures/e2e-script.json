@@ -543,5 +543,145 @@
         }
       ]
     }
+  },
+  {
+    "match": {
+      "purpose": "plan",
+      "lastUserIncludes": "e2e-recover-a"
+    },
+    "repeat": true,
+    "usage": {
+      "input": 900,
+      "output": 150
+    },
+    "plan": {
+      "kind": "plan",
+      "steps": [
+        {
+          "id": "s1",
+          "actionId": "M01.A07",
+          "args": {
+            "id": "contact-comm-ava",
+            "ownerId": "u-rep-eli"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "s2",
+          "actionId": "M01.A07",
+          "args": {
+            "id": "contact-comm-ben",
+            "ownerId": "u-rep-eli"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "s3",
+          "actionId": "M01.A07",
+          "args": {
+            "id": "contact-comm-bounce",
+            "ownerId": "u-rep-eli"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "s4",
+          "actionId": "M01.A07",
+          "args": {
+            "id": "contact-comm-noemail",
+            "ownerId": "u-rep-eli"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "s5",
+          "actionId": "M01.A07",
+          "args": {
+            "id": "contact-comm-nophone",
+            "ownerId": "u-rep-eli"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "s6",
+          "actionId": "M01.A07",
+          "args": {
+            "id": "contact-comm-optout-email",
+            "ownerId": "u-rep-eli"
+          },
+          "dependsOn": []
+        }
+      ]
+    }
+  },
+  {
+    "match": {
+      "purpose": "plan",
+      "lastUserIncludes": "e2e-recover-b"
+    },
+    "repeat": true,
+    "usage": {
+      "input": 900,
+      "output": 150
+    },
+    "plan": {
+      "kind": "plan",
+      "steps": [
+        {
+          "id": "s1",
+          "actionId": "M01.A07",
+          "args": {
+            "id": "contact-cust-d14",
+            "ownerId": "u-rep-eli"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "s2",
+          "actionId": "M01.A07",
+          "args": {
+            "id": "contact-cust-d15",
+            "ownerId": "u-rep-eli"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "s3",
+          "actionId": "M01.A07",
+          "args": {
+            "id": "contact-cust-d16",
+            "ownerId": "u-rep-eli"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "s4",
+          "actionId": "M01.A07",
+          "args": {
+            "id": "contact-cust-d16-draft",
+            "ownerId": "u-rep-eli"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "s5",
+          "actionId": "M01.A07",
+          "args": {
+            "id": "contact-cust-d16-paid",
+            "ownerId": "u-rep-eli"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "s6",
+          "actionId": "M01.A07",
+          "args": {
+            "id": "contact-cust-d16-void",
+            "ownerId": "u-rep-eli"
+          },
+          "dependsOn": []
+        }
+      ]
+    }
   }
 ]

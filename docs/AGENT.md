@@ -73,3 +73,7 @@ When nothing ranks above the floor after widening, and the message is the first 
 `server/test/agent/improved/improvedVsBaseline.spec.ts` replays the same near-neighbor scenarios through both paths with the mock provider and compares mean input tokens (mock estimate: characters / 4), model calls and whether the expected action reached the prompt. Run it with `ASK_AI_WRITE_EVIDENCE=<file>` to write the table. The committed result is `docs/evidence/improved-vs-baseline.md`. Every regression is listed. These numbers come from the mock provider. Live-model results belong to the benchmark tasks.
 
 Growth: the BM25 index is one in-memory structure over all actions. Beyond about 500 actions, shard it by module and add an embedding stage for the first pass. The `ContextRetriever` interface already returns ranked candidates with a coverage signal, so the stage can change without touching the planner.
+
+## Recovery
+
+Failures are classified in code and retried within bounds. See [RECOVERY.md](RECOVERY.md) for the classes, the retry policy, partial-success reports, cancel, resume and the test-only fault hook.

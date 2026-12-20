@@ -18,6 +18,7 @@ import { scopeStepOf } from './scope.js'
 import type { ContextRepo } from './context.js'
 import { summarizeContext } from './context.js'
 import type { Executor } from './executor.js'
+import type { RecoverySettings } from './recovery/runControl.js'
 import type { Planner } from './planner.js'
 import { report, toRunView } from './reporter.js'
 import type { Retrieval, Retriever } from './retrieval.js'
@@ -82,6 +83,7 @@ export function createAgent(deps: {
   retriever: Retriever
   planner: Planner
   executor: Executor
+  recovery?: RecoverySettings
   contexts: ContextRepo
   traces: TraceRepo
   confirm: ConfirmService
@@ -278,6 +280,8 @@ export function createAgent(deps: {
           flags: imp ? flags : undefined,
           readConcurrency: tuning?.readConcurrency,
           signal: input.signal,
+          limits: deps.recovery?.limits(),
+          sleep: deps.recovery?.sleep,
         })
         steps = res.steps
         next = res.ctx

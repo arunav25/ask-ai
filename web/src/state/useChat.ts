@@ -4,10 +4,14 @@ import { ApiError, type ChatMessage, type ConversationSummary, type Run, type St
 import { type ConversationIdStore, localConversationStore } from '../storage'
 
 export type ChatApi = Pick<typeof defaultApi, 'streamTurn' | 'resumeTurn' | 'getTurn' | 'listConversations' | 'getConversation'> &
-  Partial<Pick<typeof defaultApi, 'approveConfirmation' | 'declineConfirmation' | 'getPendingConfirmation'>>
+  Partial<Pick<typeof defaultApi, 'approveConfirmation' | 'declineConfirmation' | 'getPendingConfirmation' | 'retryFailedSteps'>>
 
 export interface Decision {
   state: 'working' | 'approved' | 'declined' | 'stale' | 'error'
+  message?: string
+}
+export interface Retry {
+  state: 'working' | 'done' | 'error'
   message?: string
 }
 export type TurnPhase = 'idle' | 'sending' | 'streaming' | 'done' | 'error' | 'dropped'
@@ -47,6 +51,7 @@ export function useChat(
   const loadError = ref<{ code: string; message: string } | null>(null)
   /** What happened to each confirmation card, by confirmation id. The token never leaves this memory. */
   const decisions = ref<Record<string, Decision>>({})
+  const retries = ref<Record<string, Retry>>({})
 
   let generation = 0
   let abort: AbortController | undefined
@@ -340,10 +345,31 @@ export function useChat(
     }
   }
 
+  /** Retries the failed steps of a finished run. One retry at a time per card. */
+  async function retryFailed(messageId: string): Promise<void> {
+    const confirmationId = runs.value[messageId]?.confirmationId
+    const conversationId = activeId.value
+    if (!confirmationId || !conversationId || !api.retryFailedSteps || retries.value[messageId]?.state === 'working') return
+    const set = (r: Retry | undefined): void => {
+      retries.value = { ...retries.value, [messageId]: r as Retry }
+    }
+    set({ state: 'working' })
+    try {
+      const res = await api.retryFailedSteps({ id: confirmationId, conversationId })
+      if (conversationId !== activeId.value) return
+      messages.value = [...messages.value, { ...res.assistantMessage, run: undefined }]
+      runs.value = { ...runs.value, [res.assistantMessage.id]: res.run }
+      set({ state: 'done' })
+      await loadList()
+    } catch (e) {
+      set({ state: 'error', message: e instanceof ApiError ? `${e.message} Nothing was repeated.` : 'Something went wrong. Check the result before trying again.' })
+    }
+  }
+
   /** Asks the server for the current pending confirmation after a stale or failed decision. */
   async function refresh(): Promise<void> {
     await restorePending()
   }
 
-  return { conversations, activeId, messages, runs, turn, liveSteps, phaseText, status, error, decisions, busy, loadList, load, select, newChat, send, retry, checkStatus, decide, refresh }
+  return { conversations, activeId, messages, runs, turn, liveSteps, phaseText, status, error, decisions, busy, loadList, load, select, newChat, send, retry, checkStatus, decide, refresh, retryFailed, retries }
 }
