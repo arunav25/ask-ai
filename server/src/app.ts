@@ -39,6 +39,7 @@ import type { LlmProvider } from './llm/types.js'
 import { loggerOptions } from './logger.js'
 import { createDispatcher, loadRegistry } from './registry/index.js'
 import type { Registry } from './registry/index.js'
+import type { Workspace } from './registry/types.js'
 import { type Clock, type IdGenerator, systemClock, uuidGenerator } from './runtime.js'
 import { createConversationRepo } from './storage/conversationRepo.js'
 import type { Db } from './storage/db.js'
@@ -69,6 +70,8 @@ export interface AppDeps {
   retrySleep?: Sleep
   /** Test-only. Exposes the internal services on `app.askai` so tests can seed state. */
   exposeServices?: boolean
+  /** The workspace of every turn and confirmed run. Defaults to the default workspace. */
+  workspace?: Workspace
 }
 
 const CSP =
@@ -104,7 +107,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const readCache = createReadCache({ clock, registry, ttlMs: resolved.tuning.cacheTtlMs, maxEntries: resolved.tuning.cacheMaxEntries })
   const ops = createOperationRepo(db, clock)
   const executor = createExecutor({ registry, dispatcher, ops, db, clock, readCache })
-  const confirm = createConfirmService({ db, clock, registry, dispatcher, executor, confirmations, contexts, traces, repo, lock, control, recovery, ops, cfg: config })
+  const confirm = createConfirmService({ db, clock, registry, dispatcher, executor, confirmations, contexts, traces, repo, lock, control, recovery, ops, workspace: deps.workspace, cfg: config })
   const actorOf = deps.actorOf ?? defaultActorResolver
   const agent = createAgent({
     db,
@@ -121,7 +124,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     improved: { catalog: createCatalogCache(), contextRetriever: createContextRetriever(registry, resolved.tuning), readCache, tuning: resolved.tuning, defaults: resolved.flags },
     cfg: config,
   })
-  const chat = createChatService({ db, repo, agent, ids, ledger, lock, control, cfg: config, log: (e) => app.log.error(e) })
+  const chat = createChatService({ db, repo, agent, ids, ledger, lock, control, workspace: deps.workspace, cfg: config, log: (e) => app.log.error(e) })
 
   const turns = createTurnRegistry({
     db,
@@ -163,7 +166,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     await app.register(fastifyStatic, {
       root: webRoot,
       setHeaders(res, path) {
-        res.setHeader('Cache-Control', path.endsWith('.html') ? 'no-cache' : 'public, max-age=31536000, immutable')
+        res.header('Cache-Control', path.endsWith('.html') ? 'no-cache' : 'public, max-age=31536000, immutable')
       },
     })
   } else if (webRoot !== null) {

@@ -8,6 +8,7 @@ Conversational assistant that completes work across a simulated CRM. Users descr
 - [CLAUDE.md](CLAUDE.md): agent instructions and the factory contract
 - [docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md): persistent local app on http://127.0.0.1:3000 and PR previews on :3100
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): pipeline in PAT mode, local deploys and rollback
+- [docs/SECURITY.md](docs/SECURITY.md): controls, fixed defects and the dependency audit exceptions
 
 ## Setup
 
@@ -35,6 +36,7 @@ Development with hot reload (server on :3000, Vite on :5173 with an API proxy): 
 | `npm run catalog:check -- --strict` | Fails on a missing, duplicate or extra ID, a module without exactly 10 actions, or a permissive schema |
 | `npm run eval -- --provider mock` | Replays the 100+ evaluation scenarios against the real agent with a scripted mock planner. Labelled as a mock check. `npm run eval:coverage` checks modules by case types. See [docs/EVAL.md](docs/EVAL.md). Needs `npm run build` |
 | `npm run test:e2e` | Playwright against `BASE_URL`, or a server it starts itself on a temp data dir |
+| `npm run audit:check` | Runs `npm audit` and fails on a high or critical advisory without a documented exception (needs network; runs in CI) |
 | `npm run seed` | Writes the fixed demo conversation into `ASK_AI_DATA_DIR`. Safe to repeat |
 | `npm run reset` | Deletes the database files in `ASK_AI_DATA_DIR`, then re-seeds. Stop the server first |
 | `npm run local:*` | Persistent local runtime, see [docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md) |

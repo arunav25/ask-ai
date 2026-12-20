@@ -1,6 +1,7 @@
 import { performance } from 'node:perf_hooks'
 import type { ScopeStep } from '../domain/policy.js'
 import type { DispatchFailure, DispatchResult, Dispatcher } from '../registry/dispatcher.js'
+import type { Workspace } from '../registry/types.js'
 import { DEFAULT_ACTOR, DEFAULT_WORKSPACE, createExecutionContext } from '../registry/context.js'
 import { isMutating } from '../registry/ids.js'
 import type { Registry } from '../registry/registry.js'
@@ -29,6 +30,8 @@ export interface ExecInput {
   requestId: string
   ctx: ConversationContext
   actor?: Actor
+  /** The workspace every handler call and cache key is scoped to. Defaults to the default workspace. */
+  workspace?: Workspace
   /** `turn` holds confirm-required steps. `confirmed` runs the held plan of an approved confirmation. */
   mode?: 'turn' | 'confirmed'
   confirmation?: {
@@ -159,7 +162,7 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
       if (marker) for (const s of steps) if (s.group !== undefined) parentOf.set(s.id, marker.id)
       let sub = 0
       const exec = (suffix: string) =>
-        createExecutionContext({ storage: db, clock, requestId: `${requestId}:${suffix}:${++sub}`, actor, confirmation: confirmation?.grant })
+        createExecutionContext({ storage: db, clock, requestId: `${requestId}:${suffix}:${++sub}`, actor, workspace: input.workspace, confirmation: confirmation?.grant })
       const supportsKey = (actionId: string): boolean => 'idempotencyKey' in ((registry.get(actionId)?.description?.inputSchema.properties as Record<string, unknown> | undefined) ?? {})
 
       const readBack = async (hint: VerifyHint, writeOutput: unknown, stepId: string) => {
@@ -312,7 +315,7 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
         })
       }
 
-      const workspaceId = DEFAULT_WORKSPACE.id
+      const workspaceId = (input.workspace ?? DEFAULT_WORKSPACE).id
       const cacheStats = { hits: 0, misses: 0 }
       /** A read. With the data cache on, a hit skips the handler. A failed read is never stored. */
       const runRead = async (step: PlanStep, args: Record<string, unknown>, rec: StepRecord): Promise<void> => {

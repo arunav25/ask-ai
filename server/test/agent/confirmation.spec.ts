@@ -184,7 +184,7 @@ describe('confirmation: rejected tokens', () => {
     expect([wrongActor.status, wrongActor.body.error.code]).toEqual([403, 'confirmation_forbidden'])
     const wrongToken = await post(`/api/confirmations/${c.id}/approve`, { conversationId: r.body.conversationId, token: 'A'.repeat(43) })
     expect(wrongToken.status).toBe(403)
-    expect((await post('/api/confirmations/nope/approve', { conversationId: r.body.conversationId, token: c.token })).status).toBe(404)
+    expect((await post('/api/confirmations/nope/approve', { conversationId: r.body.conversationId, token: c.token })).status).toBe(403)
     expect((await post(`/api/confirmations/${c.id}/approve`, { conversationId: r.body.conversationId })).status).toBe(400)
     expect(ids.map(status)).toEqual(Array(6).fill('open'))
     // The right actor, conversation and token still works.

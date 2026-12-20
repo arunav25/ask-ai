@@ -12,11 +12,11 @@ const lit = (v: unknown): string | undefined => (typeof v === 'string' ? v : und
  * A lead assignment (M03.A05) also counts against the rep's open-task limit, including assignments made earlier in
  * the same run. A task owner (M06.A01) must be eligible, since it follows the lead's owner.
  */
-export function ownerGuard(db: Db, clock: Clock): ScopeGuard {
+export function ownerGuard(db: Db, clock: Clock, workspaceId: string = DEFAULT_WORKSPACE.id): ScopeGuard {
   let reps: Map<string, number> | undefined
   const assigned = new Map<string, number>()
   const load = (): Map<string, number> => {
-    if (!reps) reps = new Map(createQueries(db, DEFAULT_WORKSPACE.id).eligibleReps(null, clock.now()).filter((c) => c.active && !c.unavailable).map((c) => [c.userId, c.openTasks]))
+    if (!reps) reps = new Map(createQueries(db, workspaceId).eligibleReps(null, clock.now()).filter((c) => c.active && !c.unavailable).map((c) => [c.userId, c.openTasks]))
     return reps
   }
   return (actionId, args) => {

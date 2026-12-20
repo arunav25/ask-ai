@@ -122,6 +122,6 @@ describe('J7 partial success', () => {
     expect(other.status).toBe(403)
     expect(other.body.error.code).toBe('confirmation_forbidden')
     const missing = await w.post('/api/confirmations/nope/retry-failed', { conversationId: held.conversationId })
-    expect(missing.status).toBe(404)
+    expect(missing.status).toBe(403)
   })
 })

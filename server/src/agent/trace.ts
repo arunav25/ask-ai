@@ -1,3 +1,4 @@
+import { createRedactor, knownSecretValues } from '../security/redact.js'
 import type { Clock } from '../runtime.js'
 import type { Db } from '../storage/db.js'
 import type { LlmUsage } from '../llm/types.js'
@@ -5,15 +6,11 @@ import type { RetrievalOutcome } from './improved/coverage.js'
 import type { ImprovedFlags, Tuning } from './improved/flags.js'
 import type { RunStatus, StepStatus, Verified } from './types.js'
 
-const EMAIL = /([A-Za-z0-9._%+-])[A-Za-z0-9._%+-]*@([A-Za-z0-9.-]+\.[A-Za-z]{2,})/g
-const PHONE_KEYS = /phone|mobile|secret|token|password|key/i
+const traceRedactor = createRedactor({ secrets: () => knownSecretValues(), maxString: 200, mask: '***' })
 
-/** Masks emails and drops phones and secrets. Used on everything that is stored in a trace. */
-export function maskPii(v: unknown, key = ''): unknown {
-  if (typeof v === 'string') return PHONE_KEYS.test(key) ? '***' : v.replace(EMAIL, '$1***@$2')
-  if (Array.isArray(v)) return v.map((x) => maskPii(x, key))
-  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, maskPii(x, k)]))
-  return v
+/** Masks emails, secrets and sensitive fields, and caps long text. Used on everything that is stored in a trace. */
+export function maskPii(v: unknown): unknown {
+  return traceRedactor.value(v)
 }
 
 export interface TraceView {

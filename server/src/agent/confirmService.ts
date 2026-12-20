@@ -3,7 +3,8 @@ import type { FastifyRequest } from 'fastify'
 import type { Config } from '../config.js'
 import { type GateReason, classify } from '../domain/policy.js'
 import { AppError } from '../errors.js'
-import { createExecutionContext, DEFAULT_ACTOR } from '../registry/context.js'
+import { createExecutionContext, DEFAULT_ACTOR, DEFAULT_WORKSPACE } from '../registry/context.js'
+import type { Workspace } from '../registry/types.js'
 import type { Dispatcher } from '../registry/dispatcher.js'
 import type { Registry } from '../registry/registry.js'
 import type { Actor } from '../registry/types.js'
@@ -75,9 +76,12 @@ export function createConfirmService(deps: {
   control?: RunControl
   recovery?: RecoverySettings
   ops?: OperationRepo
+  /** The workspace every read, write and rep check of a confirmed run is scoped to. Defaults to the default workspace. */
+  workspace?: Workspace
   cfg: Pick<Config, 'ASK_AI_BULK_THRESHOLD' | 'ASK_AI_CONFIRMATION_TTL_MS' | 'ASK_AI_MAX_CONFIRM_TARGETS'>
 }): ConfirmService {
   const { db, clock, registry, dispatcher, executor, confirmations, contexts, traces, repo, lock, cfg, control, recovery, ops } = deps
+  const workspace = deps.workspace ?? DEFAULT_WORKSPACE
   const policyCfg = { bulkThreshold: cfg.ASK_AI_BULK_THRESHOLD, maxTargets: cfg.ASK_AI_MAX_CONFIRM_TARGETS }
 
   /** The hint of the action that owns a target, found through the plan. */
@@ -95,7 +99,7 @@ export function createConfirmService(deps: {
   async function readTarget(hint: NonNullable<ReturnType<typeof hintsOf> extends Map<string, infer H> ? H : never>, target: string, actor: Actor, requestId: string) {
     const d = hint?.describe
     if (!d) return undefined
-    const r = await dispatcher.dispatch(d.readActionId, d.readInput(rawId(target)), createExecutionContext({ storage: db, clock, requestId, actor }))
+    const r = await dispatcher.dispatch(d.readActionId, d.readInput(rawId(target)), createExecutionContext({ storage: db, clock, requestId, actor, workspace }))
     return r.ok ? { output: r.output, label: String(d.label(r.output)), matches: d.matches ? d.matches(r.output) : true } : null
   }
 
@@ -163,7 +167,7 @@ export function createConfirmService(deps: {
   /** Common checks of approve and decline. Returns the row while it is still pending or approved. */
   function load(a: { id: string; conversationId: string; token: string; actor: Actor }): ConfirmationRow {
     const row = confirmations.get(a.id)
-    if (!row) throw new AppError('confirmation_not_found', 'Confirmation not found.', 404)
+    if (!row) throw forbidden()
     // One answer for another conversation, another actor and a wrong token, so ids cannot be probed.
     if (row.conversationId !== a.conversationId || row.actorId !== a.actor.id) throw forbidden()
     if (!confirmations.verifyToken(a.id, a.token)) throw forbidden()
@@ -213,8 +217,9 @@ export function createConfirmService(deps: {
       requestId,
       ctx,
       actor: a.actor,
+      workspace,
       mode: 'confirmed',
-      guard: chainGuards(scopeGuard(ctx.frame, { runOnly: refersToRun(ctx.frame, row.plan) && !(row.plan.steps ?? []).some((s) => s.actionId === 'M06.A01') }), ownerGuard(db, clock)),
+      guard: chainGuards(scopeGuard(ctx.frame, { runOnly: refersToRun(ctx.frame, row.plan) && !(row.plan.steps ?? []).some((s) => s.actionId === 'M06.A01') }), ownerGuard(db, clock, workspace.id)),
       confirmation: { id: row.id, grant, revision: row.revision, allowedTargets: new Set(row.scopeIds), skipped },
       signal: active?.signal,
       limits: recovery?.limits(),
@@ -274,7 +279,7 @@ export function createConfirmService(deps: {
   /** Same answer for a missing row, another conversation and another actor, so ids cannot be probed. */
   function owned(a: { id: string; conversationId: string; actor: Actor }): ConfirmationRow {
     const row = confirmations.get(a.id)
-    if (!row) throw new AppError('confirmation_not_found', 'Confirmation not found.', 404)
+    if (!row) throw forbidden()
     if (row.conversationId !== a.conversationId || row.actorId !== a.actor.id) throw forbidden()
     return row
   }

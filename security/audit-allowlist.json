@@ -1,0 +1,18 @@
+[
+  {
+    "package": "vitest",
+    "advisory": "GHSA-82fw-gwwq-j7x9 (via @vitest/mocker), GHSA-5gmw-xhrv-c9v3 and GHSA-85c8-ppgw-ccpr (via tinypool)",
+    "severity": "critical",
+    "reachability": "Dev dependency. Runs only in local and CI test runs. Not installed or loaded by `npm start`.",
+    "reason": "The fixed line is vitest 5, a major upgrade of the test runner. The attacks need attacker-controlled worker options or mock registration inside the test process. Tests are first-party and use no network. Upgrade is planned as its own task.",
+    "expires": "2027-03-31"
+  },
+  {
+    "package": "tinypool",
+    "advisory": "GHSA-5gmw-xhrv-c9v3, GHSA-85c8-ppgw-ccpr",
+    "severity": "critical",
+    "reachability": "Dev dependency of vitest. Test runs only.",
+    "reason": "Same as vitest: fixed only by the vitest 5 major upgrade. Prototype pollution needs attacker-controlled worker options, which tests never take from input.",
+    "expires": "2027-03-31"
+  }
+]

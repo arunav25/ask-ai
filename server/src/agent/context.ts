@@ -1,5 +1,6 @@
 import type { Clock } from '../runtime.js'
 import type { Db } from '../storage/db.js'
+import { untrusted, untrustedLabel } from './untrusted.js'
 import { type ConversationContext, emptyContext } from './types.js'
 
 export const MAX_CONTEXT_BYTES = 8 * 1024
@@ -61,9 +62,9 @@ export function summarizeContext(ctx: ConversationContext, confirmation?: { oper
   const outs = Object.entries(ctx.lastOutputs)
   if (outs.length) lines.push(`last results: ${outs.map(([k, v]) => `${k} -> ${v.count} item(s) ${v.ids.slice(0, 5).join(',')}`).join('; ')}`)
   if (ctx.pending) {
-    lines.push(`pending question: ${ctx.pending.question}`)
-    if (ctx.pending.known) lines.push(`known facts: ${JSON.stringify(ctx.pending.known)}`)
-    if (ctx.pending.options) lines.push(`options: ${ctx.pending.options.map((o) => `${o.id}=${o.label}`).join('; ')}`)
+    lines.push(`pending question: ${untrusted(ctx.pending.question)}`)
+    if (ctx.pending.known) lines.push(`known facts: ${untrusted(JSON.stringify(ctx.pending.known))}`)
+    if (ctx.pending.options) lines.push(`options: ${ctx.pending.options.map((o) => untrustedLabel(o.id, o.label)).join('; ')}`)
   }
   if (confirmation) {
     const line = `pending confirmation: ${confirmation.operation}; ${confirmation.count} records; ids ${confirmation.examples.map((e) => e.id).join(',')}`
