@@ -23,7 +23,7 @@ For a fresh project, set up the repository structure and document the commands y
 
 - [ ] Load all entries listed below. Give each action a description, input/output schemas, effect classification and handler.
 - [ ] Seed linked records for every domain. Exercise each action against valid state, checking typed results or state changes. Include validation and failure tests.
-- [ ] Confirm all 50 modules contain exactly 10 distinct IDs each (checker exists: `npm run catalog:check -- --strict`; stays open until modules land). Fail CI on missing, duplicate or extra IDs, dummy handlers or missing tests.
+- [x] Confirm all 50 modules contain exactly 10 distinct IDs each. Fail CI on missing, duplicate or extra IDs, dummy handlers or missing tests. Evidence: `npm run catalog:check -- --strict`, `npm test` (server/test/catalogCheck.spec.ts, server/test/smoke/*.spec.ts, server/test/ci-workflow.spec.ts), `npm run test:smoke-actions` → docs/evidence/smoke-actions/report.md (500/500 pass, 0 placeholders).
 - [ ] Demonstrate new registration without modifying core agent code, using a test-only extension outside the shipped catalog. Evidence: `npm test` (registry.spec.ts, fixture server/test/fixtures/extension/M99.ts).
 
 ## Phase 4 | Multi-turn planning and execution
@@ -38,7 +38,7 @@ For a fresh project, set up the repository structure and document the commands y
 
 ## Phase 5 | Evaluation and comparison
 
-- [ ] Run unit, integration, regression and browser tests. Run the separate 500-handler smoke suite and save results by ID.
+- [ ] Run unit, integration, regression and browser tests. Run the separate 500-handler smoke suite and save results by ID. Smoke part done: `npm run test:smoke-actions` → docs/evidence/smoke-actions/report.{json,md} (500/500). Regression and browser runs stay open.
 - [ ] Build at least 100 reproducible cases across all 50 modules and seven categories. Aim for 200–250 after full required coverage. Validate coverage programmatically.
 - [ ] Add expected outputs, permitted actions, parameter checks, final-state assertions and forbidden side effects. Verify the runner detects an intentionally wrong result.
 - [ ] Check the target record predates benchmarking. Run baseline and improved paths against identical cases and conditions. Save traces and failures.

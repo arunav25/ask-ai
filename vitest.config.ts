@@ -5,7 +5,18 @@ export default defineConfig({
   test: {
     projects: [
       {
-        test: { name: 'server', environment: 'node', testTimeout: 30_000, hookTimeout: 30_000, setupFiles: ['server/test/setup/no-network.ts'], include: ['server/test/**/*.spec.ts'] },
+        test: { name: 'server', environment: 'node', testTimeout: 30_000, hookTimeout: 30_000, setupFiles: ['server/test/setup/no-network.ts'], include: ['server/test/**/*.spec.ts'], exclude: ['**/node_modules/**', '**/*.smoke.spec.ts'] },
+      },
+      {
+        test: {
+          name: 'smoke',
+          environment: 'node',
+          testTimeout: 60_000,
+          hookTimeout: 60_000,
+          setupFiles: ['server/test/setup/no-network.ts'],
+          include: ['server/test/smoke/**/*.smoke.spec.ts'],
+          env: { ASK_AI_SMOKE_REPORT_DIR: 'docs/evidence/smoke-actions' },
+        },
       },
       {
         plugins: [vue()],

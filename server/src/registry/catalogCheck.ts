@@ -1,6 +1,6 @@
 import { performance } from 'node:perf_hooks'
 import { type LoadOptions, loadDescriptors } from './loader.js'
-import { RegistryError, createRegistry } from './registry.js'
+import { type Registry, RegistryError, createRegistry } from './registry.js'
 import { type TodoCatalog, TodoCatalogError, readTodoCatalog } from './todoCatalog.js'
 import type { ModuleDescriptor } from './types.js'
 
@@ -14,12 +14,52 @@ export interface CheckReport {
   duplicates: string[]
   nameMismatches: Array<{ id: string; todo: string; registered: string }>
   oversizedSchemas: Array<{ id: string; bytes: number }>
+  /** Strict only: module-level count and ID problems. */
+  moduleIssues: Array<{ id: string; message: string }>
+  /** Strict only: permissive or empty schemas. */
+  schemaIssues: Array<{ id: string; severity: 'error' | 'warning'; message: string }>
   errors: string[]
   warnings: string[]
   loadMs: number
 }
 
 const OVERSIZED_BYTES = 4096
+
+type JsonObj = Record<string, unknown>
+const isEmptySchema = (s: JsonObj): boolean => !('type' in s) && !('properties' in s) && !('anyOf' in s) && !('oneOf' in s) && !('$ref' in s) && !('enum' in s) && !('const' in s)
+
+/** Strict-only rules. The registry already rejects bad IDs, prefixes, empty names and descriptions, and missing effects. */
+function strictChecks(
+  todo: TodoCatalog,
+  descriptors: readonly ModuleDescriptor[],
+  registry: Registry | undefined,
+): Pick<CheckReport, 'moduleIssues' | 'schemaIssues'> {
+  const moduleIssues: CheckReport['moduleIssues'] = []
+  const schemaIssues: CheckReport['schemaIssues'] = []
+  const expected = new Map(todo.modules.map((m) => [m.id, m.actions.length]))
+  const seen = new Set<string>()
+  for (const m of descriptors) {
+    seen.add(m.id)
+    const want = expected.get(m.id)
+    if (want === undefined) moduleIssues.push({ id: m.id, message: `${m.id} is not a module in TODO.md` })
+    else if ((m.actions ?? []).length !== want) moduleIssues.push({ id: m.id, message: `${m.id} has ${(m.actions ?? []).length} actions (expected ${want})` })
+  }
+  for (const id of expected.keys()) if (!seen.has(id)) moduleIssues.push({ id, message: `${id} has no module` })
+  if (registry) {
+    for (const s of registry.list()) {
+      const d = registry.get(s.id)?.description
+      if (!d) continue
+      const out = d.outputSchema as JsonObj
+      if (isEmptySchema(out)) schemaIssues.push({ id: s.id, severity: 'error', message: `${s.id} output schema is permissive` })
+      const props = (d.inputSchema as { properties?: JsonObj }).properties ?? {}
+      if (Object.keys(props).length === 0) {
+        const mutating = s.effects.some((e) => e !== 'read')
+        schemaIssues.push({ id: s.id, severity: mutating ? 'error' : 'warning', message: `${s.id} input schema has no fields${mutating ? ' on a mutating action' : ''}` })
+      }
+    }
+  }
+  return { moduleIssues, schemaIssues }
+}
 
 export function compareCatalog(todo: TodoCatalog, descriptors: readonly ModuleDescriptor[], mode: CheckMode): CheckReport {
   const errors: string[] = []
@@ -37,8 +77,9 @@ export function compareCatalog(todo: TodoCatalog, descriptors: readonly ModuleDe
   const extra = registered.filter((id) => !todo.byId.has(id))
 
   const oversizedSchemas: CheckReport['oversizedSchemas'] = []
+  let registry: Registry | undefined
   try {
-    const registry = createRegistry(descriptors)
+    registry = createRegistry(descriptors)
     for (const s of registry.list()) {
       const bytes = registry.get(s.id)?.fullSchemaBytes ?? 0
       if (bytes > OVERSIZED_BYTES) oversizedSchemas.push({ id: s.id, bytes })
@@ -68,6 +109,9 @@ export function compareCatalog(todo: TodoCatalog, descriptors: readonly ModuleDe
     if (missingTotal) warnings.push(`${missingTotal} IDs from TODO.md are not registered yet (partial mode)`)
     if (nameMismatches.length) warnings.push(`${nameMismatches.length} action names differ from TODO.md`)
   }
+  const { moduleIssues, schemaIssues } = strictChecks(todo, descriptors, registry)
+  for (const i of moduleIssues) (mode === 'strict' ? errors : warnings).push(i.message)
+  for (const i of schemaIssues) (mode === 'strict' && i.severity === 'error' ? errors : warnings).push(i.message)
   for (const o of oversizedSchemas) warnings.push(`${o.id} full schema is ${o.bytes} bytes (> ${OVERSIZED_BYTES})`)
 
   return {
@@ -79,6 +123,8 @@ export function compareCatalog(todo: TodoCatalog, descriptors: readonly ModuleDe
     duplicates,
     nameMismatches,
     oversizedSchemas,
+    moduleIssues: mode === 'strict' ? moduleIssues : [],
+    schemaIssues: mode === 'strict' ? schemaIssues : [],
     errors,
     warnings,
     loadMs: 0,

@@ -23,6 +23,6 @@ describe('network guard', () => {
 
   it('is registered for every vitest project', () => {
     const cfg = readFileSync(join(import.meta.dirname, '../../vitest.config.ts'), 'utf8')
-    expect(cfg.match(/server\/test\/setup\/no-network\.ts/g)).toHaveLength(2)
+    expect(cfg.match(/server\/test\/setup\/no-network\.ts/g)).toHaveLength(3)
   })
 })
