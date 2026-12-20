@@ -1,65 +1,81 @@
+import { readdirSync } from 'node:fs'
 import type { Clock } from '../runtime.js'
 import { systemClock } from '../runtime.js'
 import type { Db } from './db.js'
-import { migration001 } from './migrations/001_init.js'
-import { migration002 } from './migrations/002_core.js'
-import { migration003 } from './migrations/003_comms_finance.js'
-import { migration004 } from './migrations/004_scheduling.js'
-import { migration005 } from './migrations/005_tasks.js'
-import { migration006 } from './migrations/006_llm_ledger.js'
-import { migration007 } from './migrations/007_campaigns.js'
-import { migration008 } from './migrations/008_workflows_triggers.js'
-import { migration009 } from './migrations/009_forms_surveys.js'
-import { migration010 } from './migrations/010_commerce.js'
-import { migration011 } from './migrations/011_people_activity.js'
-import { migration012 } from './migrations/012_sales_pipeline.js'
-import { migration013 } from './migrations/013_notes_tags_lists_fields.js'
-import { migration014 } from './migrations/014_batch_h.js'
-import { migration015 } from './migrations/015_learning_community.js'
-import { migration016 } from './migrations/016_websites_content.js'
-import { migration017 } from './migrations/017_agent.js'
-import { migration018 } from './migrations/018_confirmations.js'
-import { migration019 } from './migrations/019_comms.js'
-import { migration020 } from './migrations/020_scheduling_calendars.js'
-import { migration021 } from './migrations/021_chat_ui.js'
 
-export interface Migration {
-  version: number
-  name: string
+/**
+ * What a migration file default-exports. Files 001-021 also carry the `version` and `name` they
+ * were recorded under; newer files are identified by their file name alone.
+ */
+export interface MigrationDefinition {
   up(db: Db): void
+  version?: number
+  name?: string
 }
 
-export const MIGRATIONS: Migration[] = [migration001, migration002, migration003, migration004, migration005, migration006, migration007, migration008, migration009, migration010, migration011, migration012, migration013, migration014, migration015, migration016, migration017, migration018, migration019, migration020, migration021]
+export interface Migration extends MigrationDefinition {
+  /** File name without extension; migrations run in this order. */
+  id: string
+  /** The name recorded in schema_migrations. */
+  name: string
+}
+
+/**
+ * Legacy files are `NNN_slug`; new ones are `YYYYMMDDHHMM_task_slug` (UTC), for example
+ * `202612201230_t15_journeys.ts`. Each new migration is its own file and nothing lists it, so
+ * tasks that add migrations in parallel do not conflict.
+ */
+const MIGRATION_FILE = /^(\d{3}|\d{12})_[a-z0-9_]+\.(ts|js)$/
+
+async function loadMigrations(): Promise<Migration[]> {
+  const dir = new URL('./migrations/', import.meta.url)
+  const files = readdirSync(dir).filter((f) => MIGRATION_FILE.test(f)).sort()
+  const byId = new Map<string, Migration>()
+  for (const file of files) {
+    const id = file.replace(/\.(ts|js)$/, '')
+    if (byId.has(id)) continue
+    const mod = (await import(new URL(file, dir).href)) as { default?: MigrationDefinition }
+    const def = mod.default
+    if (!def || typeof def.up !== 'function') throw new Error(`migration ${file} must default-export { up(db) }`)
+    byId.set(id, { ...def, id, name: def.name ?? id })
+  }
+  return [...byId.values()]
+}
+
+/** Every migration in server/src/storage/migrations, ordered by file name. */
+export const MIGRATIONS: Migration[] = await loadMigrations()
 
 /** Forward-only. Each migration runs in its own transaction. Refuses a database from a newer build. */
 export function runMigrations(
   db: Db,
   migrations: Migration[] = MIGRATIONS,
   clock: Clock = systemClock,
-): { applied: number[] } {
+): { applied: string[] } {
   db.exec(
     'CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at TEXT NOT NULL)',
   )
-  const current = db.get<{ v: number | null }>('SELECT MAX(version) AS v FROM schema_migrations')?.v ?? 0
-  const known = Math.max(0, ...migrations.map((m) => m.version))
-  if (current > known) {
+  const done = new Set(db.all<{ name: string }>('SELECT name FROM schema_migrations').map((r) => r.name))
+  const known = new Set(migrations.map((m) => m.name))
+  const unknown = [...done].filter((n) => !known.has(n))
+  if (unknown.length) {
     throw new Error(
-      `database schema version ${current} is newer than this build supports (${known}); refusing to start (downgrade)`,
+      `database has migrations this build does not know (${unknown.join(', ')}): it is newer than this build supports; refusing to start (downgrade)`,
     )
   }
-  const applied: number[] = []
-  for (const m of [...migrations].sort((a, b) => a.version - b.version)) {
-    if (m.version <= current) continue
+  const applied: string[] = []
+  for (const m of [...migrations].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))) {
+    if (done.has(m.name)) continue
     db.transaction(() => {
       m.up(db)
+      // version is the order applied: legacy migrations keep theirs, newer ones get the next rowid.
       db.run(
         'INSERT INTO schema_migrations (version, name, applied_at) VALUES (?, ?, ?)',
-        m.version,
+        m.version ?? null,
         m.name,
         clock.now().toISOString(),
       )
     })
-    applied.push(m.version)
+    applied.push(m.id)
   }
   return { applied }
 }

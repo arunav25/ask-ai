@@ -6,10 +6,10 @@ import {
   MESSAGE_DIRECTIONS,
   TEMPLATE_KINDS,
 } from '../../domain/types.js'
-import type { Migration } from '../migrate.js'
+import type { MigrationDefinition } from '../migrate.js'
 import { BASE_COLUMNS, inList } from './base.js'
 
-export const migration003: Migration = {
+export const migration003: MigrationDefinition = {
   version: 3,
   name: 'comms_finance',
   up(db) {
@@ -81,3 +81,5 @@ export const migration003: Migration = {
     `)
   },
 }
+
+export default migration003

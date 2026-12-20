@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { fixedClock } from '../../src/runtime.js'
 import { openDb } from '../../src/storage/db.js'
 import { AUTOMATION_FIXTURE_IDS, seedAutomation } from '../../src/storage/fixtures/automation.js'
-import { MIGRATIONS, runMigrations } from '../../src/storage/migrate.js'
+import { runMigrations } from '../../src/storage/migrate.js'
 import { resetDataDir, seedDataDir, SEED_CLOCK_ISO } from '../../src/storage/seed.js'
 import { stateHash } from '../../src/storage/stateHash.js'
-import { seededDb, tempDir } from '../helpers.js'
+import { migrationIdsFrom, migrationsBefore, seededDb, tempDir } from '../helpers.js'
 
 const hashOf = (dir: string): string => {
   const db = openDb(dir)
@@ -69,10 +69,10 @@ describe('automation seed', () => {
     const dir = tempDir()
     const db = openDb(dir)
     const clock = fixedClock(SEED_CLOCK_ISO)
-    runMigrations(db, MIGRATIONS.filter((m) => m.version <= 6), clock)
+    runMigrations(db, migrationsBefore('007'), clock)
     seedDomainV6(db)
     expect(db.all('PRAGMA foreign_key_check')).toEqual([])
-    expect(runMigrations(db, undefined, clock).applied).toEqual(MIGRATIONS.filter((m) => m.version > 6).map((m) => m.version))
+    expect(runMigrations(db, undefined, clock).applied).toEqual(migrationIdsFrom('007'))
     expect(db.get('SELECT status, launched_at FROM campaigns WHERE id = ?', 'camp-old')).toEqual({ status: 'active', launched_at: SEED_CLOCK_ISO })
     expect(db.get<{ n: number }>("SELECT COUNT(*) AS n FROM leads WHERE campaign_id = 'camp-old'")?.n).toBe(1)
     expect(db.all('PRAGMA foreign_key_check')).toEqual([])

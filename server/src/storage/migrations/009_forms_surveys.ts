@@ -1,8 +1,8 @@
 import { FIELD_TYPES, FORM_STATUSES, QUESTION_TYPES, SURVEY_STATUSES } from '../../domain/types.js'
-import type { Migration } from '../migrate.js'
+import type { MigrationDefinition } from '../migrate.js'
 import { BASE_COLUMNS, inList } from './base.js'
 
-export const migration009: Migration = {
+export const migration009: MigrationDefinition = {
   version: 9,
   name: 'forms_surveys',
   up(db) {
@@ -66,3 +66,5 @@ export const migration009: Migration = {
     `)
   },
 }
+
+export default migration009

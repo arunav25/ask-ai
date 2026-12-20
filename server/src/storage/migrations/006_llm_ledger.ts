@@ -1,6 +1,6 @@
-import type { Migration } from '../migrate.js'
+import type { MigrationDefinition } from '../migrate.js'
 
-export const migration006: Migration = {
+export const migration006: MigrationDefinition = {
   version: 6,
   name: 'llm_ledger',
   up(db) {
@@ -48,3 +48,5 @@ export const migration006: Migration = {
     `)
   },
 }
+
+export default migration006

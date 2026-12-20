@@ -1,6 +1,6 @@
 import { MESSAGE_DIRECTIONS } from '../../domain/types.js'
 import { SMS_STATUSES } from '../../domain/comms.js'
-import type { Migration } from '../migrate.js'
+import type { MigrationDefinition } from '../migrate.js'
 import { BASE_COLUMNS, inList } from './base.js'
 
 const EMAIL_STATUSES_019 = ['draft', 'scheduled', 'sent', 'received', 'failed', 'cancelled'] as const
@@ -11,7 +11,7 @@ const EMAIL_COLUMNS = 'id, workspace_id, version, created_at, updated_at, contac
  * Additive: existing rows keep their ids, timestamps and versions. The emails table is rebuilt
  * only to widen its status CHECK. Nothing references emails, so the rebuild is safe with FKs on.
  */
-export const migration019: Migration = {
+export const migration019: MigrationDefinition = {
   version: 19,
   name: 'comms',
   up(db) {
@@ -96,3 +96,5 @@ export const migration019: Migration = {
     if (bad.length > 0) throw new Error(`migration 019 left ${bad.length} foreign key violations`)
   },
 }
+
+export default migration019
