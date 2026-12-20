@@ -2,6 +2,7 @@
 import './warnings.js'
 import { buildApp } from './app.js'
 import { ConfigError, formatConfigError, loadConfig } from './config.js'
+import { loadRegistry } from './registry/index.js'
 import { openDb } from './storage/db.js'
 import { runMigrations } from './storage/migrate.js'
 async function main(): Promise<void> {
@@ -18,6 +19,7 @@ async function main(): Promise<void> {
 
   const db = openDb(config.dataDir)
   runMigrations(db)
+  const registry = await loadRegistry()
   const app = await buildApp({ config, db })
 
   let closing = false
@@ -40,7 +42,7 @@ async function main(): Promise<void> {
 
   await app.listen({ port: config.PORT, host: config.HOST })
   app.log.info(
-    { provider: config.ASK_AI_LLM_PROVIDER, port: config.PORT, host: config.HOST, dataDir: config.dataDir },
+    { provider: config.ASK_AI_LLM_PROVIDER, port: config.PORT, host: config.HOST, dataDir: config.dataDir, ...registry.size(), registryVersion: registry.version },
     'ask-ai started',
   )
 }

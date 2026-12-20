@@ -18,7 +18,7 @@ function open() {
 describe('migrations', () => {
   it('apply once and are idempotent', () => {
     const db = openDb(tempDir())
-    expect(runMigrations(db).applied).toEqual([1, 2])
+    expect(runMigrations(db).applied).toEqual([1, 2, 3, 4, 5, 6])
     expect(runMigrations(db).applied).toEqual([])
   })
 
@@ -31,7 +31,7 @@ describe('migrations', () => {
   it('roll back a failing migration', () => {
     const db = openDb(tempDir())
     runMigrations(db)
-    const bad = { version: 3, name: 'bad', up: (d: typeof db) => { d.exec('CREATE TABLE t (a)'); throw new Error('boom') } }
+    const bad = { version: 7, name: 'bad', up: (d: typeof db) => { d.exec('CREATE TABLE t (a)'); throw new Error('boom') } }
     expect(() => runMigrations(db, [...MIGRATIONS, bad])).toThrow('boom')
     expect(db.get('SELECT name FROM sqlite_master WHERE name = ?', 't')).toBeUndefined()
   })
@@ -45,7 +45,7 @@ describe('conversation repo', () => {
     const b = repo.create()
     for (let i = 0; i < 5; i++) repo.appendMessage(a.id, 'user', `m${i}`)
     repo.appendMessage(b.id, 'user', 'other')
-    expect(repo.messages(a.id).map((m) => m.seq)).toEqual([1, 2, 3, 4, 5])
+    expect(repo.messages(a.id).map((m) => m.seq)).toEqual([1, 2, 3, 4, 5, 6])
     expect(repo.messages(a.id, { limit: 2 }).map((m) => m.content)).toEqual(['m3', 'm4'])
     expect(repo.messages(b.id)).toHaveLength(1)
   })

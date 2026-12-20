@@ -83,9 +83,9 @@ describe('llm ledger', () => {
     expect(cols.filter((c) => /text|content|prompt|output$|message|key/.test(c))).toEqual([])
   })
 
-  it('migrates to version 2 and reset leaves an empty ledger', () => {
+  it('migrates to version 6 and reset leaves an empty ledger', () => {
     const { db, dir, ledger } = open()
-    expect(db.get<{ v: number }>('SELECT MAX(version) AS v FROM schema_migrations')!.v).toBe(2)
+    expect(db.get<{ v: number }>('SELECT MAX(version) AS v FROM schema_migrations')!.v).toBe(6)
     ledger.recordAttempt(rec(1))
     db.close()
     dbs = []

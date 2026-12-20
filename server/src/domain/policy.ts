@@ -1,0 +1,140 @@
+/**
+ * Business rules from ENGINEERING.md in one place. Pure functions; the clock is always passed in.
+ * Calendar math uses local dates in the workspace timezone, never 24 hour offsets.
+ */
+export const POLICY = {
+  weekStart: 'monday',
+  /** "More than 15 days overdue" means 16 or more whole local days. */
+  overdueMoreThanDays: 15,
+  reminderWindow: 'this_week',
+  /** A rep with this many open tasks (or more) gets no new work. */
+  overloadThreshold: 5,
+} as const
+
+export interface LocalDate {
+  y: number
+  m: number
+  d: number
+}
+/** Half-open interval [start, end) of ISO UTC instants. */
+export interface Interval {
+  start: string
+  end: string
+}
+
+const fmtCache = new Map<string, Intl.DateTimeFormat>()
+function formatter(tz: string): Intl.DateTimeFormat {
+  let f = fmtCache.get(tz)
+  if (!f) {
+    f = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: 'numeric',
+      second: 'numeric',
+    })
+    fmtCache.set(tz, f)
+  }
+  return f
+}
+
+function parts(instantMs: number, tz: string): { local: LocalDate; localMs: number } {
+  const p: Record<string, number> = {}
+  for (const x of formatter(tz).formatToParts(new Date(instantMs))) {
+    if (x.type !== 'literal') p[x.type] = Number(x.value)
+  }
+  const local = { y: p.year ?? 0, m: p.month ?? 0, d: p.day ?? 0 }
+  const localMs = Date.UTC(local.y, local.m - 1, local.d, p.hour ?? 0, p.minute ?? 0, p.second ?? 0)
+  return { local, localMs }
+}
+
+export function localDateOf(instant: Date, tz: string): LocalDate {
+  return parts(instant.getTime(), tz).local
+}
+
+export function addDays(d: LocalDate, n: number): LocalDate {
+  const t = new Date(Date.UTC(d.y, d.m - 1, d.d + n))
+  return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() }
+}
+
+export function daysBetween(from: LocalDate, to: LocalDate): number {
+  return Math.round((Date.UTC(to.y, to.m - 1, to.d) - Date.UTC(from.y, from.m - 1, from.d)) / 86_400_000)
+}
+
+export function formatDate(d: LocalDate): string {
+  return `${String(d.y).padStart(4, '0')}-${String(d.m).padStart(2, '0')}-${String(d.d).padStart(2, '0')}`
+}
+
+export function parseDate(s: string): LocalDate {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s)
+  if (!m) throw new Error(`invalid date: ${s}`)
+  return { y: Number(m[1]), m: Number(m[2]), d: Number(m[3]) }
+}
+
+/** UTC instant of local 00:00 on the date (two pass offset solve, DST safe). */
+export function startOfLocalDay(d: LocalDate, tz: string): Date {
+  const wallMs = Date.UTC(d.y, d.m - 1, d.d)
+  let guess = wallMs
+  for (let i = 0; i < 3; i++) {
+    const offset = parts(guess, tz).localMs - guess
+    guess = wallMs - offset
+  }
+  return new Date(guess)
+}
+
+export function dayBounds(d: LocalDate, tz: string): Interval {
+  return {
+    start: startOfLocalDay(d, tz).toISOString(),
+    end: startOfLocalDay(addDays(d, 1), tz).toISOString(),
+  }
+}
+
+/** Monday-start week containing `now` in the zone, shifted by offsetWeeks. Half-open. */
+export function weekBounds(now: Date, tz: string, offsetWeeks = 0): Interval {
+  const today = localDateOf(now, tz)
+  const dow = new Date(Date.UTC(today.y, today.m - 1, today.d)).getUTCDay() // 0 = Sunday
+  const monday = addDays(today, -((dow + 6) % 7) + offsetWeeks * 7)
+  return {
+    start: startOfLocalDay(monday, tz).toISOString(),
+    end: startOfLocalDay(addDays(monday, 7), tz).toISOString(),
+  }
+}
+
+/** Whole local calendar days past the due date. Negative when not yet due. */
+export function daysOverdue(dueDate: string, now: Date, tz: string): number {
+  return daysBetween(parseDate(dueDate), localDateOf(now, tz))
+}
+
+export function isMoreThanDaysOverdue(
+  dueDate: string,
+  now: Date,
+  tz: string,
+  threshold: number = POLICY.overdueMoreThanDays,
+): boolean {
+  return daysOverdue(dueDate, now, tz) > threshold
+}
+
+export interface RepCandidate {
+  userId: string
+  active: boolean
+  unavailable: boolean
+  openTasks: number
+}
+
+/**
+ * Least loaded eligible rep. Eligible = active, available and under the overload threshold.
+ * Ties break on user id so the result is deterministic. Null when nobody is eligible.
+ */
+export function pickRep(cands: RepCandidate[], assignedThisRun: ReadonlyMap<string, number>): string | null {
+  let best: { id: string; load: number } | null = null
+  for (const c of cands) {
+    if (!c.active || c.unavailable) continue
+    const load = c.openTasks + (assignedThisRun.get(c.userId) ?? 0)
+    if (load >= POLICY.overloadThreshold) continue
+    if (!best || load < best.load || (load === best.load && c.userId < best.id)) best = { id: c.userId, load }
+  }
+  return best?.id ?? null
+}

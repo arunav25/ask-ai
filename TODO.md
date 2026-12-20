@@ -8,13 +8,13 @@ For a fresh project, set up the repository structure and document the commands y
 
 - [ ] Read R01–R14 and J1–J7. Map existing coverage, gaps and implementation choices.
 - [x] Create the Node.js backend, Vue.js frontend, LLM adapter, storage, configuration validation and example environment file. Evidence: `npm run build && npm test` (server/test/config.spec.ts, app.spec.ts, llm/*.spec.ts, web/test/ChatView.spec.ts), `npm run test:e2e`.
-- [x] Add install, development, build, type-check, lint, test, seed and reset commands. Verify seed/reset determinism and restart persistence. Evidence: `npm run build && npm test` (server/test/seed.spec.ts, server/test/app.spec.ts persistence test).
+- [x] Add install, development, build, type-check, lint, test, seed and reset commands. Verify seed/reset determinism and restart persistence. Evidence: `npm run build && npm test` (server/test/seed.spec.ts, server/test/seed-domain.spec.ts, server/test/app.spec.ts persistence test).
 - [ ] Define the scenario format, trace fields, baseline, grouping rules and metric calculations. Save target values before benchmarking.
-- [ ] Establish separate development and evaluation state. Verify test runs cannot trigger live business operations.
+- [x] Establish separate development and evaluation state. Verify test runs cannot trigger live business operations. Evidence: `npm test` (server/test/seed-domain.spec.ts dev/eval isolation, server/test/no-live-effects.spec.ts). Handlers do not exist yet; re-verify when they land.
 
 ## Phase 2 | First working chat flow
 
-- [ ] Build registry loading, schema validation, handler dispatch, permission checks and structured errors.
+- [x] Build registry loading, schema validation, handler dispatch, permission checks and structured errors. Evidence: `npm test` (server/test/registry.spec.ts), `npm run catalog:check`.
 - [ ] Complete J1 through the real chat and provider path. Test missing email, valid creation, owner assignment and duplicate retry.
 - [ ] Show meaningful progress, actual results and a recoverable failure in the UI. Verify the new contact via a separate read.
 - [ ] Implement confirmation preview, approve, decline and stale-plan handling before adding bulk operations.
@@ -23,8 +23,8 @@ For a fresh project, set up the repository structure and document the commands y
 
 - [ ] Load all entries listed below. Give each action a description, input/output schemas, effect classification and handler.
 - [ ] Seed linked records for every domain. Exercise each action against valid state, checking typed results or state changes. Include validation and failure tests.
-- [ ] Confirm all 50 modules contain exactly 10 distinct IDs each. Fail CI on missing, duplicate or extra IDs, dummy handlers or missing tests.
-- [ ] Demonstrate new registration without modifying core agent code, using a test-only extension outside the shipped catalog.
+- [ ] Confirm all 50 modules contain exactly 10 distinct IDs each (checker exists: `npm run catalog:check -- --strict`; stays open until modules land). Fail CI on missing, duplicate or extra IDs, dummy handlers or missing tests.
+- [ ] Demonstrate new registration without modifying core agent code, using a test-only extension outside the shipped catalog. Evidence: `npm test` (registry.spec.ts, fixture server/test/fixtures/extension/M99.ts).
 
 ## Phase 4 | Multi-turn planning and execution
 

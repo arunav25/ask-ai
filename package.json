@@ -13,6 +13,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "catalog:check": "node server/dist/cli/catalogCheck.js",
     "seed": "node server/dist/cli/seed.js",
     "reset": "node server/dist/cli/reset.js",
     "local:setup": "bash scripts/local/askai-local.sh setup",
