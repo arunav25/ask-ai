@@ -99,3 +99,69 @@ describe('RunCard confirmation', () => {
     expect(rows[1]!.text()).toContain('Skipped')
   })
 })
+
+describe('RunCard details and tables', () => {
+  it('shows action id, outcome and records inside step details, and the counts', () => {
+    const w = mount(RunCard, {
+      props: {
+        run: run({
+          counts: { succeeded: 1, failed: 0, skipped: 0, blocked: 0, pending: 0, awaiting: 0, declined: 0 },
+          steps: [{ id: 's1', actionId: 'M06.A10', name: 'Cancel task', status: 'succeeded', outcome: 'written', verified: 'yes', targets: ['M06:t1'] }],
+        }),
+      },
+    })
+    const d = w.get('details.step-details')
+    expect(d.attributes('open')).toBeUndefined()
+    expect(d.text()).toContain('M06.A10')
+    expect(d.text()).toContain('written')
+    expect(d.text()).toContain('t1')
+    expect(w.get('[data-testid="counts"]').text()).toBe('1 done, 0 failed, 0 not run, 0 pending')
+  })
+
+  it('collapses long tables after 10 rows and expands on request', async () => {
+    const steps = Array.from({ length: 12 }, (_, i) => ({ id: `s${i}`, actionId: 'M06.A10', name: 'Cancel task', status: 'succeeded' as const, verified: 'not_available' as const, targets: [`M06:t${i}`] }))
+    const w = mount(RunCard, { props: { run: run({ steps }) } })
+    expect(w.get('table').find('caption').exists()).toBe(true)
+    expect(w.findAll('tbody tr')).toHaveLength(10)
+    const more = w.get('.table-wrap button')
+    expect(more.text()).toBe('Show all 12 rows')
+    await more.trigger('click')
+    expect(w.findAll('tbody tr')).toHaveLength(12)
+    expect(w.get('.table-wrap button').attributes('aria-expanded')).toBe('true')
+  })
+
+  it('shows a partial banner with the failed reason and emits askAgain', async () => {
+    const w = mount(RunCard, {
+      props: {
+        run: run({
+          status: 'partial',
+          counts: { succeeded: 1, failed: 1, skipped: 0, blocked: 0, pending: 0, awaiting: 0, declined: 0 },
+          steps: [
+            { id: 's1', actionId: 'a', name: 'One', status: 'succeeded', verified: 'yes' },
+            { id: 's2', actionId: 'b', name: 'Two', status: 'failed', verified: 'no', reason: 'Not found.' },
+          ],
+        }),
+      },
+    })
+    const b = w.get('[data-testid="partial"]')
+    expect(b.text()).toContain('Two: Not found.')
+    expect(b.text()).toContain('Finished work is not repeated')
+    await b.get('button').trigger('click')
+    expect(w.emitted('askAgain')).toHaveLength(1)
+  })
+
+  it('shows a card without a token as read only', () => {
+    const c = { id: 'k', status: 'pending' as const, operation: 'Cancel task: 6 records', reasons: ['bulk'], count: 6, examples: [], unknownScope: false, expiresAt: 'x' }
+    const w = mount(RunCard, { props: { run: run({ status: 'awaiting_confirmation', confirmation: c }) } })
+    expect(w.find('.confirm-actions').exists()).toBe(false)
+    expect(w.get('[role="status"]').text()).toContain('already decided')
+  })
+
+  it('moves focus to the confirmation heading when the newest card appears', async () => {
+    const c = { id: 'k', token: 't'.repeat(43), status: 'pending' as const, operation: 'Cancel task: 6 records', reasons: ['bulk'], count: 6, examples: [], unknownScope: false, expiresAt: 'x' }
+    const w = mount(RunCard, { props: { run: run({ status: 'awaiting_confirmation', confirmation: c }), latest: true }, attachTo: document.body })
+    await new Promise((r) => setTimeout(r))
+    expect(document.activeElement?.textContent).toContain('Cancel task: 6 records')
+    w.unmount()
+  })
+})

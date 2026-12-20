@@ -34,7 +34,7 @@ For a fresh project, set up the repository structure and document the commands y
 - [ ] Complete J6. Verify the strict 15-day boundary, customer-level reminder history, rendered email content and unsent draft state.
 - [ ] Complete J7. Exercise unknown tools, invalid arguments, no available reps, unsupported goals, cancellation and partial success.
 - [ ] Test timeouts, bounded retries, idempotency, conflicting edits, conversation isolation and recovery after interruption.
-- [ ] Add history, streamed progress where supported, inspectable action details, result tables, clarification controls, keyboard navigation and responsive layouts.
+- [x] Add history, streamed progress where supported, inspectable action details, result tables, clarification controls, keyboard navigation and responsive layouts. Done in T18, see docs/UI.md. Evidence: `npm test` (server/test/chat-ui.spec.ts, web/test/{ChatView,RunCard,useChat,sse,ConversationList}.spec.ts) and `npm run test:e2e` (e2e/{chat-stream,retry,history,keyboard,a11y,layout,decline,stream-approve}.spec.ts at 1280 and 375 px, axe, console guard). Clarification option buttons are covered by component tests only: no mock scenario produces options in the browser.
 
 ## Phase 5 | Evaluation and comparison
 

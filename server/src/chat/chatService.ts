@@ -6,7 +6,8 @@ import type { Actor } from '../registry/types.js'
 import type { IdGenerator } from '../runtime.js'
 import type { Agent } from '../agent/agent.js'
 import { type TurnLock, createTurnLock } from '../agent/turnLock.js'
-import type { RunView } from '../agent/types.js'
+import type { RunView, TurnProgress } from '../agent/types.js'
+import { toStoredRun } from './runStore.js'
 import type { ConversationRepo, Message } from '../storage/conversationRepo.js'
 import type { Db } from '../storage/db.js'
 
@@ -20,7 +21,17 @@ export interface ChatTurnResult {
 }
 
 export interface ChatService {
-  turn(input: { conversationId?: string; message: string; signal?: AbortSignal; actor?: Actor }): Promise<ChatTurnResult>
+  turn(input: {
+    conversationId?: string
+    message: string
+    signal?: AbortSignal
+    actor?: Actor
+    /** Reuse this stored user message instead of adding one. Only for a rerun after a failure before any plan. */
+    resumeUserMessageId?: string
+    /** Called once the user message is committed. */
+    onStart?: (s: { conversationId: string; userMessage: Message }) => void
+    onEvent?: (e: TurnProgress) => void
+  }): Promise<ChatTurnResult>
 }
 
 export function createChatService(deps: {
@@ -38,18 +49,24 @@ export function createChatService(deps: {
   const lock = deps.lock ?? createTurnLock()
   const ledgerSink = ledger && createLedgerSink(ledger, log)
   return {
-    async turn({ conversationId, message, signal, actor }) {
+    async turn({ conversationId, message, signal, actor, resumeUserMessageId, onStart, onEvent }) {
       let id = conversationId
       if (id !== undefined) {
-        if (!repo.get(id)) throw new AppError('not_found', 'Conversation not found', 404)
+        if (!(actor ? repo.getFor(id, actor.id) : repo.get(id))) throw new AppError('not_found', 'Conversation not found', 404)
       } else {
-        id = repo.create().id
+        id = repo.create(actor?.id).id
       }
       const convId = id
       // Turns of one conversation run one after another, so context and idempotency stay consistent.
       return lock.run(convId, async () => {
         // The user message is committed before the model call so it survives a provider failure.
-        const userMessage = repo.appendMessage(convId, 'user', message)
+        const reused = resumeUserMessageId ? repo.messages(convId).find((m) => m.id === resumeUserMessageId && m.role === 'user') : undefined
+        const userMessage = reused ?? repo.appendMessage(convId, 'user', message)
+        try {
+          onStart?.({ conversationId: convId, userMessage })
+        } catch {
+          // A subscriber error must never break a turn.
+        }
         const history = repo.messages(convId, { limit: cfg.ASK_AI_HISTORY_LIMIT })
         const requestId = ids.next()
         const finish = (f: { success: boolean; errorCode?: LlmError['code']; capHit?: LlmError['info']['capHit']; latencyMs: number }) => {
@@ -71,6 +88,7 @@ export function createChatService(deps: {
             requestId,
             actor,
             signal,
+            onEvent,
             call: { sink: ledgerSink },
           })
         } catch (e) {
@@ -85,7 +103,7 @@ export function createChatService(deps: {
         }
         finish({ success: !outcome.llmFailure, ...outcome.llmFailure, latencyMs: outcome.latencyMs })
         const assistantMessage = db.transaction(() => {
-          const m = repo.appendMessage(convId, 'assistant', outcome.text)
+          const m = repo.appendMessage(convId, 'assistant', outcome.text, toStoredRun(outcome.run))
           outcome.commit()
           return m
         })
