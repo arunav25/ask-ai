@@ -165,7 +165,7 @@ export const STEPS: readonly DemoStep[] = [
     slot: 's5',
     click: { name: 'Okafor' },
     state: [{ kind: 'owner', contactId: 'contact-sarah-okafor', ownerId: 'u-rep-eli' }],
-    maxPlannerCalls: 0,
+    maxPlannerCalls: 1,
     say: 'Choose Okafor. Only that contact changes owner. The other Sarah is unchanged.',
   },
 ]

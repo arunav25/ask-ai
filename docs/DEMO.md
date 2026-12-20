@@ -14,7 +14,7 @@ The prompts, expected screens and counts live in `e2e/demo/script.ts`. This file
 
 | Command | Effect |
 | --- | --- |
-| `npm run demo:reset` | Deletes the database files in the demo data dir, then migrates and seeds. Wraps `npm run reset`. Stop the server first. |
+| `npm run demo:reset` | Deletes the database files in the demo data dir, then migrates and seeds. Wraps `npm run reset`. Refuses a dir that a running `demo:start` server uses (pid file); stop the server first. |
 | `npm run demo:start` | Seeds the demo data dir when it is empty, then serves the app on http://127.0.0.1:3200. |
 | `npm run demo:check` | Replays every step below twice on a fresh seed, then checks that three altered scripts fail. |
 

@@ -57,6 +57,8 @@ async function check(ctx: { state: E2eState }, c: StateCheck, mem: Mem): Promise
 export async function runStep(ctx: { page: Page; state: E2eState }, step: DemoStep, mem: Mem): Promise<void> {
   const { page } = ctx
   try {
+    const hasConversation = !step.newChat && page.url() !== 'about:blank'
+    const turnsBefore = hasConversation ? (await traces(page)).length : 0
     if (step.newChat) {
       if (page.url() === 'about:blank') await page.goto('/')
       else await page.getByRole('button', { name: 'New chat' }).click()
@@ -73,7 +75,8 @@ export async function runStep(ctx: { page: Page; state: E2eState }, step: DemoSt
     if (step.confirmation) await expect(page.getByTestId('confirmation-count').last()).toContainText(step.confirmation, { timeout: 5000 })
     for (const c of step.choices ?? []) await expect(page.getByRole('group').getByRole('button').filter({ hasText: c }).first()).toBeVisible({ timeout: 5000 })
     for (const c of step.state) await check(ctx, c, mem)
-    for (const t of await traces(page)) expect(t.planner.calls, 'planner calls per turn').toBeLessThanOrEqual(step.maxPlannerCalls === 0 ? 1 : step.maxPlannerCalls)
+    // Turns that this step added. Each stays within the step's planner budget (0 means the step must not call the planner).
+    for (const t of (await traces(page)).slice(turnsBefore)) expect(t.planner.calls, 'planner calls per turn').toBeLessThanOrEqual(step.maxPlannerCalls)
   } catch (e) {
     const msg = e instanceof Error ? e.message.split('\n').slice(0, 6).join(' | ') : String(e)
     throw new Error(`DEMO STEP ${step.id}: ${msg}`)

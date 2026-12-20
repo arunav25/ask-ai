@@ -1,9 +1,9 @@
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { assertDemoDir, assertLoopback } from '../../../scripts/demo/guards.mjs'
+import { PID_FILE, assertDemoDir, assertLoopback, assertNotRunning } from '../../../scripts/demo/guards.mjs'
 import { openDb } from '../../src/storage/db.js'
 import { dumpLogicalState, seedDataDir } from '../../src/storage/seed.js'
 import { tempDir } from '../helpers.js'
@@ -53,6 +53,24 @@ describe('demo reset guards', () => {
   it('serves loopback hosts only', () => {
     expect(() => assertLoopback('127.0.0.1')).not.toThrow()
     expect(() => assertLoopback('0.0.0.0')).toThrow()
+  })
+})
+
+describe('demo reset running-server guard', () => {
+  it('refuses a dir whose pid file names a live process, and the reset CLI wrapper exits non-zero', () => {
+    const dir = demoDir()
+    seedDataDir(dir)
+    writeFileSync(join(dir, PID_FILE), String(process.pid))
+    expect(() => assertNotRunning(dir)).toThrow(/running/)
+    expect(() => execFileSync('node', ['scripts/demo/reset.mjs'], { env: { ...process.env, ASK_AI_DEMO_DIR: dir }, stdio: 'pipe' })).toThrow()
+  })
+
+  it('ignores and removes a stale pid file', () => {
+    const dir = demoDir()
+    seedDataDir(dir)
+    writeFileSync(join(dir, PID_FILE), '2147483646')
+    expect(() => assertNotRunning(dir)).not.toThrow()
+    expect(existsSync(join(dir, PID_FILE))).toBe(false)
   })
 })
 
