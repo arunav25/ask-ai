@@ -163,7 +163,7 @@ export function seedDomain(db: Db): Record<string, number> {
       ['camp-google-brand', 'Google Brand Search', 'email', 'GG-2026-BRAND'],
       ['camp-newsletter', 'Monthly Newsletter', 'email', 'NL-2026-JAN'],
     ] as const) {
-      r.campaigns.insert({ id, name, channel, externalCampaignId: ext })
+      r.campaigns.insert({ id, name, channel, externalCampaignId: ext, status: 'active', goal: null, startsAt: null, endsAt: null, launchedAt: SEED_CLOCK_ISO })
     }
 
     r.templates.insert({

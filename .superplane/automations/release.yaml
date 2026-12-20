@@ -91,7 +91,7 @@ steps:
       const pass = /RESULT:\s*PASS/.test(report) && errorLines.length === 0;
       await superplane.artifacts.add({
         type: "markdown", key: "release-report", title: "Release report",
-        body: report + "\n\n### Error log lines (" + errorLines.length + ")\n```\n" + errorLines.slice(0, 50).join("\n") + "\n```",
+        body: Buffer.from(report).subarray(0, 50000).toString() + "\n\n### Error log lines (" + errorLines.length + ")\n```\n" + errorLines.slice(0, 50).join("\n") + "\n```",
       });
       await superplane.checks.add({ checks: [{
         key: "release-observe", name: "Release smoke and logs", score: pass ? 5 : 1, max_score: 5,

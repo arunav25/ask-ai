@@ -54,6 +54,9 @@ steps:
       If $SUPERPLANE_TASK_DIR/plan/feedback.md is not empty, it holds reviewer objections to
       $SUPERPLANE_TASK_DIR/plan/previous-plan.md. Address every objection explicitly.
 
+      Keep the file under 40,000 characters: SuperPlane stores at most 64 KiB per artifact and
+      rejects anything larger, which fails the task. Prefer tables and terse bullets, do not
+      restate the task or earlier artifacts, and do not paste full code listings.
       Decide WHAT to build, not low-level HOW. Write the plan as Markdown to
       $SUPERPLANE_TASK_DIR/plan/plan.md with exactly these sections:
       ## Goal
@@ -75,6 +78,9 @@ steps:
       const file = process.env.SUPERPLANE_TASK_DIR + "/plan/plan.md";
       if (!fs.existsSync(file) || fs.readFileSync(file, "utf8").trim().length < 200) {
         throw new Error("The planner did not write a usable plan.");
+      }
+      if (Buffer.byteLength(fs.readFileSync(file, "utf8")) > 60000) {
+        throw new Error("The plan is over 60,000 bytes; SuperPlane rejects artifacts over 64 KiB. Re-run the stage.");
       }
       await superplane.artifacts.add({ type: "markdown", key: "plan", title: "Plan", body: fs.readFileSync(file, "utf8") });
       console.log("Saved the plan artifact.");
