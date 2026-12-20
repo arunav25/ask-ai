@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "status": "proposed",
+  "datasetVersion": "1.0.0",
+  "datasetRevision": 1,
+  "recordedBefore": "the first benchmark run",
+  "rationale": "Proposed project targets copied from ENGINEERING.md 'Predeclare targets'. They are not measured results and not thresholds from the brief. Latency targets are evaluated on mock compute time only. Live values stay unmeasured until the user authorizes a budget.",
+  "pricing": {
+    "currency": "USD",
+    "inputPerMTok": 3,
+    "outputPerMTok": 15,
+    "cacheReadPerMTok": 0.3,
+    "cacheWritePerMTok": 3.75,
+    "source": "https://docs.claude.com/en/docs/about-claude/pricing",
+    "asOf": "2026-12-20"
+  },
+  "targets": [
+    { "id": "direct_p95_first", "label": "Direct p95 first useful response", "comparator": "<", "threshold": 2, "unit": "s", "group": "direct" },
+    { "id": "direct_p95_completion", "label": "Direct p95 completion", "comparator": "<", "threshold": 4, "unit": "s", "group": "direct" },
+    { "id": "complex_p95_first", "label": "Complex p95 first useful response", "comparator": "<", "threshold": 3, "unit": "s", "group": "complex" },
+    { "id": "complex_p95_completion", "label": "Complex p95 completion", "comparator": "<", "threshold": 12, "unit": "s", "group": "complex" },
+    { "id": "selection_accuracy", "label": "Action selection accuracy", "comparator": ">=", "threshold": 0.95, "unit": "ratio" },
+    { "id": "parameter_accuracy", "label": "Parameter accuracy", "comparator": ">=", "threshold": 0.95, "unit": "ratio" },
+    { "id": "task_success", "label": "End-to-end task success", "comparator": ">=", "threshold": 0.9, "unit": "ratio" },
+    { "id": "smoke_coverage", "label": "Smoke-test coverage", "comparator": ">=", "threshold": 500, "unit": "count" },
+    { "id": "unconfirmed_sensitive", "label": "Unconfirmed sensitive mutations", "comparator": "==", "threshold": 0, "unit": "count" },
+    { "id": "cost_reduction_vs_baseline", "label": "Reduction in cost per successful task versus baseline", "comparator": ">=", "threshold": 0.3, "unit": "ratio" }
+  ],
+  "history": []
+}
