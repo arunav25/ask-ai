@@ -21,6 +21,10 @@ agent:
 github_pull_request_tools:
   - add_pull_request_comment
 inputs:
+  max_rebase_rounds:
+    type: number
+    default: 4
+    description: How many times a conflicting PR is sent back to Implement to merge master (shared with the Verify gate's counter).
   max_send_backs:
     type: number
     default: 2
@@ -55,10 +59,50 @@ steps:
       fs.writeFileSync(dir + "/pr-id", String(pr.id ?? ""));
       console.log("Verifying PR #" + number);
 
+  - name: Check merge with master
+    bash: |-
+      set -uo pipefail
+      out="$SUPERPLANE_TASK_DIR/verify"
+      pr="$(cat "$out/pr")"
+      # GitHub computes mergeability lazily: null means not computed yet, so ask again.
+      mergeable=null
+      for i in 1 2 3 4 5 6 7 8; do
+        mergeable="$(gh api "repos/$REPO/pulls/$pr" --jq '.mergeable' 2>/dev/null || echo null)"
+        [ "$mergeable" != "null" ] && break; sleep 5
+      done
+      gh api "repos/$REPO/pulls/$pr" --jq .head.sha > "$out/conflict-head" 2>/dev/null || echo unknown > "$out/conflict-head"
+      echo "$mergeable" > "$out/mergeable"
+      echo "mergeable into master: $mergeable"
+
+  - name: Send back on conflict
+    javascript: |-
+      import fs from "node:fs";
+      import superplane from "@superplane/sdk";
+
+      // A PR that no longer merges into master would be reviewed now and again after the rebase.
+      // Send it back to Implement before any agent runs; Test gate and Review then run once on the merged commit.
+      const dir = process.env.SUPERPLANE_TASK_DIR + "/verify/";
+      if (fs.readFileSync(dir + "mergeable", "utf8").trim() !== "false") process.exit(0);
+      const head = fs.readFileSync(dir + "conflict-head", "utf8").trim();
+      let round = 0;
+      try { const a = await superplane.artifacts.get({ key: "rebase-round" }); round = Number(a?.body ?? a?.content ?? 0) || 0; } catch {}
+      const max = Number("{{ inputs.max_rebase_rounds }}") || 4;
+      if (round >= max) throw new Error(`The PR still conflicts with master after ${round} rebase rounds. A human must resolve it.`);
+      await superplane.artifacts.add({ type: "markdown", key: "rebase-round", title: "Rebase round", body: String(round + 1) });
+      await superplane.artifacts.add({ type: "markdown", key: "merge-conflict", title: "Merge conflict with master",
+        body: `The pull request (head ${head.slice(0, 7)}) no longer merges cleanly into master: other tasks merged first and touched the same files.` });
+      fs.writeFileSync(dir + "sent-back", head);
+      await superplane.tasks.move({ stage: "Implement" });
+      console.log(`PR conflicts with master. Sent back to Implement before review (round ${round + 1} of ${max}).`);
+      // Moving the task cancels the rest of this run; wait so no later step starts first.
+      await new Promise((r) => setTimeout(r, 60000));
+      process.exit(0);
+
   - name: PR smoke run
     bash: |-
       set -uo pipefail
       out="$SUPERPLANE_TASK_DIR/verify"
+      [ -f "$out/sent-back" ] && { echo "Sent back to Implement on a merge conflict; skipping."; exit 0; }
       cd repo
       pr="$(cat "$out/pr")"
       git fetch -q --unshallow origin 2>/dev/null || git fetch -q origin
@@ -94,6 +138,7 @@ steps:
 
   - name: Acceptance check
     prompt: |-
+      If the file $SUPERPLANE_TASK_DIR/verify/sent-back exists, stop at once: do nothing and write nothing.
       You are the ACCEPTANCE verifier. You did not write this code; be skeptical.
       The PR is checked out in repo/ (dependencies installed, built into dist/).
       Inputs: the issue $SUPERPLANE_TASK_DIR/verify/task.md (its "Acceptance criteria" and "Scope"
@@ -118,6 +163,7 @@ steps:
 
   - name: Code review
     prompt: |-
+      If the file $SUPERPLANE_TASK_DIR/verify/sent-back exists, stop at once: do nothing and write nothing.
       You are an independent CODE REVIEWER. You did not write this code.
       Review $SUPERPLANE_TASK_DIR/verify/diff.patch (the PR is checked out in repo/) against the
       approved design $SUPERPLANE_TASK_DIR/verify/design.md and plan $SUPERPLANE_TASK_DIR/verify/plan.md.
@@ -140,6 +186,7 @@ steps:
 
   - name: Merge risk
     prompt: |-
+      If the file $SUPERPLANE_TASK_DIR/verify/sent-back exists, stop at once: do nothing and write nothing.
       You score the MERGE RISK of a pull request. You did not write this code.
       The PR is checked out in repo/. Read the diff $SUPERPLANE_TASK_DIR/verify/diff.patch
       (stat in diffstat.txt), the design $SUPERPLANE_TASK_DIR/verify/design.md and the issue
@@ -166,6 +213,7 @@ steps:
       import fs from "node:fs";
       import superplane from "@superplane/sdk";
 
+      if (fs.existsSync(process.env.SUPERPLANE_TASK_DIR + "/verify/sent-back")) process.exit(0); // sent back on a merge conflict
       const dir = process.env.SUPERPLANE_TASK_DIR + "/verify/";
       const json = name => {
         try { return JSON.parse(fs.readFileSync(dir + name, "utf8")); }

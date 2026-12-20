@@ -16,7 +16,13 @@ import { summarizeContext } from './context.js'
 import type { Executor } from './executor.js'
 import type { Planner } from './planner.js'
 import { report, toRunView } from './reporter.js'
-import type { Retriever } from './retrieval.js'
+import type { Retrieval, Retriever } from './retrieval.js'
+import type { CatalogCache } from './improved/catalogCache.js'
+import type { ContextRetrieval, ContextRetriever } from './improved/contextRetriever.js'
+import { type RetrievalOutcome, classifyNoMatch, uncertainty } from './improved/coverage.js'
+import type { ReadCache } from './improved/dataCache.js'
+import { BASELINE_FLAGS, type ImprovedFlags, type Tuning } from './improved/flags.js'
+import { assignTiers } from './improved/tiers.js'
 import { type TraceRepo, type TraceView, maskPii } from './trace.js'
 import type { ConversationContext, Plan, RunView, StepRecord, TurnProgress } from './types.js'
 
@@ -29,6 +35,8 @@ export interface AgentTurnInput {
   actor?: Actor
   signal?: AbortSignal
   call: LlmCallContext
+  /** Server and test only. Never read from an HTTP request. Overrides the configured flags. */
+  flags?: Partial<ImprovedFlags>
   /** Public progress events. Absent for plain JSON turns. */
   onEvent?: (e: TurnProgress) => void
 }
@@ -46,6 +54,17 @@ export interface Agent {
   turn(input: AgentTurnInput): Promise<TurnOutcome>
 }
 
+export const RETRIEVAL_MISS_TEXT = "I could not find the right action for that. Nothing was changed. Try naming the record type and what you want done, for example 'find the contact Sarah Chen'."
+
+/** Everything the improved path needs. Without it the agent runs the baseline only. */
+export interface ImprovedDeps {
+  catalog: CatalogCache
+  contextRetriever: ContextRetriever
+  readCache: ReadCache
+  tuning: Tuning
+  defaults: ImprovedFlags
+}
+
 export const INVALID_PLAN_TEXT = 'I could not build a safe plan for that request, so I did nothing. Please rephrase it or give more detail.'
 
 const ID_TOKEN = /[A-Za-z0-9_-]{3,64}/g
@@ -61,6 +80,7 @@ export function createAgent(deps: {
   traces: TraceRepo
   confirm: ConfirmService
   confirmations: ConfirmationRepo
+  improved?: ImprovedDeps
   cfg: Pick<Config, 'ASK_AI_BULK_THRESHOLD' | 'ASK_AI_MAX_CONFIRM_TARGETS' | 'ASK_AI_RETRIEVAL_BUDGET' | 'ASK_AI_AGENT_MAX_STEPS' | 'ASK_AI_LLM_MAX_TOKENS' | 'ASK_AI_LLM_TIMEOUT_MS'>
 }): Agent {
   const { cfg, clock } = deps
@@ -74,9 +94,41 @@ export function createAgent(deps: {
 
       const userTexts = input.history.filter((m) => m.role === 'user').map((m) => m.content)
       const query = ctx.pending ? userTexts.slice(-3).join(' ') : input.message
-      const retrieval = deps.retriever.retrieve(query, { budget: cfg.ASK_AI_RETRIEVAL_BUDGET, pin: ctx.pending?.candidateActionIds ?? (pendingConf ? [...new Set((pendingConf.plan.steps ?? []).map((x) => x.actionId))] : undefined) })
+      const pin = ctx.pending?.candidateActionIds ?? (pendingConf ? [...new Set((pendingConf.plan.steps ?? []).map((x) => x.actionId))] : undefined)
+      const imp = deps.improved
+      const flags: ImprovedFlags = imp ? { ...imp.defaults, ...Object.fromEntries(Object.entries(input.flags ?? {}).filter(([, v]) => v !== undefined)) } : { ...BASELINE_FLAGS }
+      const tuning = imp?.tuning
+      const useContextRetriever = !!imp && (flags.contextRetrieval || flags.boundedWidening)
+      const catalog = imp && (useContextRetriever || flags.selectiveSchemas) ? imp.catalog.get(deps.registry, flags.catalogCache) : undefined
+      let retrieval: Retrieval | ContextRetrieval
+      const widening: NonNullable<TraceView['retrieval']['widening']> = []
+      let moreIds: string[] = []
+      if (imp && catalog && tuning && useContextRetriever) {
+        const ask = (round: number) => imp.contextRetriever.retrieve(query, { budget: cfg.ASK_AI_RETRIEVAL_BUDGET, pin, ctx, round, catalog, boost: flags.contextRetrieval })
+        let r = ask(0)
+        if (flags.boundedWidening) {
+          // Widen in bounded rounds while coverage is uncertain. No model call is used.
+          for (let round = 1; round <= tuning.widenRounds; round++) {
+            const triggers = uncertainty(r, tuning)
+            if (!triggers.length) break
+            const wider = ask(round)
+            const have = new Set(r.candidates.map((c) => c.actionId))
+            const added = wider.candidates.map((c) => c.actionId).filter((id) => !have.has(id))
+            widening.push({ round, triggers: triggers.map((t) => t.kind), added })
+            if (!added.length) break
+            r = wider
+          }
+          const next = ask(widening.length + 1)
+          const have = new Set(r.candidates.map((c) => c.actionId))
+          moreIds = next.candidates.map((c) => c.actionId).filter((id) => !have.has(id)).slice(0, tuning.widenExtra)
+        }
+        retrieval = r
+      } else {
+        retrieval = deps.retriever.retrieve(query, { budget: cfg.ASK_AI_RETRIEVAL_BUDGET, pin })
+      }
       const tRetrieval = performance.now()
       const shortlist = retrieval.candidates.map((c) => c.actionId)
+      const ctxR = 'signals' in retrieval ? retrieval : undefined
 
       const knownIds = new Set<string>([...ctx.seenIds, ...Object.values(ctx.selected), ...(ctx.pending?.options ?? []).map((o) => o.id)])
       for (const t of userTexts) for (const m of t.match(ID_TOKEN) ?? []) knownIds.add(m)
@@ -90,10 +142,50 @@ export function createAgent(deps: {
           budget: cfg.ASK_AI_RETRIEVAL_BUDGET,
           candidates: retrieval.candidates.map((c) => ({ actionId: c.actionId, score: c.score })),
           noMatch: retrieval.noMatch,
+          ...(ctxR ? { reasons: Object.fromEntries(ctxR.candidates.map((c) => [c.actionId, c.reasons])), signals: { topScore: ctxR.signals.topScore, secondScore: ctxR.signals.secondScore, missingModules: ctxR.signals.missingModules } } : {}),
+          ...(widening.length ? { widening } : {}),
         },
+        flags: { ...flags, ...(tuning ? { tuning: { fullSchemaK: tuning.fullSchemaK, widenRounds: tuning.widenRounds, readConcurrency: tuning.readConcurrency } } : {}) },
         selected: [],
       }
+      const cacheStats = (): TraceView['cache'] => {
+        const c = imp?.catalog.stats()
+        const d = imp?.readCache.stats()
+        return c && d ? { catalog: { hits: c.hits, misses: c.misses, rebuilds: c.rebuilds }, data: { hits: d.hits, misses: d.misses, invalidations: d.invalidations, populateRejected: d.populateRejected } } : undefined
+      }
       const zero: LlmUsage = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }
+
+      // Nothing retrieved after widening. Report without a model call, and say which kind of failure it is.
+      // Only for a first message. A short follow-up such as "do the same" has no content words of its own, so the planner sees it.
+      if (imp && catalog && tuning && flags.boundedWidening && retrieval.noMatch && input.history.length <= 1) {
+        const allowed = new Set(catalog.entries.keys())
+        const verdict = classifyNoMatch(query, allowed, catalog, tuning)
+        if (verdict !== 'defer') {
+          const status = verdict === 'miss' ? 'retrieval_miss' : 'unsupported'
+          const text = verdict === 'miss' ? RETRIEVAL_MISS_TEXT : report({ kind: 'unsupported' }, []).text
+          const ms = Math.round(performance.now() - t0)
+          const trace: TraceView = {
+            ...base,
+            status,
+            planner: { calls: 0, repairs: 0, tokens: zero, costUsd: 0, latencyMs: 0, promptBytes: 0 },
+            steps: [],
+            retrievalOutcome: verdict,
+            cache: cacheStats(),
+            timings: { retrievalMs: Math.round(tRetrieval - t0), planMs: 0, executeMs: 0, totalMs: ms },
+          }
+          return {
+            text,
+            run: toRunView(status, [], trace.id),
+            usage: { ...zero, calls: 0, costUsd: 0 },
+            latencyMs: ms,
+            commit: () => {
+              deps.contexts.save(ctx)
+              deps.traces.save(input.conversationId, trace)
+            },
+          }
+        }
+      }
+      const tiers = imp && catalog && tuning && flags.selectiveSchemas ? assignTiers(retrieval as ContextRetrieval, tuning.fullSchemaK, new Set(pin ?? [])) : undefined
 
       const emit = (e: TurnProgress): void => {
         try {
@@ -116,6 +208,7 @@ export function createAgent(deps: {
             maxTokens: Math.min(cfg.ASK_AI_LLM_MAX_TOKENS, 800),
             timeoutMs: cfg.ASK_AI_LLM_TIMEOUT_MS,
             signal: input.signal,
+            ...(tiers ? { tiers, catalog, moreIds } : {}),
           },
           input.call,
         )
@@ -151,6 +244,7 @@ export function createAgent(deps: {
       const plan: Plan = planned.plan
       let steps: StepRecord[] = []
       let next: ConversationContext = ctx
+      let execStats: TraceView['exec']
       let prepared: Awaited<ReturnType<ConfirmService['prepare']>> | undefined
       const policyCfg = { bulkThreshold: cfg.ASK_AI_BULK_THRESHOLD, maxTargets: cfg.ASK_AI_MAX_CONFIRM_TARGETS }
       if (plan.kind === 'plan') {
@@ -162,10 +256,14 @@ export function createAgent(deps: {
           requestId: input.requestId,
           ctx,
           actor,
+          flags: imp ? flags : undefined,
+          readConcurrency: tuning?.readConcurrency,
+          signal: input.signal,
           decide: (scope) => (classify(scope, policyCfg).needsConfirmation ? 'hold' : 'run'),
         })
         steps = res.steps
         next = res.ctx
+        if (res.stats) execStats = { waves: res.stats.waves, maxParallel: res.stats.maxParallel, readLimit: res.stats.readLimit }
         if (res.held) {
           const cls = classify(res.held.scope, policyCfg)
           if (cls.overCap) {
@@ -190,9 +288,14 @@ export function createAgent(deps: {
         return e && isMutating(e.summary.effects) && (r.status === 'succeeded' || r.mayHaveCommitted) ? [scopeStepOf(e, r, (r.args ?? {}) as Record<string, unknown>)] : []
       })
       const sensitiveRun = executed.length > 0 && classify(executed, policyCfg).needsConfirmation
+      const outcome: RetrievalOutcome = plan.kind === 'unsupported' ? 'unsupported' : widening.length || planned.widenedOnRepair ? 'widened' : 'ok'
       const trace: TraceView = {
         ...base,
         status: rep.status,
+        retrievalOutcome: outcome,
+        prompt: { bytes: planned.promptBytes, tokensEst: planned.promptTokensEst, full: planned.tierCounts.full, stub: planned.tierCounts.stub, dropped: planned.dropped.length, widenedOnRepair: planned.widenedOnRepair },
+        ...(execStats ? { exec: execStats } : {}),
+        cache: cacheStats(),
         selected: [...new Set((plan.steps ?? []).map((s) => s.actionId))],
         planner: {
           calls: planned.calls,

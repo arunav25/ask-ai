@@ -1,0 +1,404 @@
+{
+ "version": 1,
+ "cases": [
+  {
+   "id": "nn01",
+   "query": "find the lead Sam Rivers",
+   "expected": "M03.A03",
+   "heldOut": false
+  },
+  {
+   "id": "nn02",
+   "query": "search companies named Acme",
+   "expected": "M02.A03",
+   "heldOut": false
+  },
+  {
+   "id": "nn03",
+   "query": "look up contacts at Acme",
+   "expected": "M01.A03",
+   "heldOut": false
+  },
+  {
+   "id": "nn04",
+   "query": "list my leads",
+   "expected": "M03.A03",
+   "heldOut": false
+  },
+  {
+   "id": "nn05",
+   "query": "show all tasks due this week",
+   "expected": "M06.A03",
+   "heldOut": false
+  },
+  {
+   "id": "nn06",
+   "query": "find appointments for Sarah tomorrow",
+   "expected": "M21.A03",
+   "heldOut": false
+  },
+  {
+   "id": "nn07",
+   "query": "search support tickets about billing",
+   "expected": "M47.A03",
+   "heldOut": false
+  },
+  {
+   "id": "nn08",
+   "query": "find notes mentioning renewal",
+   "expected": "M07.A03",
+   "heldOut": false
+  },
+  {
+   "id": "nn09",
+   "query": "list users with the admin role",
+   "expected": "M48.A03",
+   "heldOut": false
+  },
+  {
+   "id": "nn10",
+   "query": "list calendars hosted by Ana",
+   "expected": "M20.A03",
+   "heldOut": false
+  },
+  {
+   "id": "nn11",
+   "query": "show the details of this lead",
+   "expected": "M03.A02",
+   "heldOut": false
+  },
+  {
+   "id": "nn12",
+   "query": "open the company record for Acme",
+   "expected": "M02.A02",
+   "heldOut": false
+  },
+  {
+   "id": "nn13",
+   "query": "get ticket details",
+   "expected": "M47.A02",
+   "heldOut": false
+  },
+  {
+   "id": "nn14",
+   "query": "view the task details",
+   "expected": "M06.A02",
+   "heldOut": false
+  },
+  {
+   "id": "nn15",
+   "query": "get the appointment details",
+   "expected": "M21.A02",
+   "heldOut": false
+  },
+  {
+   "id": "nn16",
+   "query": "assign the lead to Ana Reyes",
+   "expected": "M03.A05",
+   "heldOut": false
+  },
+  {
+   "id": "nn17",
+   "query": "change the contact owner",
+   "expected": "M01.A07",
+   "heldOut": false
+  },
+  {
+   "id": "nn18",
+   "query": "assign this task to Ben",
+   "expected": "M06.A05",
+   "heldOut": false
+  },
+  {
+   "id": "nn19",
+   "query": "assign the ticket to Ana",
+   "expected": "M47.A04",
+   "heldOut": false
+  },
+  {
+   "id": "nn20",
+   "query": "assign the conversation to Sam",
+   "expected": "M11.A03",
+   "heldOut": false
+  },
+  {
+   "id": "nn21",
+   "query": "set the account manager of the company",
+   "expected": "M02.A08",
+   "heldOut": false
+  },
+  {
+   "id": "nn22",
+   "query": "assign the appointment host",
+   "expected": "M21.A06",
+   "heldOut": false
+  },
+  {
+   "id": "nn23",
+   "query": "create a task to call Sarah",
+   "expected": "M06.A01",
+   "heldOut": false
+  },
+  {
+   "id": "nn24",
+   "query": "book an appointment for Sarah",
+   "expected": "M21.A01",
+   "heldOut": false
+  },
+  {
+   "id": "nn25",
+   "query": "create a lead for Sarah Chen",
+   "expected": "M03.A01",
+   "heldOut": false
+  },
+  {
+   "id": "nn26",
+   "query": "create a company called Globex",
+   "expected": "M02.A01",
+   "heldOut": false
+  },
+  {
+   "id": "nn27",
+   "query": "open a support ticket for Sarah",
+   "expected": "M47.A01",
+   "heldOut": false
+  },
+  {
+   "id": "nn28",
+   "query": "add a note to the contact",
+   "expected": "M07.A01",
+   "heldOut": false
+  },
+  {
+   "id": "nn29",
+   "query": "create a calendar for Ana",
+   "expected": "M20.A01",
+   "heldOut": false
+  },
+  {
+   "id": "nn30",
+   "query": "send an SMS to Sarah",
+   "expected": "M12.A03",
+   "heldOut": false
+  },
+  {
+   "id": "nn31",
+   "query": "draft an SMS to Sarah",
+   "expected": "M12.A01",
+   "heldOut": false
+  },
+  {
+   "id": "nn32",
+   "query": "send an email to Sarah",
+   "expected": "M13.A03",
+   "heldOut": false
+  },
+  {
+   "id": "nn33",
+   "query": "draft an email for Sarah",
+   "expected": "M13.A01",
+   "heldOut": false
+  },
+  {
+   "id": "nn34",
+   "query": "check the email delivery status",
+   "expected": "M13.A08",
+   "heldOut": false
+  },
+  {
+   "id": "nn35",
+   "query": "check the SMS delivery status",
+   "expected": "M12.A08",
+   "heldOut": false
+  },
+  {
+   "id": "nn36",
+   "query": "add an internal comment on the conversation",
+   "expected": "M11.A08",
+   "heldOut": false
+  },
+  {
+   "id": "nn37",
+   "query": "pin the note",
+   "expected": "M07.A08",
+   "heldOut": false
+  },
+  {
+   "id": "nn38",
+   "query": "attach the note to the contact",
+   "expected": "M07.A06",
+   "heldOut": false
+  },
+  {
+   "id": "nn39",
+   "query": "add an internal note to the ticket",
+   "expected": "M47.A07",
+   "heldOut": false
+  },
+  {
+   "id": "nn40",
+   "query": "reply to the ticket requester",
+   "expected": "M47.A08",
+   "heldOut": false
+  },
+  {
+   "id": "nn41",
+   "query": "cancel the appointment",
+   "expected": "M21.A05",
+   "heldOut": false
+  },
+  {
+   "id": "nn42",
+   "query": "cancel the task",
+   "expected": "M06.A10",
+   "heldOut": false
+  },
+  {
+   "id": "nn43",
+   "query": "reschedule the appointment",
+   "expected": "M21.A04",
+   "heldOut": false
+  },
+  {
+   "id": "nn44",
+   "query": "mark the task complete",
+   "expected": "M06.A08",
+   "heldOut": false
+  },
+  {
+   "id": "nn45",
+   "query": "set task priority to urgent",
+   "expected": "M06.A07",
+   "heldOut": false
+  },
+  {
+   "id": "nn46",
+   "query": "set the ticket priority",
+   "expected": "M47.A05",
+   "heldOut": false
+  },
+  {
+   "id": "nn47",
+   "query": "archive the company",
+   "expected": "M02.A05",
+   "heldOut": false
+  },
+  {
+   "id": "nn48",
+   "query": "disqualify the lead",
+   "expected": "M03.A09",
+   "heldOut": false
+  },
+  {
+   "id": "nn49",
+   "query": "update the lead score",
+   "expected": "M03.A08",
+   "heldOut": false
+  },
+  {
+   "id": "nn50",
+   "query": "convert the lead to an opportunity",
+   "expected": "M03.A10",
+   "heldOut": false
+  },
+  {
+   "id": "ho01",
+   "query": "who works at Acme",
+   "expected": "M02.A10",
+   "heldOut": true
+  },
+  {
+   "id": "ho02",
+   "query": "I need to schedule a visit with Sarah",
+   "expected": "M21.A01",
+   "heldOut": true
+  },
+  {
+   "id": "ho03",
+   "query": "text Sarah that we are running late",
+   "expected": "M12.A03",
+   "heldOut": true
+  },
+  {
+   "id": "ho04",
+   "query": "write up an email to Sarah but do not send it",
+   "expected": "M13.A01",
+   "heldOut": true
+  },
+  {
+   "id": "ho05",
+   "query": "give the ticket to Ben",
+   "expected": "M47.A04",
+   "heldOut": true
+  },
+  {
+   "id": "ho06",
+   "query": "any unanswered conversations",
+   "expected": "M11.A10",
+   "heldOut": true
+  },
+  {
+   "id": "ho07",
+   "query": "reopen the task",
+   "expected": "M06.A09",
+   "heldOut": true
+  },
+  {
+   "id": "ho08",
+   "query": "what prospects do we have",
+   "expected": "M03.A03",
+   "heldOut": true
+  },
+  {
+   "id": "ho09",
+   "query": "log a call note on Sarah",
+   "expected": "M07.A01",
+   "heldOut": true
+  },
+  {
+   "id": "ho10",
+   "query": "remove duplicate contacts",
+   "expected": "M01.A06",
+   "heldOut": true
+  },
+  {
+   "id": "ho11",
+   "query": "how many segments will this SMS take",
+   "expected": "M12.A02",
+   "heldOut": true
+  },
+  {
+   "id": "ho12",
+   "query": "change the lead status to qualified",
+   "expected": "M03.A04",
+   "heldOut": true
+  },
+  {
+   "id": "cx01",
+   "query": "assign it to Ana Reyes",
+   "expected": "M03.A05",
+   "heldOut": false,
+   "selected": {
+    "M03": "lead-1"
+   }
+  },
+  {
+   "id": "cx02",
+   "query": "set the priority to high",
+   "expected": "M47.A05",
+   "heldOut": false,
+   "selected": {
+    "M47": "tkt-1"
+   }
+  },
+  {
+   "id": "cx03",
+   "query": "change the status",
+   "expected": "M47.A06",
+   "heldOut": false,
+   "selected": {
+    "M47": "tkt-1"
+   }
+  }
+ ]
+}

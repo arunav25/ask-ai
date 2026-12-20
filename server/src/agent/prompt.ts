@@ -17,5 +17,9 @@ Rules:
 
 export const SYSTEM_WRAP = {
   actions: (body: string) => `<actions>\n${body || '(none)'}\n</actions>`,
+  stubs: (body: string) => `<stubs>\n${body}\n</stubs>`,
   context: (today: string, body: string) => `<context>\ntoday: ${today}\n${body}\n</context>`,
 }
+
+/** Added to the cached system block only when selective schema loading is on. Constant per flag set. */
+export const STUB_NOTE = `Actions under <stubs> list the id, name, effects and required arguments only. Use one only if no full action fits. Naming one triggers one correction round with its full schema.`

@@ -43,6 +43,8 @@ export interface LlmRequest {
   purpose?: string
   /** Caller-supplied validation. Returns null or an empty list when valid. */
   validate?: (output: LlmOutput) => LlmValidationIssue[] | null
+  /** Called before a repair call. Returns replacement system blocks, or undefined to keep the same prompt. Does not add calls. */
+  onRepair?: (issues: LlmValidationIssue[]) => LlmSystemBlock[] | undefined
 }
 
 /** Disjoint buckets: input excludes cacheRead and cacheWrite. */

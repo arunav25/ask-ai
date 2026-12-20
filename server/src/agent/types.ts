@@ -98,6 +98,7 @@ export type RunStatus =
   | 'clarify'
   | 'answered'
   | 'unsupported'
+  | 'retrieval_miss'
   | 'invalid_plan'
   | 'awaiting_confirmation'
   | 'declined'
