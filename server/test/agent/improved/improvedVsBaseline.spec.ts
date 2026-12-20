@@ -114,14 +114,28 @@ describe('widening', () => {
 })
 
 describe('selective schemas', () => {
-  it('names a stub action: one correction round re-sends it with its full schema, within the call budget', async () => {
+  it('names a read-only stub with its required args: one call, no correction round', async () => {
+    let named: string | undefined
+    const { chat, provider, traces } = await boot({ ASK_AI_OPT_SELECTIVE_SCHEMAS: true, ASK_AI_FULL_SCHEMA_K: 1 }, (s) => {
+      const id = s.stub.find((x) => /^M\d+\.A03$/.test(x))
+      named = id
+      return id ? { kind: 'plan', steps: [{ id: 's1', actionId: id, args: {}, dependsOn: [] }] } : { kind: 'answer', text: 'ok' }
+    })
+    const r = await chat('find the lead and the task for Sarah')
+    expect(named).toBeDefined()
+    expect(provider.calls).toHaveLength(1)
+    expect(r.body.usage.calls).toBe(1)
+    const [tr] = await traces(r.body.conversationId)
+    expect(tr.prompt.widenedOnRepair).toBe(false)
+  })
+  it('names a stub action with an invalid argument: one correction round re-sends it with its full schema, within the call budget', async () => {
     let first: string | undefined
     const prompts: Seen[] = []
     const { chat, provider, traces } = await boot({ ASK_AI_OPT_SELECTIVE_SCHEMAS: true, ASK_AI_FULL_SCHEMA_K: 1 }, (s) => {
       prompts.push(s)
       if (!first) {
         first = s.stub[0]
-        return { kind: 'plan', steps: [{ id: 's1', actionId: first, args: {}, dependsOn: [] }] }
+        return { kind: 'plan', steps: [{ id: 's1', actionId: first, args: { notAnArg: 1 }, dependsOn: [] }] }
       }
       return { kind: 'answer', text: 'ok' }
     })

@@ -50,7 +50,11 @@ Full CI run by hand: unverified. The `CI` workflow's `workflow_dispatch` with `f
 
 None of the commands above failed. One result needs triage:
 
-- The improved path fails 3 of 168 scenarios in the mock benchmark and the baseline passes them: E-multi-005, E-multi-006 and E-multi-013 (multi-module plans, `error:turn0.http`). The benchmark report lists them as regressions. They do not miss a declared target (task success 98.2% against 90%). This is a quality regression to fix in a later task. The eval run on the same dataset passes 168/168, so the two runners disagree for these scenarios. This audit did not find the cause.
+- Fixed (T31). The improved path failed 3 of 168 scenarios in the mock benchmark and the baseline passed them: E-multi-005, E-multi-006 and E-multi-013 (multi-module plans, `error:turn0.http`). The benchmark report listed them as regressions.
+  - Cause: a planner cost bug that the one-answer mock script exposed. On the improved path, the second action of each two-module request ranks below the full-schema cut (`fullSchemaK` = 4) and is shown as a stub. `planTiered` treated any plan that named a stub as invalid (`stub_action`) and made a correction round with the full schema. That second model call found the script empty, the mock threw `mock script exhausted`, and the turn returned 502 `llm_error`. A live model would have answered, at the price of one extra call and a re-sent prompt. The eval run uses the baseline path, which has no stubs, so it passed.
+  - Fix: `server/src/agent/improved/stubSafety.ts`. A stub step needs no correction round when its action is read-only and every required argument the stub lists is given. `validatePlan` already checks types, unknown arguments and reference paths on every tier, and any issue it finds still earns the round with full schemas. Write, sensitive or other effects, and missing required arguments, still earn it. `CatalogEntry` gains `readOnly` and `required`. Scenarios and the mock harness are unchanged.
+  - Regression spec: `server/test/bench/harness-agreement.spec.ts` runs the three scenarios through the eval harness and both bench paths and fails if any status differs, is not `pass`, or takes more than one model call per turn. `stubSafety.spec.ts` and `improvedVsBaseline.spec.ts` cover the safe and unsafe stub cases.
+  - Result: `npm run bench -- --provider mock` passes 168/168 on both paths.
 
 ## Unmeasured values
 
