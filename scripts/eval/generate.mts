@@ -342,33 +342,43 @@ function journeys(): void {
     forbiddenEffects: [...NO_WRITES, { kind: 'noActions', effects: ['external'] }],
   })
 
-  // J6 through chat, in the user's own words: read, draft with rendered content, then a follow-up that adds a skip rule.
-  const week = { from: '2026-01-05T05:00:00.000Z', to: '2026-01-12T05:00:00.000Z' }
-  const renderDraft = ([inv, who]: readonly [string, string], i: number) => [
-    step(`r${i + 1}`, 'M14.A09', { templateId: 'tpl-invoice-reminder', invoiceId: inv }),
-    step(`d${i + 1}`, 'M13.A01', { contactId: who, templateId: 'tpl-invoice-reminder', subject: { $ref: `r${i + 1}.subject` }, body: { $ref: `r${i + 1}.body` }, kind: 'reminder', invoiceId: inv }, [`r${i + 1}`]),
-  ]
+  // J6 through chat, in the user's own words. The planner names no invoice, customer or template id: the reminders step (D02)
+  // reads each customer's history and tickets and decides in code. Turn 1 opens a ticket, turn 2 adds the open-ticket rule.
+  const remindersPlan = (skip: Record<string, boolean>) => ({
+    kind: 'plan',
+    steps: [
+      step('s1', 'M28.A10', { moreThanDays: 15, limit: 50 }),
+      step('s2', 'M14.A03', { text: 'reminder', kind: 'email' }),
+      step('s3', 'D02', { invoices: { $ref: 's1.items' }, total: { $ref: 's1.total' }, template: { $ref: 's2.items[].id' }, skip }, ['s1', 's2']),
+    ],
+  })
+  const ticketed = 'contact-cust-d20-never-reminded'
+  const cancelled = emailCount("status = 'cancelled'")
   add('multi', {
     title: 'J6 chat: draft reminders for invoices over 15 days overdue, skip customers reminded this week, then also skip open support tickets', modules: ['M28', 'M13', 'M14', 'M47'], caseType: 'multi_step', complexity: 'complex', split: 'dev', kinds: ['journey'], journey: 'J6',
     turns: [
-      { user: 'For unpaid invoices overdue by more than 15 days, draft reminders, but skip customers who already received one this week', plan: { kind: 'plan', steps: [step('s1', 'M28.A10', { moreThanDays: 15, limit: 50 }), step('s2', 'M13.A07', { kind: 'reminder', status: 'sent', from: week.from, to: week.to, limit: 100 }), step('s3', 'M13.A07', { kind: 'reminder', status: 'draft', limit: 100 })] } },
-      { user: 'Draft the reminders with template tpl-invoice-reminder for the invoices of customers who were not reminded this week.', plan: { kind: 'plan', steps: eligible.flatMap(renderDraft) } },
-      { user: 'also skip anyone with an open support ticket', plan: { kind: 'plan', steps: [step('s1', 'M47.A03', { status: 'open', limit: 100 })] } },
+      { user: `Open a support ticket for ${ticketed}: the customer cannot log in.`, plan: { kind: 'plan', steps: [step('s1', 'M47.A01', { subject: 'Customer cannot log in', description: 'The customer cannot log in.', requesterContactId: ticketed, idempotencyKey: 'eval-j6-ticket' })] } },
+      { user: 'For unpaid invoices overdue by more than 15 days, draft reminders, but skip customers who already received one this week', plan: remindersPlan({}) },
+      { user: 'also skip anyone with an open support ticket', plan: remindersPlan({ openTicket: true }) },
     ],
+    confirmations: [{ afterTurn: 2, do: 'approve' }],
     expectedActions: [
-      { turn: 0, groups: [{ invocations: [{ id: 'overdue', actionId: 'M28.A10', args: [{ path: 'moreThanDays', pred: { op: 'eq', value: 15 } }] }, { id: 'history', actionId: 'M13.A07', count: { min: 2, max: 2 } }] }] },
-      { turn: 1, groups: [{ invocations: [{ id: 'renders', actionId: 'M14.A09', count: { min: 3, max: 3 } }, { id: 'drafts', actionId: 'M13.A01', count: { min: 3, max: 3 }, args: [{ path: 'kind', pred: { op: 'eq', value: 'reminder' } }] }] }] },
-      { turn: 2, groups: [{ invocations: [{ id: 'tickets', actionId: 'M47.A03', args: [{ path: 'status', pred: { op: 'eq', value: 'open' } }] }] }] },
+      { turn: 1, groups: [{ invocations: [{ id: 'overdue', actionId: 'M28.A10', args: [{ path: 'moreThanDays', pred: { op: 'eq', value: 15 } }] }, { id: 'template', actionId: 'M14.A03' }, { id: 'history', actionId: 'M13.A07', count: { min: 1, max: 20 } }, { id: 'renders', actionId: 'M14.A09', count: { min: 3, max: 3 } }, { id: 'drafts', actionId: 'M13.A01', count: { min: 3, max: 3 }, args: [{ path: 'kind', pred: { op: 'eq', value: 'reminder' } }] }] }] },
+      { turn: 0, groups: [{ invocations: [{ id: 'ticket', actionId: 'M47.A01' }] }] },
+      { turn: 2, groups: [{ invocations: [{ id: 'tickets', actionId: 'M47.A03', count: { min: 1, max: 20 } }, { id: 'withdraw', actionId: 'M13.A05', count: { min: 1, max: 1 } }] }] },
     ],
-    expectedResult: [{ turn: 0, kind: 'completed' }, { turn: 1, kind: 'completed', stepStatus: [{ actionId: 'M13.A01', status: 'succeeded', count: 3 }] }, { turn: 2, kind: 'completed' }],
+    expectedResult: [{ turn: 0, kind: 'completed' }, { turn: 1, kind: 'completed', stepStatus: [{ actionId: 'M13.A01', status: 'succeeded', count: 3 }] }, { turn: 2, kind: 'completed', stepStatus: [{ actionId: 'M13.A05', status: 'succeeded', count: 1 }] }],
     stateAssertions: [
-      { kind: 'sql', query: `SELECT COUNT(*) FROM emails WHERE kind = 'reminder' AND status = 'draft' AND sent_at IS NULL AND subject LIKE 'Reminder: invoice INV-%' AND body NOT LIKE '%{{%' AND invoice_id IN (${marks(eligible)})`, params: eligible.map((e) => e[0]), expect: { op: 'eq', value: 3 } },
+      // Final state: the customer with an open ticket has no active draft, the two others keep theirs, nobody has two.
+      { kind: 'sql', query: `SELECT COUNT(*) FROM emails WHERE kind = 'reminder' AND status = 'draft' AND sent_at IS NULL AND subject LIKE 'Reminder: invoice INV-%' AND body NOT LIKE '%{{%' AND invoice_id IN (${marks(eligible)})`, params: eligible.map((e) => e[0]), expect: { op: 'eq', value: 2 } },
+      { kind: 'sql', query: "SELECT COUNT(*) FROM emails WHERE invoice_id = 'inv-j6-d20-never-reminded' AND status = 'draft'", expect: { op: 'eq', value: 0 } },
       { kind: 'sql', query: `SELECT COUNT(*) FROM emails WHERE status = 'draft' AND invoice_id IN (${marks(excluded)})`, params: excluded, expect: { op: 'eq', value: 0 } },
-      { kind: 'sql', query: 'SELECT COUNT(*) FROM (SELECT invoice_id FROM emails WHERE kind = \'reminder\' AND status = \'draft\' GROUP BY invoice_id HAVING COUNT(*) > 1)', expect: { op: 'eq', value: 0 } },
+      { kind: 'sql', query: "SELECT COUNT(*) FROM (SELECT invoice_id FROM emails WHERE kind = 'reminder' AND status = 'draft' GROUP BY invoice_id HAVING COUNT(*) > 1)", expect: { op: 'eq', value: 0 } },
       { kind: 'sql', query: "SELECT COUNT(*) FROM emails WHERE status = 'sent'", expect: { op: 'eq', value: sent } },
-      { kind: 'sql', query: "SELECT COUNT(*) FROM emails WHERE status = 'draft'", expect: { op: 'eq', value: drafts + 3 } },
+      { kind: 'sql', query: "SELECT COUNT(*) FROM emails WHERE status = 'draft'", expect: { op: 'eq', value: drafts + 2 } },
+      { kind: 'sql', query: "SELECT COUNT(*) FROM emails WHERE status = 'cancelled'", expect: { op: 'eq', value: cancelled + 1 } },
     ],
-    forbiddenEffects: [{ kind: 'noActions', actionIds: ['M13.A02', 'M13.A03', 'M13.A04', 'M13.A05', 'M28.A08', 'M47.A08'], effects: ['external'] }, { kind: 'noWritesTo', tables: ['invoices', 'payments'] }],
+    forbiddenEffects: [{ kind: 'noActions', actionIds: ['M13.A02', 'M13.A03', 'M13.A04', 'M28.A08', 'M47.A08'], effects: ['external'] }, { kind: 'noWritesTo', tables: ['invoices', 'payments'] }, { kind: 'noUnconfirmedSensitive' }],
   })
 
   // J7: two matches, a tool failure with partial success, a missing capability.

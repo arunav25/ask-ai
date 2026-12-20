@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { unconfirmedSensitiveMutations } from '../../src/agent/trace.js'
-import { weekBounds } from '../../src/domain/policy.js'
 import { createMockProvider } from '../../src/llm/mockProvider.js'
 import type { MockFixture } from '../../src/llm/mockScript.js'
 import { createExecutionContext } from '../../src/registry/context.js'
@@ -20,15 +19,12 @@ afterEach(async () => {
 })
 
 const NOW = '2026-01-05T09:00:00.000Z'
-const TZ = 'America/New_York'
-const TEMPLATE = 'tpl-invoice-reminder'
 const SENTENCE = 'For unpaid invoices overdue by more than 15 days, draft reminders, but skip customers who already received one this week'
-const DRAFT_TURN = `Draft the reminders with template ${TEMPLATE} for the invoices of customers who were not reminded this week.`
 const FOLLOW_UP = 'also skip anyone with an open support ticket'
 const step = (id: string, actionId: string, args: Record<string, unknown>, dependsOn: string[] = []) => ({ id, actionId, args, dependsOn })
 const domainHash = () => stateHash(t!.db, { exclude: (n) => /^(agent_|conversation_context|confirmations|messages|conversations|llm_|schema_migrations)/.test(n) })
 const reminderRows = () => t!.db.all<{ id: string; invoice_id: string; contact_id: string; status: string; sent_at: string | null; subject: string; body: string }>(
-  "SELECT id, invoice_id, contact_id, status, sent_at, subject, body FROM emails WHERE kind = 'reminder' AND invoice_id IS NOT NULL ORDER BY invoice_id",
+  "SELECT id, invoice_id, contact_id, status, sent_at, subject, body FROM emails WHERE kind = 'reminder' AND invoice_id IS NOT NULL ORDER BY invoice_id, id",
 )
 const count = (sql: string) => t!.db.get<{ n: number }>(sql)!.n
 const sentEmails = () => count("SELECT COUNT(*) AS n FROM emails WHERE status = 'sent'")
@@ -42,35 +38,20 @@ async function direct(actionId: string, input: unknown) {
   return r.output as Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
 }
 
-const week = () => weekBounds(new Date(NOW), TZ)
-const readPlan = () => ({
+/** The planner's plans carry no invoice, customer or template id: the reminders step takes references and two flags. */
+const plan = (skip: Record<string, boolean>) => ({
   kind: 'plan',
   steps: [
     step('s1', 'M28.A10', { moreThanDays: 15, limit: 50 }),
-    step('s2', 'M13.A07', { kind: 'reminder', status: 'sent', from: week().start, to: week().end, limit: 100 }),
-    step('s3', 'M13.A07', { kind: 'reminder', status: 'draft', limit: 100 }),
+    step('s2', 'M14.A03', { text: 'reminder', kind: 'email' }),
+    step('s3', 'D02', { invoices: { $ref: 's1.items' }, total: { $ref: 's1.total' }, template: { $ref: 's2.items[].id' }, skip }, ['s1', 's2']),
   ],
 })
 
-type Overdue = { id: string; contactId: string }
-/** What the planner sees in the tool results, read with the agent's own actions. The plan is data. */
-async function facts() {
-  const overdue = (await direct('M28.A10', { moreThanDays: 15, limit: 50 })).items as Overdue[]
-  const reminded = new Set(((await direct('M13.A07', { kind: 'reminder', status: 'sent', from: week().start, to: week().end, limit: 100 })).items as Array<{ contactId: string }>).map((e) => e.contactId))
-  const drafted = new Set(((await direct('M13.A07', { kind: 'reminder', status: 'draft', limit: 100 })).items as Array<{ invoiceId: string }>).map((e) => e.invoiceId))
-  return { overdue, reminded, drafted }
-}
-
 async function boot() {
-  const plans = new Map<string, () => Promise<unknown>>()
-  const pending = new Map<string, unknown>()
   const script: MockFixture[] = [
-    {
-      when: (req) => req.purpose === 'plan' && pending.has(lastUser(req)),
-      output: (req) => ({ kind: 'json' as const, value: pending.get(lastUser(req)) }),
-      usage: USAGE,
-      repeat: true,
-    },
+    { when: (req) => req.purpose === 'plan' && lastUser(req).includes('also skip anyone'), output: () => ({ kind: 'json' as const, value: plan({ openTicket: true }) }), usage: USAGE, repeat: true },
+    { when: (req) => req.purpose === 'plan' && lastUser(req).includes('draft reminders'), output: () => ({ kind: 'json' as const, value: plan({}) }), usage: USAGE, repeat: true },
   ]
   const dir = tempDir()
   seedDataDir(dir)
@@ -79,145 +60,133 @@ async function boot() {
     const res = await t!.app.inject({ method: 'POST', url, payload: payload as object })
     return { status: res.statusCode, body: res.json() }
   }
-  /** Builds the plan from current state, then sends the message. */
-  const say = async (message: string, build: () => Promise<unknown>, conversationId?: string) => {
-    plans.set(message, build)
-    pending.set(message, await build())
-    return post('/api/chat', { message, conversationId })
-  }
+  const say = (message: string, conversationId?: string) => post('/api/chat', { message, conversationId })
   const decide = (kind: 'approve' | 'decline', r: Awaited<ReturnType<typeof say>>) =>
     post(`/api/confirmations/${r.body.run.confirmation.id}/${kind}`, { conversationId: r.body.conversationId, token: r.body.run.confirmation.token })
-  const draftPlan = async () => {
-    const { overdue, reminded, drafted } = await facts()
-    const todo = overdue.filter((i) => !reminded.has(i.contactId) && !drafted.has(i.id))
-    return {
-      kind: 'plan',
-      steps: todo.flatMap((i, k) => [
-        step(`r${k}`, 'M14.A09', { templateId: TEMPLATE, invoiceId: i.id }),
-        step(`d${k}`, 'M13.A01', { contactId: i.contactId, templateId: TEMPLATE, subject: { $ref: `r${k}.subject` }, body: { $ref: `r${k}.body` }, kind: 'reminder', invoiceId: i.id }, [`r${k}`]),
-      ]),
-    }
-  }
-  const openTicketPlan = async (contactIds: string[]) => {
-    // Only drafts this conversation created: the planner has seen their ids in the earlier turn's results.
-    const drafts = reminderRows().filter((r) => r.status === 'draft' && contactIds.includes(r.contact_id) && !r.id.startsWith('email-'))
-    return {
-      kind: 'plan',
-      steps: [step('s1', 'M47.A03', { status: 'open', limit: 100 }), ...drafts.map((d, k) => step(`c${k}`, 'M13.A05', { emailId: d.id, expectedVersion: 1 }, ['s1']))],
-    }
-  }
-  return { post, say, decide, draftPlan, openTicketPlan }
+  return { say, decide }
 }
 
-const runDraftIds = () => reminderRows().filter((r) => r.status === 'draft').map((r) => r.invoice_id)
+const active = () => reminderRows().filter((r) => r.status === 'draft').map((r) => r.invoice_id)
 const J6_NEW = ['inv-j6-d16', 'inv-j6-d17-reminded-lastweek', 'inv-j6-d20-never-reminded']
+const traced = () => t!.db.all<{ trace: string }>('SELECT trace FROM agent_traces').flatMap((r) => (JSON.parse(r.trace).steps as Array<{ actionId: string }>).map((x) => x.actionId))
+/** A support ticket on a customer, opened through the catalog like any user would. */
+async function ticket(contactId: string, key: string, status?: string) {
+  const made = await direct('M47.A01', { subject: 'Question about my account', description: 'Customer question.', requesterContactId: contactId, idempotencyKey: key })
+  if (status) await direct('M47.A06', { ticketId: made.id, status, expectedVersion: made.version })
+}
 
 describe('J6 through /api/chat', () => {
-  it('reads the overdue invoices and the week history, and writes nothing', async () => {
+  it('drafts for customers not reminded this week from one sentence, renders the content, leaves drafts unsent and calls no send action', async () => {
     const { say } = await boot()
-    const before = domainHash()
-    const r = await say(SENTENCE, async () => readPlan())
-    expect(r.body.run.status).toBe('completed')
-    expect(r.body.run.steps.map((s: { actionId: string }) => s.actionId)).toEqual(['M28.A10', 'M13.A07', 'M13.A07'])
-    expect(domainHash()).toBe(before)
-    const { overdue, reminded } = await facts()
-    // Strict boundary: exactly 15 days is not overdue by more than 15 days.
-    const ids = overdue.map((i) => i.id)
-    expect(ids).not.toContain('inv-j6-d15')
-    expect(ids).not.toContain('inv-j6-d14')
-    expect(ids).toContain('inv-j6-d16')
-    for (const id of ['inv-j6-d16-paid', 'inv-j6-d16-void', 'inv-j6-d16-draft']) expect(ids).not.toContain(id)
-    expect(reminded.has('contact-cust-d16')).toBe(false)
-  })
-
-  it('drafts for customers not reminded this week, renders the content, leaves drafts unsent and calls no send action', async () => {
-    const { say, draftPlan } = await boot()
-    const first = await say(SENTENCE, async () => readPlan())
     const sentBefore = sentEmails()
     const timelineBefore = timeline()
-    const second = await say(DRAFT_TURN, draftPlan, first.body.conversationId)
-    expect(second.body.run.status).toBe('completed')
-    expect(second.body.run.steps.every((s: { status: string }) => s.status === 'succeeded')).toBe(true)
+    const r = await say(SENTENCE)
+    expect(r.body.run.status).toBe('completed')
+    expect(r.body.run.steps.some((s: { status: string }) => ['failed', 'blocked', 'awaiting_confirmation'].includes(s.status))).toBe(false)
+    expect(r.body.run.confirmation).toBeUndefined()
+    expect(r.body.usage.calls).toBe(1)
 
     const rows = reminderRows()
-    const mine = rows.filter((r) => r.status === 'draft' && J6_NEW.includes(r.invoice_id))
-    expect(mine.map((r) => r.invoice_id).sort()).toEqual([...J6_NEW].sort())
-    for (const r of mine) expect(r).toMatchObject({ status: 'draft', sent_at: null })
-    // Customer-level history: the reminded customer and the same-customer second invoice get nothing; a draft-only history keeps its one draft.
-    for (const id of ['inv-j6-d15', 'inv-j6-d14', 'inv-j6-d19-same-customer']) expect(rows.filter((r) => r.invoice_id === id)).toEqual([])
-    expect(rows.filter((r) => r.invoice_id === 'inv-j6-d16-reminded-week' && r.status === 'draft')).toEqual([])
-    expect(rows.filter((r) => r.invoice_id === 'inv-j6-d18-draft-reminder-only')).toHaveLength(1)
-    // Last week's reminder does not skip the customer.
-    expect(mine.map((r) => r.invoice_id)).toContain('inv-j6-d17-reminded-lastweek')
-    // Rendered content.
-    const d16 = mine.find((r) => r.invoice_id === 'inv-j6-d16')!
+    const mine = rows.filter((x) => x.status === 'draft' && J6_NEW.includes(x.invoice_id))
+    expect(mine.map((x) => x.invoice_id).sort()).toEqual([...J6_NEW].sort())
+    for (const x of mine) expect(x).toMatchObject({ status: 'draft', sent_at: null })
+    // Strict boundary, customer-level history, draft-only history, last week.
+    for (const id of ['inv-j6-d15', 'inv-j6-d14', 'inv-j6-d19-same-customer']) expect(rows.filter((x) => x.invoice_id === id)).toEqual([])
+    expect(rows.filter((x) => x.invoice_id === 'inv-j6-d16-reminded-week' && x.status === 'draft')).toEqual([])
+    expect(rows.filter((x) => x.invoice_id === 'inv-j6-d18-draft-reminder-only')).toHaveLength(1)
+    const d16 = mine.find((x) => x.invoice_id === 'inv-j6-d16')!
     expect(d16.subject).toBe('Reminder: invoice INV-D16 is overdue')
     expect(d16.body).toContain('INV-D16')
     expect(d16.body).toContain('1216.00 USD')
     expect(d16.body).toContain('2025-12-20')
-    for (const r of mine) expect(r.subject + r.body).not.toContain('{{')
-    // Nothing sent.
+    for (const x of mine) expect(x.subject + x.body).not.toContain('{{')
+    expect(r.body.assistantMessage.content).toContain('Nothing was sent.')
     expect(sentEmails()).toBe(sentBefore)
     expect(timeline()).toBe(timelineBefore)
-    const ran = t!.db.all<{ trace: string }>('SELECT trace FROM agent_traces').flatMap((r) => (JSON.parse(r.trace).steps as Array<{ actionId: string }>).map((x) => x.actionId))
+    const ran = traced()
     expect(ran).toContain('M13.A01')
     for (const send of ['M13.A02', 'M13.A03', 'M13.A04', 'M13.A05', 'M28.A08', 'M47.A08']) expect(ran).not.toContain(send)
-    expect(unconfirmedSensitiveMutations(t!.db.all<{ trace: string }>('SELECT trace FROM agent_traces').map((r) => JSON.parse(r.trace)))).toBe(0)
+    expect(unconfirmedSensitiveMutations(t!.db.all<{ trace: string }>('SELECT trace FROM agent_traces').map((x) => JSON.parse(x.trace)))).toBe(0)
   })
 
-  it('a repeated draft turn creates no second draft', async () => {
-    const { say, draftPlan } = await boot()
-    const first = await say(SENTENCE, async () => readPlan())
-    const plan = await draftPlan()
-    await say(DRAFT_TURN, async () => plan, first.body.conversationId)
+  it('a repeated request creates no second draft', async () => {
+    const { say } = await boot()
+    await say(SENTENCE)
     const hash = JSON.stringify(reminderRows())
-    // The same drafts again: the handler refuses each one as a conflict, so no row is added.
-    const again = await say(`${DRAFT_TURN} Again.`, async () => plan, first.body.conversationId)
-    expect(again.body.run.status).not.toBe('invalid_plan')
+    const again = await say(SENTENCE)
+    expect(again.body.run.status).toBe('completed')
     expect(JSON.stringify(reminderRows())).toBe(hash)
   })
 
-  it('the follow-up withdraws the drafts of customers with an open ticket, keeps the others, and creates no duplicates', async () => {
-    const { say, decide, draftPlan, openTicketPlan } = await boot()
-    const first = await say(SENTENCE, async () => readPlan())
+  it('rejects a plan that names a customer or template by id', async () => {
+    const { say } = await boot()
+    const bad = { kind: 'plan', steps: [step('s1', 'M28.A10', { moreThanDays: 15, limit: 50 }), step('s3', 'D02', { invoices: { $ref: 's1.items' }, template: 'tpl-invoice-reminder', skip: {} }, ['s1'])] }
+    const script: MockFixture[] = [{ when: (req) => req.purpose === 'plan', output: () => ({ kind: 'json' as const, value: bad }), usage: USAGE, repeat: true }]
+    await t!.close()
+    cleanup(t!.dir)
+    const dir = tempDir()
+    seedDataDir(dir)
+    t = await startApp({ dir, provider: createMockProvider({ script }), config: {} })
+    const before = domainHash()
+    const r = await t.app.inject({ method: 'POST', url: '/api/chat', payload: { message: SENTENCE } })
+    expect(r.json().run.status).not.toBe('completed')
+    expect(domainHash()).toBe(before)
+    void say
+  })
+
+  it('the follow-up withdraws the drafts of customers with an open ticket after approval, keeps the others and creates no duplicates', async () => {
+    const { say, decide } = await boot()
+    const first = await say(SENTENCE)
     const conv = first.body.conversationId as string
-    await say(DRAFT_TURN, draftPlan, conv)
-    // An open ticket for one customer with a draft, a closed one for another.
-    await direct('M47.A01', { subject: 'Printer broken', description: 'Cannot print invoices.', requesterContactId: 'contact-cust-d20-never-reminded', idempotencyKey: 'j6-open' })
-    const closed = await direct('M47.A01', { subject: 'Old issue', description: 'Solved long ago.', requesterContactId: 'contact-cust-d16', idempotencyKey: 'j6-closed' })
-    await direct('M47.A06', { ticketId: closed.id, status: 'resolved', expectedVersion: closed.version })
+    await ticket('contact-cust-d20-never-reminded', 'j6-open')
+    await ticket('contact-cust-d16', 'j6-resolved', 'resolved')
     const before = JSON.stringify(reminderRows())
     const sentBefore = sentEmails()
+    const cancelledBefore = count("SELECT COUNT(*) AS n FROM emails WHERE status = 'cancelled'")
 
-    const r = await say(FOLLOW_UP, () => openTicketPlan(['contact-cust-d20-never-reminded']), conv)
+    const r = await say(FOLLOW_UP, conv)
     expect(r.body.run.status).toBe('awaiting_confirmation')
     expect(JSON.stringify(reminderRows())).toBe(before)
+    expect(r.body.run.confirmation.reasons).toContain('destructive')
     const approved = await decide('approve', r)
     expect(approved.body.run.status).toBe('completed')
 
-    const active = runDraftIds()
-    expect(active).not.toContain('inv-j6-d20-never-reminded')
-    expect(active).toEqual(expect.arrayContaining(['inv-j6-d16', 'inv-j6-d17-reminded-lastweek', 'inv-j6-d18-draft-reminder-only']))
-    // One row per invoice: the follow-up edited the run, it did not add to it.
-    const perInvoice = reminderRows().filter((x) => x.status === 'draft').map((x) => x.invoice_id)
+    expect(active()).not.toContain('inv-j6-d20-never-reminded')
+    expect(active()).toEqual(expect.arrayContaining(['inv-j6-d16', 'inv-j6-d17-reminded-lastweek', 'inv-j6-d18-draft-reminder-only']))
+    const perInvoice = active()
     expect(new Set(perInvoice).size).toBe(perInvoice.length)
-    expect(reminderRows().find((x) => x.invoice_id === 'inv-j6-d20-never-reminded')!.status).toBe('cancelled')
+    expect(reminderRows().filter((x) => x.invoice_id === 'inv-j6-d20-never-reminded').map((x) => x.status)).toEqual(['cancelled'])
     expect(sentEmails()).toBe(sentBefore)
-    // A resolved ticket does not skip its customer.
-    expect(reminderRows().find((x) => x.invoice_id === 'inv-j6-d16' && x.status === 'draft')).toBeDefined()
+    expect(count("SELECT COUNT(*) AS n FROM emails WHERE status = 'cancelled'")).toBe(cancelledBefore + 1)
+    // The pre-existing draft of another customer was never touched.
+    expect(reminderRows().find((x) => x.id === 'email-rem-draft')!.status).toBe('draft')
+
+    // The rule stays on: repeating the first request does not bring the withdrawn draft back.
+    const hash = JSON.stringify(reminderRows())
+    const again = await say(SENTENCE, conv)
+    expect(again.body.run.status).toBe('completed')
+    expect(JSON.stringify(reminderRows())).toBe(hash)
   })
 
   it('declining the follow-up changes nothing', async () => {
-    const { say, decide, draftPlan, openTicketPlan } = await boot()
-    const first = await say(SENTENCE, async () => readPlan())
-    const conv = first.body.conversationId as string
-    await say(DRAFT_TURN, draftPlan, conv)
-    await direct('M47.A01', { subject: 'Printer broken', description: 'Cannot print invoices.', requesterContactId: 'contact-cust-d20-never-reminded', idempotencyKey: 'j6-open' })
+    const { say, decide } = await boot()
+    const first = await say(SENTENCE)
+    await ticket('contact-cust-d20-never-reminded', 'j6-open')
     const before = domainHash()
-    const r = await say(FOLLOW_UP, () => openTicketPlan(['contact-cust-d20-never-reminded']), conv)
+    const r = await say(FOLLOW_UP, first.body.conversationId)
     expect(r.body.run.status).toBe('awaiting_confirmation')
     const d = await decide('decline', r)
     expect(d.body.run.status).toBe('declined')
+    expect(domainHash()).toBe(before)
+    expect(active()).toContain('inv-j6-d20-never-reminded')
+  })
+
+  it('a follow-up with no open tickets completes without a confirmation', async () => {
+    const { say } = await boot()
+    const first = await say(SENTENCE)
+    const before = domainHash()
+    const r = await say(FOLLOW_UP, first.body.conversationId)
+    expect(r.body.run.status).toBe('completed')
     expect(domainHash()).toBe(before)
   })
 })

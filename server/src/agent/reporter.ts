@@ -1,7 +1,8 @@
 import { LEAD_REASONS, type LeadReason, REASON_TEXT, UNASSIGNED_REASONS, UNASSIGNED_TEXT, type UnassignedReason } from '../domain/policy.js'
 import type { FanOutRecord } from './derived.js'
 import { actionFor } from './recovery/classify.js'
-import { FAN_OUT_ID } from './types.js'
+import type { RemindersRecord } from './derivedReminders.js'
+import { FAN_OUT_ID, REMINDERS_ID } from './types.js'
 import type { ConfirmationView, FailureGroup, Plan, RunStatus, RunStepView, RunView, StepRecord } from './types.js'
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -112,7 +113,31 @@ const EMPTY_REASON: Record<string, LeadReason> = { team_archived: 'no_eligible_r
  */
 export function followUpLines(steps: readonly StepRecord[]): string[] {
   const fan = steps.find((s) => s.actionId === FAN_OUT_ID && s.status === 'succeeded' && isFanOut(s.output))
-  return [...searchLines(steps, fan !== undefined), ...(fan ? fanOutLines(fan, steps) : [])]
+  return [...searchLines(steps, fan !== undefined), ...(fan ? fanOutLines(fan, steps) : []), ...reminderLines(steps)]
+}
+
+const SKIP_TEXT = { reminded_this_week: 'already reminded this week', open_ticket: 'has an open support ticket', unverified: 'could not be checked, so no draft was made' } as const
+
+/** J6: what the reminders step decided and what happened to its drafts, read from the stored decision and the child steps. */
+function reminderLines(steps: readonly StepRecord[]): string[] {
+  const run = steps.find((s) => s.actionId === REMINDERS_ID && s.status === 'succeeded' && isObj(s.output) && Array.isArray(s.output.drafts))
+  if (!run) return []
+  const rec = run.output as RemindersRecord
+  const kids = steps.filter((s) => s.parent === run.id)
+  const drafted = kids.filter((s) => s.actionId === 'M13.A01' && s.status === 'succeeded').length
+  const waiting = kids.filter((s) => s.actionId === 'M13.A05' && s.status === 'awaiting_confirmation').length
+  const withdrawn = kids.filter((s) => s.actionId === 'M13.A05' && s.status === 'succeeded').length
+  const lines = [`Reminder drafts: ${drafted} created, ${rec.existing.length} already drafted and kept. Nothing was sent.`]
+  for (const reason of ['reminded_this_week', 'open_ticket', 'unverified'] as const) {
+    const group = rec.skipped.filter((x) => x.reason === reason)
+    if (!group.length) continue
+    const who = group.map((x) => x.contactId)
+    lines.push(`Skipped ${group.length} customer${group.length === 1 ? '' : 's'}, ${SKIP_TEXT[reason]}: ${who.slice(0, 5).join(', ')}${who.length > 5 ? ', ...' : ''}`)
+  }
+  if (waiting) lines.push(`Drafts to withdraw: ${waiting}, waiting for your approval.`)
+  if (withdrawn) lines.push(`Drafts withdrawn: ${withdrawn}.`)
+  if (rec.notRead > 0) lines.push(`${rec.notRead} overdue invoice${rec.notRead === 1 ? ' was' : 's were'} not processed (the run handles up to 25). Ask again for the rest.`)
+  return lines
 }
 
 /** Why leads of a fan-out got no owner. Read from the stored decision and from the steps a check skipped, never defaulted. */

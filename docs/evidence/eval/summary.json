@@ -21,8 +21,8 @@
       "value": 1
     },
     "parameters": {
-      "num": 143,
-      "den": 143,
+      "num": 141,
+      "den": 141,
       "value": 1
     },
     "finalState": {
@@ -131,8 +131,8 @@
           "value": 1
         },
         "parameters": {
-          "num": 7,
-          "den": 7,
+          "num": 5,
+          "den": 5,
           "value": 1
         }
       },
@@ -167,8 +167,8 @@
           "value": 1
         },
         "parameters": {
-          "num": 113,
-          "den": 113,
+          "num": 111,
+          "den": 111,
           "value": 1
         }
       },
@@ -203,8 +203,8 @@
           "value": 1
         },
         "parameters": {
-          "num": 36,
-          "den": 36,
+          "num": 34,
+          "den": 34,
           "value": 1
         }
       },
@@ -236,8 +236,8 @@
   "tokens": {
     "status": "mock-derived",
     "calls": 188,
-    "input": 383735,
-    "output": 6264
+    "input": 383861,
+    "output": 6100
   },
   "results": [
     {

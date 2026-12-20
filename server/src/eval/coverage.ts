@@ -2,6 +2,9 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { EVAL_LABEL, type Scenario } from './schema.js'
 
+/** Ids of the derived plan steps that code expands. A plan may name them. */
+const DERIVED_STEP_IDS: ReadonlySet<string> = new Set(['D01', 'D02'])
+
 export interface CoverageMinimums {
   total: number
   heldout: number
@@ -55,7 +58,8 @@ export function computeCoverage(list: readonly Scenario[], o: { registryActionId
       ...s.stateAssertions.flatMap((a) => (a.kind === 'readback' ? [a.actionId] : [])),
       ...(s.faults ?? []).flatMap((f) => (f.actionId ? [f.actionId] : [])),
     ]
-    for (const a of new Set(actionIds)) if (!o.registryActionIds.has(a)) problems.push(`${s.id}: unknown action id ${a}`)
+    // Derived steps (D01, D02) are expanded by code and are not catalog actions.
+    for (const a of new Set(actionIds)) if (!o.registryActionIds.has(a) && !DERIVED_STEP_IDS.has(a)) problems.push(`${s.id}: unknown action id ${a}`)
     if (!hasExpectation(s)) problems.push(`${s.id}: no action or result expectation`)
     if (!hasStateOrForbidden(s)) problems.push(`${s.id}: no state or forbidden-effect assertion`)
     if (s.kinds.includes('near_miss') && s.forbiddenEffects.length === 0) problems.push(`${s.id}: near-miss without a forbidden effect`)

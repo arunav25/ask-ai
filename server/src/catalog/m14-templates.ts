@@ -81,7 +81,7 @@ const get = defineAction({
 
 const search = defineAction({
   id: 'M14.A03', moduleId: 'M14', name: 'Search templates',
-  description: 'List message templates by kind or name text. Archived templates are hidden unless asked for.',
+  description: 'Find the email template to draft reminders for overdue invoices, or any template by kind or name. Archived templates are hidden unless asked for.',
   input: z.object({ kind: kind.optional(), text: z.string().trim().min(1).max(100).optional(), includeArchived: z.boolean().default(false), ...pageInput }).strict(),
   output: envelope(tplOut),
   effects: ['read'],
@@ -212,7 +212,7 @@ const validate = defineAction({
 
 const renderSample = defineAction({
   id: 'M14.A09', moduleId: 'M14', name: 'Render template with sample data',
-  description: 'Render a template to text without storing anything. Uses sample values, contact and invoice data, then given values.',
+  description: 'Render a template to text without storing anything. Uses sample, contact and invoice data, then given values. Use it to preview an invoice reminder.',
   input: z.object({ templateId: id, data: variablesInput.optional(), contactId: id.optional(), invoiceId: id.optional() }).strict(),
   output: z.object({ subject: z.string().nullable(), body: z.string(), missing: z.array(z.string()) }),
   effects: ['read'],

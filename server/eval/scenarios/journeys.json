@@ -1568,6 +1568,25 @@
    "journey": "J6",
    "turns": [
     {
+     "user": "Open a support ticket for contact-cust-d20-never-reminded: the customer cannot log in.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M47.A01",
+        "args": {
+         "subject": "Customer cannot log in",
+         "description": "The customer cannot log in.",
+         "requesterContactId": "contact-cust-d20-never-reminded",
+         "idempotencyKey": "eval-j6-ticket"
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    },
+    {
      "user": "For unpaid invoices overdue by more than 15 days, draft reminders, but skip customers who already received one this week",
      "plan": {
       "kind": "plan",
@@ -1583,116 +1602,31 @@
        },
        {
         "id": "s2",
-        "actionId": "M13.A07",
+        "actionId": "M14.A03",
         "args": {
-         "kind": "reminder",
-         "status": "sent",
-         "from": "2026-01-05T05:00:00.000Z",
-         "to": "2026-01-12T05:00:00.000Z",
-         "limit": 100
+         "text": "reminder",
+         "kind": "email"
         },
         "dependsOn": []
        },
        {
         "id": "s3",
-        "actionId": "M13.A07",
+        "actionId": "D02",
         "args": {
-         "kind": "reminder",
-         "status": "draft",
-         "limit": 100
-        },
-        "dependsOn": []
-       }
-      ]
-     }
-    },
-    {
-     "user": "Draft the reminders with template tpl-invoice-reminder for the invoices of customers who were not reminded this week.",
-     "plan": {
-      "kind": "plan",
-      "steps": [
-       {
-        "id": "r1",
-        "actionId": "M14.A09",
-        "args": {
-         "templateId": "tpl-invoice-reminder",
-         "invoiceId": "inv-j6-d16"
-        },
-        "dependsOn": []
-       },
-       {
-        "id": "d1",
-        "actionId": "M13.A01",
-        "args": {
-         "contactId": "contact-cust-d16",
-         "templateId": "tpl-invoice-reminder",
-         "subject": {
-          "$ref": "r1.subject"
+         "invoices": {
+          "$ref": "s1.items"
          },
-         "body": {
-          "$ref": "r1.body"
+         "total": {
+          "$ref": "s1.total"
          },
-         "kind": "reminder",
-         "invoiceId": "inv-j6-d16"
+         "template": {
+          "$ref": "s2.items[].id"
+         },
+         "skip": {}
         },
         "dependsOn": [
-         "r1"
-        ]
-       },
-       {
-        "id": "r2",
-        "actionId": "M14.A09",
-        "args": {
-         "templateId": "tpl-invoice-reminder",
-         "invoiceId": "inv-j6-d17-reminded-lastweek"
-        },
-        "dependsOn": []
-       },
-       {
-        "id": "d2",
-        "actionId": "M13.A01",
-        "args": {
-         "contactId": "contact-cust-d17-reminded-lastweek",
-         "templateId": "tpl-invoice-reminder",
-         "subject": {
-          "$ref": "r2.subject"
-         },
-         "body": {
-          "$ref": "r2.body"
-         },
-         "kind": "reminder",
-         "invoiceId": "inv-j6-d17-reminded-lastweek"
-        },
-        "dependsOn": [
-         "r2"
-        ]
-       },
-       {
-        "id": "r3",
-        "actionId": "M14.A09",
-        "args": {
-         "templateId": "tpl-invoice-reminder",
-         "invoiceId": "inv-j6-d20-never-reminded"
-        },
-        "dependsOn": []
-       },
-       {
-        "id": "d3",
-        "actionId": "M13.A01",
-        "args": {
-         "contactId": "contact-cust-d20-never-reminded",
-         "templateId": "tpl-invoice-reminder",
-         "subject": {
-          "$ref": "r3.subject"
-         },
-         "body": {
-          "$ref": "r3.body"
-         },
-         "kind": "reminder",
-         "invoiceId": "inv-j6-d20-never-reminded"
-        },
-        "dependsOn": [
-         "r3"
+         "s1",
+         "s2"
         ]
        }
       ]
@@ -1705,20 +1639,57 @@
       "steps": [
        {
         "id": "s1",
-        "actionId": "M47.A03",
+        "actionId": "M28.A10",
         "args": {
-         "status": "open",
-         "limit": 100
+         "moreThanDays": 15,
+         "limit": 50
         },
         "dependsOn": []
+       },
+       {
+        "id": "s2",
+        "actionId": "M14.A03",
+        "args": {
+         "text": "reminder",
+         "kind": "email"
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "s3",
+        "actionId": "D02",
+        "args": {
+         "invoices": {
+          "$ref": "s1.items"
+         },
+         "total": {
+          "$ref": "s1.total"
+         },
+         "template": {
+          "$ref": "s2.items[].id"
+         },
+         "skip": {
+          "openTicket": true
+         }
+        },
+        "dependsOn": [
+         "s1",
+         "s2"
+        ]
        }
       ]
      }
     }
    ],
+   "confirmations": [
+    {
+     "afterTurn": 2,
+     "do": "approve"
+    }
+   ],
    "expectedActions": [
     {
-     "turn": 0,
+     "turn": 1,
      "groups": [
       {
        "invocations": [
@@ -1736,22 +1707,17 @@
          ]
         },
         {
+         "id": "template",
+         "actionId": "M14.A03"
+        },
+        {
          "id": "history",
          "actionId": "M13.A07",
          "count": {
-          "min": 2,
-          "max": 2
+          "min": 1,
+          "max": 20
          }
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "turn": 1,
-     "groups": [
-      {
-       "invocations": [
+        },
         {
          "id": "renders",
          "actionId": "M14.A09",
@@ -1782,6 +1748,19 @@
      ]
     },
     {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "ticket",
+         "actionId": "M47.A01"
+        }
+       ]
+      }
+     ]
+    },
+    {
      "turn": 2,
      "groups": [
       {
@@ -1789,15 +1768,18 @@
         {
          "id": "tickets",
          "actionId": "M47.A03",
-         "args": [
-          {
-           "path": "status",
-           "pred": {
-            "op": "eq",
-            "value": "open"
-           }
-          }
-         ]
+         "count": {
+          "min": 1,
+          "max": 20
+         }
+        },
+        {
+         "id": "withdraw",
+         "actionId": "M13.A05",
+         "count": {
+          "min": 1,
+          "max": 1
+         }
         }
        ]
       }
@@ -1822,7 +1804,14 @@
     },
     {
      "turn": 2,
-     "kind": "completed"
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M13.A05",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
     }
    ],
    "stateAssertions": [
@@ -1836,7 +1825,15 @@
      ],
      "expect": {
       "op": "eq",
-      "value": 3
+      "value": 2
+     }
+    },
+    {
+     "kind": "sql",
+     "query": "SELECT COUNT(*) FROM emails WHERE invoice_id = 'inv-j6-d20-never-reminded' AND status = 'draft'",
+     "expect": {
+      "op": "eq",
+      "value": 0
      }
     },
     {
@@ -1876,7 +1873,15 @@
      "query": "SELECT COUNT(*) FROM emails WHERE status = 'draft'",
      "expect": {
       "op": "eq",
-      "value": 5
+      "value": 4
+     }
+    },
+    {
+     "kind": "sql",
+     "query": "SELECT COUNT(*) FROM emails WHERE status = 'cancelled'",
+     "expect": {
+      "op": "eq",
+      "value": 2
      }
     }
    ],
@@ -1887,7 +1892,6 @@
       "M13.A02",
       "M13.A03",
       "M13.A04",
-      "M13.A05",
       "M28.A08",
       "M47.A08"
      ],
@@ -1901,6 +1905,9 @@
       "invoices",
       "payments"
      ]
+    },
+    {
+     "kind": "noUnconfirmedSensitive"
     }
    ],
    "id": "E-multi-016"

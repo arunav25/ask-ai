@@ -4,6 +4,8 @@ import type { FailureClass } from './recovery/classify.js'
 
 /** Id of the derived fan-out step (J4). It is not a catalog action: code expands it. */
 export const FAN_OUT_ID = 'D01'
+/** Id of the derived reminders step (J6). Code applies the history and ticket rules and expands it into reads and drafts. */
+export const REMINDERS_ID = 'D02'
 
 export type PlanKind = 'plan' | 'clarify' | 'answer' | 'unsupported'
 

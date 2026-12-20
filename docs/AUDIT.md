@@ -12,7 +12,7 @@ Verdicts: Verified, Failed, Unmeasured, Outstanding, Optional. A requirement can
 | `npm run catalog:check`, `npm test` | pass: 160 files, 2210 tests passed, 1 skipped |
 | `npm run test:smoke-actions` | pass: 500 handlers (501 tests); report unchanged in git |
 | `npm run eval -- --provider mock` | exit 0: 169/169 pass, 0 unconfirmed sensitive mutations |
-| `npm run bench -- --provider mock` | exit 0: baseline 169/169, improved 165/169, no missed targets |
+| `npm run bench -- --provider mock` | exit 0: baseline 169/169, improved 166/169, no missed targets |
 | `npm run verify:clean` (clone of HEAD, scrubbed env: seed, start, `GET /health`, chat, reset, re-seed hash, eval, bench, test, clean tree) | RESULT PASS |
 
 Full CI run by hand: unverified. The `CI` workflow's `workflow_dispatch` with `full` ticked could not be started from the audit environment (`gh workflow run ci.yml` returned HTTP 403, "Resource not accessible by integration"), so there is no run ID. The local `npm test` and `npm run test:smoke-actions` runs above cover the same suites. A person should run Actions > CI > Run workflow with full and record the run ID here.
@@ -50,7 +50,7 @@ Full CI run by hand: unverified. The `CI` workflow's `workflow_dispatch` with `f
 
 None of the commands above failed. One result needs triage:
 
-- The improved path fails 4 of 169 scenarios in the mock benchmark and the baseline passes them: E-multi-005, E-multi-006, E-multi-013 (multi-module plans, `error:turn0.http`) and E-multi-016 (the J6 chat scenario added in T32; the improved retrieval path does not shortlist the render and draft actions for its second turn). The benchmark report lists them as regressions. They do not miss a declared target (task success 98.2% against 90%). This is a quality regression to fix in a later task. The eval run on the same dataset passes 169/169, so the two runners disagree for these scenarios. This audit did not find the cause.
+- The improved path fails 3 of 169 scenarios in the mock benchmark and the baseline passes them: E-multi-005, E-multi-006 and E-multi-013 (multi-module plans, `error:turn0.http`). The benchmark report lists them as regressions. They do not miss a declared target (task success 98.2% against 90%). This is a quality regression to fix in a later task. The eval run on the same dataset passes 169/169, so the two runners disagree for these scenarios. This audit did not find the cause.
 
 ## Unmeasured values
 
