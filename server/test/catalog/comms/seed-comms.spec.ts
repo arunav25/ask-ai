@@ -69,7 +69,7 @@ describe('migration 019', () => {
     })
     const before = snap()
     expect(before.emails.length).toBeGreaterThan(4)
-    expect(runMigrations(db, MIGRATIONS, clock).applied).toEqual([19, 20])
+    expect(runMigrations(db, MIGRATIONS, clock).applied).toEqual([19, 20, 21])
     expect(snap()).toEqual(before)
     expect(db.all('PRAGMA foreign_key_check')).toEqual([])
     expect(db.get("SELECT status, unread, owner_id FROM crm_conversations LIMIT 1")).toEqual({ status: 'open', unread: 0, owner_id: null })
