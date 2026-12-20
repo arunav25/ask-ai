@@ -80,6 +80,8 @@ Replace each pending entry with actual commands, test names, trace IDs or artifa
 
 Each checkbox requires a registered schema pair, working handler, appropriate confirmation policy and a passing smoke test for that ID. A generated registry entry alone is insufficient.
 
+Evidence for M35–M39: `npx vitest run --project server server/test/catalog` (per-action smoke and invalid-input tests in `server/test/catalog/`), `npm run catalog:check`.
+
 ### M01 · Contacts
 
 Manage people and their CRM profiles.
@@ -594,76 +596,76 @@ Configure tax calculations for simulated sales.
 
 Manage sites and their page collections.
 
-- [ ] M35.A01 Create website
-- [ ] M35.A02 Get website settings
-- [ ] M35.A03 List websites
-- [ ] M35.A04 Rename website
-- [ ] M35.A05 Add website page
-- [ ] M35.A06 Set website home page
-- [ ] M35.A07 Update site navigation
-- [ ] M35.A08 Set site SEO defaults
-- [ ] M35.A09 Publish website
-- [ ] M35.A10 Unpublish website
+- [x] M35.A01 Create website
+- [x] M35.A02 Get website settings
+- [x] M35.A03 List websites
+- [x] M35.A04 Rename website
+- [x] M35.A05 Add website page
+- [x] M35.A06 Set website home page
+- [x] M35.A07 Update site navigation
+- [x] M35.A08 Set site SEO defaults
+- [x] M35.A09 Publish website
+- [x] M35.A10 Unpublish website
 
 ### M36 · Funnels
 
 Configure ordered journeys toward conversion.
 
-- [ ] M36.A01 Create funnel
-- [ ] M36.A02 Get funnel definition
-- [ ] M36.A03 List funnels
-- [ ] M36.A04 Add funnel step
-- [ ] M36.A05 Reorder funnel steps
-- [ ] M36.A06 Remove funnel step
-- [ ] M36.A07 Link landing page to step
-- [ ] M36.A08 Set funnel conversion goal
-- [ ] M36.A09 Publish funnel
-- [ ] M36.A10 Get funnel conversion metrics
+- [x] M36.A01 Create funnel
+- [x] M36.A02 Get funnel definition
+- [x] M36.A03 List funnels
+- [x] M36.A04 Add funnel step
+- [x] M36.A05 Reorder funnel steps
+- [x] M36.A06 Remove funnel step
+- [x] M36.A07 Link landing page to step
+- [x] M36.A08 Set funnel conversion goal
+- [x] M36.A09 Publish funnel
+- [x] M36.A10 Get funnel conversion metrics
 
 ### M37 · Landing Pages
 
 Build and publish individual conversion pages.
 
-- [ ] M37.A01 Create landing page
-- [ ] M37.A02 Get landing page
-- [ ] M37.A03 Search landing pages
-- [ ] M37.A04 Update page content
-- [ ] M37.A05 Add page section
-- [ ] M37.A06 Reorder page sections
-- [ ] M37.A07 Attach form to page
-- [ ] M37.A08 Set page SEO metadata
-- [ ] M37.A09 Publish landing page
-- [ ] M37.A10 Unpublish landing page
+- [x] M37.A01 Create landing page
+- [x] M37.A02 Get landing page
+- [x] M37.A03 Search landing pages
+- [x] M37.A04 Update page content
+- [x] M37.A05 Add page section
+- [x] M37.A06 Reorder page sections
+- [x] M37.A07 Attach form to page
+- [x] M37.A08 Set page SEO metadata
+- [x] M37.A09 Publish landing page
+- [x] M37.A10 Unpublish landing page
 
 ### M38 · Blogs
 
 Manage articles and editorial publishing.
 
-- [ ] M38.A01 Create blog post
-- [ ] M38.A02 Get blog post
-- [ ] M38.A03 Search blog posts
-- [ ] M38.A04 Update blog post
-- [ ] M38.A05 Assign post author
-- [ ] M38.A06 Set post categories
-- [ ] M38.A07 Set post SEO metadata
-- [ ] M38.A08 Schedule post publication
-- [ ] M38.A09 Publish post
-- [ ] M38.A10 Unpublish post
+- [x] M38.A01 Create blog post
+- [x] M38.A02 Get blog post
+- [x] M38.A03 Search blog posts
+- [x] M38.A04 Update blog post
+- [x] M38.A05 Assign post author
+- [x] M38.A06 Set post categories
+- [x] M38.A07 Set post SEO metadata
+- [x] M38.A08 Schedule post publication
+- [x] M38.A09 Publish post
+- [x] M38.A10 Unpublish post
 
 ### M39 · Media Assets
 
 Store and organize images and downloadable files.
 
-- [ ] M39.A01 Upload media asset
-- [ ] M39.A02 Get asset metadata
-- [ ] M39.A03 Search media assets
-- [ ] M39.A04 Rename media asset
-- [ ] M39.A05 Set asset alt text
-- [ ] M39.A06 Move asset to folder
-- [ ] M39.A07 Replace asset file
-- [ ] M39.A08 List asset references
-- [ ] M39.A09 Generate asset access link
-- [ ] M39.A10 Delete unreferenced asset
+- [x] M39.A01 Upload media asset
+- [x] M39.A02 Get asset metadata
+- [x] M39.A03 Search media assets
+- [x] M39.A04 Rename media asset
+- [x] M39.A05 Set asset alt text
+- [x] M39.A06 Move asset to folder
+- [x] M39.A07 Replace asset file
+- [x] M39.A08 List asset references
+- [x] M39.A09 Generate asset access link
+- [x] M39.A10 Delete unreferenced asset
 
 ### M40 · Courses
 

@@ -116,3 +116,73 @@ export interface Invoice extends BaseRow {
   amountCents: number
   currency: string
 }
+
+export type PublishStatus = 'draft' | 'published' | 'unpublished'
+export type PostStatus = 'draft' | 'scheduled' | 'published' | 'unpublished'
+export type GoalKind = 'step_reached' | 'form_submitted' | 'purchase'
+
+export interface Form extends BaseRow { name: string; description: string | null }
+export interface MediaAsset extends BaseRow {
+  name: string
+  folder: string
+  mimeType: string
+  sizeBytes: number
+  checksum: string
+  altText: string | null
+  uploadedBy: string
+  fileVersion: number
+}
+export interface AssetAccessLink extends BaseRow { assetId: string; token: string; url: string; expiresAt: string; createdBy: string | null }
+export interface Website extends BaseRow {
+  name: string
+  domain: string
+  ownerId: string | null
+  status: PublishStatus
+  homePageId: string | null
+  /** JSON array of { label, path }. */
+  navigation: string
+  seoTitle: string | null
+  seoDescription: string | null
+  publishedAt: string | null
+}
+export interface SitePage extends BaseRow { websiteId: string; title: string; path: string; landingPageId: string | null }
+export interface LandingPage extends BaseRow {
+  title: string
+  slug: string
+  headline: string | null
+  body: string | null
+  status: PublishStatus
+  formId: string | null
+  heroAssetId: string | null
+  seoTitle: string | null
+  seoDescription: string | null
+  publishedAt: string | null
+}
+export interface LandingPageSection extends BaseRow { pageId: string; position: number; kind: string; content: string }
+export interface Funnel extends BaseRow {
+  name: string
+  description: string | null
+  websiteId: string | null
+  status: 'draft' | 'published'
+  goalKind: GoalKind | null
+  goalStepId: string | null
+  goalValueCents: number | null
+  publishedAt: string | null
+}
+export interface FunnelStep extends BaseRow { funnelId: string; position: number; name: string; landingPageId: string | null }
+export interface FunnelEvent extends BaseRow { funnelId: string; stepId: string; contactId: string; kind: 'visit' | 'conversion'; occurredAt: string }
+export interface BlogPost extends BaseRow {
+  title: string
+  slug: string
+  body: string
+  excerpt: string | null
+  authorId: string | null
+  status: PostStatus
+  /** JSON array of strings. */
+  categories: string
+  coverAssetId: string | null
+  seoTitle: string | null
+  seoDescription: string | null
+  scheduledAt: string | null
+  publishedAt: string | null
+}

@@ -34,6 +34,32 @@ const SPECS = {
     table: 'invoices',
     columns: ['number', 'contactId', 'companyId', 'status', 'dueDate', 'amountCents', 'currency'],
   },
+  forms: { table: 'forms', columns: ['name', 'description'] },
+  mediaAssets: {
+    table: 'media_assets',
+    columns: ['name', 'folder', 'mimeType', 'sizeBytes', 'checksum', 'altText', 'uploadedBy', 'fileVersion'],
+  },
+  assetAccessLinks: { table: 'asset_access_links', columns: ['assetId', 'token', 'url', 'expiresAt', 'createdBy'] },
+  websites: {
+    table: 'websites',
+    columns: ['name', 'domain', 'ownerId', 'status', 'homePageId', 'navigation', 'seoTitle', 'seoDescription', 'publishedAt'],
+  },
+  sitePages: { table: 'site_pages', columns: ['websiteId', 'title', 'path', 'landingPageId'] },
+  landingPages: {
+    table: 'landing_pages',
+    columns: ['title', 'slug', 'headline', 'body', 'status', 'formId', 'heroAssetId', 'seoTitle', 'seoDescription', 'publishedAt'],
+  },
+  landingPageSections: { table: 'landing_page_sections', columns: ['pageId', 'position', 'kind', 'content'] },
+  funnels: {
+    table: 'funnels',
+    columns: ['name', 'description', 'websiteId', 'status', 'goalKind', 'goalStepId', 'goalValueCents', 'publishedAt'],
+  },
+  funnelSteps: { table: 'funnel_steps', columns: ['funnelId', 'position', 'name', 'landingPageId'] },
+  funnelEvents: { table: 'funnel_events', columns: ['funnelId', 'stepId', 'contactId', 'kind', 'occurredAt'] },
+  blogPosts: {
+    table: 'blog_posts',
+    columns: ['title', 'slug', 'body', 'excerpt', 'authorId', 'status', 'categories', 'coverAssetId', 'seoTitle', 'seoDescription', 'scheduledAt', 'publishedAt'],
+  },
 } satisfies Record<string, TableSpec>
 
 export interface Repos {
@@ -53,6 +79,17 @@ export interface Repos {
   availability: EntityRepo<T.Availability>
   tasks: EntityRepo<T.Task> & { findByIdempotencyKey(key: string): T.Task | undefined }
   invoices: EntityRepo<T.Invoice>
+  forms: EntityRepo<T.Form>
+  mediaAssets: EntityRepo<T.MediaAsset>
+  assetAccessLinks: EntityRepo<T.AssetAccessLink>
+  websites: EntityRepo<T.Website>
+  sitePages: EntityRepo<T.SitePage>
+  landingPages: EntityRepo<T.LandingPage>
+  landingPageSections: EntityRepo<T.LandingPageSection>
+  funnels: EntityRepo<T.Funnel>
+  funnelSteps: EntityRepo<T.FunnelStep>
+  funnelEvents: EntityRepo<T.FunnelEvent>
+  blogPosts: EntityRepo<T.BlogPost>
   /** Wraps dependent writes. Nested calls join the outer transaction. */
   transaction<T>(fn: () => T): T
   queries: DomainQueries
@@ -99,6 +136,17 @@ export function createRepos(db: Db, clock: Clock, ids: IdGenerator, workspaceId 
     availability: mk<T.Availability>(SPECS.availability),
     tasks: { ...tasks, findByIdempotencyKey: (key) => tasks.find({ idempotencyKey: key }) },
     invoices: mk<T.Invoice>(SPECS.invoices),
+    forms: mk<T.Form>(SPECS.forms),
+    mediaAssets: mk<T.MediaAsset>(SPECS.mediaAssets),
+    assetAccessLinks: mk<T.AssetAccessLink>(SPECS.assetAccessLinks),
+    websites: mk<T.Website>(SPECS.websites),
+    sitePages: mk<T.SitePage>(SPECS.sitePages),
+    landingPages: mk<T.LandingPage>(SPECS.landingPages),
+    landingPageSections: mk<T.LandingPageSection>(SPECS.landingPageSections),
+    funnels: mk<T.Funnel>(SPECS.funnels),
+    funnelSteps: mk<T.FunnelStep>(SPECS.funnelSteps),
+    funnelEvents: mk<T.FunnelEvent>(SPECS.funnelEvents),
+    blogPosts: mk<T.BlogPost>(SPECS.blogPosts),
     transaction: (fn) => db.transaction(fn),
     queries: createQueries(db, workspaceId),
   }

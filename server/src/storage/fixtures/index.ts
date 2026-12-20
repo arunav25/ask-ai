@@ -3,6 +3,7 @@ import type { Channel, InvoiceStatus } from '../../domain/types.js'
 import { fixedClock, sequentialIds } from '../../runtime.js'
 import type { Db } from '../db.js'
 import { createRepos } from '../repos/index.js'
+import { seedWebContent } from './webContent.js'
 
 /** A Monday, fixed forever so seeded rows never drift. The evaluation clock must equal it. */
 export const SEED_CLOCK_ISO = '2026-01-05T09:00:00.000Z'
@@ -246,6 +247,7 @@ export function seedDomain(db: Db): Record<string, number> {
 
     r.appointments.insert({ id: 'appt-hist-chen', createdAt: D('2025-12-18'), contactId: 'contact-sarah-chen', leadId: 'lead-sarah-chen', repId: 'u-rep-ana', status: 'completed', startsAt: at('2025-12-19', '10:00'), endsAt: at('2025-12-19', '10:30') })
     r.appointments.insert({ id: 'appt-hist-okafor', createdAt: D('2025-12-18'), contactId: 'contact-sarah-okafor', leadId: null, repId: 'u-rep-ben', status: 'completed', startsAt: at('2025-12-19', '14:00'), endsAt: at('2025-12-19', '14:30') })
+    seedWebContent(r)
   })
 
   const counts: Record<string, number> = {}

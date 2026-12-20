@@ -12,7 +12,7 @@ import { seededDb, tempDir } from './helpers.js'
  * Hash of the canonical logical dump of the seeded database.
  * Changing a fixture changes it on purpose. To regenerate, run the test and copy the value it prints.
  */
-const EXPECTED_SEED_HASH = '6bd1c240e45ece3e134def0b3f90331020c0e32b1b790ffb2b0cf4c3becacbc7'
+const EXPECTED_SEED_HASH = '7a994ccdb81189f9a5aa7e5f4bd9966ec6aa6d4e574af96a289d144b5bfc17a2'
 
 function hashOf(dir: string): string {
   const db = openDb(dir)
@@ -106,7 +106,7 @@ describe('domain seed', () => {
   it('has valid references, safe contact data and every module populated', () => {
     const { db } = seededDb()
     expect(db.all('PRAGMA foreign_key_check')).toEqual([])
-    const tables = ['users', 'teams', 'team_members', 'companies', 'contacts', 'campaigns', 'leads', 'message_templates', 'invoices', 'crm_conversations', 'crm_messages', 'emails', 'appointments', 'availability', 'tasks']
+    const tables = ['users', 'teams', 'team_members', 'companies', 'contacts', 'campaigns', 'leads', 'message_templates', 'invoices', 'forms', 'media_assets', 'websites', 'site_pages', 'landing_pages', 'landing_page_sections', 'funnels', 'funnel_steps', 'funnel_events', 'blog_posts', 'crm_conversations', 'crm_messages', 'emails', 'appointments', 'availability', 'tasks']
     for (const t of tables) expect(db.get<{ n: number }>(`SELECT COUNT(*) AS n FROM ${t}`)?.n, t).toBeGreaterThan(0)
     const bad = db.all("SELECT email FROM contacts WHERE email IS NOT NULL AND email NOT LIKE '%@%example.com'")
     expect(bad).toEqual([])
