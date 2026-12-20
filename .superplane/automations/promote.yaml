@@ -4,7 +4,9 @@
 # Merging is the human approval; this automation only notices it.
 # GitHub merge events do not reach a local SuperPlane, so it polls the PR state.
 # If nobody merges within wait_minutes it fails (SuperPlane only allows a manual re-run after a failure);
-# run it again by hand after merging.
+# run it again after merging (the step's Run button, or the custom-automations :run API for the task).
+# The wait is short on purpose: SuperPlane runs one Promote at a time, so a run polling an unmerged PR
+# would hold up the releases of tasks that are already merged.
 apiVersion: v2
 kind: Automation
 name: Promote on merge
@@ -16,8 +18,8 @@ agent:
 inputs:
   wait_minutes:
     type: number
-    default: 120
-    description: How long to wait for the PR to be merged before giving up.
+    default: 5
+    description: How long to wait for the PR to be merged before giving up. Keep it short. SuperPlane runs one Promote at a time, so a long wait on an unmerged PR blocks every other task's release.
 triggers:
   - uses: task_enters_stage
   - uses: manual
