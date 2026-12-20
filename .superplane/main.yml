@@ -81,6 +81,11 @@ stages:
               One task, one pull request: first list this task's pull requests. If one is open, check out its
               head branch (`git fetch origin <branch> && git checkout <branch>`), commit on top of it and push
               to that same branch; do not create a new branch or call open_pull_request again.
+              The checkout is shallow (depth 1). Before you merge or push, fetch full history and track the pull
+              request branch: `git fetch --unshallow origin || true`, then `git fetch origin
+              "+refs/heads/master:refs/remotes/origin/master" "+refs/heads/<branch>:refs/remotes/origin/<branch>"`
+              for the task's branch. Without this the push check cannot see which commits are already on GitHub and
+              refuses commits that came from master.
               Whenever you work on an existing pull request branch, first bring it up to date: `git fetch origin master
               && git merge origin/master`. Other tasks merge in parallel and touch the same files. Resolve every conflict
               keeping both sides' work (master's code is already released, so adapt this task's changes to it): renumber
