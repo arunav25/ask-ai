@@ -60,6 +60,7 @@ stages:
               - `design`: the technical design (files, interfaces, data model, performance budget).
               - `test-failure`, if present: the log of the last failed test gate. Fix every failure it reports.
               - `verify-feedback`, if present: the last Verify report (unmet acceptance criteria and blocking review findings). Fix every item; push to the SAME pull request.
+              - `merge-conflict`, if present: the Verify gate found that the PR no longer merges into master.
               The plan and design are binding. If they are wrong, say so in the PR description instead of silently deviating.
               Read repo/CLAUDE.md first and keep its factory contract working (npm scripts, `npm start`, `GET /health`,
               `ASK_AI_LLM_PROVIDER=mock`, `ASK_AI_DATA_DIR`). PRD.md, ENGINEERING.md and TODO.md are the product spec.
@@ -80,6 +81,11 @@ stages:
               One task, one pull request: first list this task's pull requests. If one is open, check out its
               head branch (`git fetch origin <branch> && git checkout <branch>`), commit on top of it and push
               to that same branch; do not create a new branch or call open_pull_request again.
+              Whenever you work on an existing pull request branch, first bring it up to date: `git fetch origin master
+              && git merge origin/master`. Other tasks merge in parallel and touch the same files. Resolve every conflict
+              keeping both sides' work (master's code is already released, so adapt this task's changes to it): renumber
+              this task's new migrations to follow master's highest one, and merge registry, seed, test and TODO.md
+              entries as a union. Commit the merge, run the full checks below, and push (never force-push).
               Only when the task has no open pull request: commit and call open_pull_request as soon as
               checks pass; do not leave it to the last step.
 
