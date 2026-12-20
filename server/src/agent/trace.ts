@@ -32,7 +32,11 @@ export interface TraceView {
     reason?: string
     durationMs?: number
     mayHaveCommitted?: boolean
+    /** The step changes records and its run needed confirmation. */
+    sensitive?: boolean
+    confirmationId?: string
   }>
+  confirmation?: { id: string; event: 'requested' | 'approved' | 'declined' | 'rejected'; revision: number; count: number; skipped?: number }
   timings: { retrievalMs: number; planMs: number; executeMs: number; totalMs: number }
   issues?: Array<{ code: string; path?: string }>
 }
@@ -65,4 +69,13 @@ export function createTraceRepo(db: Db, clock: Clock): TraceRepo {
         .map((r) => JSON.parse(r.trace) as TraceView)
     },
   }
+}
+
+/** Steps that changed records in a run that needed confirmation, without an approved confirmation. Must be 0. */
+export function unconfirmedSensitiveMutations(traces: readonly TraceView[]): number {
+  let n = 0
+  for (const t of traces) {
+    for (const s of t.steps) if (s.sensitive && !s.confirmationId && (s.status === 'succeeded' || s.mayHaveCommitted)) n++
+  }
+  return n
 }

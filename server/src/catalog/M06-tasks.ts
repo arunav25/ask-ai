@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { TASK_PRIORITIES, TASK_STATUSES, type Task } from '../domain/types.js'
-import { defineAction, defineModule } from '../registry/types.js'
+import { type ScopeHint, defineAction, defineModule } from '../registry/types.js'
 import { logActivity } from './_shared/activity.js'
 import { fail, mustFind, read, updateRow, write } from './_shared/errors.js'
 import { likeContains, paginate } from './_shared/page.js'
@@ -65,8 +65,21 @@ function log(s: Scope, t: Task, kind: string, summary: string): void {
 }
 
 /** Shared shape for the single-field update actions. */
+/** Lets the agent preview and recheck the tasks of a bulk change. */
+const taskScope = (matches?: (t: { status: string }) => boolean): ScopeHint => ({
+  noun: 'tasks',
+  // Tasks change by taskId. ownerId and the like are values to set, not records.
+  targets: (i: { taskId: string }) => [i.taskId],
+  describe: {
+    readActionId: 'M06.A02',
+    readInput: (id) => ({ taskId: id }),
+    label: (t: { title: string; status: string; dueDate?: string | null }) => `${t.title} (${t.status}${t.dueDate ? `, due ${t.dueDate}` : ''})`,
+    ...(matches ? { matches } : {}),
+  },
+})
+
 function update<K extends z.ZodRawShape>(
-  a: { id: string; name: string; description: string; fields: K; effects?: readonly ('write' | 'destructive')[] },
+  a: { id: string; name: string; description: string; fields: K; effects?: readonly ('write' | 'destructive')[]; scope?: ScopeHint },
   apply: (s: Scope, t: Task, input: z.output<z.ZodObject<K>>) => Partial<Task>,
 ) {
   return defineAction({
@@ -77,6 +90,7 @@ function update<K extends z.ZodRawShape>(
     input: z.object({ ...idIn, ...a.fields, expectedVersion }).strict(),
     output: taskOut,
     effects: a.effects ?? ['write'],
+    scope: a.scope ?? taskScope(),
     execute: (raw, ctx) =>
       write(ctx, (s) => {
         const input = raw as unknown as { taskId: string; expectedVersion?: number }
@@ -268,6 +282,7 @@ export default defineModule({
       description: 'Cancels an open task. Use when: a follow-up is no longer needed. Returns: the cancelled task. It can be reopened later.',
       fields: {},
       effects: ['destructive'],
+      scope: taskScope((t) => t.status === 'open'),
     }, (s, t) => {
       if (t.status !== 'open') fail('invalid_state', `Task is ${t.status}, only open tasks can be cancelled (id: ${t.id})`)
       log(s, t, 'task.cancelled', 'Task cancelled')

@@ -4,7 +4,7 @@ export interface ChatMessage {
   content: string
   createdAt: string
 }
-export type StepStatus = 'succeeded' | 'failed' | 'skipped' | 'blocked' | 'needs_input'
+export type StepStatus = 'succeeded' | 'failed' | 'skipped' | 'blocked' | 'needs_input' | 'awaiting_confirmation' | 'declined'
 export interface RunStep {
   id: string
   actionId: string
@@ -14,12 +14,25 @@ export interface RunStep {
   verified: 'yes' | 'no' | 'not_available'
   reason?: string
   summary?: Record<string, string | number | boolean | null>
+  targets?: string[]
+}
+export interface Confirmation {
+  id: string
+  token?: string
+  status: 'pending' | 'approved' | 'declined' | 'superseded' | 'expired' | 'consumed'
+  operation: string
+  reasons: string[]
+  count: number
+  examples: Array<{ id: string; label: string }>
+  unknownScope: boolean
+  expiresAt: string
 }
 export interface Run {
   status: string
+  confirmation?: Confirmation
   clarification?: { question: string; options?: Array<{ id: string; label: string }> }
   steps: RunStep[]
-  counts: { succeeded: number; failed: number; skipped: number; blocked: number; pending: number }
+  counts: { succeeded: number; failed: number; skipped: number; blocked: number; pending: number; awaiting?: number; declined?: number }
   traceId: string
 }
 export interface ChatResponse {
@@ -71,4 +84,27 @@ export function sendChat(body: { message: string; conversationId?: string }, sig
 
 export function getConversation(id: string, signal?: AbortSignal): Promise<ConversationResponse> {
   return request<ConversationResponse>(`/api/conversations/${encodeURIComponent(id)}`, { signal })
+}
+
+export interface DecisionResponse {
+  run: Run
+  assistantMessage: ChatMessage
+  replayed?: boolean
+}
+
+const postInit = (body: unknown) =>
+  ({ method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }) satisfies RequestInit
+
+export function approveConfirmation(c: { id: string; token: string; conversationId: string }): Promise<DecisionResponse> {
+  return request<DecisionResponse>(`/api/confirmations/${encodeURIComponent(c.id)}/approve`, postInit({ conversationId: c.conversationId, token: c.token }))
+}
+
+export function declineConfirmation(c: { id: string; token: string; conversationId: string }): Promise<DecisionResponse> {
+  return request<DecisionResponse>(`/api/confirmations/${encodeURIComponent(c.id)}/decline`, postInit({ conversationId: c.conversationId, token: c.token }))
+}
+
+/** Returns the pending confirmation with a new token. The old token stops working. */
+export async function getPendingConfirmation(conversationId: string, signal?: AbortSignal): Promise<Confirmation | null> {
+  const r = await request<{ confirmation: Confirmation | null }>(`/api/conversations/${encodeURIComponent(conversationId)}/confirmation`, { signal })
+  return r.confirmation
 }

@@ -11,7 +11,7 @@ function memoryStore(initial: string | null = null): ConversationIdStore {
   return { get: () => v, set: (x) => (v = x), clear: () => (v = null) }
 }
 
-const apiMock = vi.hoisted(() => ({ sendChat: vi.fn(), getConversation: vi.fn() }))
+const apiMock = vi.hoisted(() => ({ sendChat: vi.fn(), getConversation: vi.fn(), approveConfirmation: vi.fn(), declineConfirmation: vi.fn(), getPendingConfirmation: vi.fn() }))
 vi.mock('../src/api/client', async (orig) => ({ ...(await orig<typeof import('../src/api/client')>()), ...apiMock }))
 
 import ChatView from '../src/components/ChatView.vue'
@@ -19,6 +19,10 @@ import ChatView from '../src/components/ChatView.vue'
 beforeEach(() => {
   apiMock.sendChat.mockReset()
   apiMock.getConversation.mockReset()
+  apiMock.approveConfirmation.mockReset()
+  apiMock.declineConfirmation.mockReset()
+  apiMock.getPendingConfirmation.mockReset()
+  apiMock.getPendingConfirmation.mockResolvedValue(null)
   localStorage.clear()
 })
 
@@ -112,5 +116,65 @@ describe('useChat', () => {
     await chat.load()
     expect(store.get()).toBeNull()
     expect(chat.status.value).toBe('idle')
+  })
+})
+
+describe('ChatView confirmation', () => {
+  const confirmation = { id: 'k1', token: 't'.repeat(43), status: 'pending', operation: 'Cancel task: 6 records', reasons: ['bulk'], count: 6, examples: [], unknownScope: false, expiresAt: 'x' }
+  const held = { status: 'awaiting_confirmation', confirmation, steps: [], counts: { succeeded: 0, failed: 0, skipped: 0, blocked: 0, pending: 0, awaiting: 6, declined: 0 }, traceId: 't' }
+  const sendHeld = async () => {
+    apiMock.sendChat.mockResolvedValue({ conversationId: 'c1', userMessage: msg('1', 'user', 'cancel'), assistantMessage: msg('2', 'assistant', 'Nothing was changed yet.'), run: held })
+    const w = mount(ChatView)
+    await flushPromises()
+    await w.find('textarea').setValue('cancel')
+    await w.find('textarea').trigger('keydown', { key: 'Enter' })
+    await flushPromises()
+    return w
+  }
+
+  it('approves once even when the button is clicked twice, and shows the result', async () => {
+    let resolve!: (v: unknown) => void
+    apiMock.approveConfirmation.mockReturnValue(new Promise((r) => (resolve = r)))
+    const w = await sendHeld()
+    const approve = w.find('button.approve')
+    await approve.trigger('click')
+    await approve.trigger('click')
+    expect(apiMock.approveConfirmation).toHaveBeenCalledTimes(1)
+    expect(apiMock.approveConfirmation).toHaveBeenCalledWith({ id: 'k1', token: confirmation.token, conversationId: 'c1' })
+    resolve({ run: { status: 'completed', steps: [], counts: held.counts, traceId: 'u' }, assistantMessage: msg('3', 'assistant', 'Done. 6 of 6 steps completed.') })
+    await flushPromises()
+    expect(w.text()).toContain('Done. 6 of 6 steps completed.')
+    expect(w.find('button.approve').exists()).toBe(false)
+  })
+
+  it('declines and tells the user nothing changed', async () => {
+    apiMock.declineConfirmation.mockResolvedValue({ run: { status: 'declined', steps: [], counts: held.counts, traceId: 'u' }, assistantMessage: msg('3', 'assistant', 'Nothing was changed.') })
+    const w = await sendHeld()
+    await w.find('button.decline').trigger('click')
+    await flushPromises()
+    expect(w.text()).toContain('Declined. Nothing was changed.')
+  })
+
+  it('shows a stale message, drops the buttons and can fetch the current preview', async () => {
+    apiMock.approveConfirmation.mockRejectedValue(new ApiError('stale_confirmation', 'The plan changed after this preview.', 409))
+    const w = await sendHeld()
+    await w.find('button.approve').trigger('click')
+    await flushPromises()
+    expect(w.find('[data-testid="confirmation-status"]').text()).toContain('The plan changed after this preview.')
+    expect(w.find('button.approve').exists()).toBe(false)
+    apiMock.getPendingConfirmation.mockResolvedValue({ ...confirmation, id: 'k2', token: 'n'.repeat(43) })
+    await w.find('[data-testid="confirmation-status"] button').trigger('click')
+    await flushPromises()
+    expect(w.find('button.approve').exists()).toBe(true)
+  })
+
+  it('restores a pending card after a reload', async () => {
+    localStorage.setItem('askai.conversationId', 'c1')
+    apiMock.getConversation.mockResolvedValue({ id: 'c1', messages: [msg('1', 'user', 'cancel'), msg('2', 'assistant', 'Nothing was changed yet.')] })
+    apiMock.getPendingConfirmation.mockResolvedValue(confirmation)
+    const w = mount(ChatView)
+    await flushPromises()
+    expect(w.find('[data-testid="confirmation"]').exists()).toBe(true)
+    expect(w.find('button.approve').exists()).toBe(true)
   })
 })

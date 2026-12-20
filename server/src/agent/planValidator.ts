@@ -18,7 +18,6 @@ export type PlanIssueCode =
   | 'args_invalid'
   | 'foreign_id'
   | 'too_many_steps'
-  | 'effect_not_allowed'
   | 'steps_forbidden'
   | 'empty_plan'
   | 'missing_text'
@@ -158,7 +157,6 @@ export function validatePlan(plan: Plan, env: ValidationEnv): PlanIssue[] {
     const entry = env.registry.get(s.actionId)
     if (!entry) add('unknown_action', `${base}.actionId`, s.id)
     else if (!env.shortlist.has(s.actionId)) add('not_shortlisted', `${base}.actionId`, s.id)
-    else if (entry.summary.effects.length > 1) add('effect_not_allowed', `${base}.actionId`, s.id)
     s.dependsOn.forEach((d, j) => {
       if (d === s.id) add('self_dependency', `${base}.dependsOn.${j}`, s.id)
       else if (!byId.has(d)) add('missing_dependency', `${base}.dependsOn.${j}`, s.id)

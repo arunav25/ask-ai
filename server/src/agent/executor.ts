@@ -1,13 +1,17 @@
 import { performance } from 'node:perf_hooks'
+import type { ScopeStep } from '../domain/policy.js'
 import type { Dispatcher } from '../registry/dispatcher.js'
 import { createExecutionContext } from '../registry/context.js'
+import { isMutating } from '../registry/ids.js'
 import type { Registry } from '../registry/registry.js'
-import type { VerifyHint } from '../registry/types.js'
+import type { Actor, VerifyHint } from '../registry/types.js'
 import type { Clock } from '../runtime.js'
 import type { Db } from '../storage/db.js'
 import { canonicalJson } from '../storage/stateHash.js'
-import { type OperationRepo, operationKey } from './operations.js'
+import type { ConfirmationGrant } from './confirmGrant.js'
+import { type OperationRepo, confirmedKey, operationKey } from './operations.js'
 import { effectAllowed, isRef, parseRef, readRef } from './planValidator.js'
+import { scopeStepOf } from './scope.js'
 import { maskPii } from './trace.js'
 import type { ConversationContext, Outcome, Plan, PlanStep, StepRecord } from './types.js'
 
@@ -16,10 +20,26 @@ export interface ExecInput {
   conversationId: string
   requestId: string
   ctx: ConversationContext
+  actor?: Actor
+  /** `turn` holds confirm-required steps. `confirmed` runs the held plan of an approved confirmation. */
+  mode?: 'turn' | 'confirmed'
+  confirmation?: {
+    id: string
+    grant: ConfirmationGrant
+    revision: number
+    /** Only these records may change. Records added after the preview are not in it. */
+    allowedTargets: ReadonlySet<string>
+    /** Records that no longer match, with the reason. */
+    skipped: ReadonlyMap<string, string>
+  }
+  /** Turn mode: decides once, at the first mutating step, whether the mutating steps run or are held. */
+  decide?: (scope: ScopeStep[]) => 'run' | 'hold'
 }
 export interface ExecResult {
   steps: StepRecord[]
   ctx: ConversationContext
+  /** Steps that wait for approval, with resolved args, and their scope. */
+  held?: { plan: Plan; scope: ScopeStep[] }
 }
 export interface Executor {
   run(input: ExecInput): Promise<ExecResult>
@@ -74,12 +94,14 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
   const { registry, dispatcher, ops, db, clock } = deps
 
   return {
-    async run({ plan, conversationId, requestId, ctx }) {
+    async run({ plan, conversationId, requestId, ctx, actor, mode = 'turn', confirmation, decide }) {
       const steps = order(plan.steps ?? [])
       const records = new Map<string, StepRecord>()
       let pending: ConversationContext['pending']
       let sub = 0
-      const exec = (suffix: string) => createExecutionContext({ storage: db, clock, requestId: `${requestId}:${suffix}:${++sub}` })
+      const exec = (suffix: string) =>
+        createExecutionContext({ storage: db, clock, requestId: `${requestId}:${suffix}:${++sub}`, actor, confirmation: confirmation?.grant })
+      const supportsKey = (actionId: string): boolean => 'idempotencyKey' in ((registry.get(actionId)?.description?.inputSchema.properties as Record<string, unknown> | undefined) ?? {})
 
       const readBack = async (hint: VerifyHint, writeOutput: unknown, stepId: string) => {
         const r = await dispatcher.dispatch(hint.readActionId, hint.readInput(writeOutput), exec(`${stepId}v`))
@@ -111,17 +133,22 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
       }
 
       async function runWrite(step: PlanStep, hint: VerifyHint | undefined, args: Record<string, unknown>, rec: StepRecord): Promise<void> {
-        const key = operationKey(conversationId, step.actionId, args)
+        const key = confirmation
+          ? confirmedKey({ conversationId, confirmationId: confirmation.id, stepId: step.id, actionId: step.actionId, target: (rec.targets ?? []).join(','), args })
+          : operationKey(conversationId, step.actionId, args)
+        const meta = confirmation ? { planRevision: confirmation.revision, confirmationId: confirmation.id, targetId: (rec.targets ?? []).join(',') || undefined } : undefined
+        // Storage enforces the key a second time where the action takes one.
+        const sendArgs = confirmation && args.idempotencyKey === undefined && supportsKey(step.actionId) ? { ...args, idempotencyKey: key.slice(0, 32) } : args
         const succeed = (output: unknown, outcome: Outcome, verified: StepRecord['verified']) => {
           Object.assign(rec, { status: 'succeeded', outcome, verified, output, summary: summarize(output) })
         }
-        let state = ops.reserve(conversationId, key, step.actionId)
+        let state = ops.reserve(conversationId, key, step.actionId, meta)
         if (state.state === 'done' && hint) {
           const rb = await readBack(hint, state.result, step.id)
           if (rb !== undefined && matches(hint, state.result, rb)) return succeed(rb, 'replayed', 'yes')
           // The record changed since. Run the write again.
           ops.release(conversationId, key)
-          state = ops.reserve(conversationId, key, step.actionId)
+          state = ops.reserve(conversationId, key, step.actionId, meta)
         } else if (state.state === 'done') {
           return succeed(state.result, 'replayed', 'not_available')
         }
@@ -132,7 +159,7 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
             return succeed(existing, 'already_existed', 'yes')
           }
         }
-        const r = await dispatcher.dispatch(step.actionId, args, exec(step.id))
+        const r = await dispatcher.dispatch(step.actionId, sendArgs, exec(step.id))
         if (r.ok) {
           ops.complete(conversationId, key, r.output)
           if (!hint) return succeed(r.output, 'written', 'not_available')
@@ -142,7 +169,7 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
           return
         }
         const e = r.error
-        const definite = e.code === 'input_invalid' || e.code === 'unknown_action' || e.code === 'permission_denied' || e.reason !== undefined
+        const definite = e.code === 'input_invalid' || e.code === 'unknown_action' || e.code === 'permission_denied' || e.code === 'confirmation_required' || e.reason !== undefined
         if (e.reason === 'duplicate' && hint) {
           const existing = await findExisting(hint, args, step.id)
           if (existing && !agreesWithArgs(hint, existing, args)) {
@@ -176,7 +203,24 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
         })
       }
 
-      for (const step of steps) {
+      /** Resolves references that are already known. Unknown ones stay as references. No side effects. */
+      const peek = (v: unknown): unknown => {
+        if (isRef(v)) {
+          const p = parseRef(v.$ref)
+          const producer = p && records.get(p.stepId)
+          if (!p || !producer || producer.status !== 'succeeded') return v
+          const r = readRef(producer.output, p.segments)
+          return r.found ? r.value : v
+        }
+        if (Array.isArray(v)) return v.map(peek)
+        if (isObj(v)) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, peek(x)]))
+        return v
+      }
+      const held: PlanStep[] = []
+      const heldScope: ScopeStep[] = []
+      let decided: 'run' | 'hold' | undefined
+
+      for (const [i, step] of steps.entries()) {
         const entry = registry.get(step.actionId)
         const t0 = performance.now()
         const rec: StepRecord = { id: step.id, actionId: step.actionId, name: entry?.summary.name ?? step.actionId, status: 'failed', verified: 'not_available' }
@@ -189,15 +233,41 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
           finish()
           continue
         }
+        const holdStep = () => {
+          const args = peek(step.args) as Record<string, unknown>
+          const sc = scopeStepOf(entry, step, args)
+          Object.assign(rec, { status: 'awaiting_confirmation', args, targets: sc.targets })
+          held.push({ ...step, args, dependsOn: step.dependsOn.filter((d) => records.get(d)?.status === 'awaiting_confirmation') })
+          if (isMutating(entry.summary.effects)) heldScope.push(sc)
+          finish()
+        }
+        if (step.dependsOn.some((d) => records.get(d)?.status === 'awaiting_confirmation') && step.dependsOn.every((d) => ['succeeded', 'awaiting_confirmation'].includes(records.get(d)?.status ?? ''))) {
+          holdStep()
+          continue
+        }
         if (step.dependsOn.some((d) => records.get(d)?.status !== 'succeeded')) {
           Object.assign(rec, { status: 'skipped', reason: SKIP_REASON })
           finish()
           continue
         }
-        if (!effectAllowed(entry.summary.effects)) {
-          Object.assign(rec, { status: 'blocked', reason: 'This action needs confirmation, which is not available yet. Nothing was changed.' })
-          finish()
-          continue
+        if (mode === 'turn' && isMutating(entry.summary.effects)) {
+          if (decided === undefined) {
+            const remaining: ScopeStep[] = []
+            for (const s of steps.slice(i)) {
+              const e = registry.get(s.actionId)
+              if (e && isMutating(e.summary.effects)) remaining.push(scopeStepOf(e, s, peek(s.args) as Record<string, unknown>))
+            }
+            decided = decide ? decide(remaining) : 'run'
+          }
+          if (decided === 'hold') {
+            holdStep()
+            continue
+          }
+          if (!effectAllowed(entry.summary.effects)) {
+            Object.assign(rec, { status: 'blocked', reason: 'This action needs confirmation. Nothing was changed.' })
+            finish()
+            continue
+          }
         }
 
         // Resolve references from verified outputs.
@@ -242,7 +312,18 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
         }
         rec.args = args
 
-        if (entry.summary.effects[0] === 'write') {
+        if (isMutating(entry.summary.effects)) {
+          if (confirmation) {
+            const { targets } = scopeStepOf(entry, step, args)
+            rec.targets = targets
+            const gone = targets.filter((t) => !confirmation.allowedTargets.has(t) || confirmation.skipped.has(t))
+            if (targets.length > 0 && gone.length === targets.length) {
+              const why = gone.map((t) => confirmation.skipped.get(t)).find(Boolean)
+              Object.assign(rec, { status: 'skipped', reason: why ?? 'This record was not part of the approved list.' })
+              finish()
+              continue
+            }
+          }
           await runWrite(step, entry.action.verify, args, rec)
         } else {
           const r = await dispatcher.dispatch(step.actionId, args, exec(step.id))
@@ -265,7 +346,12 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
         next.lastOutputs[r.actionId] = { ids: ids.slice(0, 10), count: items ? items.length : 1 }
         if (isObj(r.output) && typeof r.output.id === 'string') next.selected[r.actionId.split('.')[0] as string] = r.output.id
       }
-      return { steps: [...records.values()], ctx: next }
+      const heldIds = new Set(held.map((h) => h.id))
+      return {
+        steps: [...records.values()],
+        ctx: next,
+        ...(held.length ? { held: { plan: { kind: 'plan' as const, steps: held.map((h) => ({ ...h, dependsOn: h.dependsOn.filter((d) => heldIds.has(d)) })) }, scope: heldScope } } : {}),
+      }
     },
   }
 }

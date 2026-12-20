@@ -65,7 +65,7 @@ export const planJsonSchema: Record<string, unknown> = {
   required: ['kind'],
 }
 
-export type StepStatus = 'succeeded' | 'failed' | 'skipped' | 'blocked' | 'needs_input'
+export type StepStatus = 'succeeded' | 'failed' | 'skipped' | 'blocked' | 'needs_input' | 'awaiting_confirmation' | 'declined'
 export type Verified = 'yes' | 'no' | 'not_available'
 export type Outcome = 'written' | 'found' | 'already_existed' | 'replayed'
 
@@ -87,6 +87,8 @@ export interface StepRecord {
   summary?: Record<string, string | number | boolean | null>
   options?: Array<{ id: string; label: string }>
   durationMs?: number
+  /** Records this step changed, as "<module>:<id>". */
+  targets?: string[]
 }
 
 export type RunStatus =
@@ -97,7 +99,8 @@ export type RunStatus =
   | 'answered'
   | 'unsupported'
   | 'invalid_plan'
-  | 'needs_confirmation'
+  | 'awaiting_confirmation'
+  | 'declined'
 
 export interface RunStepView {
   id: string
@@ -108,12 +111,29 @@ export interface RunStepView {
   verified: Verified
   reason?: string
   summary?: StepRecord['summary']
+  targets?: string[]
+}
+export type ConfirmationStatus = 'pending' | 'approved' | 'declined' | 'superseded' | 'expired' | 'consumed'
+export type GateReason = 'destructive' | 'external' | 'bulk' | 'unknown_scope'
+export interface ConfirmationView {
+  id: string
+  /** Only on first issue and on restore. It rotates on every restore. */
+  token?: string
+  status: ConfirmationStatus
+  /** For example "Cancel task: 6 records". Built from action names and counts, no model. */
+  operation: string
+  reasons: GateReason[]
+  count: number
+  examples: Array<{ id: string; label: string }>
+  unknownScope: boolean
+  expiresAt: string
 }
 export interface RunView {
   status: RunStatus
+  confirmation?: ConfirmationView
   clarification?: { question: string; options?: Array<{ id: string; label: string }> }
   steps: RunStepView[]
-  counts: { succeeded: number; failed: number; skipped: number; blocked: number; pending: number }
+  counts: { succeeded: number; failed: number; skipped: number; blocked: number; pending: number; awaiting: number; declined: number }
   traceId: string
 }
 

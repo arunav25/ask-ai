@@ -17,7 +17,7 @@ For a fresh project, set up the repository structure and document the commands y
 - [x] Build registry loading, schema validation, handler dispatch, permission checks and structured errors. Evidence: `npm test` (server/test/registry.spec.ts), `npm run catalog:check`.
 - [x] Complete J1 through the real chat and provider path. Test missing email, valid creation, owner assignment and duplicate retry. Evidence: `npm test` (server/test/agent/j1.spec.ts), `npm run test:e2e` (e2e/j1.spec.ts).
 - [x] Show meaningful progress, actual results and a recoverable failure in the UI. Verify the new contact via a separate read. Evidence: `npm run test:e2e` (e2e/j1.spec.ts), `npm test` (server/test/agent/j1.spec.ts, executor.spec.ts for read-back mismatch and failure paths, web/test).
-- [ ] Implement confirmation preview, approve, decline and stale-plan handling before adding bulk operations.
+- [x] Implement confirmation preview, approve, decline and stale-plan handling before adding bulk operations. Evidence: `npm test` (server/test/agent/confirmation.spec.ts: approve, decline state hash, stale revision, scope drift, retry and restart replay, concurrent approve, cross-conversation and cross-actor, expiry, partial failure, dispatcher guard; server/test/confirmation-units.spec.ts: policy, targets, repo, migration 018; web/test/RunCard.spec.ts, ChatView.spec.ts), `npm run test:e2e` (e2e/confirmation.spec.ts).
 
 ## Phase 3 | Complete the catalog
 
@@ -71,7 +71,7 @@ Replace each pending entry with actual commands, test names, trace IDs or artifa
 | --- | --- | --- |
 | R01–R03 | Chat smoke test, registry manifest, seed/reset and handler reports | Pending |
 | R04–R06 | Routing, context and cross-module tests for J1–J6 | Pending |
-| R07–R08 | Confirmation, cancellation, progress, failure and unsupported traces | Pending |
+| R07–R08 | Confirmation, cancellation, progress, failure and unsupported traces | Confirmation, decline, stale, drift, retry and partial failure covered: `npm test` (server/test/agent/confirmation.spec.ts), `npm run test:e2e` (e2e/confirmation.spec.ts). The unsupported-request trace evidence stays open. |
 | R09–R10 | Coverage, predeclared targets, comparable runs and benchmark report | Pending |
 | R11–R12 | Clean-checkout verification and complete README | Pending |
 | R13–R14 | Video, repository and accessible submission artifacts | Pending |

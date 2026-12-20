@@ -9,7 +9,61 @@ export const POLICY = {
   reminderWindow: 'this_week',
   /** A rep with this many open tasks (or more) gets no new work. */
   overloadThreshold: 5,
+  /** A plan that touches this many records (or more) needs confirmation. One place to change it. */
+  bulkThreshold: 5,
+  /** A confirmation is valid this long. */
+  confirmationTtlMs: 900_000,
+  /** A plan that touches more records than this is refused. */
+  maxTargets: 50,
+  /** If more than this share of the confirmed records is gone at approval, the preview is rebuilt. */
+  scopeShrinkLimit: 0.5,
+  /** A write whose arguments look like a filter has an unknown scope and needs confirmation. */
+  unknownScopeArgPattern: /filter|query|all/i,
+  previewExamples: 5,
 } as const
+
+export type GateReason = 'destructive' | 'external' | 'bulk' | 'unknown_scope'
+export interface ScopeStep {
+  stepId: string
+  actionId: string
+  effects: readonly ('read' | 'write' | 'destructive' | 'external')[]
+  /** Distinct "<module>:<id>" keys of the records this step changes. */
+  targets: string[]
+  /** The step changes records that cannot be listed before it runs. */
+  unknownScope: boolean
+  argNames: string[]
+}
+export interface ConfirmationPolicyCfg {
+  bulkThreshold: number
+  maxTargets: number
+}
+export interface Classification {
+  needsConfirmation: boolean
+  reasons: GateReason[]
+  affectedCount: number
+  overCap: boolean
+}
+
+/** Decides whether a plan needs confirmation. Pure. Repeated single-record steps count as one batch. */
+export function classify(steps: readonly ScopeStep[], cfg: ConfirmationPolicyCfg = POLICY): Classification {
+  const reasons = new Set<GateReason>()
+  const affected = new Set<string>()
+  let unknown = 0
+  for (const s of steps) {
+    if (s.effects.every((e) => e === 'read')) continue
+    if (s.effects.includes('destructive')) reasons.add('destructive')
+    if (s.effects.includes('external')) reasons.add('external')
+    s.targets.forEach((t) => affected.add(t))
+    if (s.targets.length === 0 || s.unknownScope) unknown++
+    if (s.unknownScope) {
+      const sensitive = s.effects.includes('destructive') || s.effects.includes('external')
+      if (sensitive || s.argNames.some((n) => POLICY.unknownScopeArgPattern.test(n))) reasons.add('unknown_scope')
+    }
+  }
+  const affectedCount = affected.size + unknown
+  if (affectedCount >= cfg.bulkThreshold) reasons.add('bulk')
+  return { needsConfirmation: reasons.size > 0, reasons: [...reasons], affectedCount, overCap: affectedCount > cfg.maxTargets }
+}
 
 export interface LocalDate {
   y: number
