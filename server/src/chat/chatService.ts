@@ -1,3 +1,4 @@
+import type { Workspace } from '../registry/types.js'
 import type { Config } from '../config.js'
 import { AppError, fromLlmError } from '../errors.js'
 import { type LlmLedger, createLedgerSink } from '../llm/ledger.js'
@@ -44,6 +45,7 @@ export function createChatService(deps: {
   lock?: TurnLock
   control?: RunControl
   log?: (e: object) => void
+  workspace?: Workspace
   cfg: Pick<Config, 'ASK_AI_HISTORY_LIMIT'>
 }): ChatService {
   const { repo, agent, cfg, ledger, ids, db } = deps
@@ -90,6 +92,7 @@ export function createChatService(deps: {
             history: history.map((m) => ({ role: m.role, content: m.content })),
             requestId,
             actor,
+            workspace: deps.workspace,
             signal: run?.signal ?? signal,
             onEvent,
             call: { sink: ledgerSink },

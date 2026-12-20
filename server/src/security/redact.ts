@@ -3,14 +3,15 @@ export const REDACTED = '[redacted]'
 
 /** Field names whose values are never shown. Ids, counts and statuses are not matched. */
 export const SENSITIVE_KEY =
-  /password|passwd|secret|token|api[-_]?key|secret[-_]?key|private[-_]?key|access[-_]?key|authorization|cookie|card|cvv|ssn|phone|mobile|confirmation/i
+  /password|passwd|secret|token|api[-_]?key|secret[-_]?key|private[-_]?key|access[-_]?key|authorization|cookie|card|cvv|ssn|phone|mobile/i
 
 /** Values that look like credentials, wherever they appear. */
 export const SECRET_PATTERNS: readonly RegExp[] = [
   /sk-[A-Za-z0-9_-]{16,}/g,
   /Bearer\s+[A-Za-z0-9._~+/=-]{8,}/gi,
   /eyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}/g,
-  /\b[A-Za-z0-9_-]{43,64}\b/g, // 32-byte base64url confirmation tokens
+  // Base64url confirmation tokens (43 characters or more) with upper, lower and a digit, so long slugs and ids stay readable.
+  /(?<![A-Za-z0-9_-])(?=[A-Za-z0-9_-]*[A-Z])(?=[A-Za-z0-9_-]*[a-z])(?=[A-Za-z0-9_-]*\d)[A-Za-z0-9_-]{43,64}(?![A-Za-z0-9_-])/g,
 ]
 
 const EMAIL = /([A-Za-z0-9._%+-])[A-Za-z0-9._%+-]*@([A-Za-z0-9.-]+\.[A-Za-z]{2,})/g
@@ -19,7 +20,7 @@ const MIN_SECRET = 8
 
 export interface RedactOptions {
   /** Known secret values, for example from the environment. Values shorter than 8 characters are ignored. */
-  secrets?: readonly string[]
+  secrets?: readonly string[] | (() => readonly string[])
   maxString?: number
   /** Replacement text. Default `[redacted]`. */
   mask?: string
@@ -32,13 +33,16 @@ export interface Redactor {
 }
 
 export function createRedactor(o: RedactOptions = {}): Redactor {
-  const secrets = (o.secrets ?? []).filter((s) => s.length >= MIN_SECRET)
+  const secretsOf = (): string[] => {
+    const list = typeof o.secrets === 'function' ? o.secrets() : (o.secrets ?? [])
+    return list.filter((s) => s.length >= MIN_SECRET)
+  }
   const maxString = o.maxString ?? 2000
   const mask = o.mask ?? REDACTED
 
   const string = (s: string): string => {
     let out = s
-    for (const secret of secrets) if (out.includes(secret)) out = out.split(secret).join(mask)
+    for (const secret of secretsOf()) if (out.includes(secret)) out = out.split(secret).join(mask)
     for (const p of SECRET_PATTERNS) out = out.replace(p, mask)
     return out.replace(EMAIL, '$1***@$2')
   }
@@ -50,6 +54,7 @@ export function createRedactor(o: RedactOptions = {}): Redactor {
       return s.length > maxString ? `${s.slice(0, maxString)}…` : s
     }
     if (v === null || typeof v !== 'object') {
+      if (typeof v === 'number' && SENSITIVE_KEY.test(key) && !KEEP_KEY.test(key)) return mask
       return typeof v === 'number' || typeof v === 'boolean' || v === undefined ? v : typeof v === 'bigint' ? String(v) : undefined
     }
     if (SENSITIVE_KEY.test(key) && !KEEP_KEY.test(key)) return mask
@@ -58,7 +63,10 @@ export function createRedactor(o: RedactOptions = {}): Redactor {
     seen.add(v)
     try {
       if (v instanceof Error) return error(v)
-      if (Array.isArray(v)) return v.slice(0, 200).map((x) => walk(x, key, depth + 1, seen))
+      if (Array.isArray(v)) {
+        const items = v.slice(0, 200).map((x) => walk(x, key, depth + 1, seen))
+        return v.length > 200 ? [...items, `[${v.length - 200} more items]`] : items
+      }
       return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x, k, depth + 1, seen)]))
     } finally {
       seen.delete(v)

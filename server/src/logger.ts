@@ -1,7 +1,7 @@
 import type { LoggerOptions } from 'pino'
 import { type Redactor, createRedactor, knownSecretValues } from './security/redact.js'
 
-export function loggerOptions(level: string, redactor: Redactor = createRedactor({ secrets: knownSecretValues() })): LoggerOptions {
+export function loggerOptions(level: string, redactor: Redactor = createRedactor({ secrets: () => knownSecretValues() })): LoggerOptions {
   return {
     level,
     redact: {

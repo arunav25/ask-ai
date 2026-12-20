@@ -2,11 +2,14 @@ import type { FastifyError, FastifyInstance, FastifyReply, FastifyRequest } from
 import { createRedactor, knownSecretValues } from '../security/redact.js'
 import { AppError, type ErrorCode } from '../errors.js'
 
+const redactor = createRedactor({ secrets: () => knownSecretValues() })
+
 function body(code: ErrorCode, message: string, details?: unknown) {
+  // Validation details quote the offending input, so they pass the redactor like logs do. Other details,
+  // such as a fresh confirmation preview with its token, are meant for the caller and stay as they are.
+  if (code === 'validation_error') return { error: { code, message: redactor.string(message), ...(details === undefined ? {} : { details: redactor.value(details) }) } }
   return { error: { code, message, ...(details === undefined ? {} : { details }) } }
 }
-
-const redactor = createRedactor({ secrets: knownSecretValues() })
 
 export function registerErrorHandlers(app: FastifyInstance): void {
   app.setErrorHandler((err: FastifyError | AppError, req: FastifyRequest, reply: FastifyReply) => {

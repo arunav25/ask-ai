@@ -1,3 +1,4 @@
+import type { Workspace } from '../src/registry/types.js'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -72,7 +73,7 @@ export interface TestApp {
 }
 
 export async function startApp(
-  opts: { dir?: string; provider?: LlmProvider; scheduler?: Scheduler; config?: Partial<Config>; webRoot?: string | null; logLevel?: Config['LOG_LEVEL']; clock?: Clock; actorOf?: ActorResolver; registry?: Registry } = {},
+  opts: { dir?: string; provider?: LlmProvider; scheduler?: Scheduler; config?: Partial<Config>; webRoot?: string | null; logLevel?: Config['LOG_LEVEL']; clock?: Clock; actorOf?: ActorResolver; registry?: Registry; workspace?: Workspace } = {},
 ): Promise<TestApp> {
   const dir = opts.dir ?? tempDir()
   const db = openDb(dir)
@@ -95,6 +96,7 @@ export async function startApp(
     scheduler: opts.scheduler,
     webRoot: opts.webRoot === undefined ? null : opts.webRoot,
     logStream,
+    workspace: opts.workspace,
   })
   return {
     app,

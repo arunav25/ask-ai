@@ -6,7 +6,7 @@ import type { RetrievalOutcome } from './improved/coverage.js'
 import type { ImprovedFlags, Tuning } from './improved/flags.js'
 import type { RunStatus, StepStatus, Verified } from './types.js'
 
-const traceRedactor = createRedactor({ secrets: knownSecretValues(), maxString: 200, mask: '***' })
+const traceRedactor = createRedactor({ secrets: () => knownSecretValues(), maxString: 200, mask: '***' })
 
 /** Masks emails, secrets and sensitive fields, and caps long text. Used on everything that is stored in a trace. */
 export function maskPii(v: unknown): unknown {
