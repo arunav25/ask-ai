@@ -78,157 +78,159 @@ Replace each pending entry with actual commands, test names, trace IDs or artifa
 
 ## Action catalog
 
+M01 to M10 evidence: `npm test -- server/test/catalog` (smoke and invalid-input test per ID, titled `Mxx.Axx smoke` / `Mxx.Axx invalid`) and `npm run catalog:check`.
+
 Each checkbox requires a registered schema pair, working handler, appropriate confirmation policy and a passing smoke test for that ID. A generated registry entry alone is insufficient.
 
 ### M01 · Contacts
 
 Manage people and their CRM profiles.
 
-- [ ] M01.A01 Create contact
-- [ ] M01.A02 Get contact details
-- [ ] M01.A03 Search contacts
-- [ ] M01.A04 Update contact details
-- [ ] M01.A05 Archive contact
-- [ ] M01.A06 Merge duplicate contacts
-- [ ] M01.A07 Assign contact owner
-- [ ] M01.A08 Set communication preferences
-- [ ] M01.A09 Add contact relationship
-- [ ] M01.A10 View contact activity timeline
+- [x] M01.A01 Create contact
+- [x] M01.A02 Get contact details
+- [x] M01.A03 Search contacts
+- [x] M01.A04 Update contact details
+- [x] M01.A05 Archive contact
+- [x] M01.A06 Merge duplicate contacts
+- [x] M01.A07 Assign contact owner
+- [x] M01.A08 Set communication preferences
+- [x] M01.A09 Add contact relationship
+- [x] M01.A10 View contact activity timeline
 
 ### M02 · Companies
 
 Manage business accounts and linked contacts.
 
-- [ ] M02.A01 Create company
-- [ ] M02.A02 Get company details
-- [ ] M02.A03 Search companies
-- [ ] M02.A04 Update company details
-- [ ] M02.A05 Archive company
-- [ ] M02.A06 Link contact to company
-- [ ] M02.A07 Unlink contact from company
-- [ ] M02.A08 Assign account manager
-- [ ] M02.A09 Merge duplicate companies
-- [ ] M02.A10 List company contacts
+- [x] M02.A01 Create company
+- [x] M02.A02 Get company details
+- [x] M02.A03 Search companies
+- [x] M02.A04 Update company details
+- [x] M02.A05 Archive company
+- [x] M02.A06 Link contact to company
+- [x] M02.A07 Unlink contact from company
+- [x] M02.A08 Assign account manager
+- [x] M02.A09 Merge duplicate companies
+- [x] M02.A10 List company contacts
 
 ### M03 · Leads
 
 Capture, qualify, and route prospective customers.
 
-- [ ] M03.A01 Create lead
-- [ ] M03.A02 Get lead details
-- [ ] M03.A03 Search leads
-- [ ] M03.A04 Update lead details
-- [ ] M03.A05 Assign lead owner
-- [ ] M03.A06 Set lead source
-- [ ] M03.A07 Record qualification answers
-- [ ] M03.A08 Update lead score
-- [ ] M03.A09 Disqualify lead with reason
-- [ ] M03.A10 Convert lead to opportunity
+- [x] M03.A01 Create lead
+- [x] M03.A02 Get lead details
+- [x] M03.A03 Search leads
+- [x] M03.A04 Update lead details
+- [x] M03.A05 Assign lead owner
+- [x] M03.A06 Set lead source
+- [x] M03.A07 Record qualification answers
+- [x] M03.A08 Update lead score
+- [x] M03.A09 Disqualify lead with reason
+- [x] M03.A10 Convert lead to opportunity
 
 ### M04 · Opportunities
 
 Track individual deals through the sales process.
 
-- [ ] M04.A01 Create opportunity
-- [ ] M04.A02 Get opportunity details
-- [ ] M04.A03 Search opportunities
-- [ ] M04.A04 Update opportunity value
-- [ ] M04.A05 Move opportunity to stage
-- [ ] M04.A06 Assign opportunity owner
-- [ ] M04.A07 Set expected close date
-- [ ] M04.A08 Mark opportunity won
-- [ ] M04.A09 Mark opportunity lost
-- [ ] M04.A10 Reopen closed opportunity
+- [x] M04.A01 Create opportunity
+- [x] M04.A02 Get opportunity details
+- [x] M04.A03 Search opportunities
+- [x] M04.A04 Update opportunity value
+- [x] M04.A05 Move opportunity to stage
+- [x] M04.A06 Assign opportunity owner
+- [x] M04.A07 Set expected close date
+- [x] M04.A08 Mark opportunity won
+- [x] M04.A09 Mark opportunity lost
+- [x] M04.A10 Reopen closed opportunity
 
 ### M05 · Pipelines
 
 Configure the stages and rules for sales pipelines.
 
-- [ ] M05.A01 Create pipeline
-- [ ] M05.A02 Get pipeline configuration
-- [ ] M05.A03 List pipelines
-- [ ] M05.A04 Rename pipeline
-- [ ] M05.A05 Archive pipeline
-- [ ] M05.A06 Add pipeline stage
-- [ ] M05.A07 Rename pipeline stage
-- [ ] M05.A08 Reorder pipeline stages
-- [ ] M05.A09 Remove empty pipeline stage
-- [ ] M05.A10 Set stage win probability
+- [x] M05.A01 Create pipeline
+- [x] M05.A02 Get pipeline configuration
+- [x] M05.A03 List pipelines
+- [x] M05.A04 Rename pipeline
+- [x] M05.A05 Archive pipeline
+- [x] M05.A06 Add pipeline stage
+- [x] M05.A07 Rename pipeline stage
+- [x] M05.A08 Reorder pipeline stages
+- [x] M05.A09 Remove empty pipeline stage
+- [x] M05.A10 Set stage win probability
 
 ### M06 · Tasks
 
 Organize work, deadlines, and assignments.
 
-- [ ] M06.A01 Create task
-- [ ] M06.A02 Get task details
-- [ ] M06.A03 Search tasks
-- [ ] M06.A04 Update task description
-- [ ] M06.A05 Assign task owner
-- [ ] M06.A06 Set task due date
-- [ ] M06.A07 Set task priority
-- [ ] M06.A08 Mark task complete
-- [ ] M06.A09 Reopen task
-- [ ] M06.A10 Cancel task
+- [x] M06.A01 Create task
+- [x] M06.A02 Get task details
+- [x] M06.A03 Search tasks
+- [x] M06.A04 Update task description
+- [x] M06.A05 Assign task owner
+- [x] M06.A06 Set task due date
+- [x] M06.A07 Set task priority
+- [x] M06.A08 Mark task complete
+- [x] M06.A09 Reopen task
+- [x] M06.A10 Cancel task
 
 ### M07 · Notes
 
 Attach contextual notes to business records.
 
-- [ ] M07.A01 Create note
-- [ ] M07.A02 Get note
-- [ ] M07.A03 Search notes
-- [ ] M07.A04 Update note
-- [ ] M07.A05 Delete note
-- [ ] M07.A06 Attach note to record
-- [ ] M07.A07 Detach note from record
-- [ ] M07.A08 Pin note
-- [ ] M07.A09 Unpin note
-- [ ] M07.A10 View note revision history
+- [x] M07.A01 Create note
+- [x] M07.A02 Get note
+- [x] M07.A03 Search notes
+- [x] M07.A04 Update note
+- [x] M07.A05 Delete note
+- [x] M07.A06 Attach note to record
+- [x] M07.A07 Detach note from record
+- [x] M07.A08 Pin note
+- [x] M07.A09 Unpin note
+- [x] M07.A10 View note revision history
 
 ### M08 · Tags
 
 Maintain labels and apply them to records.
 
-- [ ] M08.A01 Create tag
-- [ ] M08.A02 List tags
-- [ ] M08.A03 Rename tag
-- [ ] M08.A04 Set tag color
-- [ ] M08.A05 Delete unused tag
-- [ ] M08.A06 Apply tag to record
-- [ ] M08.A07 Remove tag from record
-- [ ] M08.A08 List records with tag
-- [ ] M08.A09 Merge tags
-- [ ] M08.A10 View tag usage counts
+- [x] M08.A01 Create tag
+- [x] M08.A02 List tags
+- [x] M08.A03 Rename tag
+- [x] M08.A04 Set tag color
+- [x] M08.A05 Delete unused tag
+- [x] M08.A06 Apply tag to record
+- [x] M08.A07 Remove tag from record
+- [x] M08.A08 List records with tag
+- [x] M08.A09 Merge tags
+- [x] M08.A10 View tag usage counts
 
 ### M09 · Smart Lists
 
 Define dynamic audiences using saved filters.
 
-- [ ] M09.A01 Create smart list
-- [ ] M09.A02 Get smart list definition
-- [ ] M09.A03 List smart lists
-- [ ] M09.A04 Rename smart list
-- [ ] M09.A05 Update filter rules
-- [ ] M09.A06 Preview matching records
-- [ ] M09.A07 Count matching records
-- [ ] M09.A08 Export matching records
-- [ ] M09.A09 Duplicate smart list
-- [ ] M09.A10 Delete smart list
+- [x] M09.A01 Create smart list
+- [x] M09.A02 Get smart list definition
+- [x] M09.A03 List smart lists
+- [x] M09.A04 Rename smart list
+- [x] M09.A05 Update filter rules
+- [x] M09.A06 Preview matching records
+- [x] M09.A07 Count matching records
+- [x] M09.A08 Export matching records
+- [x] M09.A09 Duplicate smart list
+- [x] M09.A10 Delete smart list
 
 ### M10 · Custom Fields
 
 Extend record schemas with typed business data.
 
-- [ ] M10.A01 Create custom field
-- [ ] M10.A02 Get field definition
-- [ ] M10.A03 List fields for module
-- [ ] M10.A04 Rename field label
-- [ ] M10.A05 Update field help text
-- [ ] M10.A06 Set field validation rules
-- [ ] M10.A07 Add dropdown option
-- [ ] M10.A08 Retire dropdown option
-- [ ] M10.A09 Set record field value
-- [ ] M10.A10 Archive custom field
+- [x] M10.A01 Create custom field
+- [x] M10.A02 Get field definition
+- [x] M10.A03 List fields for module
+- [x] M10.A04 Rename field label
+- [x] M10.A05 Update field help text
+- [x] M10.A06 Set field validation rules
+- [x] M10.A07 Add dropdown option
+- [x] M10.A08 Retire dropdown option
+- [x] M10.A09 Set record field value
+- [x] M10.A10 Archive custom field
 
 ### M11 · Conversations
 
