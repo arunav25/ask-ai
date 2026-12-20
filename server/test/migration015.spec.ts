@@ -13,7 +13,7 @@ describe('migration 015 and the learning/community seed', () => {
     runMigrations(db, MIGRATIONS.filter((m) => m.version <= 14), clock)
     seedDatabase(db)
     expect(db.get('SELECT name FROM sqlite_master WHERE name = ?', 'courses')).toBeUndefined()
-    expect(runMigrations(db, undefined, clock).applied).toEqual([15])
+    expect(runMigrations(db, MIGRATIONS.filter((m) => m.version <= 15), clock).applied).toEqual([15])
     expect(db.get<{ n: number }>('SELECT COUNT(*) AS n FROM courses')?.n).toBe(0)
     const counts = seedDatabase(db)
     expect(counts).toMatchObject({ courses: 3, enrollments: 6, reviews: 9, listings: 3 })
