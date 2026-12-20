@@ -1,0 +1,81 @@
+import type { Page } from '@playwright/test'
+import { expect, send, traces, type E2eState, type StateHash } from '../fixtures'
+import { type DemoStep, type StateCheck } from './script'
+
+export type Mutation = 'prompt' | 'marker' | 'count'
+
+/** Target of each self-test mutation. All are read-only steps. */
+const TARGET: Record<Mutation, string> = { prompt: 's3.look', marker: 's2.vague', count: 's3.assign-preview' }
+
+/** The divergence self-test: alters one step of a copy, so the run must fail on that step. */
+export function applyMutation(steps: readonly DemoStep[], m: Mutation | undefined): DemoStep[] {
+  return steps.map((s) => {
+    if (!m || s.id !== TARGET[m]) return s
+    if (m === 'prompt') return { ...s, prompt: s.prompt?.replace('e2e-j4-look: ', '') }
+    if (m === 'marker') return { ...s, log: ['This sentence is not on the screen.'] }
+    return { ...s, confirmation: '99 records will change' }
+  })
+}
+
+export interface Mem {
+  snapshot?: StateHash
+  sarahChen?: unknown
+}
+
+async function check(ctx: { state: E2eState }, c: StateCheck, mem: Mem): Promise<void> {
+  const { state } = ctx
+  switch (c.kind) {
+    case 'snapshot':
+      mem.snapshot = await state.hash()
+      if (!mem.sarahChen) mem.sarahChen = (await state.rows('contacts', { id: 'contact-sarah-chen' }))[0]
+      return
+    case 'hash-unchanged':
+      expect(await state.hash(), 'no row changed').toEqual(mem.snapshot)
+      return
+    case 'contacts':
+      await expect.poll(async () => (await state.rows('contacts', { email: c.email })).length).toBe(c.count)
+      return
+    case 'run-tasks': {
+      interface Task { lead_id: string; owner_id: string | null; due_date: string | null; idempotency_key: string | null }
+      const all = (): Promise<Task[]> => state.rows<Task>('tasks', { lead_id: [...c.leadIds, c.excluded].join(',') })
+      await expect.poll(async () => (await all()).filter((t) => t.idempotency_key?.startsWith('fu-')).length).toBe(c.leadIds.length)
+      const tasks = (await all()).filter((t) => t.idempotency_key?.startsWith('fu-'))
+      expect(tasks.map((t) => t.lead_id).sort(), 'one task per kept lead').toEqual([...c.leadIds].sort())
+      expect(tasks.every((t) => t.due_date === c.dueDate), `all due ${c.dueDate}`).toBe(true)
+      expect(tasks.some((t) => t.lead_id === c.excluded), 'excluded lead has no task').toBe(false)
+      const leads = await state.rows<{ id: string; owner_id: string | null }>('leads', { id: c.leadIds.join(',') })
+      for (const t of tasks) expect(leads.find((l) => l.id === t.lead_id)?.owner_id).toBe(t.owner_id)
+      return
+    }
+    case 'owner':
+      await expect.poll(async () => ((await state.rows<{ owner_id: string | null }>('contacts', { id: c.contactId }))[0])?.owner_id).toBe(c.ownerId)
+      expect((await state.rows('contacts', { id: 'contact-sarah-chen' }))[0], 'the other Sarah is unchanged').toEqual(mem.sarahChen)
+  }
+}
+
+/** Runs one step. Every failure message starts with `DEMO STEP <id>:` so the check script can name the step. */
+export async function runStep(ctx: { page: Page; state: E2eState }, step: DemoStep, mem: Mem): Promise<void> {
+  const { page } = ctx
+  try {
+    if (step.newChat) {
+      if (page.url() === 'about:blank') await page.goto('/')
+      else await page.getByRole('button', { name: 'New chat' }).click()
+    }
+    if (step.prompt) await send(page, step.prompt)
+    if (step.click) {
+      const btn = page.getByRole('button', { name: step.click.name, exact: step.click.exact })
+      await (step.click.nth === 'first' ? btn.first() : step.click.nth === 'last' ? btn.last() : btn).click()
+    }
+    const log = page.getByRole('log')
+    for (const t of step.log ?? []) await expect(log).toContainText(t, { timeout: 5000 })
+    if (step.steps !== undefined) await expect(page.getByTestId('step')).toHaveCount(step.steps, { timeout: 5000 })
+    if (step.stepContains) await expect(page.getByTestId('step').first()).toContainText(step.stepContains, { timeout: 5000 })
+    if (step.confirmation) await expect(page.getByTestId('confirmation-count').last()).toContainText(step.confirmation, { timeout: 5000 })
+    for (const c of step.choices ?? []) await expect(page.getByRole('group').getByRole('button').filter({ hasText: c }).first()).toBeVisible({ timeout: 5000 })
+    for (const c of step.state) await check(ctx, c, mem)
+    for (const t of await traces(page)) expect(t.planner.calls, 'planner calls per turn').toBeLessThanOrEqual(step.maxPlannerCalls === 0 ? 1 : step.maxPlannerCalls)
+  } catch (e) {
+    const msg = e instanceof Error ? e.message.split('\n').slice(0, 6).join(' | ') : String(e)
+    throw new Error(`DEMO STEP ${step.id}: ${msg}`)
+  }
+}

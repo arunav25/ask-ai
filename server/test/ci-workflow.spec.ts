@@ -21,6 +21,12 @@ describe('CI gate', () => {
     expect([...at].sort((a, b) => a - b)).toEqual(at)
     expect(ci).toContain('git diff --exit-code docs/evidence/eval')
   })
+  it('runs the demo check in the e2e job after the build', () => {
+    const e2e = ci.slice(ci.indexOf('  e2e:'))
+    const at = ['npm run build', 'npm run test:e2e', 'npm run demo:check'].map((cmd) => e2e.indexOf(`run: ${cmd}`))
+    expect(at.every((i) => i > -1)).toBe(true)
+    expect([...at].sort((a, b) => a - b)).toEqual(at)
+  })
   it('uploads the report even when a step fails', () => {
     expect(ci).toMatch(/if: always\(\)\s+uses: actions\/upload-artifact@v4/)
   })

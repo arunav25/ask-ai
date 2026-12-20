@@ -36,7 +36,10 @@
     "local:logs": "bash scripts/local/askai-local.sh logs",
     "local:deploy": "bash scripts/local/askai-local.sh deploy",
     "local:preview": "bash scripts/local/askai-local.sh preview",
-    "local:verify": "bash scripts/local/askai-local.sh verify"
+    "local:verify": "bash scripts/local/askai-local.sh verify",
+    "demo:reset": "node scripts/demo/reset.mjs",
+    "demo:start": "node scripts/demo/start.mjs",
+    "demo:check": "node scripts/demo/check.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
