@@ -2,6 +2,7 @@ import type { Config } from '../config.js'
 import { AppError, fromLlmError } from '../errors.js'
 import { type LlmLedger, createLedgerSink } from '../llm/ledger.js'
 import { LlmError, type LlmUsage } from '../llm/types.js'
+import type { Actor } from '../registry/types.js'
 import type { IdGenerator } from '../runtime.js'
 import type { Agent } from '../agent/agent.js'
 import { type TurnLock, createTurnLock } from '../agent/turnLock.js'
@@ -19,7 +20,7 @@ export interface ChatTurnResult {
 }
 
 export interface ChatService {
-  turn(input: { conversationId?: string; message: string; signal?: AbortSignal }): Promise<ChatTurnResult>
+  turn(input: { conversationId?: string; message: string; signal?: AbortSignal; actor?: Actor }): Promise<ChatTurnResult>
 }
 
 export function createChatService(deps: {
@@ -37,7 +38,7 @@ export function createChatService(deps: {
   const lock = deps.lock ?? createTurnLock()
   const ledgerSink = ledger && createLedgerSink(ledger, log)
   return {
-    async turn({ conversationId, message, signal }) {
+    async turn({ conversationId, message, signal, actor }) {
       let id = conversationId
       if (id !== undefined) {
         if (!repo.get(id)) throw new AppError('not_found', 'Conversation not found', 404)
@@ -68,6 +69,7 @@ export function createChatService(deps: {
             message,
             history: history.map((m) => ({ role: m.role, content: m.content })),
             requestId,
+            actor,
             signal,
             call: { sink: ledgerSink },
           })

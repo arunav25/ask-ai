@@ -50,7 +50,7 @@ export function createContextRepo(db: Db, clock: Clock): ContextRepo {
 }
 
 /** Compact text for the planner. Ids and short labels only. */
-export function summarizeContext(ctx: ConversationContext): string {
+export function summarizeContext(ctx: ConversationContext, confirmation?: { operation: string; count: number; examples: Array<{ id: string }> }): string {
   const lines: string[] = []
   const sel = Object.entries(ctx.selected)
   if (sel.length) lines.push(`selected: ${sel.map(([k, v]) => `${k}=${v}`).join(', ')}`)
@@ -63,6 +63,10 @@ export function summarizeContext(ctx: ConversationContext): string {
     lines.push(`pending question: ${ctx.pending.question}`)
     if (ctx.pending.known) lines.push(`known facts: ${JSON.stringify(ctx.pending.known)}`)
     if (ctx.pending.options) lines.push(`options: ${ctx.pending.options.map((o) => `${o.id}=${o.label}`).join('; ')}`)
+  }
+  if (confirmation) {
+    const line = `pending confirmation: ${confirmation.operation}; ${confirmation.count} records; ids ${confirmation.examples.map((e) => e.id).join(',')}`
+    lines.push(line.length > 300 ? line.slice(0, 300) : line)
   }
   return lines.length ? lines.join('\n') : '(empty)'
 }

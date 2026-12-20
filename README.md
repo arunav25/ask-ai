@@ -54,6 +54,9 @@ Copy values from `.env.example`. The app reads the process environment only (it 
 | `ASK_AI_HISTORY_LIMIT` | `20` | Recent messages sent to the model |
 | `ASK_AI_RETRIEVAL_BUDGET` | `12` | Candidate actions shown to the planner (1..40) |
 | `ASK_AI_AGENT_MAX_STEPS` | `8` | Most steps in one plan (1..20) |
+| `ASK_AI_BULK_THRESHOLD` | `5` | A plan that changes this many records or more needs approval (1..50) |
+| `ASK_AI_CONFIRMATION_TTL_MS` | `900000` | How long an approval stays valid (60000..86400000) |
+| `ASK_AI_MAX_CONFIRM_TARGETS` | `50` | A plan over this many records is refused (1..200) |
 | `ASK_AI_MOCK_SCRIPT` | none | Path to a JSON fixture list for the mock provider. Tests and e2e only. Refused when `NODE_ENV=production` |
 | `ANTHROPIC_API_KEY` | none | Required only when the provider is `anthropic` |
 | `ANTHROPIC_MODEL` | `claude-sonnet-5-5` | Model name sent to Anthropic |
@@ -113,3 +116,14 @@ Modules live in `server/src/catalog/`. Each file default-exports `defineModule({
 ## Agent
 
 A chat turn runs through context, retrieval, one planning call, validation, execution and a report. See [docs/AGENT.md](docs/AGENT.md).
+
+## Confirmation and idempotency
+
+Destructive actions, external actions and plans that change `ASK_AI_BULK_THRESHOLD` records or more do not run on their own. The chat shows a card with the operation, the record count and example records. Nothing changes until you press Approve. Decline changes nothing.
+
+- Confirm-required steps come from each action's `effects`. Repeated single-record steps in one plan count as one batch. The thresholds live in `POLICY` (`server/src/domain/policy.ts`).
+- Approval is bound to the actor, the conversation, the plan revision, the record ids and the operation. A later plan, another conversation or another actor makes it invalid (`stale_confirmation`, `confirmation_forbidden`).
+- On approve, only the previewed ids can change. Records added since the preview are not touched. Records that changed or vanished are skipped and reported. If most of them changed, nothing runs and a new preview is returned (`scope_changed`).
+- Each confirmed write has an idempotency key stored in `agent_operations` (unique per conversation). Retrying an approval replays the stored result. A new request gets a new confirmation and new keys.
+- API: `POST /api/confirmations/:id/approve`, `POST /api/confirmations/:id/decline` (body `{conversationId, token}`) and `GET /api/conversations/:id/confirmation`. The last one restores a pending card after a reload. It issues a new token and the old one stops working.
+- Actions can add an optional `scope` hint (`server/src/registry/types.ts`) for example records and for the recheck. Without a hint, record ids come from the primary id arguments and the recheck relies on the action's own errors.

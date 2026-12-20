@@ -1,39 +1,277 @@
 [
   {
-    "match": { "purpose": "plan", "lastUserIncludes": "priya.e2e@example.test" },
+    "match": {
+      "purpose": "plan",
+      "lastUserIncludes": "priya.e2e@example.test"
+    },
     "repeat": true,
-    "usage": { "input": 900, "output": 150 },
+    "usage": {
+      "input": 900,
+      "output": 150
+    },
     "plan": {
       "kind": "plan",
       "steps": [
-        { "id": "s1", "actionId": "M48.A03", "args": { "q": "Ana", "active": true }, "dependsOn": [] },
-        { "id": "s2", "actionId": "M01.A01", "args": { "firstName": "Priya", "lastName": "Nair", "email": "priya.e2e@example.test" }, "dependsOn": [] },
-        { "id": "s3", "actionId": "M01.A07", "args": { "id": { "$ref": "s2.id" }, "ownerId": { "$ref": "s1.items[].id" } }, "dependsOn": ["s1", "s2"] }
+        {
+          "id": "s1",
+          "actionId": "M48.A03",
+          "args": {
+            "q": "Ana",
+            "active": true
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "s2",
+          "actionId": "M01.A01",
+          "args": {
+            "firstName": "Priya",
+            "lastName": "Nair",
+            "email": "priya.e2e@example.test"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "s3",
+          "actionId": "M01.A07",
+          "args": {
+            "id": {
+              "$ref": "s2.id"
+            },
+            "ownerId": {
+              "$ref": "s1.items[].id"
+            }
+          },
+          "dependsOn": [
+            "s1",
+            "s2"
+          ]
+        }
       ]
     }
   },
   {
-    "match": { "purpose": "plan", "lastUserIncludes": "sarah.e2e@example.test" },
+    "match": {
+      "purpose": "plan",
+      "lastUserIncludes": "sarah.e2e@example.test"
+    },
     "repeat": true,
-    "usage": { "input": 900, "output": 120 },
+    "usage": {
+      "input": 900,
+      "output": 120
+    },
     "plan": {
       "kind": "plan",
-      "steps": [{ "id": "s1", "actionId": "M01.A01", "args": { "firstName": "Sarah", "lastName": "Chen", "email": "sarah.e2e@example.test" }, "dependsOn": [] }]
+      "steps": [
+        {
+          "id": "s1",
+          "actionId": "M01.A01",
+          "args": {
+            "firstName": "Sarah",
+            "lastName": "Chen",
+            "email": "sarah.e2e@example.test"
+          },
+          "dependsOn": []
+        }
+      ]
     }
   },
   {
-    "match": { "purpose": "plan", "lastUserIncludes": "dana.e2e@example.test" },
+    "match": {
+      "purpose": "plan",
+      "lastUserIncludes": "dana.e2e@example.test"
+    },
     "repeat": true,
-    "usage": { "input": 900, "output": 120 },
+    "usage": {
+      "input": 900,
+      "output": 120
+    },
     "plan": {
       "kind": "plan",
-      "steps": [{ "id": "s1", "actionId": "M01.A01", "args": { "firstName": "Dana", "lastName": "Cole", "email": "dana.e2e@example.test" }, "dependsOn": [] }]
+      "steps": [
+        {
+          "id": "s1",
+          "actionId": "M01.A01",
+          "args": {
+            "firstName": "Dana",
+            "lastName": "Cole",
+            "email": "dana.e2e@example.test"
+          },
+          "dependsOn": []
+        }
+      ]
     }
   },
   {
-    "match": { "purpose": "plan", "lastUserIncludes": "named Sarah Chen", "lastUserNotIncludes": "@" },
+    "match": {
+      "purpose": "plan",
+      "lastUserIncludes": "named Sarah Chen",
+      "lastUserNotIncludes": "@"
+    },
     "repeat": true,
-    "usage": { "input": 700, "output": 60 },
-    "plan": { "kind": "clarify", "question": "What email address should I use for Sarah Chen?", "known": { "firstName": "Sarah", "lastName": "Chen" } }
+    "usage": {
+      "input": 700,
+      "output": 60
+    },
+    "plan": {
+      "kind": "clarify",
+      "question": "What email address should I use for Sarah Chen?",
+      "known": {
+        "firstName": "Sarah",
+        "lastName": "Chen"
+      }
+    }
+  },
+  {
+    "match": {
+      "purpose": "plan",
+      "lastUserIncludes": "e2e-bulk-approve"
+    },
+    "repeat": true,
+    "usage": {
+      "input": 900,
+      "output": 150
+    },
+    "plan": {
+      "kind": "plan",
+      "steps": [
+        {
+          "id": "s1",
+          "actionId": "M06.A10",
+          "args": {
+            "taskId": "task-chen-call"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "s2",
+          "actionId": "M06.A10",
+          "args": {
+            "taskId": "task-chen-proposal"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "s3",
+          "actionId": "M06.A10",
+          "args": {
+            "taskId": "task-cleo-1"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "s4",
+          "actionId": "M06.A10",
+          "args": {
+            "taskId": "task-cleo-2"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "s5",
+          "actionId": "M06.A10",
+          "args": {
+            "taskId": "task-cleo-3"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "s6",
+          "actionId": "M06.A10",
+          "args": {
+            "taskId": "task-cleo-4"
+          },
+          "dependsOn": []
+        }
+      ]
+    }
+  },
+  {
+    "match": {
+      "purpose": "plan",
+      "lastUserIncludes": "e2e-bulk-decline"
+    },
+    "repeat": true,
+    "usage": {
+      "input": 900,
+      "output": 150
+    },
+    "plan": {
+      "kind": "plan",
+      "steps": [
+        {
+          "id": "s1",
+          "actionId": "M06.A10",
+          "args": {
+            "taskId": "task-dup-a"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "s2",
+          "actionId": "M06.A10",
+          "args": {
+            "taskId": "task-dup-b"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "s3",
+          "actionId": "M06.A10",
+          "args": {
+            "taskId": "task-okafor-contract"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "s4",
+          "actionId": "M06.A10",
+          "args": {
+            "taskId": "task-omar-intro"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "s5",
+          "actionId": "M06.A10",
+          "args": {
+            "taskId": "task-prior-1"
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "s6",
+          "actionId": "M06.A10",
+          "args": {
+            "taskId": "task-prior-2"
+          },
+          "dependsOn": []
+        }
+      ]
+    }
+  },
+  {
+    "match": {
+      "purpose": "plan",
+      "lastUserIncludes": "e2e-list-cancelled"
+    },
+    "repeat": true,
+    "usage": {
+      "input": 700,
+      "output": 80
+    },
+    "plan": {
+      "kind": "plan",
+      "steps": [
+        {
+          "id": "s1",
+          "actionId": "M06.A03",
+          "args": {
+            "status": "cancelled"
+          },
+          "dependsOn": []
+        }
+      ]
+    }
   }
 ]

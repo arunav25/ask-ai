@@ -1,4 +1,4 @@
-import type { Plan, RunStatus, RunView, StepRecord } from './types.js'
+import type { ConfirmationView, Plan, RunStatus, RunView, StepRecord } from './types.js'
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 
@@ -33,13 +33,18 @@ function describe(s: StepRecord): string {
       return `${s.name}: not run. ${s.reason ?? ''}`.trim()
     case 'needs_input':
       return `${s.name}: waiting for you. ${s.reason ?? ''}`.trim()
+    case 'awaiting_confirmation':
+      return `${s.name}: waiting for your approval. Not run yet.`
+    case 'declined':
+      return `${s.name}: declined. Nothing was changed.`
   }
 }
 
 export function countsOf(steps: readonly StepRecord[]): RunView['counts'] {
-  const c = { succeeded: 0, failed: 0, skipped: 0, blocked: 0, pending: 0 }
+  const c = { succeeded: 0, failed: 0, skipped: 0, blocked: 0, pending: 0, awaiting: 0, declined: 0 }
   for (const s of steps) {
     if (s.status === 'needs_input') c.pending++
+    else if (s.status === 'awaiting_confirmation') c.awaiting++
     else c[s.status]++
   }
   return c
@@ -48,7 +53,8 @@ export function countsOf(steps: readonly StepRecord[]): RunView['counts'] {
 export function statusOf(steps: readonly StepRecord[]): RunStatus {
   const c = countsOf(steps)
   if (c.succeeded === steps.length) return 'completed'
-  if (c.blocked > 0 && c.succeeded === 0 && c.failed === 0 && c.pending === 0) return 'needs_confirmation'
+  if (c.awaiting > 0) return 'awaiting_confirmation'
+  if (c.declined > 0 && c.succeeded === 0 && c.failed === 0) return 'declined'
   return c.succeeded > 0 ? 'partial' : 'failed'
 }
 
@@ -68,21 +74,24 @@ export function report(plan: Plan, steps: readonly StepRecord[], pending?: { que
   const head =
     status === 'completed'
       ? `Done. ${c.succeeded} of ${steps.length} step${steps.length === 1 ? '' : 's'} completed.`
-      : status === 'needs_confirmation'
-        ? 'Nothing was run. This needs a confirmation step that is not available yet.'
+      : status === 'awaiting_confirmation'
+        ? `Nothing was changed yet. ${c.awaiting} step${c.awaiting === 1 ? '' : 's'} need${c.awaiting === 1 ? 's' : ''} your approval.`
+        : status === 'declined'
+          ? 'Nothing was changed.'
         : status === 'partial'
-          ? `Partly done. ${c.succeeded} of ${steps.length} steps completed.`
-          : 'I could not complete this. No change was confirmed.'
+            ? `Partly done. ${c.succeeded} of ${steps.length} steps completed${c.failed ? `, ${c.failed} failed` : ''}${c.skipped ? `, ${c.skipped} skipped` : ''}.`
+            : 'I could not complete this. No change was confirmed.'
   const lines = steps.map((s) => `- ${describe(s)}`)
   const clarification = pending ? { question: pending.question, options: pending.options } : undefined
   return { text: [head, ...lines].join('\n'), status, clarification }
 }
 
-export function toRunView(status: RunStatus, steps: readonly StepRecord[], traceId: string, clarification?: RunView['clarification']): RunView {
+export function toRunView(status: RunStatus, steps: readonly StepRecord[], traceId: string, clarification?: RunView['clarification'], confirmation?: ConfirmationView): RunView {
   return {
     status,
     ...(clarification ? { clarification } : {}),
-    steps: steps.map((s) => ({ id: s.id, actionId: s.actionId, name: s.name, status: s.status, outcome: s.outcome, verified: s.verified, reason: s.reason, summary: s.summary })),
+    ...(confirmation ? { confirmation } : {}),
+    steps: steps.map((s) => ({ id: s.id, actionId: s.actionId, name: s.name, status: s.status, outcome: s.outcome, verified: s.verified, reason: s.reason, summary: s.summary, ...(s.targets?.length ? { targets: s.targets } : {}) })),
     counts: countsOf(steps),
     traceId,
   }

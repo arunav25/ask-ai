@@ -24,6 +24,8 @@ export interface ExecutionContext {
   readonly clock: Clock
   /** Handlers own their transactions (use `storage.transaction`). */
   readonly storage: Db
+  /** Proof that the user approved this operation. Only the confirmation service can create one. */
+  readonly confirmation?: unknown
 }
 
 /**
@@ -45,6 +47,24 @@ export interface VerifyHint {
   }
 }
 
+/**
+ * Data only. Lets the agent show example records in a confirmation preview and recheck
+ * each record when the user approves. `readInput` builds the read input from one record id.
+ */
+export interface ScopeHint {
+  /** Plural noun for the preview ("tasks"). */
+  noun?: string
+  /** Overrides generic target extraction. Pure, from validated args. */
+  targets?: (args: any) => string[] // eslint-disable-line @typescript-eslint/no-explicit-any
+  describe?: {
+    readActionId: string
+    readInput: (id: string) => unknown
+    label: (output: any) => string // eslint-disable-line @typescript-eslint/no-explicit-any
+    /** False when the record no longer fits the operation (for example it is already closed). Defaults to true. */
+    matches?: (output: any) => boolean // eslint-disable-line @typescript-eslint/no-explicit-any
+  }
+}
+
 export interface Action<I = unknown, O = unknown> {
   id: string
   moduleId: string
@@ -54,6 +74,7 @@ export interface Action<I = unknown, O = unknown> {
   output: Schema<O>
   effects: readonly Effect[]
   verify?: VerifyHint
+  scope?: ScopeHint
   /** Maps an id argument to a read action that finds it by name (for example ownerId to a user lookup). Data for retrieval, not routing. */
   resolvers?: Readonly<Record<string, string>>
   execute: (input: I, context: ExecutionContext) => Promise<O>
@@ -78,6 +99,7 @@ export function defineAction<In extends z.ZodType, Out extends z.ZodType>(a: {
   output: Out
   effects: readonly Effect[]
   verify?: VerifyHint
+  scope?: ScopeHint
   resolvers?: Readonly<Record<string, string>>
   execute: (input: z.output<In>, ctx: ExecutionContext) => Promise<z.input<Out>>
 }): Action<z.output<In>, z.output<Out>> {

@@ -1,12 +1,13 @@
 import { performance } from 'node:perf_hooks'
 import type { Logger } from 'pino'
 import { AppError } from '../errors.js'
+import { isValidGrant } from '../agent/confirmGrant.js'
 import { type PermissionHook, allowAll } from './permissions.js'
 import type { Registry } from './registry.js'
 import { ActionError, type Effect, type ExecutionContext } from './types.js'
 import { isMutating } from './ids.js'
 
-export type DispatchErrorCode = 'unknown_action' | 'input_invalid' | 'permission_denied' | 'handler_error' | 'output_invalid'
+export type DispatchErrorCode = 'unknown_action' | 'input_invalid' | 'permission_denied' | 'handler_error' | 'output_invalid' | 'confirmation_required'
 export interface FieldIssue {
   path: string
   code: string
@@ -37,6 +38,8 @@ export interface DispatcherDeps {
   permissions?: PermissionHook
   log: Pick<Logger, 'info' | 'warn' | 'error'>
   timer?: () => number
+  /** Refuse destructive and external actions that carry no confirmation grant. The app turns this on. */
+  requireConfirmation?: boolean
 }
 
 const MESSAGES: Record<DispatchErrorCode, string> = {
@@ -45,6 +48,7 @@ const MESSAGES: Record<DispatchErrorCode, string> = {
   permission_denied: 'You are not allowed to run this action.',
   handler_error: 'The action failed.',
   output_invalid: 'The action returned an unexpected result.',
+  confirmation_required: 'This action needs the user to confirm it first.',
 }
 
 function issuesOf(error: { issues: ReadonlyArray<{ path: PropertyKey[]; code: string; message: string }> }): FieldIssue[] {
@@ -99,6 +103,9 @@ export function createDispatcher(deps: DispatcherDeps): Dispatcher {
       }
 
       const mutating = isMutating(effects)
+      if (deps.requireConfirmation && (effects.includes('destructive') || effects.includes('external')) && !isValidGrant(ctx.confirmation, actionId)) {
+        return fail({ code: 'confirmation_required' })
+      }
       let result: unknown
       try {
         result = await action.execute(input, ctx)
@@ -118,7 +125,7 @@ export function createDispatcher(deps: DispatcherDeps): Dispatcher {
 }
 
 export function failureToAppError(f: DispatchFailure): AppError {
-  const status = { unknown_action: 404, input_invalid: 400, permission_denied: 403, handler_error: f.reason ? 422 : 500, output_invalid: 500 }[f.code]
+  const status = { unknown_action: 404, input_invalid: 400, permission_denied: 403, handler_error: f.reason ? 422 : 500, output_invalid: 500, confirmation_required: 409 }[f.code]
   const details: Record<string, unknown> = { actionId: f.actionId }
   if (f.issues) details.issues = f.issues
   if (f.reason) details.reason = f.reason

@@ -136,7 +136,7 @@ describe('execution', () => {
     const plan = { kind: 'plan', steps: [{ id: 's1', actionId: 'M01.A05', args: { id: 'c1' }, dependsOn: [] }] }
     const { chat } = await boot([planFixture(plan, { repeat: true })])
     const r = await chat('delete contact c1')
-    expect(['needs_confirmation', 'invalid_plan']).toContain(r.body.run.status)
+    expect(['awaiting_confirmation', 'invalid_plan']).toContain(r.body.run.status)
   })
 
   it('records usage and cost in the trace', async () => {

@@ -5,6 +5,10 @@ import fastifyStatic from '@fastify/static'
 import Fastify, { type FastifyBaseLogger, type FastifyInstance } from 'fastify'
 import { pino } from 'pino'
 import { createAgent } from './agent/agent.js'
+import { type ActorResolver, createConfirmService, defaultActorResolver } from './agent/confirmService.js'
+import { createConfirmationRepo } from './agent/confirmations.js'
+import { createTurnLock } from './agent/turnLock.js'
+import { confirmationsRoute } from './http/routes/confirmations.js'
 import { createContextRepo } from './agent/context.js'
 import { createExecutor } from './agent/executor.js'
 import { createOperationRepo } from './agent/operations.js'
@@ -45,6 +49,8 @@ export interface AppDeps {
   webRoot?: string | null
   /** Receives log lines instead of stdout. Used by tests. */
   logStream?: Writable
+  /** Who is calling. Tests inject other actors. */
+  actorOf?: ActorResolver
 }
 
 const CSP =
@@ -67,20 +73,28 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const llm = createLlm(config, { provider: deps.provider, scheduler: deps.scheduler })
   const ledger = createLlmLedger(db, clock)
   const registry = deps.registry ?? (await loadRegistry())
-  const dispatcher = createDispatcher({ registry, log: app.log })
+  const dispatcher = createDispatcher({ registry, log: app.log, requireConfirmation: true })
   const traces = createTraceRepo(db, clock)
+  const lock = createTurnLock()
+  const contexts = createContextRepo(db, clock)
+  const confirmations = createConfirmationRepo(db, clock)
+  const executor = createExecutor({ registry, dispatcher, ops: createOperationRepo(db, clock), db, clock })
+  const confirm = createConfirmService({ db, clock, registry, dispatcher, executor, confirmations, contexts, traces, repo, lock, cfg: config })
+  const actorOf = deps.actorOf ?? defaultActorResolver
   const agent = createAgent({
     db,
     clock,
     registry,
     retriever: createLexicalRetriever(registry),
     planner: createPlanner({ llm, registry }),
-    executor: createExecutor({ registry, dispatcher, ops: createOperationRepo(db, clock), db, clock }),
-    contexts: createContextRepo(db, clock),
+    executor,
+    contexts,
     traces,
+    confirm,
+    confirmations,
     cfg: config,
   })
-  const chat = createChatService({ db, repo, agent, ids, ledger, cfg: config, log: (e) => app.log.error(e) })
+  const chat = createChatService({ db, repo, agent, ids, ledger, lock, cfg: config, log: (e) => app.log.error(e) })
 
   registerErrorHandlers(app)
 
@@ -100,7 +114,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   })
 
   healthRoute(app, readVersion())
-  chatRoute(app, chat, config.ASK_AI_MAX_MESSAGE_CHARS)
+  chatRoute(app, chat, config.ASK_AI_MAX_MESSAGE_CHARS, actorOf)
+  confirmationsRoute(app, confirm, repo, actorOf)
   conversationsRoute(app, repo)
   tracesRoute(app, repo, traces)
 

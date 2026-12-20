@@ -8,7 +8,8 @@ import type { Config } from '../src/config.js'
 import type { Scheduler } from '../src/llm/scheduler.js'
 import type { LlmProvider } from '../src/llm/types.js'
 import { type Registry, loadRegistry } from '../src/registry/index.js'
-import { fixedClock, sequentialIds } from '../src/runtime.js'
+import type { ActorResolver } from '../src/agent/confirmService.js'
+import { type Clock, fixedClock, sequentialIds } from '../src/runtime.js'
 import { type Db, openDb } from '../src/storage/db.js'
 import { runMigrations } from '../src/storage/migrate.js'
 import { seedDataDir } from '../src/storage/seed.js'
@@ -40,6 +41,9 @@ export function testConfig(dataDir: string, over: Partial<Config> = {}): Config 
     ASK_AI_PRICE_AS_OF: '2026-01-01',
     ASK_AI_RETRIEVAL_BUDGET: 12,
     ASK_AI_AGENT_MAX_STEPS: 8,
+    ASK_AI_BULK_THRESHOLD: 5,
+    ASK_AI_CONFIRMATION_TTL_MS: 900_000,
+    ASK_AI_MAX_CONFIRM_TARGETS: 50,
     ANTHROPIC_MODEL: 'claude-sonnet-5-5',
     dataDir,
     ...over,
@@ -59,7 +63,7 @@ export interface TestApp {
 }
 
 export async function startApp(
-  opts: { dir?: string; provider?: LlmProvider; scheduler?: Scheduler; config?: Partial<Config>; webRoot?: string | null; logLevel?: Config['LOG_LEVEL'] } = {},
+  opts: { dir?: string; provider?: LlmProvider; scheduler?: Scheduler; config?: Partial<Config>; webRoot?: string | null; logLevel?: Config['LOG_LEVEL']; clock?: Clock; actorOf?: ActorResolver } = {},
 ): Promise<TestApp> {
   const dir = opts.dir ?? tempDir()
   const db = openDb(dir)
@@ -75,7 +79,8 @@ export async function startApp(
     config: testConfig(dir, { LOG_LEVEL: opts.logLevel ?? 'silent', ...opts.config }),
     db,
     registry: await sharedRegistry(),
-    clock: fixedClock('2026-01-05T09:00:00.000Z'),
+    clock: opts.clock ?? fixedClock('2026-01-05T09:00:00.000Z'),
+    actorOf: opts.actorOf,
     ids: sequentialIds('id'),
     provider: opts.provider,
     scheduler: opts.scheduler,

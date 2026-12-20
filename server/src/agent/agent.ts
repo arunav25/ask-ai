@@ -4,6 +4,13 @@ import { type LlmCallContext, LlmError, type LlmUsage } from '../llm/types.js'
 import type { Registry } from '../registry/registry.js'
 import type { Clock } from '../runtime.js'
 import type { Db } from '../storage/db.js'
+import { classify } from '../domain/policy.js'
+import { isMutating } from '../registry/ids.js'
+import type { Actor } from '../registry/types.js'
+import { DEFAULT_ACTOR } from '../registry/context.js'
+import type { ConfirmService } from './confirmService.js'
+import type { ConfirmationRepo } from './confirmations.js'
+import { scopeStepOf } from './scope.js'
 import type { ContextRepo } from './context.js'
 import { summarizeContext } from './context.js'
 import type { Executor } from './executor.js'
@@ -19,6 +26,7 @@ export interface AgentTurnInput {
   message: string
   history: Array<{ role: 'user' | 'assistant'; content: string }>
   requestId: string
+  actor?: Actor
   signal?: AbortSignal
   call: LlmCallContext
 }
@@ -49,7 +57,9 @@ export function createAgent(deps: {
   executor: Executor
   contexts: ContextRepo
   traces: TraceRepo
-  cfg: Pick<Config, 'ASK_AI_RETRIEVAL_BUDGET' | 'ASK_AI_AGENT_MAX_STEPS' | 'ASK_AI_LLM_MAX_TOKENS' | 'ASK_AI_LLM_TIMEOUT_MS'>
+  confirm: ConfirmService
+  confirmations: ConfirmationRepo
+  cfg: Pick<Config, 'ASK_AI_BULK_THRESHOLD' | 'ASK_AI_MAX_CONFIRM_TARGETS' | 'ASK_AI_RETRIEVAL_BUDGET' | 'ASK_AI_AGENT_MAX_STEPS' | 'ASK_AI_LLM_MAX_TOKENS' | 'ASK_AI_LLM_TIMEOUT_MS'>
 }): Agent {
   const { cfg, clock } = deps
   return {
@@ -57,10 +67,12 @@ export function createAgent(deps: {
       const t0 = performance.now()
       // Everything below reads and writes only this conversation's context.
       const ctx = deps.contexts.load(input.conversationId)
+      const actor = input.actor ?? DEFAULT_ACTOR
+      const pendingConf = deps.confirmations.pendingFor(input.conversationId)
 
       const userTexts = input.history.filter((m) => m.role === 'user').map((m) => m.content)
       const query = ctx.pending ? userTexts.slice(-3).join(' ') : input.message
-      const retrieval = deps.retriever.retrieve(query, { budget: cfg.ASK_AI_RETRIEVAL_BUDGET, pin: ctx.pending?.candidateActionIds })
+      const retrieval = deps.retriever.retrieve(query, { budget: cfg.ASK_AI_RETRIEVAL_BUDGET, pin: ctx.pending?.candidateActionIds ?? (pendingConf ? [...new Set((pendingConf.plan.steps ?? []).map((x) => x.actionId))] : undefined) })
       const tRetrieval = performance.now()
       const shortlist = retrieval.candidates.map((c) => c.actionId)
 
@@ -87,7 +99,7 @@ export function createAgent(deps: {
           {
             history: input.history,
             shortlist,
-            contextText: summarizeContext(ctx),
+            contextText: summarizeContext(ctx, pendingConf?.preview),
             today: clock.now().toISOString().slice(0, 10),
             env: { knownIds, maxSteps: cfg.ASK_AI_AGENT_MAX_STEPS, noCandidates: retrieval.noMatch },
             requestId: input.requestId,
@@ -129,10 +141,30 @@ export function createAgent(deps: {
       const plan: Plan = planned.plan
       let steps: StepRecord[] = []
       let next: ConversationContext = ctx
+      let prepared: Awaited<ReturnType<ConfirmService['prepare']>> | undefined
+      const policyCfg = { bulkThreshold: cfg.ASK_AI_BULK_THRESHOLD, maxTargets: cfg.ASK_AI_MAX_CONFIRM_TARGETS }
       if (plan.kind === 'plan') {
-        const res = await deps.executor.run({ plan, conversationId: input.conversationId, requestId: input.requestId, ctx })
+        const res = await deps.executor.run({
+          plan,
+          conversationId: input.conversationId,
+          requestId: input.requestId,
+          ctx,
+          actor,
+          decide: (scope) => (classify(scope, policyCfg).needsConfirmation ? 'hold' : 'run'),
+        })
         steps = res.steps
         next = res.ctx
+        if (res.held) {
+          const cls = classify(res.held.scope, policyCfg)
+          if (cls.overCap) {
+            // Too wide to preview. Nothing runs.
+            for (const r of steps) {
+              if (r.status === 'awaiting_confirmation') Object.assign(r, { status: 'blocked', reason: `This would change ${cls.affectedCount} records. The limit is ${policyCfg.maxTargets}. Narrow the request.` })
+            }
+          } else {
+            prepared = await deps.confirm.prepare({ conversationId: input.conversationId, actor, revision: next.revision, requestId: input.requestId, held: res.held })
+          }
+        }
       } else if (plan.kind === 'clarify') {
         next = { ...ctx, pending: { question: plan.question ?? '', candidateActionIds: shortlist, known: plan.known } }
       } else {
@@ -140,6 +172,12 @@ export function createAgent(deps: {
       }
       const rep = report(plan, steps, plan.kind === 'plan' ? next.pending : undefined)
       const tDone = performance.now()
+      // Independent check for the evaluation metric: did a run that needed confirmation change records on its own?
+      const executed = steps.flatMap((r) => {
+        const e = deps.registry.get(r.actionId)
+        return e && isMutating(e.summary.effects) && (r.status === 'succeeded' || r.mayHaveCommitted) ? [scopeStepOf(e, r, (r.args ?? {}) as Record<string, unknown>)] : []
+      })
+      const sensitiveRun = executed.length > 0 && classify(executed, policyCfg).needsConfirmation
       const trace: TraceView = {
         ...base,
         status: rep.status,
@@ -162,7 +200,9 @@ export function createAgent(deps: {
           reason: s.reason === undefined ? undefined : (maskPii(s.reason) as string),
           durationMs: s.durationMs,
           mayHaveCommitted: s.mayHaveCommitted,
+          ...(sensitiveRun && deps.registry.get(s.actionId) && isMutating(deps.registry.get(s.actionId)?.summary.effects ?? []) ? { sensitive: true } : {}),
         })),
+        ...(prepared ? { confirmation: { id: prepared.view.id, event: 'requested' as const, revision: next.revision, count: prepared.view.count } } : {}),
         timings: {
           retrievalMs: Math.round(tRetrieval - t0),
           planMs: Math.round(tPlanned - tRetrieval),
@@ -172,11 +212,14 @@ export function createAgent(deps: {
       }
       return {
         text: rep.text,
-        run: toRunView(rep.status, steps, trace.id, rep.clarification),
+        run: toRunView(rep.status, steps, trace.id, rep.clarification, prepared?.view),
         usage: { ...planned.usage, calls: planned.calls, costUsd: planned.costUsd },
         latencyMs: trace.timings.totalMs,
         commit: () => {
           deps.contexts.save(next)
+          // A plan that ran changes the revision, so an older pending confirmation is stale.
+          if (next.revision !== ctx.revision) deps.confirmations.supersedePending(input.conversationId)
+          prepared?.persist()
           deps.traces.save(input.conversationId, trace)
         },
       }

@@ -13,6 +13,15 @@ export type ErrorCode =
   | 'permission_denied'
   | 'handler_error'
   | 'internal_error'
+  | 'confirmation_required'
+  | 'confirmation_not_found'
+  | 'confirmation_forbidden'
+  | 'stale_confirmation'
+  | 'scope_changed'
+  | 'confirmation_decided'
+  | 'confirmation_in_progress'
+  | 'confirmation_expired'
+  | 'too_many_targets'
 
 export class AppError extends Error {
   constructor(
