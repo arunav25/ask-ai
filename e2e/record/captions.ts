@@ -20,7 +20,8 @@ export const SLOT_TITLES: Record<Slot['id'], string> = {
 export function limitationFor(report: BenchReport): string {
   const q = report.mock.paths
   const drop = ((q.baseline.quality.taskSuccess.value - q.improved.quality.taskSuccess.value) * 100).toFixed(1)
-  return `Limitation: the improved path is slower on mock compute and ${drop} points lower on task success. Live results are unmeasured.`
+  const success = Number(drop) > 0 ? `${drop} points lower on task success` : 'equal on task success'
+  return `Limitation: the improved path is slower on mock compute and ${success}. Live results are unmeasured.`
 }
 
 /** Caption lines of segment 6: the mock label, the four figures of docs/DEMO.md and the limitation. */

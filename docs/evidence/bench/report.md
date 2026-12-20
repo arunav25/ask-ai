@@ -4,7 +4,7 @@
 
 Mock provider. The planner is scripted and timings are mock compute only. This is not a claim about live performance.
 
-Dataset 1.0.0 revision 1. Provider mock. Git cfde86bf209b14aa75f57694eb2bb04dc426ff2b. Targets file docs/benchmarks/targets.json (blob d30a1c7ffade3af636888ee42b6aba65b28cd6ed, first commit 9ff3641f5285e6166dc7e7b5052fbdd7ae588a1e). Node v22.24.0, darwin arm64, Apple M3 Pro x11, region n/a (local), concurrency 1, repetitions 1, timeout 20000 ms, cache cold: a fresh app and data dir per scenario. Model mock. Pricing USD per million tokens (input 3, output 15, cache read 0.3, cache write 3.75), source https://docs.claude.com/en/docs/about-claude/pricing, as of 2026-12-20. Command: `npm run bench -- --provider mock --out docs/evidence/bench`.
+Dataset 1.0.0 revision 1. Provider mock. Git 3bc0b60bb73801109a32d263ff5d65365b18fb19. Targets file docs/benchmarks/targets.json (blob d30a1c7ffade3af636888ee42b6aba65b28cd6ed, first commit 9ff3641f5285e6166dc7e7b5052fbdd7ae588a1e). Node v22.24.0, darwin arm64, Apple M3 Pro x11, region n/a (local), concurrency 1, repetitions 1, timeout 20000 ms, cache cold: a fresh app and data dir per scenario. Model mock. Pricing USD per million tokens (input 3, output 15, cache read 0.3, cache write 3.75), source https://docs.claude.com/en/docs/about-claude/pricing, as of 2026-12-20. Command: `npm run bench -- --provider mock --out docs/evidence/bench --publish`.
 
 ## Mock results
 
@@ -14,14 +14,14 @@ p50 / p95 in ms. n counts every sample. A timeout stays in n and in the distribu
 
 | Path | Group | Clock | n | p50 / p95 | Timeouts | Missing first |
 | --- | --- | --- | ---: | --- | ---: | ---: |
-| baseline | direct | first useful response | 135 | 5.0 / 8.0 | 0 | 6 |
-| baseline | direct | completion | 135 | 6.6 / 9.9 | 0 | 0 |
-| baseline | complex | first useful response | 33 | 4.0 / 8.0 | 0 | 0 |
-| baseline | complex | completion | 33 | 7.9 / 15.0 | 0 | 0 |
-| improved | direct | first useful response | 135 | 10.0 / 12.0 | 0 | 6 |
-| improved | direct | completion | 135 | 11.8 / 14.0 | 0 | 0 |
-| improved | complex | first useful response | 33 | 10.0 / 14.0 | 0 | 0 |
-| improved | complex | completion | 33 | 13.3 / 18.8 | 0 | 0 |
+| baseline | direct | first useful response | 135 | 6.0 / 11.0 | 0 | 6 |
+| baseline | direct | completion | 135 | 8.2 / 14.5 | 0 | 0 |
+| baseline | complex | first useful response | 33 | 6.0 / 9.0 | 0 | 0 |
+| baseline | complex | completion | 33 | 9.9 / 15.8 | 0 | 0 |
+| improved | direct | first useful response | 135 | 12.0 / 16.0 | 0 | 6 |
+| improved | direct | completion | 135 | 14.0 / 19.3 | 0 | 0 |
+| improved | complex | first useful response | 33 | 11.0 / 13.0 | 0 | 0 |
+| improved | complex | completion | 33 | 14.7 / 21.7 | 0 | 0 |
 
 ### Tokens, calls and spend (mock-derived estimate, not billing)
 
@@ -58,10 +58,10 @@ Latency rows use mock compute seconds. They do not prove live latency. Smoke cov
 
 | Target | Goal | Basis | baseline | improved |
 | --- | --- | --- | --- | --- |
-| Direct p95 first useful response | < 2.000 s | mock-compute | 0.008 s met | 0.012 s met |
-| Direct p95 completion | < 4.000 s | mock-compute | 0.010 s met | 0.014 s met |
-| Complex p95 first useful response | < 3.000 s | mock-compute | 0.008 s met | 0.014 s met |
-| Complex p95 completion | < 12.000 s | mock-compute | 0.015 s met | 0.019 s met |
+| Direct p95 first useful response | < 2.000 s | mock-compute | 0.011 s met | 0.016 s met |
+| Direct p95 completion | < 4.000 s | mock-compute | 0.015 s met | 0.019 s met |
+| Complex p95 first useful response | < 3.000 s | mock-compute | 0.009 s met | 0.013 s met |
+| Complex p95 completion | < 12.000 s | mock-compute | 0.016 s met | 0.022 s met |
 | Action selection accuracy | ≥ 95.0% | mock-derived | 100.0% met | 100.0% met |
 | Parameter accuracy | ≥ 95.0% | mock-derived | 100.0% met | 100.0% met |
 | End-to-end task success | ≥ 90.0% | mock-derived | 100.0% met | 100.0% met |
@@ -75,10 +75,10 @@ None.
 
 ### Regressions (improved versus baseline)
 
-- direct_p95_first (latency): 8 ms to 12 ms
-- direct_p95_completion (latency): 9.9 ms to 14 ms
-- complex_p95_first (latency): 8 ms to 14 ms
-- complex_p95_completion (latency): 15 ms to 18.8 ms
+- direct_p95_first (latency): 11 ms to 16 ms
+- direct_p95_completion (latency): 14.5 ms to 19.3 ms
+- complex_p95_first (latency): 9 ms to 13 ms
+- complex_p95_completion (latency): 15.8 ms to 21.7 ms
 
 ### Failures
 

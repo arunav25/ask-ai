@@ -2,7 +2,7 @@
   "label": "MOCK-LLM CHECK, NOT A LIVE BENCHMARK",
   "generatedFrom": "traces",
   "meta": {
-    "gitSha": "cfde86bf209b14aa75f57694eb2bb04dc426ff2b",
+    "gitSha": "3bc0b60bb73801109a32d263ff5d65365b18fb19",
     "datasetVersion": "1.0.0",
     "datasetRevision": 1,
     "targets": {
@@ -28,7 +28,7 @@
       "source": "https://docs.claude.com/en/docs/about-claude/pricing",
       "asOf": "2026-12-20"
     },
-    "command": "npm run bench -- --provider mock --out docs/evidence/bench",
+    "command": "npm run bench -- --provider mock --out docs/evidence/bench --publish",
     "timingNote": "machine dependent: milliseconds from one host, mock compute only"
   },
   "mock": {
@@ -49,11 +49,11 @@
               "n": 135,
               "p50": {
                 "status": "measured",
-                "value": 5
+                "value": 6
               },
               "p95": {
                 "status": "measured",
-                "value": 8
+                "value": 11
               },
               "timeouts": 0,
               "missingFirst": 6,
@@ -63,11 +63,11 @@
               "n": 135,
               "p50": {
                 "status": "measured",
-                "value": 6.6
+                "value": 8.2
               },
               "p95": {
                 "status": "measured",
-                "value": 9.9
+                "value": 14.5
               },
               "timeouts": 0,
               "missingFirst": 0,
@@ -79,11 +79,11 @@
               "n": 33,
               "p50": {
                 "status": "measured",
-                "value": 4
+                "value": 6
               },
               "p95": {
                 "status": "measured",
-                "value": 8
+                "value": 9
               },
               "timeouts": 0,
               "missingFirst": 0,
@@ -93,11 +93,11 @@
               "n": 33,
               "p50": {
                 "status": "measured",
-                "value": 7.9
+                "value": 9.9
               },
               "p95": {
                 "status": "measured",
-                "value": 15
+                "value": 15.8
               },
               "timeouts": 0,
               "missingFirst": 0,
@@ -166,11 +166,11 @@
               "n": 135,
               "p50": {
                 "status": "measured",
-                "value": 10
+                "value": 12
               },
               "p95": {
                 "status": "measured",
-                "value": 12
+                "value": 16
               },
               "timeouts": 0,
               "missingFirst": 6,
@@ -180,11 +180,11 @@
               "n": 135,
               "p50": {
                 "status": "measured",
-                "value": 11.8
+                "value": 14
               },
               "p95": {
                 "status": "measured",
-                "value": 14
+                "value": 19.3
               },
               "timeouts": 0,
               "missingFirst": 0,
@@ -196,11 +196,11 @@
               "n": 33,
               "p50": {
                 "status": "measured",
-                "value": 10
+                "value": 11
               },
               "p95": {
                 "status": "measured",
-                "value": 14
+                "value": 13
               },
               "timeouts": 0,
               "missingFirst": 0,
@@ -210,11 +210,11 @@
               "n": 33,
               "p50": {
                 "status": "measured",
-                "value": 13.3
+                "value": 14.7
               },
               "p95": {
                 "status": "measured",
-                "value": 18.8
+                "value": 21.7
               },
               "timeouts": 0,
               "missingFirst": 0,
@@ -313,14 +313,14 @@
           "baseline": {
             "value": {
               "status": "measured",
-              "value": 0.008
+              "value": 0.011
             },
             "verdict": "met"
           },
           "improved": {
             "value": {
               "status": "measured",
-              "value": 0.012
+              "value": 0.016
             },
             "verdict": "met"
           }
@@ -337,14 +337,14 @@
           "baseline": {
             "value": {
               "status": "measured",
-              "value": 0.0099
+              "value": 0.0145
             },
             "verdict": "met"
           },
           "improved": {
             "value": {
               "status": "measured",
-              "value": 0.014
+              "value": 0.0193
             },
             "verdict": "met"
           }
@@ -361,14 +361,14 @@
           "baseline": {
             "value": {
               "status": "measured",
-              "value": 0.008
+              "value": 0.009
             },
             "verdict": "met"
           },
           "improved": {
             "value": {
               "status": "measured",
-              "value": 0.014
+              "value": 0.013
             },
             "verdict": "met"
           }
@@ -385,14 +385,14 @@
           "baseline": {
             "value": {
               "status": "measured",
-              "value": 0.015
+              "value": 0.0158
             },
             "verdict": "met"
           },
           "improved": {
             "value": {
               "status": "measured",
-              "value": 0.0188
+              "value": 0.0217
             },
             "verdict": "met"
           }
@@ -534,26 +534,26 @@
       {
         "id": "direct_p95_first",
         "kind": "latency",
-        "base": "8 ms",
-        "now": "12 ms"
+        "base": "11 ms",
+        "now": "16 ms"
       },
       {
         "id": "direct_p95_completion",
         "kind": "latency",
-        "base": "9.9 ms",
-        "now": "14 ms"
+        "base": "14.5 ms",
+        "now": "19.3 ms"
       },
       {
         "id": "complex_p95_first",
         "kind": "latency",
-        "base": "8 ms",
-        "now": "14 ms"
+        "base": "9 ms",
+        "now": "13 ms"
       },
       {
         "id": "complex_p95_completion",
         "kind": "latency",
-        "base": "15 ms",
-        "now": "18.8 ms"
+        "base": "15.8 ms",
+        "now": "21.7 ms"
       }
     ],
     "failures": []
