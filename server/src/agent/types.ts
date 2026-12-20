@@ -2,6 +2,9 @@ import { z } from 'zod'
 import type { PlanFrame } from './planFrame.js'
 import type { FailureClass } from './recovery/classify.js'
 
+/** Id of the derived fan-out step (J4). It is not a catalog action: code expands it. */
+export const FAN_OUT_ID = 'D01'
+
 export type PlanKind = 'plan' | 'clarify' | 'answer' | 'unsupported'
 
 /** A reference to an earlier step output: "s1.id" or "s1.items[].id". "[]" selects exactly one element. */
@@ -13,6 +16,10 @@ export interface PlanStep {
   actionId: string
   args: Record<string, unknown>
   dependsOn: string[]
+  /** Internal, set by code only (`planSchema` rejects it). The step belongs to the fan-out of this lead. */
+  group?: string
+  /** Internal, set by code only. Records the step changes, when its args do not name them. */
+  scopeTarget?: string[]
 }
 export interface Plan {
   kind: PlanKind
@@ -103,6 +110,8 @@ export interface StepRecord {
   unconfirmed?: boolean
   /** The user may ask to run this failed step again. */
   retryable?: boolean
+  /** The fan-out step that created this step. */
+  parent?: string
 }
 
 export type RunStatus =
@@ -131,6 +140,7 @@ export interface RunStepView {
   attempts?: number
   unconfirmed?: boolean
   retryable?: boolean
+  parent?: string
 }
 /** Failed steps with the same reason and class, for the report. */
 export interface FailureGroup {
@@ -156,6 +166,8 @@ export interface ConfirmationView {
   count: number
   examples: Array<{ id: string; label: string }>
   unknownScope: boolean
+  /** J4: the lead to rep list computed in code. Approval executes exactly this list. */
+  assignments?: Array<{ leadId: string; ownerId: string }>
   expiresAt: string
 }
 export interface RunView {

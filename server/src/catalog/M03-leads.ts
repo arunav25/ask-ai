@@ -43,6 +43,9 @@ const assertEditable = (l: Lead): void => {
 const leadId = { leadId: idSchema }
 const M = 'M03'
 
+/** Row limit of the rich search. A mutable object so a test can lower it. */
+export const SEARCH_LIMITS = { rich: 2000 }
+
 export default defineModule({
   id: M,
   name: 'Leads',
@@ -90,7 +93,7 @@ export default defineModule({
         id: z.string(), version: z.number().int(), contactName: z.string(), status: z.string(), score: z.number().int(), ownerId: nstr,
         createdAt: z.string().optional(), campaignId: nstr.optional(), source: nstr.optional(),
         outreach: z.enum(['never', 'awaiting_reply', 'replied']).optional(), hasActiveBooking: z.boolean().optional(),
-      }).strict()).extend({ excluded: z.array(z.object({ leadId: z.string(), reason: z.enum(LEAD_REASONS) }).strict()).optional() }),
+      }).strict()).extend({ truncated: z.boolean().optional().describe('True when the search stopped at its row limit, so more leads may match.'), excluded: z.array(z.object({ leadId: z.string(), reason: z.enum(LEAD_REASONS) }).strict()).optional() }),
       effects: ['read'],
       execute: (i, ctx) => read(ctx, (s) => {
         const w = ['l.workspace_id = ?']
@@ -111,8 +114,8 @@ export default defineModule({
              (SELECT MIN(m.sent_at) FROM crm_messages m JOIN crm_conversations cv ON cv.id = m.conversation_id WHERE cv.lead_id = l.id AND cv.workspace_id = l.workspace_id AND m.direction = 'outbound') AS first_outbound,
              (SELECT MAX(m.sent_at) FROM crm_messages m JOIN crm_conversations cv ON cv.id = m.conversation_id WHERE cv.lead_id = l.id AND cv.workspace_id = l.workspace_id AND m.direction = 'inbound') AS last_inbound,
              EXISTS (SELECT 1 FROM appointments a WHERE a.lead_id = l.id AND a.workspace_id = l.workspace_id AND a.status = 'booked') AS booked
-           FROM ${from} WHERE ${w.join(' AND ')} ORDER BY l.created_at, l.id LIMIT 2000`,
-          ...params,
+           FROM ${from} WHERE ${w.join(' AND ')} ORDER BY l.created_at, l.id LIMIT ?`,
+          ...params, SEARCH_LIMITS.rich,
         )
         const facts: LeadFacts[] = rows.map((r) => ({
           id: String(r.id), createdAt: String(r.created_at), campaignId: r.campaign_id === null ? null : String(r.campaign_id), source: r.source === null ? null : String(r.source),
@@ -133,6 +136,7 @@ export default defineModule({
           })),
           total: res.eligible.length, limit: i.limit, offset: i.offset, nextOffset: next < res.eligible.length ? next : null,
           excluded: res.excluded.slice(0, 200),
+          ...(rows.length >= SEARCH_LIMITS.rich ? { truncated: true } : {}),
         }
       }),
     }),
@@ -167,6 +171,7 @@ export default defineModule({
       input: z.object({ ...leadId, ownerId: idSchema.nullable(), expectedVersion }).strict(),
       output: leadOut,
       effects: ['write'],
+      verify: { readActionId: 'M03.A02', readInput: (o: { id: string }) => ({ leadId: o.id }), compare: ['ownerId'] },
       // The owner is a value to set, not a record the step changes.
       scope: { noun: 'leads', targets: (i: { leadId: string }) => [i.leadId], describe: { readActionId: 'M03.A02', readInput: (id) => ({ leadId: id }), label: (l: { id: string; status: string; ownerId: string | null }) => `Lead ${l.id} (${l.status}${l.ownerId ? `, owner ${l.ownerId}` : ', no owner'})` } },
       execute: (i, ctx) => write(ctx, (s) => {

@@ -179,6 +179,30 @@ describe('J4: assign eligible leads and create linked tasks', () => {
     expect(unconfirmedSensitiveMutations(t!.db.all<{ trace: string }>('SELECT trace FROM agent_traces').map((r) => JSON.parse(r.trace)))).toBe(0)
   })
 
+  it('lets code pick the reps from a fan-out step: the seeded audience gets the same owners, whatever the planner writes', async () => {
+    const { say, decide, look } = await boot()
+    const { assignments } = await audience()
+    const conv = await look()
+    const w = workspaceDates(NOW, TZ).lastWeek
+    const fan = (template: Record<string, unknown>) => () => ({
+      kind: 'plan',
+      steps: [
+        step('s1', 'M03.A03', { createdFrom: w.start, createdTo: w.end, excludeReplied: true, excludeActiveBooking: true, facts: true, limit: 100 }),
+        step('s2', 'M49.A09', { teamId: 'team-sales' }),
+        step('f1', 'D01', { audience: { $ref: 's1.items' }, total: { $ref: 's1.total' }, reps: { $ref: 's2.members' }, task: template }, ['s1', 's2']),
+      ],
+    })
+    const first = await say(ask, fan({ title: 'Follow up with lead', ownerId: 'u-rep-cleo' }), conv)
+    expect(first.body.run.status).toBe('awaiting_confirmation')
+    expect(first.body.run.confirmation).toMatchObject({ status: 'pending', count: 7 })
+    expect(first.body.run.confirmation.assignments).toEqual(assignments.map((a) => ({ leadId: a.leadId, ownerId: a.ownerId })))
+    const done = await decide('approve', first)
+    expect(done.body.run.status).toBe('completed')
+    for (const a of assignments) expect(ownerOf(a.leadId)).toBe(a.ownerId)
+    expect(runTasks().map((x) => x.owner_id)).not.toContain('u-rep-cleo')
+    expect(runTasks()).toHaveLength(7)
+  })
+
   it('declining writes nothing, and repeating an approved request creates no duplicates', async () => {
     const { say, decide, look } = await boot()
     const { assignments } = await audience()

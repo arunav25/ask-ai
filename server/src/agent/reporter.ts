@@ -1,5 +1,7 @@
-import { LEAD_REASONS, type LeadReason, REASON_TEXT } from '../domain/policy.js'
+import { LEAD_REASONS, type LeadReason, REASON_TEXT, UNASSIGNED_REASONS, UNASSIGNED_TEXT, type UnassignedReason } from '../domain/policy.js'
+import type { FanOutRecord } from './derived.js'
 import { actionFor } from './recovery/classify.js'
+import { FAN_OUT_ID } from './types.js'
 import type { ConfirmationView, FailureGroup, Plan, RunStatus, RunStepView, RunView, StepRecord } from './types.js'
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -11,7 +13,26 @@ function label(output: unknown): string {
   return [name, bits.length ? `(${bits.join(', ')})` : ''].filter(Boolean).join(' ')
 }
 
+const isFanOut = (v: unknown): v is FanOutRecord => isObj(v) && Array.isArray(v.assignments) && Array.isArray(v.unassigned) && typeof v.notRead === 'number'
+
+/** One line for all the steps a fan-out made with the same action, so 25 leads do not make 50 lines. */
+function groupLine(group: readonly StepRecord[]): string {
+  const first = group[0] as StepRecord
+  const n = (st: StepRecord['status']) => group.filter((g) => g.status === st)
+  const parts: string[] = []
+  const done = n('succeeded')
+  if (done.length) parts.push(`${done.length} done${done.every((d) => d.verified === 'yes') ? ', each verified by a separate read' : ''}`)
+  for (const [st, word] of [['failed', 'failed'], ['skipped', 'skipped'], ['blocked', 'not run'], ['awaiting_confirmation', 'waiting for your approval']] as const) {
+    const g = n(st)
+    if (!g.length) continue
+    const why = [...new Set(g.map((x) => x.reason).filter(Boolean))].slice(0, 2).join(' ')
+    parts.push(`${g.length} ${word}${why ? ` (${why})` : ''}`)
+  }
+  return `${first.name}: ${parts.join('; ') || 'nothing ran'}.`
+}
+
 function describe(s: StepRecord): string {
+  if (s.actionId === FAN_OUT_ID && s.status === 'succeeded' && isFanOut(s.output)) return `${s.name}: ${s.output.assignments.length} lead${s.output.assignments.length === 1 ? '' : 's'} to assign, ${s.output.unassigned.length + s.output.notRead} left unassigned.`
   switch (s.status) {
     case 'succeeded': {
       const out = s.output
@@ -90,6 +111,35 @@ const EMPTY_REASON: Record<string, LeadReason> = { team_archived: 'no_eligible_r
  * and which eligible leads got no owner because no rep could take them. Empty for other plans.
  */
 export function followUpLines(steps: readonly StepRecord[]): string[] {
+  const fan = steps.find((s) => s.actionId === FAN_OUT_ID && s.status === 'succeeded' && isFanOut(s.output))
+  return [...searchLines(steps, fan !== undefined), ...(fan ? fanOutLines(fan, steps) : [])]
+}
+
+/** Why leads of a fan-out got no owner. Read from the stored decision and from the steps a check skipped, never defaulted. */
+function fanOutLines(fan: StepRecord, steps: readonly StepRecord[]): string[] {
+  const rec = fan.output as FanOutRecord
+  const unassigned = [...rec.unassigned]
+  const seen = new Set(unassigned.map((u) => u.leadId))
+  for (const s of steps) {
+    const leadId = isObj(s.args) && typeof s.args.leadId === 'string' ? s.args.leadId : undefined
+    if (s.parent === fan.id && s.actionId === 'M03.A05' && s.status === 'skipped' && leadId && !seen.has(leadId)) {
+      seen.add(leadId)
+      unassigned.push({ leadId, reason: 'skipped_by_guard', ...(s.reason ? { detail: s.reason } : {}) })
+    }
+  }
+  const lines: string[] = []
+  for (const reason of UNASSIGNED_REASONS as readonly UnassignedReason[]) {
+    const group = unassigned.filter((u) => u.reason === reason)
+    if (!group.length) continue
+    const ids = group.map((u) => u.leadId)
+    const details = [...new Set(group.map((u) => u.detail).filter(Boolean))].join(' ')
+    lines.push(`Unassigned (${ids.length}): ${UNASSIGNED_TEXT[reason]}${details ? ` ${details}` : ''} ${ids.slice(0, 5).join(', ')}${ids.length > 5 ? ', ...' : ''}`)
+  }
+  if (rec.notRead > 0) lines.push(`Unassigned (${rec.notRead}): ${UNASSIGNED_TEXT.over_cap} They were not in the page of leads that was read.`)
+  return lines
+}
+
+function searchLines(steps: readonly StepRecord[], fanOut: boolean): string[] {
   const search = steps.find((s) => s.actionId === 'M03.A03' && s.status === 'succeeded' && isObj(s.output) && Array.isArray(s.output.excluded))
   if (!search || !isObj(search.output)) return []
   const items = (Array.isArray(search.output.items) ? search.output.items : []).filter(isObj)
@@ -101,7 +151,8 @@ export function followUpLines(steps: readonly StepRecord[]): string[] {
   }
   const never = items.filter((i) => i.outreach === 'never').length
   if (never) lines.push(`${never} of ${items.length} eligible leads were never contacted. They are included.`)
-  const reps = steps.find((s) => s.actionId === 'M49.A09' && s.status === 'succeeded')
+  if (search.output.truncated === true) lines.push('The search stopped at its row limit, so more leads may match than were checked.')
+  const reps = fanOut ? undefined : steps.find((s) => s.actionId === 'M49.A09' && s.status === 'succeeded')
   if (reps && isObj(reps.output)) {
     const targeted = new Set(steps.flatMap((s) => (s.actionId === 'M03.A05' || s.actionId === 'M06.A01') && isObj(s.args) && typeof s.args.leadId === 'string' ? [s.args.leadId] : []))
     const reason = typeof reps.output.emptyReason === 'string' ? EMPTY_REASON[reps.output.emptyReason] : undefined
@@ -136,13 +187,18 @@ export function report(plan: Plan, steps: readonly StepRecord[], pending?: { que
         : status === 'partial'
             ? `Partly done. ${c.succeeded} of ${steps.length} steps completed${c.failed ? `, ${c.failed} failed` : ''}${c.skipped ? `, ${c.skipped} skipped` : ''}.${cancelled}${hint}`
             : `I could not complete this. No change was confirmed.${cancelled}${hint}`
-  const lines = steps.map((s) => `- ${describe(s)}`)
+  const lines = steps.flatMap((s) => {
+    if (s.parent) return []
+    const kids = new Map<string, StepRecord[]>()
+    for (const k of steps) if (k.parent === s.id) kids.set(k.actionId, [...(kids.get(k.actionId) ?? []), k])
+    return [`- ${describe(s)}`, ...[...kids.values()].map((g) => `- ${groupLine(g)}`)]
+  })
   const clarification = pending ? { question: pending.question, options: pending.options } : undefined
   return { text: [head, ...lines, ...followUpLines(steps).map((l) => `- ${l}`)].join('\n'), status, clarification }
 }
 
 /** The public view of one step record. Never exposes args or output. */
-export const toStepView = (s: StepRecord): RunStepView => ({ id: s.id, actionId: s.actionId, name: s.name, status: s.status, outcome: s.outcome, verified: s.verified, reason: s.reason, summary: s.summary, ...(s.targets?.length ? { targets: s.targets } : {}), ...(s.errorClass ? { errorClass: s.errorClass } : {}), ...(s.attempts ? { attempts: s.attempts } : {}), ...(s.unconfirmed ? { unconfirmed: true } : {}), ...(s.retryable ? { retryable: true } : {}) })
+export const toStepView = (s: StepRecord): RunStepView => ({ id: s.id, actionId: s.actionId, name: s.name, status: s.status, outcome: s.outcome, verified: s.verified, reason: s.reason, summary: s.summary, ...(s.targets?.length ? { targets: s.targets } : {}), ...(s.errorClass ? { errorClass: s.errorClass } : {}), ...(s.attempts ? { attempts: s.attempts } : {}), ...(s.unconfirmed ? { unconfirmed: true } : {}), ...(s.retryable ? { retryable: true } : {}), ...(s.parent ? { parent: s.parent } : {}) })
 
 export function toRunView(status: RunStatus, steps: readonly StepRecord[], traceId: string, clarification?: RunView['clarification'], confirmation?: ConfirmationView): RunView {
   return {

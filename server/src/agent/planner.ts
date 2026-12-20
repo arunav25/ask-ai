@@ -2,6 +2,7 @@ import type { LlmClient, LlmOutput, LlmUsage, LlmValidationIssue } from '../llm/
 import type { LlmCallContext } from '../llm/types.js'
 import { type Plan, planJsonSchema, planSchema } from './types.js'
 import { type PlanIssue, type ValidationEnv, validatePlan } from './planValidator.js'
+import { FAN_OUT_PROMPT, fanOutOffered } from './derived.js'
 import { PLANNER_SYSTEM, STUB_NOTE, SYSTEM_WRAP } from './prompt.js'
 import type { Catalog } from './improved/catalogCache.js'
 import type { Tiering } from './improved/tiers.js'
@@ -69,7 +70,7 @@ export function createPlanner(deps: { llm: LlmClient; registry: Registry }) {
         dropped.push((rendered.pop() as { id: string }).id)
       }
       for (const d of dropped) shortlist.delete(d)
-      const actions = SYSTEM_WRAP.actions(rendered.map((r) => r.text).join('\n'))
+      const actions = SYSTEM_WRAP.actions([...rendered.map((r) => r.text), ...(fanOutOffered(shortlist) ? [FAN_OUT_PROMPT] : [])].join('\n'))
       const context = SYSTEM_WRAP.context(input.today, input.contextText)
       const promptBytes = fixed + Buffer.byteLength(actions)
 
@@ -110,11 +111,12 @@ export function createPlanner(deps: { llm: LlmClient; registry: Registry }) {
       const full = fullIds.filter((id) => catalog.entries.has(id))
       const stub = stubIds.filter((id) => catalog.entries.has(id) && !full.includes(id))
       const dropped: string[] = []
-      const size = () => fixed + full.reduce((n, id) => n + (catalog.entries.get(id)?.fullBytes ?? 0), 0) + stub.reduce((n, id) => n + (catalog.entries.get(id)?.stubBytes ?? 0), 0)
+      const size = () => fixed + (fanOutOffered([...full, ...stub]) ? Buffer.byteLength(FAN_OUT_PROMPT) : 0) + full.reduce((n, id) => n + (catalog.entries.get(id)?.fullBytes ?? 0), 0) + stub.reduce((n, id) => n + (catalog.entries.get(id)?.stubBytes ?? 0), 0)
       while (stub.length && size() > MAX_PROMPT_BYTES) dropped.push(stub.pop() as string)
       while (full.length > 1 && size() > MAX_PROMPT_BYTES) dropped.push(full.pop() as string)
       const text = (ids: readonly string[], key: 'fullText' | 'stubText') => ids.map((id) => catalog.entries.get(id)?.[key] ?? '').join('\n')
-      const actions = SYSTEM_WRAP.actions(text(full, 'fullText')) + (stub.length ? `\n${SYSTEM_WRAP.stubs(text(stub, 'stubText'))}` : '')
+      const derived = fanOutOffered([...full, ...stub]) ? `\n${FAN_OUT_PROMPT}` : ''
+      const actions = SYSTEM_WRAP.actions(text(full, 'fullText') + derived) + (stub.length ? `\n${SYSTEM_WRAP.stubs(text(stub, 'stubText'))}` : '')
       return { full, stub, dropped, actions, bytes: size() }
     }
     const context = SYSTEM_WRAP.context(input.today, input.contextText)

@@ -12,6 +12,7 @@ Rules:
 - Fill ids only through references or ids shown in <context> or typed by the user. A reference is {"$ref":"s1.id"} or {"$ref":"s1.items[].id"}. "[]" picks the single element of a list. A step that uses a reference must list that step in dependsOn.
 - When an action's text says "Requires" something the user did not give, ask exactly one question with kind "clarify". Put the facts you already know in "known". Do not ask again for facts in <context>.
 - To use a person's name as an owner, look the user up first with a list or search action, then pass the returned id by reference.
+- To assign a lead audience to reps and create follow-up tasks, read the leads (M03.A03 with facts true) and the team workload (M49.A09), then add one D01 step. Never choose a rep and never write per-lead steps: code assigns the reps.
 - One write per target. Do not write when the request is unclear.
 - Dates: use the dates in <context> (workspace timezone). Never work them out yourself. Intervals are half-open: the end is exclusive.
 - If the timeframe or audience is vague ("recently", "a while back") or missing, ask ONE clarify that covers every missing part, and put known facts in "known".

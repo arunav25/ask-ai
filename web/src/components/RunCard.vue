@@ -81,6 +81,12 @@ watch(
           <li v-for="e in conf.examples" :key="e.id">{{ e.label }}</li>
         </ul>
       </details>
+      <details v-if="conf.assignments?.length" class="confirm-examples" data-testid="confirmation-assignments">
+        <summary>Show the assignment ({{ conf.assignments.length }} leads)</summary>
+        <ul>
+          <li v-for="a in conf.assignments" :key="a.leadId">{{ a.leadId }} to {{ a.ownerId }}</li>
+        </ul>
+      </details>
       <div v-if="live" class="confirm-actions">
         <button type="button" class="approve" :disabled="working" :aria-busy="working" @click="$emit('approve')">Approve</button>
         <button type="button" class="decline secondary" :disabled="working" @click="$emit('decline')">Decline</button>

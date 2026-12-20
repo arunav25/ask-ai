@@ -126,6 +126,7 @@ export default defineModule({
         .strict(),
       output: taskOut.extend({ created: z.boolean() }).strict(),
       effects: ['write'],
+      verify: { readActionId: 'M06.A02', readInput: (o: { id: string }) => ({ taskId: o.id }), compare: ['title', 'leadId', 'ownerId'] },
       execute: (input, ctx) =>
         write(ctx, (s) => {
           if (input.idempotencyKey) {

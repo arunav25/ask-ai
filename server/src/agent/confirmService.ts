@@ -23,7 +23,8 @@ import type { RecoverySettings, RunControl } from './recovery/runControl.js'
 import type { OperationRepo } from './operations.js'
 import type { TurnLock } from './turnLock.js'
 import { type TraceRepo, type TraceView, maskPii } from './trace.js'
-import type { ConfirmationView, Plan, RunView, StepRecord } from './types.js'
+import { FAN_OUT_ID, type ConfirmationView, type Plan, type RunView, type StepRecord } from './types.js'
+import { FAN_OUT_NAME } from './derived.js'
 import type { ScopeStep } from '../domain/policy.js'
 
 /** Server-side actor of a request. Never read from the body, a header or the query. */
@@ -118,6 +119,11 @@ export function createConfirmService(deps: {
     const token = newToken()
     const expiresAt = new Date(clock.now().getTime() + cfg.ASK_AI_CONFIRMATION_TTL_MS).toISOString()
     const reasons: GateReason[] = cls.reasons.length ? cls.reasons : ['bulk']
+    // J4: the list code computed. It is read from the steps that run, so the preview and the execution cannot differ.
+    const fanOut = (plan.steps ?? []).some((s) => s.actionId === FAN_OUT_ID)
+    const assignments = fanOut
+      ? (plan.steps ?? []).flatMap((s) => (s.actionId === 'M03.A05' && typeof s.args.leadId === 'string' && typeof s.args.ownerId === 'string' ? [{ leadId: s.args.leadId, ownerId: s.args.ownerId }] : []))
+      : undefined
     const preview: ConfirmationView = {
       id,
       status: 'pending',
@@ -126,6 +132,7 @@ export function createConfirmService(deps: {
       count: cls.affectedCount,
       examples,
       unknownScope: scope.some((s) => s.unknownScope),
+      ...(assignments ? { assignments } : {}),
       expiresAt,
     }
     const row: ConfirmationRow = {
@@ -181,7 +188,7 @@ export function createConfirmService(deps: {
   function stepRecords(plan: Plan, status: StepRecord['status'], reason?: string): StepRecord[] {
     return (plan.steps ?? []).map((s) => {
       const e = registry.get(s.actionId)
-      return { id: s.id, actionId: s.actionId, name: e?.summary.name ?? s.actionId, status, verified: 'not_available', reason, targets: e ? scopeStepOf(e, s, s.args).targets : [] }
+      return { id: s.id, actionId: s.actionId, name: e?.summary.name ?? (s.actionId === FAN_OUT_ID ? FAN_OUT_NAME : s.actionId), status, verified: 'not_available', reason, targets: e ? scopeStepOf(e, s, s.args).targets : [] }
     })
   }
 

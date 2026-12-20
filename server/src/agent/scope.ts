@@ -37,8 +37,9 @@ export function extractTargets(entry: RegisteredAction, args: Record<string, unk
   return { targets: [...out].sort(), unknownScope }
 }
 
-export function scopeStepOf(entry: RegisteredAction, step: Pick<PlanStep, 'id' | 'actionId'>, args: Record<string, unknown>): ScopeStep {
-  const { targets, unknownScope } = extractTargets(entry, args)
+export function scopeStepOf(entry: RegisteredAction, step: Pick<PlanStep, 'id' | 'actionId' | 'scopeTarget'>, args: Record<string, unknown>): ScopeStep {
+  // Code-built fan-out steps name their lead, so an assignment and its task count as one record.
+  const { targets, unknownScope } = step.scopeTarget ? { targets: step.scopeTarget, unknownScope: false } : extractTargets(entry, args)
   return { stepId: step.id, actionId: step.actionId, effects: entry.summary.effects, targets, unknownScope, argNames: Object.keys(args) }
 }
 
