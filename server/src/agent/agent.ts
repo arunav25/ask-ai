@@ -159,7 +159,7 @@ export function createAgent(deps: {
           outcome: s.outcome,
           verified: s.verified,
           args: maskPii(s.args ?? null),
-          reason: s.reason,
+          reason: s.reason === undefined ? undefined : (maskPii(s.reason) as string),
           durationMs: s.durationMs,
           mayHaveCommitted: s.mayHaveCommitted,
         })),
