@@ -5,15 +5,11 @@ export const WEBSITE_STATUSES = ['draft', 'published', 'unpublished'] as const
 export const POST_STATUSES = ['draft', 'scheduled', 'published', 'unpublished'] as const
 export const FUNNEL_STATUSES = ['draft', 'published'] as const
 
-export const migration007: Migration = {
-  version: 7,
+export const migration010: Migration = {
+  version: 10,
   name: 'web_content',
   up(db) {
     db.exec(`
-      CREATE TABLE forms (${BASE_COLUMNS},
-        name        TEXT NOT NULL,
-        description TEXT
-      );
       CREATE TABLE media_assets (${BASE_COLUMNS},
         name         TEXT NOT NULL,
         folder       TEXT NOT NULL DEFAULT '/',

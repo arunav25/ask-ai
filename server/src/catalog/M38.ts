@@ -130,7 +130,7 @@ export default defineModule({
         if (at.getTime() <= ctx.clock.now().getTime()) throw invalid('scheduledAt must be in the future.', { field: 'scheduledAt' })
         return toOut(patchRow(r.blogPosts, 'Blog post', i.postId, i.expectedVersion, { status: 'scheduled', scheduledAt: at.toISOString() }))
       })),
-    act(9, 'Publish post', 'Simulated publish. Marks the post as published locally. Needs an author.', ['external'],
+    act(9, 'Publish post', 'Simulated publish. Marks the post as published locally. Needs an author.', ['write', 'external'],
       z.object({ postId: Id, expectedVersion: ExpectedVersion }),
       PostOut,
       (i, ctx) => withRepos(ctx, (r) => {

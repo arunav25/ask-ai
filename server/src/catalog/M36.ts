@@ -137,7 +137,7 @@ export default defineModule({
         }
         return toOut(patchRow(r.funnels, 'Funnel', f.id, i.expectedVersion, { goalKind: i.kind as GoalKind, goalStepId: stepId, goalValueCents: i.valueCents ?? null }))
       })),
-    act(9, 'Publish funnel', 'Simulated publish. Needs steps that all link to published landing pages, and a goal.', ['external'],
+    act(9, 'Publish funnel', 'Simulated publish. Needs steps that all link to published landing pages, and a goal.', ['write', 'external'],
       z.object({ funnelId: Id, expectedVersion: ExpectedVersion }),
       FunnelOut,
       (i, ctx) => withRepos(ctx, (r) => {

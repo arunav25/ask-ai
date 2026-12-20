@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { harness, type Harness } from './harness.js'
+import { plainHarness, type PlainHarness } from './harness.js'
 
-let h: Harness
+let h: PlainHarness
 beforeEach(() => {
-  h = harness()
+  h = plainHarness()
 })
 
 describe('M39 media assets', () => {

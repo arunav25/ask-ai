@@ -1,16 +1,16 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { harness, type Harness } from './harness.js'
+import { plainHarness, type PlainHarness } from './harness.js'
 
-let h: Harness
+let h: PlainHarness
 beforeEach(() => {
-  h = harness()
+  h = plainHarness()
 })
 const sectionIds = (pageId: string): string[] => h.db.all<{ id: string }>('SELECT id FROM landing_page_sections WHERE page_id = ? ORDER BY position', pageId).map((r) => r.id)
 
 describe('M37 landing pages', () => {
   it('M37.A01 creates a draft page with an attached form', async () => {
-    const out = await h.ok('M37.A01', { title: 'Offer', slug: 'offer', headline: 'Hello', formId: 'form-contact' })
-    expect(h.row('SELECT status, form_id FROM landing_pages WHERE id = ?', out.id)).toEqual({ status: 'draft', form_id: 'form-contact' })
+    const out = await h.ok('M37.A01', { title: 'Offer', slug: 'offer', headline: 'Hello', formId: 'form-contact-us' })
+    expect(h.row('SELECT status, form_id FROM landing_pages WHERE id = ?', out.id)).toEqual({ status: 'draft', form_id: 'form-contact-us' })
   })
   it('M37.A01 rejects bad slugs, duplicates and unknown forms', async () => {
     expect((await h.fail('M37.A01', { title: 'x', slug: 'Bad Slug' })).issues?.[0]?.path).toBe('slug')
@@ -81,7 +81,7 @@ describe('M37 landing pages', () => {
   })
   it('M37.A07 rejects unknown forms and pages', async () => {
     expect((await h.fail('M37.A07', { pageId: 'lp-webinar', formId: 'nope' })).reason).toBe('not_found')
-    expect((await h.fail('M37.A07', { pageId: 'nope', formId: 'form-contact' })).reason).toBe('not_found')
+    expect((await h.fail('M37.A07', { pageId: 'nope', formId: 'form-contact-us' })).reason).toBe('not_found')
     expect((await h.fail('M37.A07', { pageId: 'lp-webinar' })).issues?.[0]?.path).toBe('formId')
   })
 

@@ -31,7 +31,7 @@ describe('migrations', () => {
   it('roll back a failing migration', () => {
     const db = openDb(tempDir())
     runMigrations(db)
-    const bad = { version: MIGRATIONS.length + 1, name: 'bad', up: (d: typeof db) => { d.exec('CREATE TABLE t (a)'); throw new Error('boom') } }
+    const bad = { version: 1000, name: 'bad', up: (d: typeof db) => { d.exec('CREATE TABLE t (a)'); throw new Error('boom') } }
     expect(() => runMigrations(db, [...MIGRATIONS, bad])).toThrow('boom')
     expect(db.get('SELECT name FROM sqlite_master WHERE name = ?', 't')).toBeUndefined()
   })

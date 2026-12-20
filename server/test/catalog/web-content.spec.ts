@@ -3,7 +3,7 @@ import { stateHash } from '../../src/storage/stateHash.js'
 import { seedDataDir, resetDataDir } from '../../src/storage/seed.js'
 import { openDb } from '../../src/storage/db.js'
 import { tempDir } from '../helpers.js'
-import { effectsOf, harness } from './harness.js'
+import { effectsOf, plainHarness } from './harness.js'
 
 const ids = (m: string): string[] => Array.from({ length: 10 }, (_, i) => `${m}.A${String(i + 1).padStart(2, '0')}`)
 
@@ -21,21 +21,21 @@ describe('M35-M39 catalog contract', () => {
 
 describe('cross-module joins', () => {
   it('funnel step -> landing page -> form -> goal validation', async () => {
-    const h = harness()
+    const h = plainHarness()
     const f = await h.ok('M36.A02', { funnelId: 'fn-spring' })
     const page = await h.ok('M37.A02', { pageId: f.steps[0].landingPage.id })
     expect(page.form.id).toBe('form-demo')
     expect(page.funnelSteps[0].stepId).toBe('step-spring-1')
   })
   it('unpublishing a landing page blocks publishing a funnel that uses it', async () => {
-    const h = harness()
+    const h = plainHarness()
     await h.ok('M36.A04', { funnelId: 'fn-empty', name: 'Only', landingPageId: 'lp-thanks' })
     await h.ok('M36.A08', { funnelId: 'fn-empty', kind: 'purchase' })
     await h.ok('M37.A10', { pageId: 'lp-thanks' })
     expect((await h.fail('M36.A09', { funnelId: 'fn-empty' })).message).toContain('unpublished page Thank you')
   })
   it('post -> author and asset -> references follow edits', async () => {
-    const h = harness()
+    const h = plainHarness()
     await h.ok('M38.A05', { postId: 'post-orphan', authorId: 'u-rep-eli' })
     expect((await h.ok('M38.A02', { postId: 'post-orphan' })).author.name).toBe('Eli Brooks')
     await h.ok('M38.A04', { postId: 'post-orphan', coverAssetId: 'asset-brochure' })
@@ -43,7 +43,7 @@ describe('cross-module joins', () => {
     expect((await h.fail('M39.A10', { assetId: 'asset-brochure' })).reason).toBe('asset_in_use')
   })
   it('seeded contacts link to funnel events', () => {
-    const h = harness()
+    const h = plainHarness()
     expect(h.db.all('SELECT e.id FROM funnel_events e LEFT JOIN contacts c ON c.id = e.contact_id WHERE c.id IS NULL')).toEqual([])
     expect(h.db.all('PRAGMA foreign_key_check')).toEqual([])
   })
@@ -66,5 +66,16 @@ describe('seed determinism with web content', () => {
       }
     }
     expect(hash(a)).toBe(hash(b))
+  })
+})
+
+describe('workspace isolation across M36-M39', () => {
+  it('hides rows seeded in the default workspace from another workspace', async () => {
+    const other = plainHarness('other')
+    expect((await other.fail('M36.A02', { funnelId: 'fn-spring' })).reason).toBe('not_found')
+    expect((await other.ok('M36.A03', {})).total).toBe(0)
+    expect((await other.fail('M37.A02', { pageId: 'lp-home' })).reason).toBe('not_found')
+    expect((await other.fail('M38.A02', { postId: 'post-welcome' })).reason).toBe('not_found')
+    expect((await other.ok('M39.A03', {})).total).toBe(0)
   })
 })

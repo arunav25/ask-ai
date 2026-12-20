@@ -115,7 +115,7 @@ export default defineModule({
         if (i.seoDescription !== undefined) patch.seoDescription = i.seoDescription
         return toOut(patchRow(r.websites, 'Website', i.websiteId, i.expectedVersion, patch))
       })),
-    act(9, 'Publish website', 'Simulated publish. Marks the website as published locally. Nothing is deployed. Needs a home page.', ['external'],
+    act(9, 'Publish website', 'Simulated publish. Marks the website as published locally. Nothing is deployed. Needs a home page.', ['write', 'external'],
       z.object({ websiteId: Id, expectedVersion: ExpectedVersion }),
       WebsiteOut,
       (i, ctx) => withRepos(ctx, (r) => {

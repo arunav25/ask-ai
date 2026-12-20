@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { harness, type Harness } from './harness.js'
+import { plainHarness, type PlainHarness } from './harness.js'
 
-let h: Harness
+let h: PlainHarness
 beforeEach(() => {
-  h = harness()
+  h = plainHarness()
 })
 
 describe('M35 websites', () => {
@@ -120,7 +120,7 @@ describe('M35 websites', () => {
   })
 
   it('does not see websites of another workspace', async () => {
-    const other = harness('other')
+    const other = plainHarness('other')
     expect((await other.fail('M35.A02', { websiteId: 'site-main' })).reason).toBe('not_found')
     expect((await other.ok('M35.A03', {})).total).toBe(0)
   })

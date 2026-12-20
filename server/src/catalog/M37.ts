@@ -124,7 +124,7 @@ export default defineModule({
         if (i.seoDescription !== undefined) patch.seoDescription = i.seoDescription
         return toOut(patchRow(r.landingPages, 'Landing page', i.pageId, i.expectedVersion, patch))
       })),
-    act(9, 'Publish landing page', 'Simulated publish. Marks the page as published locally. Needs a headline and at least one section.', ['external'],
+    act(9, 'Publish landing page', 'Simulated publish. Marks the page as published locally. Needs a headline and at least one section.', ['write', 'external'],
       z.object({ pageId: Id, expectedVersion: ExpectedVersion }),
       PageOut,
       (i, ctx) => withRepos(ctx, (r) => {

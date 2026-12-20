@@ -1,16 +1,19 @@
-import type { Repos } from '../repos/index.js'
+import { fixedClock, sequentialIds } from '../../runtime.js'
+import type { Db } from '../db.js'
+import { createRepos, type Repos } from '../repos/index.js'
+import { SEED_CLOCK_ISO } from './index.js'
 
 const T0 = '2025-12-10T15:00:00.000Z'
 const T1 = '2025-12-20T15:00:00.000Z'
 
 /** Websites, funnels, landing pages, blog posts and media. Fixed IDs, fixed timestamps. Called inside the seed transaction. */
-export function seedWebContent(r: Repos): void {
+function insertWebContent(r: Repos): void {
+  // form-contact-us comes from the M18 fixtures. These two extra forms exist only for landing pages.
   for (const [id, name, description] of [
-    ['form-contact', 'Contact us', 'General enquiry form'],
     ['form-newsletter', 'Newsletter signup', 'Email capture'],
     ['form-demo', 'Book a demo', 'Demo request form'],
   ] as const) {
-    r.forms.insert({ id, createdAt: T0, name, description })
+    r.forms.insert({ id, createdAt: T0, name, description, status: 'published', publishedAt: T1 })
   }
 
   for (const [slug, name] of [['news', 'News'], ['sales', 'Sales'], ['tips', 'Tips'], ['growth', 'Growth']] as const) {
@@ -24,7 +27,7 @@ export function seedWebContent(r: Repos): void {
   asset('asset-brochure', 'brochure.pdf', '/downloads', 'application/pdf', 1_200_000, null, 'u-rep-ben')
   asset('asset-team-photo', 'team.jpg', '/team', 'image/jpeg', 310_000, null, 'u-rep-ben')
 
-  r.landingPages.insert({ id: 'lp-home', createdAt: T0, title: 'Home', slug: 'home', headline: 'Welcome to Acme', body: 'We help teams grow.', status: 'published', formId: 'form-contact', heroAssetId: 'asset-logo', seoTitle: 'Acme home', seoDescription: 'Acme home page', publishedAt: T1 })
+  r.landingPages.insert({ id: 'lp-home', createdAt: T0, title: 'Home', slug: 'home', headline: 'Welcome to Acme', body: 'We help teams grow.', status: 'published', formId: 'form-contact-us', heroAssetId: 'asset-logo', seoTitle: 'Acme home', seoDescription: 'Acme home page', publishedAt: T1 })
   r.landingPages.insert({ id: 'lp-spring-promo', createdAt: T0, title: 'Spring promo', slug: 'spring-promo', headline: 'Spring sale', body: 'Save 20 percent this spring.', status: 'published', formId: 'form-demo', heroAssetId: 'asset-hero-spring', seoTitle: 'Spring sale', seoDescription: 'Save 20 percent', publishedAt: T1 })
   r.landingPages.insert({ id: 'lp-thanks', createdAt: T0, title: 'Thank you', slug: 'thank-you', headline: 'Thanks!', body: 'We will be in touch.', status: 'published', formId: null, heroAssetId: null, seoTitle: null, seoDescription: null, publishedAt: T1 })
   r.landingPages.insert({ id: 'lp-webinar', createdAt: T0, title: 'Webinar signup', slug: 'webinar', headline: 'Join our webinar', body: null, status: 'draft', formId: null, heroAssetId: null, seoTitle: null, seoDescription: null, publishedAt: null })
@@ -65,4 +68,13 @@ export function seedWebContent(r: Repos): void {
   post('post-launch', 'Product launch', 'product-launch', 'u-rep-ana', 'scheduled', ['news'], { scheduledAt: '2026-02-01T14:00:00.000Z' })
   post('post-retired', 'Retired announcement', 'retired', 'u-rep-ben', 'unpublished', ['news'], { publishedAt: T0 })
   post('post-orphan', 'Unassigned draft', 'unassigned-draft', null, 'draft', [])
+}
+
+/** Runs after seedAutomation (it needs the M18 forms). Guarded, so it is idempotent. */
+export function seedWebContent(db: Db): Record<string, number> {
+  if (!db.get('SELECT 1 AS x FROM blog_categories LIMIT 1') && db.get('SELECT 1 AS x FROM forms WHERE id = ?', 'form-contact-us')) {
+    const r = createRepos(db, fixedClock(SEED_CLOCK_ISO), sequentialIds('unused'), 'default')
+    db.transaction(() => insertWebContent(r))
+  }
+  return {}
 }
