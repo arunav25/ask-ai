@@ -27,8 +27,8 @@ inputs:
     description: How many times a conflicting PR is sent back to Implement to merge master before a human must step in.
   ci_wait_minutes:
     type: number
-    default: 15
-    description: How long to wait for GitHub CI runs on the PR head to finish.
+    default: 40
+    description: How long to wait for GitHub CI runs on the PR head to finish. The clean-checkout job starts after check (about 8 minutes) and may run up to 30, so 15 was too short and failed T24 and T28 with CI still in progress.
 triggers:
   - uses: task_enters_stage
   - uses: manual
