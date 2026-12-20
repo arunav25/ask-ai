@@ -73,7 +73,7 @@ export interface Executor {
   run(input: ExecInput): Promise<ExecResult>
 }
 
-const SKIP_REASON = 'A step it depends on did not finish.'
+export const SKIP_REASON = 'A step it depends on did not finish.'
 const MAX_IDS = 25
 
 /** The reason shown to the user. Built from the class and the field issues, plus the handler text that is already safe. */
@@ -383,7 +383,7 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
           return undefined
         }
         if (signal?.aborted) {
-          Object.assign(rec, { status: 'cancelled', reason: 'The run was stopped before this step.', retryable: true })
+          Object.assign(rec, { status: 'cancelled', reason: 'The run was stopped before this step.', retryable: Boolean(confirmation) })
           finish()
           return undefined
         }

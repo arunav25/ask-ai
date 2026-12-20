@@ -15,7 +15,7 @@ import { chainGuards, ownerGuard } from './ownerGuard.js'
 import { recordRun, refersToRun, scopeGuard } from './planFrame.js'
 import { mintGrant } from './confirmGrant.js'
 import type { ContextRepo } from './context.js'
-import type { Executor } from './executor.js'
+import { type Executor, SKIP_REASON } from './executor.js'
 import { toStoredRun } from '../chat/runStore.js'
 import { report, toRunView } from './reporter.js'
 import { operationHash, scopeHash, scopeStepOf } from './scope.js'
@@ -371,14 +371,19 @@ export function createConfirmService(deps: {
         const eligible = previous.steps.filter((s) => (s.status === 'failed' || s.status === 'cancelled') && s.retryable === true)
         if (eligible.length === 0) throw new AppError('nothing_to_retry', 'No failed step can be retried safely. Review the reasons and ask again.', 409)
         const ids = new Set(eligible.map((s) => s.id))
-        // Steps that failed for good are not touched again. Everything else replays by key or runs.
+        // Only eligible failures and steps skipped for a failed dependency run again. Succeeded steps replay by key.
+        // Every other step (failed for good, skipped for scope, blocked, declined, needs input) keeps its status, so the
+        // retry never writes outside the scope the user approved.
         const carry = new Map<string, StepRecord>()
+        const skipped = new Map<string, string>()
         for (const s of previous.steps) {
-          if (s.status === 'failed' && !ids.has(s.id)) carry.set(s.id, { id: s.id, actionId: s.actionId, name: s.name, status: 'failed', verified: s.verified, reason: s.reason, errorClass: s.errorClass, attempts: s.attempts, unconfirmed: s.unconfirmed, targets: s.targets })
+          if (ids.has(s.id) || s.status === 'succeeded') continue
+          if (s.status === 'skipped' && s.reason === SKIP_REASON) continue
+          carry.set(s.id, { id: s.id, actionId: s.actionId, name: s.name, status: s.status, verified: s.verified, reason: s.reason, errorClass: s.errorClass, attempts: s.attempts, unconfirmed: s.unconfirmed, targets: s.targets })
+          if (s.status === 'skipped') for (const t of s.targets ?? []) skipped.set(t, s.reason ?? 'This record was skipped in the first run.')
         }
         const ctx = contexts.load(a.conversationId)
         // Only targets of retried steps are rechecked. Records the first run changed no longer "fit" and must not be skipped.
-        const skipped = new Map<string, string>()
         const hints = hintsOf(row.plan)
         const retryTargets = new Set(eligible.flatMap((s) => s.targets ?? []))
         for (const t of retryTargets) {

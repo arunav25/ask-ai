@@ -85,6 +85,30 @@ describe('J7 partial success', () => {
     expect(w.writes()).toBe(47 + 1 + 3 + 3 + 2)
   })
 
+  it('does not write a record the first run skipped for scope when it retries a failure', async () => {
+    const probe = await bootWorld()
+    const all = contactIds(probe)
+    await probe.close()
+    cleanup(probe.t.dir)
+    const failed = all[3] as string
+    w = await bootWorld({ rules: [transient(failed)] })
+    // The archive step targets a calendar that is already archived, so the first run skips it for scope.
+    const archive = { id: 'sx', actionId: 'M20.A10', args: { calendarId: 'cal-legacy', expectedVersion: 1 } as Record<string, unknown>, dependsOn: [] as string[] }
+    const held = await w.holdBatch(ids().slice(0, 6), { extra: [archive] })
+    const first = await approve(w, held)
+    expect(first.status).toBe(200)
+    expect(first.body.run.counts).toMatchObject({ failed: 1 })
+    const skippedIds = (r: { steps: { id: string; status: string }[] }) => r.steps.filter((s) => s.status === 'skipped').map((s) => s.id)
+    expect(skippedIds(first.body.run)).toEqual(['sx'])
+    const writesBefore = w.writes()
+    const second = await retry(w, held)
+    expect(second.status).toBe(200)
+    expect(skippedIds(second.body.run)).toEqual(['sx'])
+    expect(w.t.db.get<{ status: string }>('SELECT status FROM calendars WHERE id = ?', 'cal-legacy')?.status).toBe('archived')
+    // Only the failed step reached the handler again.
+    expect(w.writes()).toBe(writesBefore + 1)
+  })
+
   it('refuses a retry from another conversation or actor', async () => {
     w = await bootWorld()
     const held = await w.holdBatch(ids().slice(0, 6))
