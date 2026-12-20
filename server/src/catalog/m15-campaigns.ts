@@ -60,12 +60,12 @@ const getCampaign = defineAction({
 
 const listCampaigns = defineAction({
   id: 'M15.A03', moduleId: 'M15', name: 'List campaigns',
-  description: 'List campaigns, optionally by status or channel. Empty result is an empty list.',
-  input: z.object({ status: status.optional(), channel: channel.optional(), ...pageInput }).strict(),
+  description: 'List campaigns, optionally by name (contains), status or channel. Use to find a campaign id such as the Facebook campaign. Empty result is an empty list.',
+  input: z.object({ query: z.string().trim().min(1).max(100).optional(), status: status.optional(), channel: channel.optional(), ...pageInput }).strict(),
   output: envelope(summary),
   effects: ['read'],
   execute: async (i, ctx) => {
-    const { rows, total } = queryPage<Campaign>(ctx, 'campaigns', [i.status ? ['status = ?', i.status] : undefined, i.channel ? ['channel = ?', i.channel] : undefined], 'name, id', i)
+    const { rows, total } = queryPage<Campaign>(ctx, 'campaigns', [i.query ? ["name LIKE ? ESCAPE '\\'", `%${i.query.replace(/[\\%_]/g, (c) => `\\${c}`)}%`] : undefined, i.status ? ['status = ?', i.status] : undefined, i.channel ? ['channel = ?', i.channel] : undefined], 'name, id', i)
     return page(rows.map(toSummary), total, i)
   },
 })

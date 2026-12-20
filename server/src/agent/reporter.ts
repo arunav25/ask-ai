@@ -1,3 +1,4 @@
+import { LEAD_REASONS, type LeadReason, REASON_TEXT } from '../domain/policy.js'
 import type { ConfirmationView, Plan, RunStatus, RunStepView, RunView, StepRecord } from './types.js'
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -58,6 +59,34 @@ export function statusOf(steps: readonly StepRecord[]): RunStatus {
   return c.succeeded > 0 ? 'partial' : 'failed'
 }
 
+const EMPTY_REASON: Record<string, LeadReason> = { team_archived: 'no_eligible_rep', no_active_members: 'no_eligible_rep', all_unavailable: 'no_eligible_rep', all_overloaded: 'rep_overloaded' }
+
+/**
+ * Lead follow-up sections built from step outputs, not from model text: who was left out and why,
+ * and which eligible leads got no owner because no rep could take them. Empty for other plans.
+ */
+export function followUpLines(steps: readonly StepRecord[]): string[] {
+  const search = steps.find((s) => s.actionId === 'M03.A03' && s.status === 'succeeded' && isObj(s.output) && Array.isArray(s.output.excluded))
+  if (!search || !isObj(search.output)) return []
+  const items = (Array.isArray(search.output.items) ? search.output.items : []).filter(isObj)
+  const lines: string[] = []
+  const excluded = (search.output.excluded as Array<{ leadId: string; reason: string }>) ?? []
+  for (const reason of LEAD_REASONS) {
+    const ids = excluded.filter((e) => e.reason === reason).map((e) => e.leadId)
+    if (ids.length) lines.push(`Left out (${ids.length}): ${REASON_TEXT[reason]} ${ids.slice(0, 3).join(', ')}${ids.length > 3 ? ', ...' : ''}`)
+  }
+  const never = items.filter((i) => i.outreach === 'never').length
+  if (never) lines.push(`${never} of ${items.length} eligible leads were never contacted. They are included.`)
+  const reps = steps.find((s) => s.actionId === 'M49.A09' && s.status === 'succeeded')
+  if (reps && isObj(reps.output)) {
+    const targeted = new Set(steps.flatMap((s) => (s.actionId === 'M03.A05' || s.actionId === 'M06.A01') && isObj(s.args) && typeof s.args.leadId === 'string' ? [s.args.leadId] : []))
+    const reason = typeof reps.output.emptyReason === 'string' ? EMPTY_REASON[reps.output.emptyReason] : undefined
+    const left = items.map((i) => String(i.id)).filter((id) => !targeted.has(id))
+    if (left.length) lines.push(`Unassigned and pending (${left.length}): ${REASON_TEXT[reason ?? 'rep_overloaded']} ${left.slice(0, 5).join(', ')}${left.length > 5 ? ', ...' : ''}`)
+  }
+  return lines
+}
+
 export interface Report {
   text: string
   status: RunStatus
@@ -83,7 +112,7 @@ export function report(plan: Plan, steps: readonly StepRecord[], pending?: { que
             : 'I could not complete this. No change was confirmed.'
   const lines = steps.map((s) => `- ${describe(s)}`)
   const clarification = pending ? { question: pending.question, options: pending.options } : undefined
-  return { text: [head, ...lines].join('\n'), status, clarification }
+  return { text: [head, ...lines, ...followUpLines(steps).map((l) => `- ${l}`)].join('\n'), status, clarification }
 }
 
 /** The public view of one step record. Never exposes args or output. */

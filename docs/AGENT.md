@@ -34,6 +34,15 @@ Unit and integration tests build fixtures in `server/test/agent/scripts.ts`. The
 sqlite3 data/askai.db "select json_extract(trace,'$.timings.totalMs'), json_extract(trace,'$.planner.costUsd') from agent_traces"
 ```
 
+## Follow-up journeys (J2, J4, J5)
+
+- Dates: `domain/dates.ts` gives the planner today, tomorrow, this week and last week in the workspace timezone (Monday start, half-open). The planner never computes dates.
+- Eligibility: `M03.A03` takes `createdFrom`, `createdTo`, `source`, `excludeReplied`, `excludeActiveBooking`, `quietDays` and `facts`. The rules live in `domain/leadEligibility.ts`. A reply is an inbound message strictly after the first outbound one. Only a booked appointment excludes a lead. Never-contacted leads are included and reported (`POLICY.neverContacted`). `POLICY.quietDays` is the J2 default.
+- Reps: `domain/assignment.ts` uses `pickRep` (least loaded, tie on id, counts the run's own assignments).
+- Plan frame (`agent/planFrame.ts`, stored in the conversation context): audience, user exclusions (`exclude` in the plan), due date and the task ids of the last run. `mergeFrame` keeps exclusions, fixes one task key per lead and conversation, and in follow-up mode drops changes to tasks that are not from the run. A confirmation that waits is replaced by any later plan turn, so the old token fails with 409.
+- Reversals (cancel a task, clear an owner) always wait for approval.
+- The reply lists lead groups that were left out and eligible leads that stayed unassigned, with reasons from `REASON_TEXT`.
+
 ## Improved path
 
 Five optimizations ship behind flags. All are off by default, so the baseline above is unchanged. The code is in `server/src/agent/improved/`. Every trace records the flags that were on (`trace.flags`), the widening rounds, prompt size, parallelism and cache counters.

@@ -11,6 +11,8 @@ import type { Clock } from '../runtime.js'
 import type { ConversationRepo, Message } from '../storage/conversationRepo.js'
 import type { Db } from '../storage/db.js'
 import { type ConfirmationRepo, type ConfirmationRow, newToken } from './confirmations.js'
+import { chainGuards, ownerGuard } from './ownerGuard.js'
+import { recordRun, refersToRun, scopeGuard } from './planFrame.js'
 import { mintGrant } from './confirmGrant.js'
 import type { ContextRepo } from './context.js'
 import type { Executor } from './executor.js'
@@ -239,6 +241,7 @@ export function createConfirmService(deps: {
           ctx,
           actor: a.actor,
           mode: 'confirmed',
+          guard: chainGuards(scopeGuard(ctx.frame, { runOnly: refersToRun(ctx.frame, row.plan) && !(row.plan.steps ?? []).some((s) => s.actionId === 'M06.A01') }), ownerGuard(db, clock)),
           confirmation: { id: row.id, grant, revision: row.revision, allowedTargets: new Set(row.scopeIds), skipped },
         })
         const rep = report(row.plan, res.steps)
@@ -269,7 +272,8 @@ export function createConfirmService(deps: {
         const assistantMessage = db.transaction(() => {
           const m = repo.appendMessage(a.conversationId, 'assistant', rep.text, toStoredRun(run))
           confirmations.finish(row.id, { run, message: m })
-          contexts.save(res.ctx)
+          const frame = res.ctx.frame ?? ctx.frame
+          contexts.save(frame ? { ...res.ctx, frame: recordRun(frame, res.steps) } : res.ctx)
           traces.save(a.conversationId, trace)
           return m
         })

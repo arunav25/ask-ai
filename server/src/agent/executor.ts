@@ -38,6 +38,8 @@ export interface ExecInput {
   }
   /** Turn mode: decides once, at the first mutating step, whether the mutating steps run or are held. */
   decide?: (scope: ScopeStep[]) => 'run' | 'hold'
+  /** Checked on resolved args before each write. A reason skips the step. */
+  guard?: (actionId: string, args: Record<string, unknown>) => string | undefined
   /** Improved path switches. Missing means baseline: strictly serial, no read cache. */
   flags?: ImprovedFlags
   /** Most read steps in flight at once. Only used with `flags.concurrentReads`. */
@@ -113,7 +115,7 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
 
   return {
     async run(input) {
-      const { plan, conversationId, requestId, ctx, actor, mode = 'turn', confirmation, decide, onEvent } = input
+      const { plan, conversationId, requestId, ctx, actor, mode = 'turn', confirmation, decide, guard, onEvent } = input
       const steps = order(plan.steps ?? [])
       const records = new Map<string, StepRecord>()
       let pending: ConversationContext['pending']
@@ -371,6 +373,12 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
         rec.args = args
 
         if (isMutating(entry.summary.effects)) {
+          const barred = guard?.(step.actionId, args)
+          if (barred) {
+            Object.assign(rec, { status: 'skipped', reason: barred })
+            finish()
+            return undefined
+          }
           if (confirmation) {
             const { targets } = scopeStepOf(entry, step, args)
             rec.targets = targets

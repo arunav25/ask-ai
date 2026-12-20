@@ -140,6 +140,9 @@ export function validatePlan(plan: Plan, env: ValidationEnv): PlanIssue[] {
     return issues
   }
 
+  plan.exclude?.forEach((id, i) => {
+    if (!env.knownIds.has(id)) add('foreign_id', `exclude.${i}`)
+  })
   const steps = plan.steps ?? []
   if (env.noCandidates && steps.length) add('steps_forbidden', 'steps')
   if (steps.length === 0) add('empty_plan', 'steps')

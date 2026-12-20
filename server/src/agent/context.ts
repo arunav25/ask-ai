@@ -18,6 +18,7 @@ export function capContext(ctx: ConversationContext): ConversationContext {
   const seenIds = [...new Set(ctx.seenIds)].slice(-MAX_SEEN)
   const keys = Object.keys(ctx.lastOutputs)
   const lastOutputs = Object.fromEntries(keys.slice(-MAX_OUTPUTS).map((k) => [k, ctx.lastOutputs[k] as { ids: string[]; count: number }]))
+  // Exclusions and run tasks are never trimmed: dropping them would silently undo the user's choices.
   return { ...ctx, seenIds, lastOutputs }
 }
 

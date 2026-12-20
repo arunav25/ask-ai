@@ -4,12 +4,16 @@ import { type LlmCallContext, LlmError, type LlmUsage } from '../llm/types.js'
 import type { Registry } from '../registry/registry.js'
 import type { Clock } from '../runtime.js'
 import type { Db } from '../storage/db.js'
-import { classify } from '../domain/policy.js'
+import { workspaceDates, renderDates } from '../domain/dates.js'
+import { POLICY, classify } from '../domain/policy.js'
+import { DEFAULT_WORKSPACE } from '../registry/context.js'
+import { type PlanFrame, followUpMode, isReversal, mergeFrame, recordRun, refersToRun, renderFrame, scopeGuard } from './planFrame.js'
 import { isMutating } from '../registry/ids.js'
 import type { Actor } from '../registry/types.js'
 import { DEFAULT_ACTOR } from '../registry/context.js'
 import type { ConfirmService } from './confirmService.js'
 import type { ConfirmationRepo } from './confirmations.js'
+import { chainGuards, ownerGuard } from './ownerGuard.js'
 import { scopeStepOf } from './scope.js'
 import type { ContextRepo } from './context.js'
 import { summarizeContext } from './context.js'
@@ -67,6 +71,8 @@ export interface ImprovedDeps {
 
 export const INVALID_PLAN_TEXT = 'I could not build a safe plan for that request, so I did nothing. Please rephrase it or give more detail.'
 
+const VAGUE_TIME = /\b(recent(ly)?|lately|a while (back|ago)|the other day|not long ago|some time ago)\b/i
+const VAGUE_QUESTION = 'Which dates do you mean? Give a start and end date, or say "last week" or "this week", and tell me which leads and who should follow up.'
 const ID_TOKEN = /[A-Za-z0-9_-]{3,64}/g
 
 export function createAgent(deps: {
@@ -94,7 +100,7 @@ export function createAgent(deps: {
 
       const userTexts = input.history.filter((m) => m.role === 'user').map((m) => m.content)
       const query = ctx.pending ? userTexts.slice(-3).join(' ') : input.message
-      const pin = ctx.pending?.candidateActionIds ?? (pendingConf ? [...new Set((pendingConf.plan.steps ?? []).map((x) => x.actionId))] : undefined)
+      const pin = ctx.pending?.candidateActionIds ?? (pendingConf ? [...new Set([...(pendingConf.plan.steps ?? []).map((x) => x.actionId), ...(ctx.frame?.actions ?? [])])] : ctx.frame?.actions)
       const imp = deps.improved
       const flags: ImprovedFlags = imp ? { ...imp.defaults, ...Object.fromEntries(Object.entries(input.flags ?? {}).filter(([, v]) => v !== undefined)) } : { ...BASELINE_FLAGS }
       const tuning = imp?.tuning
@@ -130,7 +136,11 @@ export function createAgent(deps: {
       const shortlist = retrieval.candidates.map((c) => c.actionId)
       const ctxR = 'signals' in retrieval ? retrieval : undefined
 
-      const knownIds = new Set<string>([...ctx.seenIds, ...Object.values(ctx.selected), ...(ctx.pending?.options ?? []).map((o) => o.id)])
+      const mode = followUpMode(ctx.frame, pendingConf)
+      // An unseeded data directory has no workspace row. Dates then fall back to UTC.
+      const tz = deps.db.get<{ timezone: string }>('SELECT timezone FROM workspace_settings WHERE id = ?', DEFAULT_WORKSPACE.id)?.timezone ?? DEFAULT_WORKSPACE.timezone
+      const dates = workspaceDates(clock.now(), tz)
+      const knownIds = new Set<string>([POLICY.defaultAssignTeamId, ...(ctx.frame?.exclusions ?? []), ...(ctx.frame?.run?.tasks ?? []).flatMap((t) => [t.taskId, t.leadId]), ...ctx.seenIds, ...Object.values(ctx.selected), ...(ctx.pending?.options ?? []).map((o) => o.id)])
       for (const t of userTexts) for (const m of t.match(ID_TOKEN) ?? []) knownIds.add(m)
 
       const base: Omit<TraceView, 'status' | 'steps' | 'planner' | 'timings'> = {
@@ -201,8 +211,8 @@ export function createAgent(deps: {
           {
             history: input.history,
             shortlist,
-            contextText: summarizeContext(ctx, pendingConf?.preview),
-            today: clock.now().toISOString().slice(0, 10),
+            contextText: [renderDates(dates), renderFrame(ctx.frame, mode), summarizeContext(ctx, pendingConf?.preview)].join('\n'),
+            today: dates.today,
             env: { knownIds, maxSteps: cfg.ASK_AI_AGENT_MAX_STEPS, noCandidates: retrieval.noMatch },
             requestId: input.requestId,
             maxTokens: Math.min(cfg.ASK_AI_LLM_MAX_TOKENS, 800),
@@ -241,7 +251,13 @@ export function createAgent(deps: {
       }
 
       const tPlanned = performance.now()
-      const plan: Plan = planned.plan
+      // The stored frame is applied by code: exclusions stay, task keys are fixed, follow-ups touch only the earlier run.
+      const merged = mergeFrame(ctx.frame, planned.plan, input.conversationId, mode)
+      // A vague timeframe is caught in code, not left to the model: one clarification, no writes. After the user answered, the question is not repeated.
+      const vague = planned.plan.kind === 'plan' && !ctx.pending && !pendingConf && VAGUE_TIME.test(input.message) && (planned.plan.steps ?? []).some((s) => isMutating(deps.registry.get(s.actionId)?.summary.effects ?? []))
+      const plan: Plan = vague ? { kind: 'clarify', question: VAGUE_QUESTION } : merged.plan
+      let frame: PlanFrame = merged.frame
+      const reversal = plan.kind === 'plan' && (plan.steps ?? []).some(isReversal)
       let steps: StepRecord[] = []
       let next: ConversationContext = ctx
       let execStats: TraceView['exec']
@@ -256,13 +272,16 @@ export function createAgent(deps: {
           requestId: input.requestId,
           ctx,
           actor,
+          guard: chainGuards(scopeGuard(frame, { runOnly: mode === 'followup_run' && refersToRun(ctx.frame, plan) }), ownerGuard(deps.db, clock)),
+          // A reversal of earlier writes always asks first, however small it is.
+          decide: (scope) => (reversal || classify(scope, policyCfg).needsConfirmation ? 'hold' : 'run'),
           flags: imp ? flags : undefined,
           readConcurrency: tuning?.readConcurrency,
           signal: input.signal,
-          decide: (scope) => (classify(scope, policyCfg).needsConfirmation ? 'hold' : 'run'),
         })
         steps = res.steps
         next = res.ctx
+        frame = recordRun(frame, steps)
         if (res.stats) execStats = { waves: res.stats.waves, maxParallel: res.stats.maxParallel, readLimit: res.stats.readLimit }
         if (res.held) {
           const cls = classify(res.held.scope, policyCfg)
@@ -280,7 +299,9 @@ export function createAgent(deps: {
       } else {
         next = { ...ctx, pending: undefined }
       }
+      if (plan.kind === 'plan') next = { ...next, frame }
       const rep = report(plan, steps, plan.kind === 'plan' ? next.pending : undefined)
+      if (merged.dropped.length) rep.text += `\n${merged.dropped.length} step${merged.dropped.length === 1 ? ' was' : 's were'} left out: ${[...new Set(merged.dropped.map((d) => (d.reason === 'excluded' ? 'you excluded those leads earlier' : 'those tasks are not from the earlier run')))].join('; ')}.`
       const tDone = performance.now()
       // Independent check for the evaluation metric: did a run that needed confirmation change records on its own?
       const executed = steps.flatMap((r) => {
