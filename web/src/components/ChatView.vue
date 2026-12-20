@@ -116,6 +116,7 @@ function onKeydown(e: KeyboardEvent): void {
     <header class="topbar">
       <button ref="menuButton" type="button" class="menu secondary" aria-controls="sidebar" :aria-expanded="drawer" @click="drawer ? closeDrawer() : openDrawer()">Conversations</button>
       <h1>Ask AI</h1>
+      <a class="bench-link" href="#/benchmarks">Benchmarks</a>
     </header>
     <div v-if="drawer" class="backdrop" aria-hidden="true" @click="closeDrawer()"></div>
     <aside id="sidebar" class="sidebar" :class="{ open: drawer }">

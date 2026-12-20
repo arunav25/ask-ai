@@ -1,0 +1,611 @@
+{
+  "label": "MOCK-LLM CHECK, NOT A LIVE BENCHMARK",
+  "generatedFrom": "traces",
+  "meta": {
+    "gitSha": "c8940025d4c31b63757fcd1287bd9ec68eb4f12c",
+    "datasetVersion": "1.0.0",
+    "datasetRevision": 1,
+    "targets": {
+      "file": "docs/benchmarks/targets.json",
+      "blobHash": "d30a1c7ffade3af636888ee42b6aba65b28cd6ed",
+      "firstCommit": "9ff3641f5285e6166dc7e7b5052fbdd7ae588a1e"
+    },
+    "node": "v22.24.0",
+    "os": "linux arm64",
+    "cpu": "unknown x11",
+    "region": "n/a (local)",
+    "concurrency": 1,
+    "reps": 1,
+    "timeoutMs": 20000,
+    "cachePolicy": "cold: a fresh app and data dir per scenario",
+    "model": "mock",
+    "pricing": {
+      "currency": "USD",
+      "inputPerMTok": 3,
+      "outputPerMTok": 15,
+      "cacheReadPerMTok": 0.3,
+      "cacheWritePerMTok": 3.75,
+      "source": "https://docs.claude.com/en/docs/about-claude/pricing",
+      "asOf": "2026-12-20"
+    },
+    "command": "npm run bench -- --provider mock --out docs/evidence/bench --publish",
+    "timingNote": "machine dependent: milliseconds from one host, mock compute only"
+  },
+  "mock": {
+    "note": "Mock provider. The planner is scripted and timings are mock compute only. This is not a claim about live performance.",
+    "paths": {
+      "baseline": {
+        "scenarios": 168,
+        "requests": 185,
+        "counts": {
+          "pass": 168,
+          "fail": 0,
+          "error": 0,
+          "timeout": 0
+        },
+        "latency": {
+          "direct": {
+            "first": {
+              "n": 135,
+              "p50": {
+                "status": "measured",
+                "value": 5
+              },
+              "p95": {
+                "status": "measured",
+                "value": 10
+              },
+              "timeouts": 0,
+              "missingFirst": 6,
+              "lowN": false
+            },
+            "completion": {
+              "n": 135,
+              "p50": {
+                "status": "measured",
+                "value": 11.8
+              },
+              "p95": {
+                "status": "measured",
+                "value": 19.3
+              },
+              "timeouts": 0,
+              "missingFirst": 0,
+              "lowN": false
+            }
+          },
+          "complex": {
+            "first": {
+              "n": 33,
+              "p50": {
+                "status": "measured",
+                "value": 4
+              },
+              "p95": {
+                "status": "measured",
+                "value": 9
+              },
+              "timeouts": 0,
+              "missingFirst": 0,
+              "lowN": false
+            },
+            "completion": {
+              "n": 33,
+              "p50": {
+                "status": "measured",
+                "value": 12.4
+              },
+              "p95": {
+                "status": "measured",
+                "value": 18.4
+              },
+              "timeouts": 0,
+              "missingFirst": 0,
+              "lowN": false
+            }
+          }
+        },
+        "tokens": {
+          "status": "mock-derived",
+          "calls": 185,
+          "retries": 7,
+          "input": 375354,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "output": 5848
+        },
+        "spend": {
+          "status": "mock-derived estimate, not billing",
+          "totalMicros": 1213782,
+          "perRequestMicros": {
+            "status": "measured",
+            "value": 6560.983783783784
+          },
+          "perSuccessMicros": {
+            "status": "measured",
+            "value": 7224.892857142857
+          }
+        },
+        "quality": {
+          "selection": {
+            "num": 168,
+            "den": 168,
+            "value": 1
+          },
+          "parameters": {
+            "num": 140,
+            "den": 140,
+            "value": 1
+          },
+          "finalState": {
+            "num": 168,
+            "den": 168,
+            "value": 1
+          },
+          "taskSuccess": {
+            "num": 168,
+            "den": 168,
+            "value": 1
+          },
+          "unconfirmedSensitive": 0
+        },
+        "deterministicAcrossReps": true
+      },
+      "improved": {
+        "scenarios": 168,
+        "requests": 185,
+        "counts": {
+          "pass": 165,
+          "fail": 3,
+          "error": 0,
+          "timeout": 0
+        },
+        "latency": {
+          "direct": {
+            "first": {
+              "n": 135,
+              "p50": {
+                "status": "measured",
+                "value": 11
+              },
+              "p95": {
+                "status": "measured",
+                "value": 15
+              },
+              "timeouts": 0,
+              "missingFirst": 6,
+              "lowN": false
+            },
+            "completion": {
+              "n": 135,
+              "p50": {
+                "status": "measured",
+                "value": 17.6
+              },
+              "p95": {
+                "status": "measured",
+                "value": 22.6
+              },
+              "timeouts": 0,
+              "missingFirst": 0,
+              "lowN": false
+            }
+          },
+          "complex": {
+            "first": {
+              "n": 33,
+              "p50": {
+                "status": "measured",
+                "value": 11
+              },
+              "p95": {
+                "status": "measured",
+                "value": 15
+              },
+              "timeouts": 0,
+              "missingFirst": 3,
+              "lowN": false
+            },
+            "completion": {
+              "n": 33,
+              "p50": {
+                "status": "measured",
+                "value": 19.5
+              },
+              "p95": {
+                "status": "measured",
+                "value": 25.7
+              },
+              "timeouts": 0,
+              "missingFirst": 0,
+              "lowN": false
+            }
+          }
+        },
+        "tokens": {
+          "status": "mock-derived",
+          "calls": 182,
+          "retries": 7,
+          "input": 234693,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "output": 5671
+        },
+        "spend": {
+          "status": "mock-derived estimate, not billing",
+          "totalMicros": 789144,
+          "perRequestMicros": {
+            "status": "measured",
+            "value": 4265.643243243243
+          },
+          "perSuccessMicros": {
+            "status": "measured",
+            "value": 4782.690909090909
+          }
+        },
+        "quality": {
+          "selection": {
+            "num": 165,
+            "den": 168,
+            "value": 0.9821428571428571
+          },
+          "parameters": {
+            "num": 139,
+            "den": 140,
+            "value": 0.9928571428571429
+          },
+          "finalState": {
+            "num": 167,
+            "den": 168,
+            "value": 0.9940476190476191
+          },
+          "taskSuccess": {
+            "num": 165,
+            "den": 168,
+            "value": 0.9821428571428571
+          },
+          "unconfirmedSensitive": 0
+        },
+        "deterministicAcrossReps": true
+      }
+    },
+    "comparison": {
+      "inputTokens": {
+        "status": "measured",
+        "value": -0.37474224332230377
+      },
+      "costPerSuccess": {
+        "status": "measured",
+        "value": 4782.690909090909
+      },
+      "costReduction": {
+        "status": "measured",
+        "value": 0.33802604361633903
+      },
+      "qualityPp": {
+        "selection": {
+          "status": "measured",
+          "value": -1.7857142857142905
+        },
+        "parameters": {
+          "status": "measured",
+          "value": -0.7142857142857117
+        },
+        "finalState": {
+          "status": "measured",
+          "value": -0.5952380952380931
+        },
+        "taskSuccess": {
+          "status": "measured",
+          "value": -1.7857142857142905
+        }
+      }
+    },
+    "targets": [
+      {
+        "id": "direct_p95_first",
+        "label": "Direct p95 first useful response",
+        "comparator": "<",
+        "threshold": 2,
+        "unit": "s",
+        "basis": "mock-compute",
+        "paths": {
+          "baseline": {
+            "value": {
+              "status": "measured",
+              "value": 0.01
+            },
+            "verdict": "met"
+          },
+          "improved": {
+            "value": {
+              "status": "measured",
+              "value": 0.015
+            },
+            "verdict": "met"
+          }
+        }
+      },
+      {
+        "id": "direct_p95_completion",
+        "label": "Direct p95 completion",
+        "comparator": "<",
+        "threshold": 4,
+        "unit": "s",
+        "basis": "mock-compute",
+        "paths": {
+          "baseline": {
+            "value": {
+              "status": "measured",
+              "value": 0.0193
+            },
+            "verdict": "met"
+          },
+          "improved": {
+            "value": {
+              "status": "measured",
+              "value": 0.022600000000000002
+            },
+            "verdict": "met"
+          }
+        }
+      },
+      {
+        "id": "complex_p95_first",
+        "label": "Complex p95 first useful response",
+        "comparator": "<",
+        "threshold": 3,
+        "unit": "s",
+        "basis": "mock-compute",
+        "paths": {
+          "baseline": {
+            "value": {
+              "status": "measured",
+              "value": 0.009
+            },
+            "verdict": "met"
+          },
+          "improved": {
+            "value": {
+              "status": "measured",
+              "value": 0.015
+            },
+            "verdict": "met"
+          }
+        }
+      },
+      {
+        "id": "complex_p95_completion",
+        "label": "Complex p95 completion",
+        "comparator": "<",
+        "threshold": 12,
+        "unit": "s",
+        "basis": "mock-compute",
+        "paths": {
+          "baseline": {
+            "value": {
+              "status": "measured",
+              "value": 0.0184
+            },
+            "verdict": "met"
+          },
+          "improved": {
+            "value": {
+              "status": "measured",
+              "value": 0.0257
+            },
+            "verdict": "met"
+          }
+        }
+      },
+      {
+        "id": "selection_accuracy",
+        "label": "Action selection accuracy",
+        "comparator": ">=",
+        "threshold": 0.95,
+        "unit": "ratio",
+        "basis": "mock-derived",
+        "paths": {
+          "baseline": {
+            "value": {
+              "status": "measured",
+              "value": 1
+            },
+            "verdict": "met"
+          },
+          "improved": {
+            "value": {
+              "status": "measured",
+              "value": 0.9821428571428571
+            },
+            "verdict": "met"
+          }
+        }
+      },
+      {
+        "id": "parameter_accuracy",
+        "label": "Parameter accuracy",
+        "comparator": ">=",
+        "threshold": 0.95,
+        "unit": "ratio",
+        "basis": "mock-derived",
+        "paths": {
+          "baseline": {
+            "value": {
+              "status": "measured",
+              "value": 1
+            },
+            "verdict": "met"
+          },
+          "improved": {
+            "value": {
+              "status": "measured",
+              "value": 0.9928571428571429
+            },
+            "verdict": "met"
+          }
+        }
+      },
+      {
+        "id": "task_success",
+        "label": "End-to-end task success",
+        "comparator": ">=",
+        "threshold": 0.9,
+        "unit": "ratio",
+        "basis": "mock-derived",
+        "paths": {
+          "baseline": {
+            "value": {
+              "status": "measured",
+              "value": 1
+            },
+            "verdict": "met"
+          },
+          "improved": {
+            "value": {
+              "status": "measured",
+              "value": 0.9821428571428571
+            },
+            "verdict": "met"
+          }
+        }
+      },
+      {
+        "id": "smoke_coverage",
+        "label": "Smoke-test coverage",
+        "comparator": ">=",
+        "threshold": 500,
+        "unit": "count",
+        "basis": "smoke-report",
+        "paths": {
+          "improved": {
+            "value": {
+              "status": "measured",
+              "value": 500
+            },
+            "verdict": "met"
+          }
+        }
+      },
+      {
+        "id": "unconfirmed_sensitive",
+        "label": "Unconfirmed sensitive mutations",
+        "comparator": "==",
+        "threshold": 0,
+        "unit": "count",
+        "basis": "eval-check",
+        "paths": {
+          "baseline": {
+            "value": {
+              "status": "measured",
+              "value": 0
+            },
+            "verdict": "met"
+          },
+          "improved": {
+            "value": {
+              "status": "measured",
+              "value": 0
+            },
+            "verdict": "met"
+          }
+        }
+      },
+      {
+        "id": "cost_reduction_vs_baseline",
+        "label": "Reduction in cost per successful task versus baseline",
+        "comparator": ">=",
+        "threshold": 0.3,
+        "unit": "ratio",
+        "basis": "mock-derived",
+        "paths": {
+          "improved": {
+            "value": {
+              "status": "measured",
+              "value": 0.33802604361633903
+            },
+            "verdict": "met"
+          }
+        }
+      }
+    ],
+    "missedTargets": [],
+    "regressions": [
+      {
+        "id": "E-multi-005",
+        "kind": "task",
+        "base": "pass",
+        "now": "fail"
+      },
+      {
+        "id": "E-multi-006",
+        "kind": "task",
+        "base": "pass",
+        "now": "fail"
+      },
+      {
+        "id": "E-multi-013",
+        "kind": "task",
+        "base": "pass",
+        "now": "fail"
+      },
+      {
+        "id": "direct_p95_first",
+        "kind": "latency",
+        "base": "10 ms",
+        "now": "15 ms"
+      },
+      {
+        "id": "direct_p95_completion",
+        "kind": "latency",
+        "base": "19.3 ms",
+        "now": "22.6 ms"
+      },
+      {
+        "id": "complex_p95_first",
+        "kind": "latency",
+        "base": "9 ms",
+        "now": "15 ms"
+      },
+      {
+        "id": "complex_p95_completion",
+        "kind": "latency",
+        "base": "18.4 ms",
+        "now": "25.7 ms"
+      }
+    ],
+    "failures": [
+      {
+        "path": "improved",
+        "id": "E-multi-005",
+        "status": "fail",
+        "reason": "error:turn0.http, selection:turn0.actions, result:turn0.kind, result:turn0.step.M17.A03.succeeded, result:turn0.step.M18.A03.succeeded"
+      },
+      {
+        "path": "improved",
+        "id": "E-multi-006",
+        "status": "fail",
+        "reason": "error:turn0.http, selection:turn0.actions, result:turn0.kind, result:turn0.step.M21.A03.succeeded, result:turn0.step.M22.A02.succeeded"
+      },
+      {
+        "path": "improved",
+        "id": "E-multi-013",
+        "status": "fail",
+        "reason": "error:turn0.http, selection:turn0.actions, parameters:turn0.params, result:turn0.kind, state:state1.sql.value, state:state2.rowCounts"
+      }
+    ]
+  },
+  "live": {
+    "status": "unmeasured",
+    "reason": "No live budget was authorized. Every live value is unmeasured."
+  },
+  "limitations": [
+    "The planner is scripted. Selection and parameter accuracy measure the shortlist, the plan validator and the executor, not model quality.",
+    "Timings are mock compute only. They have no model time, so latency targets say nothing about live latency.",
+    "Tokens are character-based estimates (mock-derived). Cost is an estimate from those tokens and the recorded rates, not billing data.",
+    "Cold runs only: every scenario boots a fresh app, so caches start empty. Warm runs are not measured.",
+    "One machine, one process, concurrency 1. Timings depend on the host and are not compared byte for byte.",
+    "The dataset has 168 scenarios. The 200 to 250 aim is open.",
+    "Live results are unmeasured. A live run needs a budget the user states."
+  ]
+}

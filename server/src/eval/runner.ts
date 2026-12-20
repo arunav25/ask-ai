@@ -22,6 +22,8 @@ export interface RunOptions {
   revision: number
   timeoutMs?: number
   mutate?: EvalMutation
+  /** Extra config env for the booted app, for example the improvement flags. Unset for `npm run eval`. */
+  env?: Record<string, string>
   /** Tests only. Runs before each turn. */
   beforeTurn?: (s: Scenario, turn: number) => Promise<void>
 }
@@ -34,6 +36,10 @@ export interface ScenarioResult {
   trace: EvalTrace
   scores: ScenarioScores
   mutationApplied?: boolean
+  /** Wall ms of each chat request, and the scripted confirmation calls that followed it. Set by every run. */
+  wall?: { turnMs: number[]; confirmMs: number[] }
+  /** Agent trace views, unsanitized, for in-process measurement only. Never written to disk. */
+  views?: TraceView[]
 }
 
 const EXCLUDED = /^(agent_|conversation_context$|confirmations$|messages$|conversations$|llm_|schema_migrations$|migrations$)/
@@ -81,7 +87,7 @@ async function post(app: ScenarioApp['app'], url: string, payload: object): Prom
   return { status: res.statusCode, body }
 }
 
-async function drive(s: Scenario, h: ScenarioApp, o: RunOptions, trace: EvalTrace, afterRun?: (db: Db) => void): Promise<Observation> {
+async function drive(s: Scenario, h: ScenarioApp, o: RunOptions, trace: EvalTrace, wall: { turnMs: number[]; confirmMs: number[] }, afterRun?: (db: Db) => void): Promise<Observation & { views: TraceView[] }> {
   const excl = { exclude }
   const beforeDump = dumpLogicalState(h.db, excl)
   trace.stateDiff.hashBefore = stateHash(h.db, excl)
@@ -93,7 +99,10 @@ async function drive(s: Scenario, h: ScenarioApp, o: RunOptions, trace: EvalTrac
   for (let i = 0; i < s.turns.length; i++) {
     await o.beforeTurn?.(s, i)
     h.observer.setTurn(i)
+    const t0 = performance.now()
     const r = await post(h.app, '/api/chat', { message: s.turns[i]!.user, ...(conversationId ? { conversationId } : {}) })
+    wall.turnMs[i] = performance.now() - t0
+    wall.confirmMs[i] = 0
     conversationId = r.body.conversationId ?? conversationId
     const view = r.body.run
     turns.push({
@@ -112,7 +121,9 @@ async function drive(s: Scenario, h: ScenarioApp, o: RunOptions, trace: EvalTrac
         continue
       }
       const verb = ev.do === 'decline' ? 'decline' : 'approve'
+      const c0 = performance.now()
       const first = await post(h.app, `/api/confirmations/${pending.id}/${verb}`, { conversationId, token: pending.token })
+      wall.confirmMs[i] = (wall.confirmMs[i] ?? 0) + (performance.now() - c0)
       trace.confirmationEvents.push({ turn: i, event: ev.do, status: first.status, runStatus: first.body.run?.status })
       checks.push({ id: `turn${i}.confirm.${ev.do}`, category: 'confirmation', turn: i, ok: first.status === 200, expected: 200, actual: first.status })
       if (first.status === 200 && first.body.run) turns[i] = { ...turns[i]!, status: first.body.run.status, text: String(first.body.assistantMessage?.content ?? ''), stepStatuses: first.body.run.steps.map((x: { actionId: string; status: string }) => ({ actionId: x.actionId, status: x.status })) }
@@ -158,6 +169,7 @@ async function drive(s: Scenario, h: ScenarioApp, o: RunOptions, trace: EvalTrac
   const invocations = h.observer.invocations()
   trace.invocations = invocations.map((i) => ({ seq: i.seq, actionId: i.actionId, args: i.args, attempts: i.attempts, injected: i.injected, turn: i.turn }))
   return {
+    views,
     scenario: s,
     turns,
     invocations,
@@ -230,13 +242,16 @@ export async function runScenario(original: Scenario, o: RunOptions, reg?: Regis
   let status: ScenarioStatus = 'pass'
   let errorReason: string | undefined
   let unconfirmed = 0
+  let views: TraceView[] | undefined
+  const wall = { turnMs: [] as number[], confirmMs: [] as number[] }
   let timer: NodeJS.Timeout | undefined
   try {
-    h = await bootScenarioApp(scenario, registry)
+    h = await bootScenarioApp(scenario, registry, { env: o.env })
     const app = h
     const body = (async () => {
-      const obs = await drive(scenario, app, o, trace, afterRun)
+      const obs = await drive(scenario, app, o, trace, wall, afterRun)
       unconfirmed = obs.unconfirmedSensitive
+      views = obs.views
       return evaluate(obs, {
         isRead: (id) => readOnly(registry, id),
         effectsOf: (id) => registry.get(id)?.summary.effects ?? [],
@@ -262,7 +277,7 @@ export async function runScenario(original: Scenario, o: RunOptions, reg?: Regis
   if (errorReason) trace.error = errorReason
   const clean = sanitizeTrace(trace)
   const tracePath = o.outDir ? writeTrace(o.outDir, o.compact ? (normalizeTrace(clean) as EvalTrace) : clean, !!o.compact) : undefined
-  return { id: original.id, status, assertions, errorReason, tracePath, trace: clean, scores: score(original, assertions, unconfirmed), mutationApplied }
+  return { id: original.id, status, assertions, errorReason, tracePath, trace: clean, scores: score(original, assertions, unconfirmed), mutationApplied, wall, views }
 }
 
 export { ratio }

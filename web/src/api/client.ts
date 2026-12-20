@@ -212,3 +212,6 @@ export async function getPendingConfirmation(conversationId: string, signal?: Ab
   const r = await request<{ confirmation: Confirmation | null }>(`/api/conversations/${encodeURIComponent(conversationId)}/confirmation`, { signal })
   return r.confirmation
 }
+
+/** The latest committed benchmark report. 404 means none was generated yet. */
+export const getLatestBenchmark = (): Promise<import('../benchTypes').BenchReport> => request('/api/benchmarks/latest')

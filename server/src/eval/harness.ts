@@ -40,7 +40,7 @@ export function scriptFor(s: Scenario): MockFixture[] {
  * A fresh data dir per scenario: migrated, seeded, then the scenario timezone and clock applied.
  * The agent, validator, executor and handlers are the real ones. Only the planner model is scripted.
  */
-export async function bootScenarioApp(s: Scenario, registry: Registry): Promise<ScenarioApp> {
+export async function bootScenarioApp(s: Scenario, registry: Registry, opts: { env?: Record<string, string> } = {}): Promise<ScenarioApp> {
   if (process.env.NODE_ENV === 'production') throw new Error('The evaluation harness is refused in production.')
   const dir = mkdtempSync(join(tmpdir(), 'askai-eval-'))
   let db: Db | undefined
@@ -67,6 +67,7 @@ export async function bootScenarioApp(s: Scenario, registry: Registry): Promise<
       ASK_AI_LLM_BACKOFF_CAP_MS: '0',
       ASK_AI_RETRY_BACKOFF_MS: '0',
       ASK_AI_RETRY_BACKOFF_CAP_MS: '0',
+      ...opts.env,
     })
     app = await buildApp({
       config,

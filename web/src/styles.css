@@ -71,3 +71,12 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
 .items { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
 .items caption { text-align: left; font-weight: 600; padding-bottom: 0.25rem; }
 .items th, .items td { border: 1px solid #d4d4d8; padding: 0.25rem 0.5rem; text-align: left; overflow-wrap: anywhere; }
+
+.bench-banner { margin: 0; padding: 0.5rem 1rem; background: #fef3c7; color: #78350f; font-weight: 600; }
+.bench-main { padding: 1rem; max-width: 72rem; margin: 0 auto; }
+.bench-link { margin-left: auto; }
+.bench table { border-collapse: collapse; width: 100%; }
+.bench th, .bench td { border: 1px solid #d5d9df; padding: 0.25rem 0.5rem; text-align: left; font-size: 0.875rem; }
+.bench [role='tab'][aria-selected='true'] { font-weight: 700; text-decoration: underline; }
+.bench .badge[data-verdict='met'] { background: #dcfce7; color: #14532d; }
+.bench .badge[data-verdict='missed'] { background: #fee2e2; color: #7f1d1d; }
