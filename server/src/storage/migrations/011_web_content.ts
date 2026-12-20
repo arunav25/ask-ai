@@ -5,8 +5,8 @@ export const WEBSITE_STATUSES = ['draft', 'published', 'unpublished'] as const
 export const POST_STATUSES = ['draft', 'scheduled', 'published', 'unpublished'] as const
 export const FUNNEL_STATUSES = ['draft', 'published'] as const
 
-export const migration010: Migration = {
-  version: 10,
+export const migration011: Migration = {
+  version: 11,
   name: 'web_content',
   up(db) {
     db.exec(`
