@@ -6,14 +6,14 @@ import { SEED_CLOCK_ISO, seedDatabase } from '../src/storage/seed.js'
 import { stateHash } from '../src/storage/stateHash.js'
 import { seededDb, tempDir } from './helpers.js'
 
-describe('migration 007 and the learning/community seed', () => {
-  it('upgrades a version 6 database that already has data, then seeds the new fixtures', () => {
+describe('migration 010 and the learning/community seed', () => {
+  it('upgrades a version 9 database that already has data, then seeds the new fixtures', () => {
     const db = openDb(tempDir())
     const clock = fixedClock(SEED_CLOCK_ISO)
-    runMigrations(db, MIGRATIONS.filter((m) => m.version <= 6), clock)
+    runMigrations(db, MIGRATIONS.filter((m) => m.version <= 9), clock)
     seedDatabase(db)
     expect(db.get('SELECT name FROM sqlite_master WHERE name = ?', 'courses')).toBeUndefined()
-    expect(runMigrations(db, undefined, clock).applied).toEqual([7])
+    expect(runMigrations(db, undefined, clock).applied).toEqual([10])
     expect(db.get<{ n: number }>('SELECT COUNT(*) AS n FROM courses')?.n).toBe(0)
     const counts = seedDatabase(db)
     expect(counts).toMatchObject({ courses: 3, enrollments: 6, reviews: 9, listings: 3 })

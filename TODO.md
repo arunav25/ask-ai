@@ -294,76 +294,86 @@ Manage reusable email and SMS content.
 
 Coordinate audience-based outreach campaigns.
 
-- [ ] M15.A01 Create campaign
-- [ ] M15.A02 Get campaign details
-- [ ] M15.A03 List campaigns
-- [ ] M15.A04 Set campaign audience
-- [ ] M15.A05 Add campaign message step
-- [ ] M15.A06 Set campaign schedule
-- [ ] M15.A07 Launch campaign
-- [ ] M15.A08 Pause campaign
-- [ ] M15.A09 Resume campaign
-- [ ] M15.A10 Get campaign performance
+Evidence: `npm test -- -t M15` (server/test/catalog/m15.spec.ts, cross.spec.ts, seed-automation.spec.ts), `npm run catalog:check`.
+
+- [x] M15.A01 Create campaign
+- [x] M15.A02 Get campaign details
+- [x] M15.A03 List campaigns
+- [x] M15.A04 Set campaign audience
+- [x] M15.A05 Add campaign message step
+- [x] M15.A06 Set campaign schedule
+- [x] M15.A07 Launch campaign
+- [x] M15.A08 Pause campaign
+- [x] M15.A09 Resume campaign
+- [x] M15.A10 Get campaign performance
 
 ### M16 · Workflows
 
 Build and operate multi-step automations.
 
-- [ ] M16.A01 Create workflow
-- [ ] M16.A02 Get workflow definition
-- [ ] M16.A03 List workflows
-- [ ] M16.A04 Add workflow step
-- [ ] M16.A05 Update workflow step
-- [ ] M16.A06 Remove workflow step
-- [ ] M16.A07 Validate workflow
-- [ ] M16.A08 Publish workflow
-- [ ] M16.A09 Pause workflow
-- [ ] M16.A10 Get workflow execution history
+Evidence: `npm test -- -t M16` (server/test/catalog/m16.spec.ts, cross.spec.ts, seed-automation.spec.ts), `npm run catalog:check`.
+
+- [x] M16.A01 Create workflow
+- [x] M16.A02 Get workflow definition
+- [x] M16.A03 List workflows
+- [x] M16.A04 Add workflow step
+- [x] M16.A05 Update workflow step
+- [x] M16.A06 Remove workflow step
+- [x] M16.A07 Validate workflow
+- [x] M16.A08 Publish workflow
+- [x] M16.A09 Pause workflow
+- [x] M16.A10 Get workflow execution history
 
 ### M17 · Event Triggers
 
 Connect incoming events to workflow execution.
 
-- [ ] M17.A01 Create event trigger
-- [ ] M17.A02 Get trigger configuration
-- [ ] M17.A03 List event triggers
-- [ ] M17.A04 Set trigger event type
-- [ ] M17.A05 Update trigger conditions
-- [ ] M17.A06 Bind trigger to workflow
-- [ ] M17.A07 Enable trigger
-- [ ] M17.A08 Disable trigger
-- [ ] M17.A09 Test trigger with sample event
-- [ ] M17.A10 Get trigger firing history
+Evidence: `npm test -- -t M17` (server/test/catalog/m17.spec.ts, cross.spec.ts, seed-automation.spec.ts), `npm run catalog:check`.
+
+- [x] M17.A01 Create event trigger
+- [x] M17.A02 Get trigger configuration
+- [x] M17.A03 List event triggers
+- [x] M17.A04 Set trigger event type
+- [x] M17.A05 Update trigger conditions
+- [x] M17.A06 Bind trigger to workflow
+- [x] M17.A07 Enable trigger
+- [x] M17.A08 Disable trigger
+- [x] M17.A09 Test trigger with sample event
+- [x] M17.A10 Get trigger firing history
 
 ### M18 · Forms
 
 Capture structured input through reusable forms.
 
-- [ ] M18.A01 Create form
-- [ ] M18.A02 Get form definition
-- [ ] M18.A03 List forms
-- [ ] M18.A04 Add form field
-- [ ] M18.A05 Update form field
-- [ ] M18.A06 Reorder form fields
-- [ ] M18.A07 Set form validation rules
-- [ ] M18.A08 Publish form
-- [ ] M18.A09 Submit simulated form response
-- [ ] M18.A10 List form submissions
+Evidence: `npm test -- -t M18` (server/test/catalog/m18.spec.ts, cross.spec.ts, seed-automation.spec.ts), `npm run catalog:check`.
+
+- [x] M18.A01 Create form
+- [x] M18.A02 Get form definition
+- [x] M18.A03 List forms
+- [x] M18.A04 Add form field
+- [x] M18.A05 Update form field
+- [x] M18.A06 Reorder form fields
+- [x] M18.A07 Set form validation rules
+- [x] M18.A08 Publish form
+- [x] M18.A09 Submit simulated form response
+- [x] M18.A10 List form submissions
 
 ### M19 · Surveys
 
 Collect feedback with branching questionnaires.
 
-- [ ] M19.A01 Create survey
-- [ ] M19.A02 Get survey definition
-- [ ] M19.A03 List surveys
-- [ ] M19.A04 Add survey question
-- [ ] M19.A05 Update survey question
-- [ ] M19.A06 Set question branching rules
-- [ ] M19.A07 Publish survey
-- [ ] M19.A08 Close survey
-- [ ] M19.A09 Submit simulated survey response
-- [ ] M19.A10 Get survey response summary
+Evidence: `npm test -- -t M19` (server/test/catalog/m19.spec.ts, cross.spec.ts, seed-automation.spec.ts), `npm run catalog:check`.
+
+- [x] M19.A01 Create survey
+- [x] M19.A02 Get survey definition
+- [x] M19.A03 List surveys
+- [x] M19.A04 Add survey question
+- [x] M19.A05 Update survey question
+- [x] M19.A06 Set question branching rules
+- [x] M19.A07 Publish survey
+- [x] M19.A08 Close survey
+- [x] M19.A09 Submit simulated survey response
+- [x] M19.A10 Get survey response summary
 
 ### M20 · Calendars
 
