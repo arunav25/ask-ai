@@ -78,6 +78,8 @@ export type CapHit = 'max_retries' | 'max_repairs' | 'total_time'
 
 export interface LlmErrorInfo {
   status?: number
+  /** Server hint from Retry-After. The retry waits at least this long. */
+  retryAfterMs?: number
   attempts?: number
   issues?: LlmValidationIssue[]
   capHit?: CapHit

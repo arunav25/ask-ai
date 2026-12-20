@@ -151,7 +151,10 @@ export function createLlmClient(deps: {
             err.transient && err.code !== 'aborted' && !req.signal?.aborted && (err.code !== 'timeout' || timeoutRetries < 1)
           if (!retryable) fail(err)
           if (budget.retriesLeft() <= 0) fail(err, 'max_retries')
-          const delay = Math.floor(sched.random() * Math.min(cfg.backoffCapMs, cfg.backoffBaseMs * 2 ** backoffStep))
+          const delay = Math.max(
+            Math.floor(sched.random() * Math.min(cfg.backoffCapMs, cfg.backoffBaseMs * 2 ** backoffStep)),
+            err.info.retryAfterMs ?? 0,
+          )
           if (budget.remainingMs() - delay <= 100) fail(err, 'total_time')
           budget.consumeRetry()
           backoffStep++
