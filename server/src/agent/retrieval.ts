@@ -20,7 +20,7 @@ export const MIN_SCORE = 1.5
 
 const STOP = new Set([
   'a', 'an', 'the', 'to', 'of', 'for', 'and', 'or', 'in', 'on', 'at', 'is', 'are', 'it', 'its', 'with', 'by', 'from', 'as', 'be',
-  'this', 'that', 'please', 'how', 'what', 'who', 'which', 'why', 'hello', 'hi', 'hey', 'thanks', 'thank', 'can', 'you', 'me', 'my', 'i', 'we', 'named', 'called', 'use', 'when', 'returns', 'new', 'one', 'any', 'all',
+  'this', 'that', 'please', 'how', 'what', 'who', 'which', 'why', 'hello', 'hi', 'hey', 'there', 'here', 'good', 'morning', 'thanks', 'thank', 'can', 'you', 'me', 'my', 'i', 'we', 'named', 'called', 'use', 'when', 'returns', 'new', 'one', 'any', 'all',
 ])
 
 /** Light suffix stripping. Enough to match "creating" with "create" and "contacts" with "contact". */
