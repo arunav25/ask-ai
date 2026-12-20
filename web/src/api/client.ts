@@ -4,7 +4,26 @@ export interface ChatMessage {
   content: string
   createdAt: string
 }
+export type StepStatus = 'succeeded' | 'failed' | 'skipped' | 'blocked' | 'needs_input'
+export interface RunStep {
+  id: string
+  actionId: string
+  name: string
+  status: StepStatus
+  outcome?: string
+  verified: 'yes' | 'no' | 'not_available'
+  reason?: string
+  summary?: Record<string, string | number | boolean | null>
+}
+export interface Run {
+  status: string
+  clarification?: { question: string; options?: Array<{ id: string; label: string }> }
+  steps: RunStep[]
+  counts: { succeeded: number; failed: number; skipped: number; blocked: number; pending: number }
+  traceId: string
+}
 export interface ChatResponse {
+  run?: Run
   conversationId: string
   userMessage: ChatMessage
   assistantMessage: ChatMessage

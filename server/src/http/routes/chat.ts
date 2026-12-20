@@ -24,6 +24,7 @@ export function chatRoute(app: FastifyInstance, chat: ChatService, maxChars: num
       assistantMessage: pub(r.assistantMessage),
       usage: r.usage,
       latencyMs: r.latencyMs,
+      run: r.run,
     }
   })
 }

@@ -79,7 +79,7 @@ const A01 = defineAction({
   id: 'M01.A01',
   moduleId: M,
   name: 'Create contact',
-  description: 'Creates a contact with a name and an email or phone. Use when: adding a new person, saving a caller, importing a lead. Returns: the new contact; a duplicate email returns the existing id.',
+  description: 'Creates a contact. Use when: adding a new person, saving a caller. Requires: first name, last name, and an email or phone. Returns: the new contact; a duplicate email fails with reason duplicate.',
   input: z
     .object({
       firstName: shortText,
@@ -93,6 +93,17 @@ const A01 = defineAction({
     .strict(),
   output: contactOut,
   effects: ['write'],
+  resolvers: { ownerId: 'M48.A03' },
+  verify: {
+    readActionId: 'M01.A02',
+    readInput: (o) => ({ id: o.id }),
+    compare: ['firstName', 'lastName', 'email', 'phone', 'companyId', 'ownerId'],
+    findExisting: {
+      readActionId: 'M01.A03',
+      readInput: (a) => (a.email ? { query: a.email, limit: 10 } : undefined),
+      pick: (o, a) => o.items?.find((c: { email: string | null }) => c.email?.toLowerCase() === String(a.email).toLowerCase())?.id,
+    },
+  },
   execute: (i, ctx) =>
     write(ctx, (s) => {
       if (!i.email && !i.phone) fail('invalid_input', 'An email or a phone number is required')
@@ -307,6 +318,8 @@ const A07 = defineAction({
   input: z.object({ id: idSchema, ownerId: idSchema.nullable(), expectedVersion }).strict(),
   output: contactOut,
   effects: ['write'],
+  resolvers: { ownerId: 'M48.A03' },
+  verify: { readActionId: 'M01.A02', readInput: (o) => ({ id: o.id }), compare: ['ownerId'] },
   execute: (i, ctx) =>
     write(ctx, (s) => {
       const c = getContact(s, i.id)

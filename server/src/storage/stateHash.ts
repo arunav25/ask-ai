@@ -13,11 +13,12 @@ function tableNames(db: Db): string[] {
 }
 
 /** Every table, rows ordered by primary key. Migration timestamps are left out. */
-export function dumpLogicalState(db: Db): Record<string, unknown[]> {
+export function dumpLogicalState(db: Db, opts: { exclude?: (table: string) => boolean } = {}): Record<string, unknown[]> {
   const out: Record<string, unknown[]> = {
     migrations: db.all('SELECT version, name FROM schema_migrations ORDER BY version'),
   }
   for (const t of tableNames(db)) {
+    if (opts.exclude?.(t)) continue
     const info = db.all<{ name: string; pk: number }>(`PRAGMA table_info(${t})`)
     const pk = info.filter((c) => c.pk > 0).sort((a, b) => a.pk - b.pk).map((c) => c.name)
     const order = (pk.length ? pk : info.map((c) => c.name)).join(', ')
@@ -41,8 +42,9 @@ export function canonicalJson(v: unknown): string {
 
 const sha = (s: string): string => createHash('sha256').update(`${DUMP_FORMAT}\n${s}`).digest('hex')
 
-export function stateHash(db: Db): string {
-  return sha(canonicalJson(dumpLogicalState(db)))
+/** `exclude` leaves tables out, for tests that check only business data. */
+export function stateHash(db: Db, opts: { exclude?: (table: string) => boolean } = {}): string {
+  return sha(canonicalJson(dumpLogicalState(db, opts)))
 }
 
 /** Per table hashes. A failing hash test prints these, never row content. */

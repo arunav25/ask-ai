@@ -4,17 +4,27 @@ import { fileURLToPath } from 'node:url'
 import fastifyStatic from '@fastify/static'
 import Fastify, { type FastifyBaseLogger, type FastifyInstance } from 'fastify'
 import { pino } from 'pino'
+import { createAgent } from './agent/agent.js'
+import { createContextRepo } from './agent/context.js'
+import { createExecutor } from './agent/executor.js'
+import { createOperationRepo } from './agent/operations.js'
+import { createPlanner } from './agent/planner.js'
+import { createLexicalRetriever } from './agent/retrieval.js'
+import { createTraceRepo } from './agent/trace.js'
 import { createChatService } from './chat/chatService.js'
 import type { Config } from './config.js'
 import { registerErrorHandlers } from './http/errorHandler.js'
 import { chatRoute } from './http/routes/chat.js'
 import { conversationsRoute } from './http/routes/conversations.js'
 import { healthRoute } from './http/routes/health.js'
+import { tracesRoute } from './http/routes/traces.js'
 import { createLlmLedger } from './llm/ledger.js'
 import { createLlm } from './llm/provider.js'
 import type { Scheduler } from './llm/scheduler.js'
 import type { LlmProvider } from './llm/types.js'
 import { loggerOptions } from './logger.js'
+import { createDispatcher, loadRegistry } from './registry/index.js'
+import type { Registry } from './registry/index.js'
 import { type Clock, type IdGenerator, systemClock, uuidGenerator } from './runtime.js'
 import { createConversationRepo } from './storage/conversationRepo.js'
 import type { Db } from './storage/db.js'
@@ -25,6 +35,8 @@ export interface AppDeps {
   db: Db
   clock?: Clock
   ids?: IdGenerator
+  /** Action registry. Loaded from the catalog when absent. */
+  registry?: Registry
   /** Raw provider. It is wrapped with timeout, retry and repair. */
   provider?: LlmProvider
   /** Clock and timers for the resilience layer. Tests pass a manual scheduler. */
@@ -54,7 +66,21 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const repo = createConversationRepo(db, clock, ids)
   const llm = createLlm(config, { provider: deps.provider, scheduler: deps.scheduler })
   const ledger = createLlmLedger(db, clock)
-  const chat = createChatService({ repo, llm, ids, ledger, cfg: config, log: (e) => app.log.error(e) })
+  const registry = deps.registry ?? (await loadRegistry())
+  const dispatcher = createDispatcher({ registry, log: app.log })
+  const traces = createTraceRepo(db, clock)
+  const agent = createAgent({
+    db,
+    clock,
+    registry,
+    retriever: createLexicalRetriever(registry),
+    planner: createPlanner({ llm, registry }),
+    executor: createExecutor({ registry, dispatcher, ops: createOperationRepo(db, clock), db, clock }),
+    contexts: createContextRepo(db, clock),
+    traces,
+    cfg: config,
+  })
+  const chat = createChatService({ db, repo, agent, ids, ledger, cfg: config, log: (e) => app.log.error(e) })
 
   registerErrorHandlers(app)
 
@@ -76,6 +102,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   healthRoute(app, readVersion())
   chatRoute(app, chat, config.ASK_AI_MAX_MESSAGE_CHARS)
   conversationsRoute(app, repo)
+  tracesRoute(app, repo, traces)
 
   const webRoot = deps.webRoot === undefined ? defaultWebRoot() : deps.webRoot
   if (webRoot && existsSync(webRoot)) {

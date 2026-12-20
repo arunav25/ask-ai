@@ -15,8 +15,8 @@ For a fresh project, set up the repository structure and document the commands y
 ## Phase 2 | First working chat flow
 
 - [x] Build registry loading, schema validation, handler dispatch, permission checks and structured errors. Evidence: `npm test` (server/test/registry.spec.ts), `npm run catalog:check`.
-- [ ] Complete J1 through the real chat and provider path. Test missing email, valid creation, owner assignment and duplicate retry.
-- [ ] Show meaningful progress, actual results and a recoverable failure in the UI. Verify the new contact via a separate read.
+- [x] Complete J1 through the real chat and provider path. Test missing email, valid creation, owner assignment and duplicate retry. Evidence: `npm test` (server/test/agent/j1.spec.ts), `npm run test:e2e` (e2e/j1.spec.ts).
+- [x] Show meaningful progress, actual results and a recoverable failure in the UI. Verify the new contact via a separate read. Evidence: `npm test` (web/test/RunCard.spec.ts, server/test/agent/j1.spec.ts), `npm run test:e2e` (e2e/j1.spec.ts). Progress is shown from the returned run (no streaming yet).
 - [ ] Implement confirmation preview, approve, decline and stale-plan handling before adding bulk operations.
 
 ## Phase 3 | Complete the catalog
@@ -822,8 +822,8 @@ Track customer issues and resolution work.
 Manage platform user accounts and access.
 
 - [ ] M48.A01 Invite user
-- [ ] M48.A02 Get user profile
-- [ ] M48.A03 List users
+- [x] M48.A02 Get user profile
+- [x] M48.A03 List users
 - [ ] M48.A04 Update user profile
 - [ ] M48.A05 Assign user role
 - [ ] M48.A06 Revoke user role

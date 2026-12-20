@@ -1,0 +1,185 @@
+import { performance } from 'node:perf_hooks'
+import type { Config } from '../config.js'
+import { type LlmCallContext, LlmError, type LlmUsage } from '../llm/types.js'
+import type { Registry } from '../registry/registry.js'
+import type { Clock } from '../runtime.js'
+import type { Db } from '../storage/db.js'
+import type { ContextRepo } from './context.js'
+import { summarizeContext } from './context.js'
+import type { Executor } from './executor.js'
+import type { Planner } from './planner.js'
+import { report, toRunView } from './reporter.js'
+import type { Retriever } from './retrieval.js'
+import { type TraceRepo, type TraceView, maskPii } from './trace.js'
+import type { ConversationContext, Plan, RunView, StepRecord } from './types.js'
+
+export interface AgentTurnInput {
+  conversationId: string
+  userMessageId: string
+  message: string
+  history: Array<{ role: 'user' | 'assistant'; content: string }>
+  requestId: string
+  signal?: AbortSignal
+  call: LlmCallContext
+}
+export interface TurnOutcome {
+  text: string
+  run: RunView
+  usage: LlmUsage & { calls: number; costUsd: number }
+  latencyMs: number
+  /** Set when the model never produced a usable plan. The ledger records the request as failed. */
+  llmFailure?: { errorCode: LlmError['code']; capHit?: LlmError['info']['capHit'] }
+  /** Saves context and trace. The caller runs it inside its own transaction. */
+  commit(): void
+}
+export interface Agent {
+  turn(input: AgentTurnInput): Promise<TurnOutcome>
+}
+
+export const INVALID_PLAN_TEXT = 'I could not build a safe plan for that request, so I did nothing. Please rephrase it or give more detail.'
+
+const ID_TOKEN = /[A-Za-z0-9_-]{3,64}/g
+
+export function createAgent(deps: {
+  db: Db
+  clock: Clock
+  registry: Registry
+  retriever: Retriever
+  planner: Planner
+  executor: Executor
+  contexts: ContextRepo
+  traces: TraceRepo
+  cfg: Pick<Config, 'ASK_AI_RETRIEVAL_BUDGET' | 'ASK_AI_AGENT_MAX_STEPS' | 'ASK_AI_LLM_MAX_TOKENS' | 'ASK_AI_LLM_TIMEOUT_MS'>
+}): Agent {
+  const { cfg, clock } = deps
+  return {
+    async turn(input) {
+      const t0 = performance.now()
+      // Everything below reads and writes only this conversation's context.
+      const ctx = deps.contexts.load(input.conversationId)
+
+      const userTexts = input.history.filter((m) => m.role === 'user').map((m) => m.content)
+      const query = ctx.pending ? userTexts.slice(-3).join(' ') : input.message
+      const retrieval = deps.retriever.retrieve(query, { budget: cfg.ASK_AI_RETRIEVAL_BUDGET, pin: ctx.pending?.candidateActionIds })
+      const tRetrieval = performance.now()
+      const shortlist = retrieval.candidates.map((c) => c.actionId)
+
+      const knownIds = new Set<string>([...ctx.seenIds, ...Object.values(ctx.selected), ...(ctx.pending?.options ?? []).map((o) => o.id)])
+      for (const t of userTexts) for (const m of t.match(ID_TOKEN) ?? []) knownIds.add(m)
+
+      const base: Omit<TraceView, 'status' | 'steps' | 'planner' | 'timings'> = {
+        id: input.requestId,
+        userMessageId: input.userMessageId,
+        createdAt: clock.now().toISOString(),
+        retrieval: {
+          indexVersion: retrieval.indexVersion,
+          budget: cfg.ASK_AI_RETRIEVAL_BUDGET,
+          candidates: retrieval.candidates.map((c) => ({ actionId: c.actionId, score: c.score })),
+          noMatch: retrieval.noMatch,
+        },
+        selected: [],
+      }
+      const zero: LlmUsage = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }
+
+      let planned
+      try {
+        planned = await deps.planner.plan(
+          {
+            history: input.history,
+            shortlist,
+            contextText: summarizeContext(ctx),
+            today: clock.now().toISOString().slice(0, 10),
+            env: { knownIds, maxSteps: cfg.ASK_AI_AGENT_MAX_STEPS, noCandidates: retrieval.noMatch },
+            requestId: input.requestId,
+            maxTokens: Math.min(cfg.ASK_AI_LLM_MAX_TOKENS, 800),
+            timeoutMs: cfg.ASK_AI_LLM_TIMEOUT_MS,
+            signal: input.signal,
+          },
+          input.call,
+        )
+      } catch (e) {
+        const issues = e instanceof LlmError ? (e.info.issues ?? []) : []
+        // An empty chat answer keeps its old meaning: a provider failure the caller maps to 502.
+        const planInvalid = e instanceof LlmError && e.code === 'invalid_output' && issues.some((i) => i.code !== 'empty_answer')
+        if (!planInvalid) throw e
+        const info = (e as LlmError).info
+        const usage = { ...(info.usage ?? zero), calls: info.calls ?? 0, costUsd: info.costUsd ?? 0 }
+        const trace: TraceView = {
+          ...base,
+          status: 'invalid_plan',
+          planner: { calls: usage.calls, repairs: Math.max(0, usage.calls - 1), tokens: info.usage ?? zero, costUsd: usage.costUsd, latencyMs: Math.round(performance.now() - tRetrieval), promptBytes: 0 },
+          steps: [],
+          timings: { retrievalMs: Math.round(tRetrieval - t0), planMs: Math.round(performance.now() - tRetrieval), executeMs: 0, totalMs: Math.round(performance.now() - t0) },
+          issues: issues.map((i) => ({ code: i.code, path: i.path })),
+        }
+        return {
+          text: INVALID_PLAN_TEXT,
+          run: toRunView('invalid_plan', [], trace.id),
+          usage,
+          latencyMs: trace.timings.totalMs,
+          llmFailure: { errorCode: 'invalid_output', capHit: info.capHit },
+          commit: () => {
+            deps.contexts.save({ ...ctx, pending: ctx.pending })
+            deps.traces.save(input.conversationId, trace)
+          },
+        }
+      }
+
+      const tPlanned = performance.now()
+      const plan: Plan = planned.plan
+      let steps: StepRecord[] = []
+      let next: ConversationContext = ctx
+      if (plan.kind === 'plan') {
+        const res = await deps.executor.run({ plan, conversationId: input.conversationId, requestId: input.requestId, ctx })
+        steps = res.steps
+        next = res.ctx
+      } else if (plan.kind === 'clarify') {
+        next = { ...ctx, pending: { question: plan.question ?? '', candidateActionIds: shortlist, known: plan.known } }
+      } else {
+        next = { ...ctx, pending: undefined }
+      }
+      const rep = report(plan, steps, plan.kind === 'plan' ? next.pending : undefined)
+      const tDone = performance.now()
+      const trace: TraceView = {
+        ...base,
+        status: rep.status,
+        selected: [...new Set((plan.steps ?? []).map((s) => s.actionId))],
+        planner: {
+          calls: planned.calls,
+          repairs: Math.max(0, planned.calls - 1),
+          tokens: planned.usage,
+          costUsd: planned.costUsd,
+          latencyMs: planned.latencyMs,
+          promptBytes: planned.promptBytes,
+        },
+        steps: steps.map((s) => ({
+          id: s.id,
+          actionId: s.actionId,
+          status: s.status,
+          outcome: s.outcome,
+          verified: s.verified,
+          args: maskPii(s.args ?? null),
+          reason: s.reason,
+          durationMs: s.durationMs,
+          mayHaveCommitted: s.mayHaveCommitted,
+        })),
+        timings: {
+          retrievalMs: Math.round(tRetrieval - t0),
+          planMs: Math.round(tPlanned - tRetrieval),
+          executeMs: Math.round(tDone - tPlanned),
+          totalMs: Math.round(tDone - t0),
+        },
+      }
+      return {
+        text: rep.text,
+        run: toRunView(rep.status, steps, trace.id, rep.clarification),
+        usage: { ...planned.usage, calls: planned.calls, costUsd: planned.costUsd },
+        latencyMs: trace.timings.totalMs,
+        commit: () => {
+          deps.contexts.save(next)
+          deps.traces.save(input.conversationId, trace)
+        },
+      }
+    },
+  }
+}

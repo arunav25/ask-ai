@@ -19,7 +19,7 @@ const never = () => new Promise<never>(() => {})
  * Without one it echoes the last user message. Usage derives from character counts.
  */
 export function createMockProvider(
-  opts: { script?: MockFixture[]; honorTriggers?: boolean; scheduler?: Scheduler } = {},
+  opts: { script?: MockFixture[]; honorTriggers?: boolean; scheduler?: Scheduler; /** A request no fixture matches is echoed instead of failing. */ echoUnmatched?: boolean } = {},
 ): MockProvider {
   const honorTriggers = opts.honorTriggers ?? true
   const sched = opts.scheduler ?? realScheduler
@@ -43,10 +43,12 @@ export function createMockProvider(
     remaining: () => script?.length ?? 0,
     async attempt(req, signal): Promise<AttemptResult> {
       calls.push(req)
-      if (script) {
-        const i = script.findIndex((f) => !f.when || f.when(req))
+      const matched = script ? script.findIndex((f) => !f.when || f.when(req)) : -1
+      if (script && (matched >= 0 || !opts.echoUnmatched)) {
+        const i = matched
         if (i < 0) throw new LlmError('provider_error', 'mock script exhausted', false)
-        const [f] = script.splice(i, 1) as [MockFixture]
+        const f = script[i] as MockFixture
+        if (!('repeat' in f && f.repeat)) script.splice(i, 1)
         if ('hang' in f) return never()
         if ('latencyMs' in f && f.latencyMs) await sched.sleep(f.latencyMs, signal)
         if ('error' in f) throw f.error

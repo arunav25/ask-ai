@@ -16,3 +16,14 @@ button { font: inherit; padding: 0.5rem 1rem; border-radius: 6px; border: 1px so
 button:disabled { opacity: 0.6; cursor: not-allowed; }
 :focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
 @media (max-width: 480px) { .msg { max-width: 100%; } }
+.run { margin-top: 0.4rem; text-align: left; border: 1px solid #d5d9df; border-radius: 8px; padding: 0.5rem 0.75rem; background: #fafbfc; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.step { display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; align-items: baseline; font-size: 0.875rem; }
+.step-name { font-weight: 600; }
+.step-status { color: #374151; }
+.step.failed .step-status, .step.failed .step-reason { color: #8a1c1c; }
+.step-reason { flex-basis: 100%; overflow-wrap: anywhere; }
+.step-details { flex-basis: 100%; font-size: 0.8rem; }
+.step-details dl { display: grid; grid-template-columns: auto 1fr; gap: 0.1rem 0.5rem; margin: 0.25rem 0 0; }
+.step-details dd { margin: 0; overflow-wrap: anywhere; }
+.options { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }

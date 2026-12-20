@@ -1,0 +1,68 @@
+import type { Clock } from '../runtime.js'
+import type { Db } from '../storage/db.js'
+import type { LlmUsage } from '../llm/types.js'
+import type { RunStatus, StepStatus, Verified } from './types.js'
+
+const EMAIL = /([A-Za-z0-9._%+-])[A-Za-z0-9._%+-]*@([A-Za-z0-9.-]+\.[A-Za-z]{2,})/g
+const PHONE_KEYS = /phone|mobile|secret|token|password|key/i
+
+/** Masks emails and drops phones and secrets. Used on everything that is stored in a trace. */
+export function maskPii(v: unknown, key = ''): unknown {
+  if (typeof v === 'string') return PHONE_KEYS.test(key) ? '***' : v.replace(EMAIL, '$1***@$2')
+  if (Array.isArray(v)) return v.map((x) => maskPii(x, key))
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, maskPii(x, k)]))
+  return v
+}
+
+export interface TraceView {
+  id: string
+  userMessageId: string
+  status: RunStatus
+  createdAt: string
+  retrieval: { indexVersion: string; budget: number; candidates: Array<{ actionId: string; score: number }>; noMatch: boolean }
+  selected: string[]
+  planner: { calls: number; repairs: number; tokens: LlmUsage; costUsd: number; latencyMs: number; promptBytes: number }
+  steps: Array<{
+    id: string
+    actionId: string
+    status: StepStatus
+    outcome?: string
+    verified: Verified
+    args: unknown
+    reason?: string
+    durationMs?: number
+    mayHaveCommitted?: boolean
+  }>
+  timings: { retrievalMs: number; planMs: number; executeMs: number; totalMs: number }
+  issues?: Array<{ code: string; path?: string }>
+}
+
+export interface TraceRepo {
+  save(conversationId: string, t: TraceView): void
+  list(conversationId: string, limit?: number): TraceView[]
+}
+
+export function createTraceRepo(db: Db, clock: Clock): TraceRepo {
+  return {
+    save(conversationId, t) {
+      db.run(
+        'INSERT INTO agent_traces (id, conversation_id, user_message_id, status, trace, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+        t.id,
+        conversationId,
+        t.userMessageId,
+        t.status,
+        JSON.stringify(t),
+        clock.now().toISOString(),
+      )
+    },
+    list(conversationId, limit = 50) {
+      return db
+        .all<{ trace: string }>(
+          'SELECT trace FROM (SELECT trace, created_at, rowid FROM agent_traces WHERE conversation_id = ? ORDER BY created_at DESC, rowid DESC LIMIT ?) ORDER BY created_at ASC, rowid ASC',
+          conversationId,
+          limit,
+        )
+        .map((r) => JSON.parse(r.trace) as TraceView)
+    },
+  }
+}

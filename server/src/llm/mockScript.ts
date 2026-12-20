@@ -1,7 +1,7 @@
 import { LlmError, type LlmOutput, type LlmRequest, type LlmUsage } from './types.js'
 
 export type MockFixture =
-  | { when?: (req: LlmRequest) => boolean; output: LlmOutput | ((req: LlmRequest) => LlmOutput); usage?: Partial<LlmUsage>; latencyMs?: number }
+  | { when?: (req: LlmRequest) => boolean; output: LlmOutput | ((req: LlmRequest) => LlmOutput); usage?: Partial<LlmUsage>; latencyMs?: number; /** Not consumed when matched. */ repeat?: boolean }
   | { when?: (req: LlmRequest) => boolean; error: LlmError; latencyMs?: number }
   | { when?: (req: LlmRequest) => boolean; hang: true }
 
