@@ -23,7 +23,7 @@ inputs:
     description: Lowest allowed score / max_score for any check (0.6 = 3 of 5).
   max_rebase_rounds:
     type: number
-    default: 2
+    default: 4
     description: How many times a conflicting PR is sent back to Implement to merge master before a human must step in.
   ci_wait_minutes:
     type: number
@@ -121,7 +121,7 @@ steps:
         // master into its branch; Test gate, Review and this gate then run again on the new commit.
         let round = 0;
         try { const a = await superplane.artifacts.get({ key: "rebase-round" }); round = Number(a?.body ?? a?.content ?? 0) || 0; } catch {}
-        const max = Number("{{ inputs.max_rebase_rounds }}") || 2;
+        const max = Number("{{ inputs.max_rebase_rounds }}") || 4;
         await superplane.artifacts.add({ type: "markdown", key: "verify-gate-result", title: "Verify gate result",
           body: JSON.stringify({ result: "fail", head, reason: "merge-conflict", at: new Date().toISOString() }) });
         if (round >= max) throw new Error(`The PR still conflicts with master after ${round} rebase rounds. A human must resolve it.`);
