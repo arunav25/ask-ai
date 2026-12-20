@@ -71,6 +71,13 @@ describe('M38 blogs', () => {
     await h.ok('M38.A06', { postId: 'post-tips', categories: [] })
     expect(h.row('SELECT categories FROM blog_posts WHERE id = ?', 'post-tips')?.categories).toBe('[]')
   })
+  it('M38.A06 and M38.A01 reject unknown categories with not_found', async () => {
+    const a = await h.fail('M38.A06', { postId: 'post-tips', categories: ['sales', 'typo'] })
+    expect(a.reason).toBe('not_found')
+    expect(a.message).toContain('typo')
+    expect(h.row('SELECT categories FROM blog_posts WHERE id = ?', 'post-tips')?.categories).toBe('["sales","tips"]')
+    expect((await h.fail('M38.A01', { title: 'T', body: 'B', categories: ['nope'] })).reason).toBe('not_found')
+  })
   it('M38.A06 rejects too many categories and unknown posts', async () => {
     expect((await h.fail('M38.A06', { postId: 'post-tips', categories: Array.from({ length: 11 }, (_, i) => `c${i}`) })).issues?.[0]?.path).toBe('categories')
     expect((await h.fail('M38.A06', { postId: 'nope', categories: [] })).reason).toBe('not_found')

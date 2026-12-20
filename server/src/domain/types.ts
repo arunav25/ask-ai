@@ -121,6 +121,7 @@ export type PublishStatus = 'draft' | 'published' | 'unpublished'
 export type PostStatus = 'draft' | 'scheduled' | 'published' | 'unpublished'
 export type GoalKind = 'step_reached' | 'form_submitted' | 'purchase'
 
+export interface BlogCategory extends BaseRow { slug: string; name: string }
 export interface Form extends BaseRow { name: string; description: string | null }
 export interface MediaAsset extends BaseRow {
   name: string

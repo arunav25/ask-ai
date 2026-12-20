@@ -13,6 +13,10 @@ export function seedWebContent(r: Repos): void {
     r.forms.insert({ id, createdAt: T0, name, description })
   }
 
+  for (const [slug, name] of [['news', 'News'], ['sales', 'Sales'], ['tips', 'Tips'], ['growth', 'Growth']] as const) {
+    r.blogCategories.insert({ id: `cat-${slug}`, createdAt: T0, slug, name })
+  }
+
   const asset = (id: string, name: string, folder: string, mimeType: string, sizeBytes: number, altText: string | null, uploadedBy: string) =>
     r.mediaAssets.insert({ id, createdAt: T0, name, folder, mimeType, sizeBytes, checksum: `sha256:${id}`, altText, uploadedBy, fileVersion: 1 })
   asset('asset-logo', 'logo.png', '/brand', 'image/png', 18_000, 'Acme logo', 'u-rep-ana')

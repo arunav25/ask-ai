@@ -12,7 +12,7 @@ import { seededDb, tempDir } from './helpers.js'
  * Hash of the canonical logical dump of the seeded database.
  * Changing a fixture changes it on purpose. To regenerate, run the test and copy the value it prints.
  */
-const EXPECTED_SEED_HASH = '7a994ccdb81189f9a5aa7e5f4bd9966ec6aa6d4e574af96a289d144b5bfc17a2'
+const EXPECTED_SEED_HASH = 'a8c26a0a87b699eb01ef9d3195ce99ff9fa817c8f821cc02b5d1943fe9084c9a'
 
 function hashOf(dir: string): string {
   const db = openDb(dir)
@@ -106,7 +106,7 @@ describe('domain seed', () => {
   it('has valid references, safe contact data and every module populated', () => {
     const { db } = seededDb()
     expect(db.all('PRAGMA foreign_key_check')).toEqual([])
-    const tables = ['users', 'teams', 'team_members', 'companies', 'contacts', 'campaigns', 'leads', 'message_templates', 'invoices', 'forms', 'media_assets', 'websites', 'site_pages', 'landing_pages', 'landing_page_sections', 'funnels', 'funnel_steps', 'funnel_events', 'blog_posts', 'crm_conversations', 'crm_messages', 'emails', 'appointments', 'availability', 'tasks']
+    const tables = ['users', 'teams', 'team_members', 'companies', 'contacts', 'campaigns', 'leads', 'message_templates', 'invoices', 'forms', 'blog_categories', 'media_assets', 'websites', 'site_pages', 'landing_pages', 'landing_page_sections', 'funnels', 'funnel_steps', 'funnel_events', 'blog_posts', 'crm_conversations', 'crm_messages', 'emails', 'appointments', 'availability', 'tasks']
     for (const t of tables) expect(db.get<{ n: number }>(`SELECT COUNT(*) AS n FROM ${t}`)?.n, t).toBeGreaterThan(0)
     const bad = db.all("SELECT email FROM contacts WHERE email IS NOT NULL AND email NOT LIKE '%@%example.com'")
     expect(bad).toEqual([])

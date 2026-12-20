@@ -44,6 +44,11 @@ export const migration007: Migration = {
         published_at    TEXT,
         UNIQUE (workspace_id, domain)
       );
+      CREATE TABLE blog_categories (${BASE_COLUMNS},
+        slug TEXT NOT NULL,
+        name TEXT NOT NULL,
+        UNIQUE (workspace_id, slug)
+      );
       CREATE TABLE landing_pages (${BASE_COLUMNS},
         title           TEXT NOT NULL,
         slug            TEXT NOT NULL,

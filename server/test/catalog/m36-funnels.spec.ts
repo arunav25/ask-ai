@@ -78,6 +78,13 @@ describe('M36 funnels', () => {
     expect((await h.fail('M36.A06', { funnelId: 'fn-spring', stepId: 'nope' })).reason).toBe('not_found')
   })
 
+  it('M36.A06 refuses to empty a published funnel', async () => {
+    await h.ok('M36.A06', { funnelId: 'fn-spring', stepId: 'step-spring-2' })
+    const err = await h.fail('M36.A06', { funnelId: 'fn-spring', stepId: 'step-spring-1' })
+    expect(err.reason).toBe('invalid_state')
+    expect(stepIds('fn-spring')).toEqual(['step-spring-1'])
+  })
+
   it('M36.A07 links a landing page to a step and unlinks it', async () => {
     const out = await h.ok('M36.A07', { stepId: 'step-webinar-2', landingPageId: 'lp-thanks' })
     expect(out.landingPageTitle).toBe('Thank you')

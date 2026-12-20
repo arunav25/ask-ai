@@ -1,7 +1,8 @@
 import { z } from 'zod'
 import type { BlogPost } from '../domain/types.js'
+import type { Repos } from '../storage/repos/index.js'
 import { defineModule } from '../registry/index.js'
-import { actFor, conflict, ExpectedVersion, Id, invalid, Limit, matches, need, newId, nowIso, Offset, paginate, parseJsonArray, patchRow, SeoDescription, SeoTitle, Slug, slugify, withRepos } from './_web/shared.js'
+import { actFor, conflict, ExpectedVersion, Id, invalid, Limit, matches, need, notFound, newId, nowIso, Offset, paginate, parseJsonArray, patchRow, SeoDescription, SeoTitle, Slug, slugify, withRepos } from './_web/shared.js'
 
 const M = 'M38'
 const act = actFor(M)
@@ -23,6 +24,14 @@ const PostOut = z.object({
   publishedAt: z.string().nullable(),
   version: z.number(),
 })
+/** Every category must exist in blog_categories. Unknown slugs return not_found with the offending IDs. */
+function checkCategories(r: Repos, categories: string[]): string[] {
+  const unique = [...new Set(categories)]
+  const known = new Set(r.blogCategories.list({}).map((c) => c.slug))
+  const unknown = unique.filter((c) => !known.has(c))
+  if (unknown.length > 0) throw notFound('Blog category', unknown.join(', '))
+  return unique
+}
 const toOut = (p: BlogPost): z.input<typeof PostOut> => ({
   id: p.id, title: p.title, slug: p.slug, body: p.body, excerpt: p.excerpt, authorId: p.authorId, status: p.status,
   categories: parseJsonArray<string>(p.categories), coverAssetId: p.coverAssetId, seoTitle: p.seoTitle, seoDescription: p.seoDescription,
@@ -44,8 +53,9 @@ export default defineModule({
           const u = need(r.users.get(i.authorId), 'User', i.authorId)
           if (!u.active) throw invalid('The author is inactive.', { authorId: i.authorId })
         }
+        const categories = checkCategories(r, i.categories ?? [])
         if (r.blogPosts.find({ slug })) throw conflict('conflict', `Slug ${slug} is already used by another post.`)
-        return toOut(r.blogPosts.insert({ id: newId('post'), title: i.title, slug, body: i.body, excerpt: i.excerpt ?? null, authorId: i.authorId ?? null, status: 'draft', categories: JSON.stringify([...new Set(i.categories ?? [])]), coverAssetId: null, seoTitle: null, seoDescription: null, scheduledAt: null, publishedAt: null }))
+        return toOut(r.blogPosts.insert({ id: newId('post'), title: i.title, slug, body: i.body, excerpt: i.excerpt ?? null, authorId: i.authorId ?? null, status: 'draft', categories: JSON.stringify(categories), coverAssetId: null, seoTitle: null, seoDescription: null, scheduledAt: null, publishedAt: null }))
       })),
     act(2, 'Get blog post', 'Return a post with its author and cover asset.', ['read'],
       z.object({ postId: Id }),
@@ -94,7 +104,11 @@ export default defineModule({
     act(6, 'Set post categories', 'Replace the categories of a post. Duplicates are removed.', ['write'],
       z.object({ postId: Id, categories: z.array(Category).max(10), expectedVersion: ExpectedVersion }),
       PostOut,
-      (i, ctx) => withRepos(ctx, (r) => toOut(patchRow(r.blogPosts, 'Blog post', i.postId, i.expectedVersion, { categories: JSON.stringify([...new Set(i.categories)]) })))),
+      (i, ctx) => withRepos(ctx, (r) => {
+        need(r.blogPosts.get(i.postId), 'Blog post', i.postId)
+        const categories = checkCategories(r, i.categories)
+        return toOut(patchRow(r.blogPosts, 'Blog post', i.postId, i.expectedVersion, { categories: JSON.stringify(categories) }))
+      })),
     act(7, 'Set post SEO metadata', 'Set SEO title and description for a post. Null clears a value.', ['write'],
       z.object({ postId: Id, seoTitle: SeoTitle.nullable().optional(), seoDescription: SeoDescription.nullable().optional(), expectedVersion: ExpectedVersion })
         .refine((v) => v.seoTitle !== undefined || v.seoDescription !== undefined, { message: 'give seoTitle or seoDescription', path: ['seoTitle'] }),

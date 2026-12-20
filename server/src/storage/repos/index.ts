@@ -34,6 +34,7 @@ const SPECS = {
     table: 'invoices',
     columns: ['number', 'contactId', 'companyId', 'status', 'dueDate', 'amountCents', 'currency'],
   },
+  blogCategories: { table: 'blog_categories', columns: ['slug', 'name'] },
   forms: { table: 'forms', columns: ['name', 'description'] },
   mediaAssets: {
     table: 'media_assets',
@@ -79,6 +80,7 @@ export interface Repos {
   availability: EntityRepo<T.Availability>
   tasks: EntityRepo<T.Task> & { findByIdempotencyKey(key: string): T.Task | undefined }
   invoices: EntityRepo<T.Invoice>
+  blogCategories: EntityRepo<T.BlogCategory>
   forms: EntityRepo<T.Form>
   mediaAssets: EntityRepo<T.MediaAsset>
   assetAccessLinks: EntityRepo<T.AssetAccessLink>
@@ -136,6 +138,7 @@ export function createRepos(db: Db, clock: Clock, ids: IdGenerator, workspaceId 
     availability: mk<T.Availability>(SPECS.availability),
     tasks: { ...tasks, findByIdempotencyKey: (key) => tasks.find({ idempotencyKey: key }) },
     invoices: mk<T.Invoice>(SPECS.invoices),
+    blogCategories: mk<T.BlogCategory>(SPECS.blogCategories),
     forms: mk<T.Form>(SPECS.forms),
     mediaAssets: mk<T.MediaAsset>(SPECS.mediaAssets),
     assetAccessLinks: mk<T.AssetAccessLink>(SPECS.assetAccessLinks),

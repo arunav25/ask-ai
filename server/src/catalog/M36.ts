@@ -102,6 +102,8 @@ export default defineModule({
         const f = need(r.funnels.get(i.funnelId), 'Funnel', i.funnelId)
         const s = need(r.funnelSteps.get(i.stepId), 'Funnel step', i.stepId)
         if (s.funnelId !== f.id) throw invalid('The step belongs to a different funnel.', { stepId: i.stepId })
+        const remaining = steps(r, f.id).filter((x) => x.id !== s.id)
+        if (f.status === 'published' && remaining.length === 0) throw conflict('invalid_state', 'A published funnel cannot be left without steps.', { funnelId: f.id })
         const goalCleared = f.goalStepId === s.id
         if (goalCleared) r.funnels.update(f.id, f.version, { goalStepId: null, goalKind: null })
         const removedEvents = deleteWhere(ctx, 'funnel_events', 'step_id', s.id)
