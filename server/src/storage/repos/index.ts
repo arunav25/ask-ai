@@ -3,6 +3,7 @@ import type { Clock, IdGenerator } from '../../runtime.js'
 import type { Db } from '../db.js'
 import { type DomainQueries, createQueries } from '../queries.js'
 import { toRowCamel } from '../rowMap.js'
+import { type BatchGRepos, createBatchGRepos } from './batchG.js'
 import { type EntityRepo, type TableSpec, createEntityRepo } from './base.js'
 import { type CommerceRepos, createCommerceRepos } from './commerce.js'
 
@@ -127,7 +128,7 @@ const SPECS = {
   customFieldValues: { table: 'custom_field_values', columns: ['fieldId', 'entityType', 'entityId', 'valueText'] },
 } satisfies Record<string, TableSpec>
 
-export interface Repos extends CommerceRepos {
+export interface Repos extends CommerceRepos, BatchGRepos {
   workspace: { get(): T.WorkspaceSettings }
   users: EntityRepo<T.User>
   teams: EntityRepo<T.Team>
@@ -261,6 +262,7 @@ export function createRepos(db: Db, clock: Clock, ids: IdGenerator, workspaceId 
     smartLists: mk<T.SmartList>(SPECS.smartLists),
     customFieldDefs: mk<T.CustomFieldDef, 'archived'>(SPECS.customFieldDefs),
     customFieldValues: mk<T.CustomFieldValue>(SPECS.customFieldValues),
+    ...createBatchGRepos(db, clock, ids, workspaceId),
     transaction: (fn) => db.transaction(fn),
     queries: createQueries(db, workspaceId),
   }

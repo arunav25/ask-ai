@@ -701,106 +701,120 @@ Store and organize images and downloadable files.
 
 Configure learning programs and their structure.
 
-- [ ] M40.A01 Create course
-- [ ] M40.A02 Get course details
-- [ ] M40.A03 Search courses
-- [ ] M40.A04 Update course details
-- [ ] M40.A05 Add course section
-- [ ] M40.A06 Reorder course sections
-- [ ] M40.A07 Assign course instructor
-- [ ] M40.A08 Set course prerequisites
-- [ ] M40.A09 Publish course
-- [ ] M40.A10 Archive course
+Evidence: `npm test -- -t "M40"` (server/test/catalog/m40.spec.ts), `npm run catalog:check`.
+
+- [x] M40.A01 Create course
+- [x] M40.A02 Get course details
+- [x] M40.A03 Search courses
+- [x] M40.A04 Update course details
+- [x] M40.A05 Add course section
+- [x] M40.A06 Reorder course sections
+- [x] M40.A07 Assign course instructor
+- [x] M40.A08 Set course prerequisites
+- [x] M40.A09 Publish course
+- [x] M40.A10 Archive course
 
 ### M41 · Lessons
 
 Manage lesson content and completion conditions.
 
-- [ ] M41.A01 Create lesson
-- [ ] M41.A02 Get lesson details
-- [ ] M41.A03 Search lessons
-- [ ] M41.A04 Update lesson content
-- [ ] M41.A05 Attach lesson media
-- [ ] M41.A06 Move lesson to course section
-- [ ] M41.A07 Set lesson release schedule
-- [ ] M41.A08 Set lesson completion criteria
-- [ ] M41.A09 Publish lesson
-- [ ] M41.A10 Unpublish lesson
+Evidence: `npm test -- -t "M41"` (server/test/catalog/m41.spec.ts), `npm run catalog:check`.
+
+- [x] M41.A01 Create lesson
+- [x] M41.A02 Get lesson details
+- [x] M41.A03 Search lessons
+- [x] M41.A04 Update lesson content
+- [x] M41.A05 Attach lesson media
+- [x] M41.A06 Move lesson to course section
+- [x] M41.A07 Set lesson release schedule
+- [x] M41.A08 Set lesson completion criteria
+- [x] M41.A09 Publish lesson
+- [x] M41.A10 Unpublish lesson
 
 ### M42 · Enrollments
 
 Manage learner access and learning progress.
 
-- [ ] M42.A01 Enroll learner in course
-- [ ] M42.A02 Get enrollment details
-- [ ] M42.A03 Search enrollments
-- [ ] M42.A04 Set enrollment expiry
-- [ ] M42.A05 Suspend enrollment
-- [ ] M42.A06 Resume enrollment
-- [ ] M42.A07 Revoke enrollment
-- [ ] M42.A08 Record lesson completion
-- [ ] M42.A09 Get learner progress
-- [ ] M42.A10 Issue course completion certificate
+Evidence: `npm test -- -t "M42"` (server/test/catalog/m42.spec.ts), `npm run catalog:check`.
+
+- [x] M42.A01 Enroll learner in course
+- [x] M42.A02 Get enrollment details
+- [x] M42.A03 Search enrollments
+- [x] M42.A04 Set enrollment expiry
+- [x] M42.A05 Suspend enrollment
+- [x] M42.A06 Resume enrollment
+- [x] M42.A07 Revoke enrollment
+- [x] M42.A08 Record lesson completion
+- [x] M42.A09 Get learner progress
+- [x] M42.A10 Issue course completion certificate
 
 ### M43 · Communities
 
 Operate discussion spaces and moderate content.
 
-- [ ] M43.A01 Create community
-- [ ] M43.A02 Get community details
-- [ ] M43.A03 Update community guidelines
-- [ ] M43.A04 Create discussion channel
-- [ ] M43.A05 Join community
-- [ ] M43.A06 Leave community
-- [ ] M43.A07 Create community post
-- [ ] M43.A08 Reply to community post
-- [ ] M43.A09 Pin community post
-- [ ] M43.A10 Remove reported post
+Evidence: `npm test -- -t "M43"` (server/test/catalog/m43.spec.ts), `npm run catalog:check`.
+
+- [x] M43.A01 Create community
+- [x] M43.A02 Get community details
+- [x] M43.A03 Update community guidelines
+- [x] M43.A04 Create discussion channel
+- [x] M43.A05 Join community
+- [x] M43.A06 Leave community
+- [x] M43.A07 Create community post
+- [x] M43.A08 Reply to community post
+- [x] M43.A09 Pin community post
+- [x] M43.A10 Remove reported post
 
 ### M44 · Memberships
 
 Manage access packages spanning courses and communities.
 
-- [ ] M44.A01 Create membership plan
-- [ ] M44.A02 Get membership plan
-- [ ] M44.A03 List membership plans
-- [ ] M44.A04 Update plan description
-- [ ] M44.A05 Add plan entitlement
-- [ ] M44.A06 Remove plan entitlement
-- [ ] M44.A07 Grant membership to contact
-- [ ] M44.A08 Set membership expiry
-- [ ] M44.A09 Revoke membership
-- [ ] M44.A10 Check member access
+Evidence: `npm test -- -t "M44"` (server/test/catalog/m44.spec.ts), `npm run catalog:check`.
+
+- [x] M44.A01 Create membership plan
+- [x] M44.A02 Get membership plan
+- [x] M44.A03 List membership plans
+- [x] M44.A04 Update plan description
+- [x] M44.A05 Add plan entitlement
+- [x] M44.A06 Remove plan entitlement
+- [x] M44.A07 Grant membership to contact
+- [x] M44.A08 Set membership expiry
+- [x] M44.A09 Revoke membership
+- [x] M44.A10 Check member access
 
 ### M45 · Reviews
 
 Collect and respond to customer reviews.
 
-- [ ] M45.A01 Create review request
-- [ ] M45.A02 Send review request
-- [ ] M45.A03 Cancel unsent review request
-- [ ] M45.A04 List review requests
-- [ ] M45.A05 Record simulated customer review
-- [ ] M45.A06 Search reviews
-- [ ] M45.A07 Get review details
-- [ ] M45.A08 Draft review response
-- [ ] M45.A09 Publish review response
-- [ ] M45.A10 Get review rating summary
+Evidence: `npm test -- -t "M45"` (server/test/catalog/m45.spec.ts), `npm run catalog:check`.
+
+- [x] M45.A01 Create review request
+- [x] M45.A02 Send review request
+- [x] M45.A03 Cancel unsent review request
+- [x] M45.A04 List review requests
+- [x] M45.A05 Record simulated customer review
+- [x] M45.A06 Search reviews
+- [x] M45.A07 Get review details
+- [x] M45.A08 Draft review response
+- [x] M45.A09 Publish review response
+- [x] M45.A10 Get review rating summary
 
 ### M46 · Business Listings
 
 Manage business profiles in simulated directories.
 
-- [ ] M46.A01 Create business listing
-- [ ] M46.A02 Get listing details
-- [ ] M46.A03 Search business listings
-- [ ] M46.A04 Update listing name
-- [ ] M46.A05 Update listing address
-- [ ] M46.A06 Update listing phone
-- [ ] M46.A07 Set listing business hours
-- [ ] M46.A08 Set listing categories
-- [ ] M46.A09 Publish listing to simulated directory
-- [ ] M46.A10 Get listing sync status
+Evidence: `npm test -- -t "M46"` (server/test/catalog/m46.spec.ts), `npm run catalog:check`.
+
+- [x] M46.A01 Create business listing
+- [x] M46.A02 Get listing details
+- [x] M46.A03 Search business listings
+- [x] M46.A04 Update listing name
+- [x] M46.A05 Update listing address
+- [x] M46.A06 Update listing phone
+- [x] M46.A07 Set listing business hours
+- [x] M46.A08 Set listing categories
+- [x] M46.A09 Publish listing to simulated directory
+- [x] M46.A10 Get listing sync status
 
 ### M47 · Support Tickets
 
