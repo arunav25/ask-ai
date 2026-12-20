@@ -1,0 +1,40 @@
+{
+  "name": "ask-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Conversational assistant over a simulated CRM",
+  "workspaces": ["server", "web"],
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "dev": "concurrently -k -n server,web \"npm run dev -w server\" \"npm run dev -w web\"",
+    "build": "npm run build -w web && npm run build -w server",
+    "start": "node server/dist/main.js",
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w web",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "seed": "node server/dist/cli/seed.js",
+    "reset": "node server/dist/cli/reset.js",
+    "local:setup": "bash scripts/local/askai-local.sh setup",
+    "local:start": "bash scripts/local/askai-local.sh start",
+    "local:stop": "bash scripts/local/askai-local.sh stop",
+    "local:restart": "bash scripts/local/askai-local.sh restart",
+    "local:status": "bash scripts/local/askai-local.sh status",
+    "local:logs": "bash scripts/local/askai-local.sh logs",
+    "local:deploy": "bash scripts/local/askai-local.sh deploy",
+    "local:preview": "bash scripts/local/askai-local.sh preview",
+    "local:verify": "bash scripts/local/askai-local.sh verify"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@playwright/test": "1.63.0",
+    "@types/node": "^22.10.0",
+    "concurrently": "^9.1.0",
+    "eslint": "^9.39.0",
+    "eslint-plugin-vue": "^10.0.0",
+    "globals": "^16.0.0",
+    "typescript": "^5.9.0",
+    "typescript-eslint": "^8.40.0",
+    "vitest": "^3.2.0"
+  }
+}
