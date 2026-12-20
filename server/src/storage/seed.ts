@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { fixedClock } from '../runtime.js'
 import { DB_FILES, assertSafeDataDir, assertWritableDataDir } from './dataDir.js'
 import { type Db, openDb } from './db.js'
+import { seedBatchD } from './fixtures/batchD.js'
 import { seedBatchF } from './fixtures/batchF.js'
 import { seedBatchG } from './fixtures/batchG.js'
 import { seedBatchH } from './fixtures/batchH.js'
@@ -49,7 +50,8 @@ export function seedDatabase(db: Db): Record<string, number> {
   const batchH = seedBatchH(db)
   const batchG = seedBatchG(db)
   const batchF = seedBatchF(db)
-  return { conversations: 1, messages: 2, ...domain, ...automation, ...batchH, ...batchG, ...batchF }
+  const batchD = seedBatchD(db)
+  return { conversations: 1, messages: 2, ...domain, ...automation, ...batchH, ...batchG, ...batchF, ...batchD }
 }
 
 export { dumpLogicalState }

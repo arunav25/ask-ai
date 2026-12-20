@@ -53,3 +53,15 @@ Rules:
 - Helper code lives in underscore-prefixed paths such as `_commerce/`. The loader skips them.
 - Commerce modules (M25 to M34) use `commerceAction` from `_commerce/kit.ts`. It builds workspace-scoped repos, runs write actions in one transaction and maps storage errors to typed `ActionError` reasons (`not_found`, `version_conflict`, `duplicate`, `invalid_state`).
 - Effects: `read` for reads, `write` for creates and updates, `destructive` for archive, void, cancel, reject and deactivate, `external` for simulated sends and payments. External actions only write local records.
+
+## Scheduling conventions (M20 to M24)
+
+- Handlers use `_shared/core.ts` (`repos`, `must`, `fail`, `mapStorageErrors`, `checkVersion`). Helpers live in `_scheduling/`: `time.ts` (zones), `slots.ts` (slot and conflict engine), `guards.ts` (transitions, URL and intake checks, `bookAppointment`).
+- Time zones: a calendar owns an IANA zone. Slot math and weekly hours use it. Search filters (`from`/`to` local dates, half open) use the workspace zone. Stored instants are ISO UTC.
+- DST: wall times convert with `zonedToUtc`, never with 24 hour offsets. A nonexistent local time (spring forward gap) is rejected with `validation_failed` on `start`/`end`. An ambiguous one (fall back) takes the first occurrence. Weekly hours that fall in a gap land after it.
+- Slots: `(weekly windows + open overrides) - blocks - booked appointments padded by the buffers`, minus slots before now plus notice or after now plus horizon. Only `booked` appointments block. Cancelled and completed ones never do. Booked rows are scoped to the host.
+- Existing `availability` rows (rep time off, used by assignment) are not touched. Date-specific hours and blocks live in `calendar_time_rules`.
+- Versioned rows take `expectedVersion`. A stale one gives `version_conflict`. Child edits (attendees, hours) bump the parent version.
+- Effects: `destructive` for cancel, archive, remove and unpublish. Publish is `write` + `external`, unpublish is `write` + `external` + `destructive`. Nothing is sent: publishing writes a status and a timestamp.
+- M20.A10 refuses to archive a calendar that has future booked appointments or a published booking page (`precondition_failed`).
+- Waitlist positions are dense and 1-based. Cancelling or promoting a waitlisted row renumbers the rest. Raising capacity never promotes anyone.

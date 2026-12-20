@@ -29,7 +29,7 @@ For a fresh project, set up the repository structure and document the commands y
 ## Phase 4 | Multi-turn planning and execution
 
 - [ ] Implement candidate retrieval, entity resolution, focused clarification, dependency validation and context retention. Partly done in T06: baseline retrieval, focused clarification, dependency validation and context retention (`npm test`: server/test/agent/retrieval.spec.ts, planValidator.spec.ts, agent.spec.ts, executor.spec.ts). Entity resolution beyond the owner lookup is still open.
-- [ ] Complete J2–J4. Verify reply direction, appointment exclusions, rep eligibility, assignments, task ownership and skipped records.
+- [ ] Complete J2–J4. J3 is done at the backend level with the mock provider (`npm test -- -t J3`, server/test/agent/j3.spec.ts); J2 and J4 stay open. Verify reply direction, appointment exclusions, rep eligibility, assignments, task ownership and skipped records.
 - [ ] Complete J5 before and after execution. Verify date handling, previous filters, revised confirmation and absence of duplicate tasks.
 - [ ] Complete J6. Verify the strict 15-day boundary, customer-level reminder history, rendered email content and unsent draft state.
 - [ ] Complete J7. Exercise unknown tools, invalid arguments, no available reps, unsupported goals, cancellation and partial success.
@@ -381,76 +381,86 @@ Evidence: `npm test -- -t M19` (server/test/catalog/m19.spec.ts, cross.spec.ts, 
 
 Configure calendars used for appointment booking.
 
-- [ ] M20.A01 Create calendar
-- [ ] M20.A02 Get calendar settings
-- [ ] M20.A03 List calendars
-- [ ] M20.A04 Update calendar details
-- [ ] M20.A05 Set calendar timezone
-- [ ] M20.A06 Assign calendar host
-- [ ] M20.A07 Set appointment duration
-- [ ] M20.A08 Set booking buffer
-- [ ] M20.A09 Set calendar visibility
-- [ ] M20.A10 Archive calendar
+Evidence: `npm test -- -t M20` (server/test/catalog/m20.spec.ts, scheduling-cross.spec.ts, seed-batchD.spec.ts, migration019.spec.ts), `npm run catalog:check`.
+
+- [x] M20.A01 Create calendar
+- [x] M20.A02 Get calendar settings
+- [x] M20.A03 List calendars
+- [x] M20.A04 Update calendar details
+- [x] M20.A05 Set calendar timezone
+- [x] M20.A06 Assign calendar host
+- [x] M20.A07 Set appointment duration
+- [x] M20.A08 Set booking buffer
+- [x] M20.A09 Set calendar visibility
+- [x] M20.A10 Archive calendar
 
 ### M21 · Appointments
 
 Manage booked meetings and their outcomes.
 
-- [ ] M21.A01 Create appointment
-- [ ] M21.A02 Get appointment details
-- [ ] M21.A03 Search appointments
-- [ ] M21.A04 Reschedule appointment
-- [ ] M21.A05 Cancel appointment
-- [ ] M21.A06 Assign appointment host
-- [ ] M21.A07 Add appointment attendee
-- [ ] M21.A08 Remove appointment attendee
-- [ ] M21.A09 Mark attendee no-show
-- [ ] M21.A10 Mark appointment completed
+Evidence: `npm test -- -t M21` (server/test/catalog/m21.spec.ts, scheduling-cross.spec.ts, scheduling-units.spec.ts), `npm run catalog:check`.
+
+- [x] M21.A01 Create appointment
+- [x] M21.A02 Get appointment details
+- [x] M21.A03 Search appointments
+- [x] M21.A04 Reschedule appointment
+- [x] M21.A05 Cancel appointment
+- [x] M21.A06 Assign appointment host
+- [x] M21.A07 Add appointment attendee
+- [x] M21.A08 Remove appointment attendee
+- [x] M21.A09 Mark attendee no-show
+- [x] M21.A10 Mark appointment completed
 
 ### M22 · Availability
 
 Manage bookable time and scheduling constraints.
 
-- [ ] M22.A01 Set weekly working hours
-- [ ] M22.A02 Get weekly working hours
-- [ ] M22.A03 Add date-specific availability
-- [ ] M22.A04 Remove date-specific availability
-- [ ] M22.A05 Block time range
-- [ ] M22.A06 Remove time block
-- [ ] M22.A07 Set minimum booking notice
-- [ ] M22.A08 Set maximum booking horizon
-- [ ] M22.A09 Find available slots
-- [ ] M22.A10 Check scheduling conflicts
+Evidence: `npm test -- -t M22` (server/test/catalog/m22.spec.ts, scheduling-units.spec.ts DST and frozen clock, scheduling-cross.spec.ts), `npm run catalog:check`.
+
+- [x] M22.A01 Set weekly working hours
+- [x] M22.A02 Get weekly working hours
+- [x] M22.A03 Add date-specific availability
+- [x] M22.A04 Remove date-specific availability
+- [x] M22.A05 Block time range
+- [x] M22.A06 Remove time block
+- [x] M22.A07 Set minimum booking notice
+- [x] M22.A08 Set maximum booking horizon
+- [x] M22.A09 Find available slots
+- [x] M22.A10 Check scheduling conflicts
 
 ### M23 · Booking Pages
 
 Configure the public booking experience.
 
-- [ ] M23.A01 Create booking page
-- [ ] M23.A02 Get booking page
-- [ ] M23.A03 List booking pages
-- [ ] M23.A04 Update booking page content
-- [ ] M23.A05 Link calendar to booking page
-- [ ] M23.A06 Set booking intake fields
-- [ ] M23.A07 Set booking confirmation message
-- [ ] M23.A08 Set booking redirect URL
-- [ ] M23.A09 Publish booking page
-- [ ] M23.A10 Unpublish booking page
+Evidence: `npm test -- -t M23` (server/test/catalog/m23.spec.ts, scheduling-cross.spec.ts), `npm run catalog:check`.
+
+- [x] M23.A01 Create booking page
+- [x] M23.A02 Get booking page
+- [x] M23.A03 List booking pages
+- [x] M23.A04 Update booking page content
+- [x] M23.A05 Link calendar to booking page
+- [x] M23.A06 Set booking intake fields
+- [x] M23.A07 Set booking confirmation message
+- [x] M23.A08 Set booking redirect URL
+- [x] M23.A09 Publish booking page
+- [x] M23.A10 Unpublish booking page
 
 ### M24 · Events
 
 Manage group sessions and registrations.
 
-- [ ] M24.A01 Create event
-- [ ] M24.A02 Get event details
-- [ ] M24.A03 Search events
-- [ ] M24.A04 Update event details
-- [ ] M24.A05 Set event capacity
-- [ ] M24.A06 Register attendee
-- [ ] M24.A07 Cancel attendee registration
-- [ ] M24.A08 Add attendee to waitlist
-- [ ] M24.A09 Promote waitlisted attendee
-- [ ] M24.A10 Check in attendee
+Evidence: `npm test -- -t M24` (server/test/catalog/m24.spec.ts, scheduling-cross.spec.ts), `npm run catalog:check`.
+
+- [x] M24.A01 Create event
+- [x] M24.A02 Get event details
+- [x] M24.A03 Search events
+- [x] M24.A04 Update event details
+- [x] M24.A05 Set event capacity
+- [x] M24.A06 Register attendee
+- [x] M24.A07 Cancel attendee registration
+- [x] M24.A08 Add attendee to waitlist
+- [x] M24.A09 Promote waitlisted attendee
+- [x] M24.A10 Check in attendee
 
 ### M25 · Products
 

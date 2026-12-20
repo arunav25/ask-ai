@@ -119,7 +119,7 @@ describe('confirmation repo and migration 018', () => {
     runMigrations(db, MIGRATIONS.filter((m) => m.version <= 17), fixedClock(SEED_CLOCK_ISO))
     db.run('INSERT INTO conversations (id, created_at, updated_at) VALUES (?, ?, ?)', 'c1', 'x', 'x')
     db.run("INSERT INTO agent_operations (conversation_id, op_key, action_id, status, created_at, updated_at) VALUES ('c1', 'k', 'M06.A05', 'done', 'x', 'x')")
-    expect(runMigrations(db, MIGRATIONS, fixedClock(SEED_CLOCK_ISO)).applied).toEqual([18])
+    expect(runMigrations(db, MIGRATIONS, fixedClock(SEED_CLOCK_ISO)).applied).toEqual([18, 19])
     expect(db.get('SELECT status, confirmation_id FROM agent_operations')).toMatchObject({ status: 'done', confirmation_id: null })
   })
 })

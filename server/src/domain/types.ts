@@ -152,6 +152,12 @@ export interface Appointment extends BaseRow {
   status: AppointmentStatus
   startsAt: string
   endsAt: string
+  calendarId: string | null
+  title: string
+  location: string
+  notes: string
+  cancelledReason: string | null
+  completedAt: string | null
 }
 export interface Availability extends BaseRow { userId: string; kind: AvailabilityKind; startsAt: string; endsAt: string }
 export interface Task extends BaseRow {
