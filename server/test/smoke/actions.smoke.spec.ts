@@ -20,7 +20,8 @@ beforeAll(async () => {
 })
 afterAll(() => {
   template?.dispose()
-  if (reportDir && !only) {
+  const allPassed = results.every((r) => r.status === 'pass')
+  if (reportDir && !only && allPassed) {
     writeReport(reportDir, buildReport(results, todo))
     writeDurations(reportDir, results)
   }
@@ -33,6 +34,8 @@ describe('smoke: every registered handler', () => {
       expect(entry, `${id} is not registered`).toBeDefined()
       const r = await runCase(registry, entry!, template, OVERRIDES[id])
       results.push(r)
+      // Yield so vitest's worker RPC can flush between CPU-heavy cases.
+      await new Promise((resolve) => setTimeout(resolve, 0))
       expect(r.status === 'pass' ? 'pass' : `${id} failed: ${r.failedRule}`).toBe('pass')
     })
   }
