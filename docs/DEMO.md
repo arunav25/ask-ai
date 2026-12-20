@@ -51,6 +51,8 @@ The command prints the measured length and fails when it is outside 2:00 to 5:00
 
 Optional voiceover: `ASK_AI_DEMO_VOICE=1 npm run demo:record` narrates each caption with macOS `say` and muxes it into the mp4. It needs `say` and `ffmpeg`, is off by default and is not used in CI. CI runs `npm run demo:record -- --smoke` (segment 1 only, no length check).
 
+Divergence check: `DEMO_MUTATE=prompt npm run demo:record` (also `marker`, `count`) alters one step. The run exits non-zero and names the step as `DEMO STEP <id>`. Ctrl-C stops the run and the demo server it started.
+
 ## Mock tags
 
 The tag before the colon (for example e2e-j2-vague:) is a fixture of the mock provider only. It is not a routing path for a live planner, and the same text without the tag is not expected to reproduce these results.

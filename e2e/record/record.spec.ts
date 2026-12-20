@@ -1,16 +1,17 @@
 /* eslint-disable no-restricted-properties -- a recording needs real pauses so that a viewer can read */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { benchFigures } from '../../scripts/demo/figures.mjs'
 import { expect, test } from '../fixtures'
-import { runBench, runStep, type Mem, type Pace } from '../demo/runner'
+import { applyMutation, runBench, runStep, type Mem, type Mutation, type Pace } from '../demo/runner'
 import { SLOTS, STEPS, type DemoStep, type Slot } from '../demo/script'
 import { captionText, setCaption } from './caption'
-import { SLOT_TITLES } from './captions'
+import { SLOT_TITLES, benchCaption, type BenchReport } from './captions'
 
 // Records the six segments of docs/DEMO.md. scripts/demo/record.mjs starts the server and reads the files this test writes.
 // ASK_AI_RECORD_SMOKE=1 runs segment 1 only, without pacing.
-const report = JSON.parse(readFileSync('docs/evidence/bench/report.json', 'utf8'))
+const report = JSON.parse(readFileSync('docs/evidence/bench/report.json', 'utf8')) as BenchReport
+// DEMO_MUTATE alters one step, so that a divergence fails the run on that step. A mutated run skips the pauses.
+const mutation = process.env.DEMO_MUTATE as Mutation | undefined
 const OUT = process.env.ASK_AI_RECORD_OUT ?? 'demo-out'
 const smoke = process.env.ASK_AI_RECORD_SMOKE === '1'
 const TYPE_DELAY_MS = 45
@@ -34,13 +35,13 @@ test('record the demo: six segments with captions', async ({ page, state, allowC
   mkdirSync(OUT, { recursive: true })
   const t0 = Date.now()
   const elapsed = (): number => Date.now() - t0
-  const wait = (ms: number): Promise<void> => (smoke || ms <= 0 ? Promise.resolve() : page.waitForTimeout(ms))
+  const wait = (ms: number): Promise<void> => (smoke || mutation || ms <= 0 ? Promise.resolve() : page.waitForTimeout(ms))
   const slots = smoke ? SLOTS.slice(0, 1) : SLOTS
   const chapters: Chapter[] = []
   const slotOf = (id: Slot['id']): Slot => SLOTS.find((s) => s.id === id) as Slot
 
   const pace: Pace = {
-    type: (p, text) => p.getByLabel('Message').pressSequentially(text, { delay: smoke ? 0 : TYPE_DELAY_MS }),
+    type: (p, text) => p.getByLabel('Message').pressSequentially(text, { delay: smoke || mutation ? 0 : TYPE_DELAY_MS }),
     before: async (step) => {
       const slot = slotOf(step.slot)
       if (!chapters.some((c) => c.id === slot.id)) {
@@ -61,7 +62,7 @@ test('record the demo: six segments with captions', async ({ page, state, allowC
   }
 
   const mem: Mem = {}
-  const steps: readonly DemoStep[] = smoke ? STEPS.filter((s) => s.slot === 's1') : STEPS
+  const steps: readonly DemoStep[] = applyMutation(smoke ? STEPS.filter((s) => s.slot === 's1') : STEPS, mutation)
   for (const step of steps) {
     await test.step(step.id, () => runStep({ page, state, pace }, step, mem))
     const text = await captionText(page)
@@ -72,17 +73,12 @@ test('record the demo: six segments with captions', async ({ page, state, allowC
     const slot = slotOf('s6')
     await wait(seconds(slot.start) - elapsed())
     await runBench(page)
-    const fig = benchFigures(report)
-    const [tokens, cost, success, latency] = fig.map((f) => `${f.label}: ${f.text}`)
-    const q = report.mock.paths
-    const drop = ((q.baseline.quality.taskSuccess.value - q.improved.quality.taskSuccess.value) * 100).toFixed(1)
-    const limitation = `Limitation: the improved path is slower on mock compute and ${drop} points lower on task success. Live results are unmeasured.`
-    const label = report.label
+    const bench = benchCaption(report)
     const title = SLOT_TITLES.s6
-    chapters.push({ id: 's6', title, startMs: elapsed(), narration: `${label}. ${limitation}` })
-    await setCaption(page, { title, lines: [label, `${tokens}. ${cost}.`, `${success}. ${latency}.`, limitation] })
+    chapters.push({ id: 's6', title, startMs: elapsed(), narration: `${bench.label}. ${bench.limitation}` })
+    await setCaption(page, { title, lines: bench.lines })
     const text = await captionText(page)
-    for (const must of [label, 'Limitation:', 'unmeasured']) expect(text, `DEMO STEP s6.bench: caption has "${must}"`).toContain(must)
+    for (const must of [bench.label, 'Limitation:', 'unmeasured', ...bench.figures]) expect(text, `DEMO STEP s6.bench: caption has "${must}"`).toContain(must)
     // Scroll through the three tables while the figures stay on screen.
     const dwell = Math.max(0, seconds(slot.end) - elapsed())
     for (const id of ['bench-latency', 'bench-spend', 'bench-quality']) {
