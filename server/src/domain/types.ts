@@ -154,6 +154,14 @@ export interface Invoice extends BaseRow {
   dueDate: string
   amountCents: number
   currency: string
+  issuedAt: string | null
+  voidedAt: string | null
+  subtotalCents: number
+  taxCents: number
+  discountCents: number
+  region: string | null
+  quoteId: string | null
+  notes: string | null
 }
 
 export interface ContactRelationship extends BaseRow { contactId: string; relatedContactId: string; type: RelationshipType }

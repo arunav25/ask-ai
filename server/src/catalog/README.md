@@ -47,3 +47,9 @@ Rules:
 - The dispatcher drops `ActionError.details`. Put ids in the message as `(id: x)`; `parseReasonId` reads them back.
 - Effects: `read` for get, search and list. `write` for create and update. `destructive` for merge, delete, remove, archive, cancel and convert. Modules M01 to M10 declare no `external` effect because they send nothing.
 - Each action needs a `Mxx.Ayy smoke` and a `Mxx.Ayy invalid` test in `server/test/catalog/`. `catalog-all.spec.ts` checks this.
+
+## Conventions
+
+- Helper code lives in underscore-prefixed paths such as `_commerce/`. The loader skips them.
+- Commerce modules (M25 to M34) use `commerceAction` from `_commerce/kit.ts`. It builds workspace-scoped repos, runs write actions in one transaction and maps storage errors to typed `ActionError` reasons (`not_found`, `version_conflict`, `duplicate`, `invalid_state`).
+- Effects: `read` for reads, `write` for creates and updates, `destructive` for archive, void, cancel, reject and deactivate, `external` for simulated sends and payments. External actions only write local records.

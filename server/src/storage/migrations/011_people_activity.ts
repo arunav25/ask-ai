@@ -2,8 +2,8 @@ import { RELATIONSHIP_TYPES } from '../../domain/types.js'
 import type { Migration } from '../migrate.js'
 import { BASE_COLUMNS, inList } from './base.js'
 
-export const migration010: Migration = {
-  version: 10,
+export const migration011: Migration = {
+  version: 11,
   name: 'people_activity',
   up(db) {
     db.exec(`

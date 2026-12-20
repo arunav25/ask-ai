@@ -4,6 +4,7 @@ import type { Db } from '../db.js'
 import { type DomainQueries, createQueries } from '../queries.js'
 import { toRowCamel } from '../rowMap.js'
 import { type EntityRepo, type TableSpec, createEntityRepo } from './base.js'
+import { type CommerceRepos, createCommerceRepos } from './commerce.js'
 
 const SPECS = {
   users: { table: 'users', columns: ['name', 'email', 'role', 'active'], booleans: ['active'] },
@@ -78,7 +79,10 @@ const SPECS = {
   },
   invoices: {
     table: 'invoices',
-    columns: ['number', 'contactId', 'companyId', 'status', 'dueDate', 'amountCents', 'currency'],
+    columns: [
+      'number', 'contactId', 'companyId', 'status', 'dueDate', 'amountCents', 'currency', 'issuedAt', 'voidedAt',
+      'subtotalCents', 'taxCents', 'discountCents', 'region', 'quoteId', 'notes',
+    ],
   },
   contactRelationships: { table: 'contact_relationships', columns: ['contactId', 'relatedContactId', 'type'] },
   activityEvents: { table: 'activity_events', columns: ['entityType', 'entityId', 'contactId', 'kind', 'summary', 'actorId', 'occurredAt'] },
@@ -102,7 +106,7 @@ const SPECS = {
   customFieldValues: { table: 'custom_field_values', columns: ['fieldId', 'entityType', 'entityId', 'valueText'] },
 } satisfies Record<string, TableSpec>
 
-export interface Repos {
+export interface Repos extends CommerceRepos {
   workspace: { get(): T.WorkspaceSettings }
   users: EntityRepo<T.User>
   teams: EntityRepo<T.Team>
@@ -159,6 +163,7 @@ export function createRepos(db: Db, clock: Clock, ids: IdGenerator, workspaceId 
   const campaigns = mk<T.Campaign>(SPECS.campaigns)
   const tasks = mk<T.Task, 'description' | 'priority' | 'completedAt'>(SPECS.tasks)
   return {
+    ...createCommerceRepos(mk),
     workspace: {
       get() {
         const r = db.get<Record<string, unknown>>('SELECT * FROM workspace_settings WHERE id = ?', workspaceId)

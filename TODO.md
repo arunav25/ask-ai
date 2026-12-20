@@ -456,151 +456,171 @@ Manage group sessions and registrations.
 
 Manage items offered for purchase.
 
-- [ ] M25.A01 Create product
-- [ ] M25.A02 Get product details
-- [ ] M25.A03 Search products
-- [ ] M25.A04 Update product details
-- [ ] M25.A05 Archive product
-- [ ] M25.A06 Add product variant
-- [ ] M25.A07 Update product variant
-- [ ] M25.A08 Set product SKU
-- [ ] M25.A09 Set inventory quantity
-- [ ] M25.A10 Get inventory availability
+Evidence: `npm test -- m25` (server/test/catalog/commerce/m25.spec.ts: one smoke and one invalid-input test per action), `npm run catalog:check`.
+
+- [x] M25.A01 Create product
+- [x] M25.A02 Get product details
+- [x] M25.A03 Search products
+- [x] M25.A04 Update product details
+- [x] M25.A05 Archive product
+- [x] M25.A06 Add product variant
+- [x] M25.A07 Update product variant
+- [x] M25.A08 Set product SKU
+- [x] M25.A09 Set inventory quantity
+- [x] M25.A10 Get inventory availability
 
 ### M26 · Prices
 
 Define product prices and billing intervals.
 
-- [ ] M26.A01 Create product price
-- [ ] M26.A02 Get price details
-- [ ] M26.A03 List product prices
-- [ ] M26.A04 Update price label
-- [ ] M26.A05 Set price amount
-- [ ] M26.A06 Set price currency
-- [ ] M26.A07 Set billing interval
-- [ ] M26.A08 Set trial period
-- [ ] M26.A09 Set default product price
-- [ ] M26.A10 Archive price
+Evidence: `npm test -- m26` (server/test/catalog/commerce/m26.spec.ts: one smoke and one invalid-input test per action), `npm run catalog:check`.
+
+- [x] M26.A01 Create product price
+- [x] M26.A02 Get price details
+- [x] M26.A03 List product prices
+- [x] M26.A04 Update price label
+- [x] M26.A05 Set price amount
+- [x] M26.A06 Set price currency
+- [x] M26.A07 Set billing interval
+- [x] M26.A08 Set trial period
+- [x] M26.A09 Set default product price
+- [x] M26.A10 Archive price
 
 ### M27 · Quotes
 
 Prepare proposed purchases for customer acceptance.
 
-- [ ] M27.A01 Create quote
-- [ ] M27.A02 Get quote details
-- [ ] M27.A03 Search quotes
-- [ ] M27.A04 Add quote line item
-- [ ] M27.A05 Update quote line item
-- [ ] M27.A06 Set quote expiry
-- [ ] M27.A07 Apply quote discount
-- [ ] M27.A08 Send quote for acceptance
-- [ ] M27.A09 Record quote acceptance
-- [ ] M27.A10 Convert accepted quote to invoice
+Evidence: `npm test -- m27` (server/test/catalog/commerce/m27.spec.ts: one smoke and one invalid-input test per action), `npm run catalog:check`.
+
+- [x] M27.A01 Create quote
+- [x] M27.A02 Get quote details
+- [x] M27.A03 Search quotes
+- [x] M27.A04 Add quote line item
+- [x] M27.A05 Update quote line item
+- [x] M27.A06 Set quote expiry
+- [x] M27.A07 Apply quote discount
+- [x] M27.A08 Send quote for acceptance
+- [x] M27.A09 Record quote acceptance
+- [x] M27.A10 Convert accepted quote to invoice
 
 ### M28 · Invoices
 
 Issue invoices and track outstanding balances.
 
-- [ ] M28.A01 Create invoice
-- [ ] M28.A02 Get invoice details
-- [ ] M28.A03 Search invoices
-- [ ] M28.A04 Add invoice line item
-- [ ] M28.A05 Update draft invoice
-- [ ] M28.A06 Set invoice due date
-- [ ] M28.A07 Issue invoice
-- [ ] M28.A08 Send invoice reminder
-- [ ] M28.A09 Void unpaid invoice
-- [ ] M28.A10 List overdue invoices
+Evidence: `npm test -- m28` (server/test/catalog/commerce/m28.spec.ts: one smoke and one invalid-input test per action), `npm run catalog:check`.
+
+- [x] M28.A01 Create invoice
+- [x] M28.A02 Get invoice details
+- [x] M28.A03 Search invoices
+- [x] M28.A04 Add invoice line item
+- [x] M28.A05 Update draft invoice
+- [x] M28.A06 Set invoice due date
+- [x] M28.A07 Issue invoice
+- [x] M28.A08 Send invoice reminder
+- [x] M28.A09 Void unpaid invoice
+- [x] M28.A10 List overdue invoices
 
 ### M29 · Payments
 
 Track payment attempts and invoice settlement.
 
-- [ ] M29.A01 Create payment request
-- [ ] M29.A02 Get payment request
-- [ ] M29.A03 Cancel unpaid payment request
-- [ ] M29.A04 Record simulated payment
-- [ ] M29.A05 Get payment details
-- [ ] M29.A06 Search payments
-- [ ] M29.A07 Allocate payment to invoice
-- [ ] M29.A08 Remove payment allocation
-- [ ] M29.A09 Generate payment receipt
-- [ ] M29.A10 Get payment failure details
+Evidence: `npm test -- m29` (server/test/catalog/commerce/m29.spec.ts: one smoke and one invalid-input test per action), `npm run catalog:check`.
+
+- [x] M29.A01 Create payment request
+- [x] M29.A02 Get payment request
+- [x] M29.A03 Cancel unpaid payment request
+- [x] M29.A04 Record simulated payment
+- [x] M29.A05 Get payment details
+- [x] M29.A06 Search payments
+- [x] M29.A07 Allocate payment to invoice
+- [x] M29.A08 Remove payment allocation
+- [x] M29.A09 Generate payment receipt
+- [x] M29.A10 Get payment failure details
 
 ### M30 · Subscriptions
 
 Manage recurring customer billing agreements.
 
-- [ ] M30.A01 Create subscription
-- [ ] M30.A02 Get subscription details
-- [ ] M30.A03 Search subscriptions
-- [ ] M30.A04 Change subscription plan
-- [ ] M30.A05 Update subscription quantity
-- [ ] M30.A06 Set subscription trial end
-- [ ] M30.A07 Pause subscription
-- [ ] M30.A08 Resume subscription
-- [ ] M30.A09 Cancel subscription
-- [ ] M30.A10 Preview next subscription invoice
+Evidence: `npm test -- m30` (server/test/catalog/commerce/m30.spec.ts: one smoke and one invalid-input test per action), `npm run catalog:check`.
+
+- [x] M30.A01 Create subscription
+- [x] M30.A02 Get subscription details
+- [x] M30.A03 Search subscriptions
+- [x] M30.A04 Change subscription plan
+- [x] M30.A05 Update subscription quantity
+- [x] M30.A06 Set subscription trial end
+- [x] M30.A07 Pause subscription
+- [x] M30.A08 Resume subscription
+- [x] M30.A09 Cancel subscription
+- [x] M30.A10 Preview next subscription invoice
 
 ### M31 · Coupons
 
 Configure and validate promotional discounts.
 
-- [ ] M31.A01 Create coupon
-- [ ] M31.A02 Get coupon details
-- [ ] M31.A03 Search coupons
-- [ ] M31.A04 Update coupon description
-- [ ] M31.A05 Set discount value
-- [ ] M31.A06 Set coupon validity window
-- [ ] M31.A07 Set redemption limit
-- [ ] M31.A08 Restrict coupon to products
-- [ ] M31.A09 Validate coupon for order
-- [ ] M31.A10 Deactivate coupon
+Evidence: `npm test -- m31` (server/test/catalog/commerce/m31.spec.ts: one smoke and one invalid-input test per action), `npm run catalog:check`.
+
+- [x] M31.A01 Create coupon
+- [x] M31.A02 Get coupon details
+- [x] M31.A03 Search coupons
+- [x] M31.A04 Update coupon description
+- [x] M31.A05 Set discount value
+- [x] M31.A06 Set coupon validity window
+- [x] M31.A07 Set redemption limit
+- [x] M31.A08 Restrict coupon to products
+- [x] M31.A09 Validate coupon for order
+- [x] M31.A10 Deactivate coupon
 
 ### M32 · Orders
 
 Track purchases and fulfillment status.
 
-- [ ] M32.A01 Create draft order
-- [ ] M32.A02 Get order details
-- [ ] M32.A03 Search orders
-- [ ] M32.A04 Add order line item
-- [ ] M32.A05 Update order quantity
-- [ ] M32.A06 Set order shipping address
-- [ ] M32.A07 Apply coupon to order
-- [ ] M32.A08 Submit order
-- [ ] M32.A09 Cancel order
-- [ ] M32.A10 Mark order fulfilled
+Evidence: `npm test -- m32` (server/test/catalog/commerce/m32.spec.ts: one smoke and one invalid-input test per action), `npm run catalog:check`.
+
+- [x] M32.A01 Create draft order
+- [x] M32.A02 Get order details
+- [x] M32.A03 Search orders
+- [x] M32.A04 Add order line item
+- [x] M32.A05 Update order quantity
+- [x] M32.A06 Set order shipping address
+- [x] M32.A07 Apply coupon to order
+- [x] M32.A08 Submit order
+- [x] M32.A09 Cancel order
+- [x] M32.A10 Mark order fulfilled
 
 ### M33 · Refunds
 
 Manage refund requests against recorded payments.
 
-- [ ] M33.A01 Create refund request
-- [ ] M33.A02 Get refund request
-- [ ] M33.A03 Search refund requests
-- [ ] M33.A04 Set refund reason
-- [ ] M33.A05 Set partial refund amount
-- [ ] M33.A06 Check refundable balance
-- [ ] M33.A07 Approve refund request
-- [ ] M33.A08 Reject refund request
-- [ ] M33.A09 Execute simulated refund
-- [ ] M33.A10 Get refund execution status
+Evidence: `npm test -- m33` (server/test/catalog/commerce/m33.spec.ts: one smoke and one invalid-input test per action), `npm run catalog:check`.
+
+- [x] M33.A01 Create refund request
+- [x] M33.A02 Get refund request
+- [x] M33.A03 Search refund requests
+- [x] M33.A04 Set refund reason
+- [x] M33.A05 Set partial refund amount
+- [x] M33.A06 Check refundable balance
+- [x] M33.A07 Approve refund request
+- [x] M33.A08 Reject refund request
+- [x] M33.A09 Execute simulated refund
+- [x] M33.A10 Get refund execution status
 
 ### M34 · Tax Rules
 
 Configure tax calculations for simulated sales.
 
-- [ ] M34.A01 Create tax rule
-- [ ] M34.A02 Get tax rule
-- [ ] M34.A03 List tax rules
-- [ ] M34.A04 Set tax rate
-- [ ] M34.A05 Set applicable region
-- [ ] M34.A06 Set product tax category
-- [ ] M34.A07 Set tax-inclusive pricing
-- [ ] M34.A08 Record customer tax exemption
-- [ ] M34.A09 Calculate tax for order
-- [ ] M34.A10 Deactivate tax rule
+Evidence: `npm test -- m34` (server/test/catalog/commerce/m34.spec.ts: one smoke and one invalid-input test per action), `npm run catalog:check`.
+
+- [x] M34.A01 Create tax rule
+- [x] M34.A02 Get tax rule
+- [x] M34.A03 List tax rules
+- [x] M34.A04 Set tax rate
+- [x] M34.A05 Set applicable region
+- [x] M34.A06 Set product tax category
+- [x] M34.A07 Set tax-inclusive pricing
+- [x] M34.A08 Record customer tax exemption
+- [x] M34.A09 Calculate tax for order
+- [x] M34.A10 Deactivate tax rule
 
 ### M35 · Websites
 
