@@ -9,6 +9,7 @@ import type { LlmProvider } from '../src/llm/types.js'
 import { fixedClock, sequentialIds } from '../src/runtime.js'
 import { type Db, openDb } from '../src/storage/db.js'
 import { runMigrations } from '../src/storage/migrate.js'
+import { seedDataDir } from '../src/storage/seed.js'
 
 export function tempDir(): string {
   return mkdtempSync(join(tmpdir(), 'askai-test-'))
@@ -73,4 +74,11 @@ export async function startApp(
 
 export function cleanup(dir: string): void {
   rmSync(dir, { recursive: true, force: true })
+}
+
+/** Temp dir, migrated and seeded. */
+export function seededDb(): { db: Db; dir: string } {
+  const dir = tempDir()
+  seedDataDir(dir)
+  return { db: openDb(dir), dir }
 }

@@ -68,6 +68,26 @@ There is no authentication yet. Conversations are isolated only by unguessable I
 
 SQLite through the built-in `node:sqlite` module (Node 22), in `ASK_AI_DATA_DIR/askai.db` (WAL mode). It is experimental in Node 22 and prints a warning. The app hides only that warning. All use sits in `server/src/storage/db.ts`, so a switch to better-sqlite3 changes one file. Migrations in `server/src/storage/migrations` are numbered and forward-only; a database from a newer build is refused. `reset` deletes only `askai.db`, `askai.db-wal` and `askai.db-shm`.
 
+## Data model and fixtures
+
+Migrations 002 to 005 add the shared CRM tables: workspace_settings (timezone, Monday week start), users, teams, team_members, companies, contacts, campaigns, leads, message_templates, invoices, crm_conversations, crm_messages, emails, appointments, availability and tasks. Chat keeps its own `conversations` and `messages` tables. Every domain table has a stable text `id`, `workspace_id`, an integer `version`, and ISO UTC `created_at` and `updated_at`. Foreign keys are enforced. Emails with status `sent` are simulated local records; nothing is sent.
+
+Code layout: `server/src/domain` (types, typed errors, `policy.ts` with the week, overdue and rep rules), `server/src/storage/repos` (generic get, list, find, insert and `update(id, expectedVersion, patch)`; a stale version throws `VersionConflictError`), `server/src/storage/queries.ts` (shared rule queries) and `server/src/storage/fixtures` (the seed).
+
+The seed uses a frozen clock, `2026-01-05T09:00:00Z` (Monday 04:00 in `America/New_York`), and hand-written fixtures with fixed IDs. The evaluation clock must equal it. The logical state hash (SHA-256 of a canonical dump of all tables) is asserted in `server/test/seed-domain.spec.ts`. After a deliberate fixture change, run `npx vitest run --project server seed-domain` and copy the printed hash.
+
+Dev and eval state: use one `ASK_AI_DATA_DIR` for each, for example `ASK_AI_DATA_DIR=./data/eval npm run reset`. Directories share nothing. `reset` only touches its own directory.
+
+Fixtures per journey:
+
+| Journey | Fixture IDs and boundaries |
+| --- | --- |
+| J3 | `lead-j3-unbooked-*`, `lead-j3-booked-*` (active booking), `lead-j3-cancelled-only-*` (counts as unbooked), `lead-j3-completed-1` (not an active booking) |
+| J4 | Last week is [2025-12-29T05:00Z, 2026-01-05T05:00Z). `lead-j4-edge-start` is in. `lead-j4-edge-end`, `lead-j4-before`, `lead-j4-after` are out. Replies: `replied-*`, `outbound-only-*`, `inbound-before-1` (not a reply), `never-*`. Reps: Ana and Ben tie at 1 open task, Cleo is overloaded (5), Dev is inactive, Eli has time off, team-support has no eligible rep |
+| J5 | Campaign `FB-2026-SPRING` leads, `lead-j5-fb-old`, prior-run tasks `task-prior-1..3` due 2026-01-06 |
+| J6 | `inv-j6-d14`, `d15` (excluded), `d16` (included), paid, void and draft invoices (excluded). `inv-j6-d16-reminded-week` and `inv-j6-d19-same-customer` share a customer reminded this week. Drafts do not count as reminders. Template `tpl-invoice-reminder` |
+| J7 | `contact-sarah-chen` (Acme, Ana) and `contact-sarah-okafor` (Northwind, Ben) |
+
 ## Mock provider
 
 `ASK_AI_LLM_PROVIDER=mock` replies `Mock reply #<n>: you said "<message>"`, where `<n>` counts user messages. Token counts are a heuristic (characters / 4). Messages containing `[[mock:timeout]]`, `[[mock:error]]` or `[[mock:invalid]]` force a failure, for tests of the error path.

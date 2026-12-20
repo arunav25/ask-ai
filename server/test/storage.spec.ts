@@ -6,7 +6,7 @@ import { fixedClock, sequentialIds } from '../src/runtime.js'
 import { createConversationRepo } from '../src/storage/conversationRepo.js'
 import { assertSafeDataDir } from '../src/storage/dataDir.js'
 import { openDb } from '../src/storage/db.js'
-import { runMigrations } from '../src/storage/migrate.js'
+import { MIGRATIONS, runMigrations } from '../src/storage/migrate.js'
 import { tempDir } from './helpers.js'
 
 function open() {
@@ -18,7 +18,7 @@ function open() {
 describe('migrations', () => {
   it('apply once and are idempotent', () => {
     const db = openDb(tempDir())
-    expect(runMigrations(db).applied).toEqual([1])
+    expect(runMigrations(db).applied).toEqual([1, 2, 3, 4, 5])
     expect(runMigrations(db).applied).toEqual([])
   })
 
@@ -31,8 +31,8 @@ describe('migrations', () => {
   it('roll back a failing migration', () => {
     const db = openDb(tempDir())
     runMigrations(db)
-    const bad = { version: 2, name: 'bad', up: (d: typeof db) => { d.exec('CREATE TABLE t (a)'); throw new Error('boom') } }
-    expect(() => runMigrations(db, [...[{ version: 1, name: 'init', up: () => {} }], bad])).toThrow('boom')
+    const bad = { version: 6, name: 'bad', up: (d: typeof db) => { d.exec('CREATE TABLE t (a)'); throw new Error('boom') } }
+    expect(() => runMigrations(db, [...MIGRATIONS, bad])).toThrow('boom')
     expect(db.get('SELECT name FROM sqlite_master WHERE name = ?', 't')).toBeUndefined()
   })
 })
