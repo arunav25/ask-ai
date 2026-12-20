@@ -16,7 +16,7 @@ For a fresh project, set up the repository structure and document the commands y
 
 - [x] Build registry loading, schema validation, handler dispatch, permission checks and structured errors. Evidence: `npm test` (server/test/registry.spec.ts), `npm run catalog:check`.
 - [x] Complete J1 through the real chat and provider path. Test missing email, valid creation, owner assignment and duplicate retry. Evidence: `npm test` (server/test/agent/j1.spec.ts), `npm run test:e2e` (e2e/j1.spec.ts).
-- [x] Show meaningful progress, actual results and a recoverable failure in the UI. Verify the new contact via a separate read. Evidence: `npm run test:e2e` (e2e/j1.spec.ts), `npm test` (server/test/agent/j1.spec.ts, web/test).
+- [x] Show meaningful progress, actual results and a recoverable failure in the UI. Verify the new contact via a separate read. Evidence: `npm run test:e2e` (e2e/j1.spec.ts), `npm test` (server/test/agent/j1.spec.ts, executor.spec.ts for read-back mismatch and failure paths, web/test).
 - [ ] Implement confirmation preview, approve, decline and stale-plan handling before adding bulk operations.
 
 ## Phase 3 | Complete the catalog
@@ -28,7 +28,7 @@ For a fresh project, set up the repository structure and document the commands y
 
 ## Phase 4 | Multi-turn planning and execution
 
-- [x] Implement candidate retrieval, entity resolution, focused clarification, dependency validation and context retention. Evidence: `npm test` (server/test/agent/retrieval.spec.ts, planValidator.spec.ts, agent.spec.ts, j1.spec.ts).
+- [ ] Implement candidate retrieval, entity resolution, focused clarification, dependency validation and context retention. Partly done in T06: baseline retrieval, focused clarification, dependency validation and context retention (`npm test`: server/test/agent/retrieval.spec.ts, planValidator.spec.ts, agent.spec.ts, executor.spec.ts). Entity resolution beyond the owner lookup is still open.
 - [ ] Complete J2–J4. Verify reply direction, appointment exclusions, rep eligibility, assignments, task ownership and skipped records.
 - [ ] Complete J5 before and after execution. Verify date handling, previous filters, revised confirmation and absence of duplicate tasks.
 - [ ] Complete J6. Verify the strict 15-day boundary, customer-level reminder history, rendered email content and unsent draft state.

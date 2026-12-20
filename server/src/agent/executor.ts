@@ -88,6 +88,16 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
       const matches = (hint: VerifyHint, a: unknown, b: unknown): boolean =>
         isObj(a) && isObj(b) && hint.compare.every((f) => canonicalJson(a[f]) === canonicalJson(b[f]))
 
+      /** A found record is "the same" only if every compared field the request set is equal (text ignores case). */
+      const agreesWithArgs = (hint: VerifyHint, found: unknown, args: Record<string, unknown>): boolean =>
+        !isObj(found) ||
+        hint.compare.every((f) => {
+          const want = args[f]
+          if (want === undefined || want === null) return true
+          const have = found[f]
+          return typeof want === 'string' && typeof have === 'string' ? want.toLowerCase() === have.toLowerCase() : canonicalJson(want) === canonicalJson(have)
+        })
+
       /** Finds the record this write would have created. Used for duplicates and uncertain writes. */
       const findExisting = async (hint: VerifyHint, args: unknown, stepId: string): Promise<unknown | undefined> => {
         const f = hint.findExisting
@@ -135,6 +145,16 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
         const definite = e.code === 'input_invalid' || e.code === 'unknown_action' || e.code === 'permission_denied' || e.reason !== undefined
         if (e.reason === 'duplicate' && hint) {
           const existing = await findExisting(hint, args, step.id)
+          if (existing && !agreesWithArgs(hint, existing, args)) {
+            Object.assign(rec, {
+              status: 'failed',
+              verified: 'no',
+              errorCode: e.code,
+              reason: 'A record with the same unique value already exists with different details. Nothing was changed.',
+            })
+            ops.release(conversationId, key)
+            return
+          }
           if (existing) {
             ops.complete(conversationId, key, existing)
             return succeed(existing, 'already_existed', 'yes')
