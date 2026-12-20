@@ -21,6 +21,7 @@ import { migration017 } from './migrations/017_agent.js'
 import { migration018 } from './migrations/018_confirmations.js'
 import { migration019 } from './migrations/019_comms.js'
 import { migration020 } from './migrations/020_scheduling_calendars.js'
+import { migration021 } from './migrations/021_chat_ui.js'
 
 export interface Migration {
   version: number
@@ -28,7 +29,7 @@ export interface Migration {
   up(db: Db): void
 }
 
-export const MIGRATIONS: Migration[] = [migration001, migration002, migration003, migration004, migration005, migration006, migration007, migration008, migration009, migration010, migration011, migration012, migration013, migration014, migration015, migration016, migration017, migration018, migration019, migration020]
+export const MIGRATIONS: Migration[] = [migration001, migration002, migration003, migration004, migration005, migration006, migration007, migration008, migration009, migration010, migration011, migration012, migration013, migration014, migration015, migration016, migration017, migration018, migration019, migration020, migration021]
 
 /** Forward-only. Each migration runs in its own transaction. Refuses a database from a newer build. */
 export function runMigrations(

@@ -17,7 +17,7 @@ describe('migration 020 scheduling', () => {
     const appts = db.all("SELECT id, status, lead_id, contact_id, rep_id FROM appointments ORDER BY id")
     const availability = ddl(db, 'availability')
     expect(appts.length).toBeGreaterThan(5)
-    expect(runMigrations(db, MIGRATIONS, clock).applied).toEqual([20])
+    expect(runMigrations(db, MIGRATIONS, clock).applied).toEqual([20, 21])
     expect(db.all("SELECT id, status, lead_id, contact_id, rep_id FROM appointments ORDER BY id")).toEqual(appts)
     expect(ddl(db, 'availability')).toBe(availability)
     expect(db.get('SELECT calendar_id FROM appointments WHERE id = ?', 'appt-j3-booked-1')).toMatchObject({ calendar_id: null })

@@ -1,7 +1,7 @@
 import { readFileSync, statSync } from 'node:fs'
 import { z } from 'zod'
 import type { MockFixture } from '../llm/mockScript.js'
-import type { LlmRequest } from '../llm/types.js'
+import { LlmError, type LlmRequest } from '../llm/types.js'
 
 const MAX_BYTES = 256 * 1024
 
@@ -19,9 +19,11 @@ const fixtureSchema = z
     usage: z.object({ input: z.number(), output: z.number(), cacheRead: z.number(), cacheWrite: z.number() }).partial().optional(),
     plan: z.unknown().optional(),
     text: z.string().optional(),
+    /** A provider failure instead of an answer. Not consumed twice unless `repeat` is set. */
+    error: z.object({ code: z.enum(['provider_error', 'rate_limited', 'timeout']), retryable: z.boolean().default(false) }).strict().optional(),
   })
   .strict()
-  .refine((f) => (f.plan === undefined) !== (f.text === undefined), 'exactly one of plan or text')
+  .refine((f) => [f.plan, f.text, f.error].filter((x) => x !== undefined).length === 1, 'exactly one of plan, text or error')
 
 const lastUser = (req: LlmRequest): string => {
   const real = req.messages.filter((m) => m.role === 'user' && !m.content.startsWith('Previous answer failed validation'))
@@ -46,6 +48,7 @@ export function loadMockScript(path: string): MockFixture[] {
       if (m.lastUserNotIncludes !== undefined && last.includes(m.lastUserNotIncludes)) return false
       return true
     }
+    if (f.error) return { when, error: new LlmError(f.error.code, 'mock fixture failure', f.error.retryable) }
     return {
       when,
       repeat: f.repeat,
