@@ -1,0 +1,33 @@
+import type { LlmError } from './llm/types.js'
+
+export type ErrorCode =
+  | 'validation_error'
+  | 'not_found'
+  | 'llm_timeout'
+  | 'llm_error'
+  | 'llm_invalid_output'
+  | 'payload_too_large'
+  | 'internal_error'
+
+export class AppError extends Error {
+  constructor(
+    public code: ErrorCode,
+    message: string,
+    public status: number,
+    public details?: unknown,
+  ) {
+    super(message)
+    this.name = 'AppError'
+  }
+}
+
+export function fromLlmError(e: LlmError, details?: unknown): AppError {
+  switch (e.code) {
+    case 'timeout':
+      return new AppError('llm_timeout', 'The model took too long to answer.', 504, details)
+    case 'invalid_output':
+      return new AppError('llm_invalid_output', 'The model returned an unusable answer.', 502, details)
+    default:
+      return new AppError('llm_error', 'The model could not answer.', 502, details)
+  }
+}

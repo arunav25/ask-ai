@@ -1,0 +1,45 @@
+import type { Clock } from '../runtime.js'
+import { systemClock } from '../runtime.js'
+import type { Db } from './db.js'
+import { migration001 } from './migrations/001_init.js'
+
+export interface Migration {
+  version: number
+  name: string
+  up(db: Db): void
+}
+
+export const MIGRATIONS: Migration[] = [migration001]
+
+/** Forward-only. Each migration runs in its own transaction. Refuses a database from a newer build. */
+export function runMigrations(
+  db: Db,
+  migrations: Migration[] = MIGRATIONS,
+  clock: Clock = systemClock,
+): { applied: number[] } {
+  db.exec(
+    'CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at TEXT NOT NULL)',
+  )
+  const current = db.get<{ v: number | null }>('SELECT MAX(version) AS v FROM schema_migrations')?.v ?? 0
+  const known = Math.max(0, ...migrations.map((m) => m.version))
+  if (current > known) {
+    throw new Error(
+      `database schema version ${current} is newer than this build supports (${known}); refusing to start (downgrade)`,
+    )
+  }
+  const applied: number[] = []
+  for (const m of [...migrations].sort((a, b) => a.version - b.version)) {
+    if (m.version <= current) continue
+    db.transaction(() => {
+      m.up(db)
+      db.run(
+        'INSERT INTO schema_migrations (version, name, applied_at) VALUES (?, ?, ?)',
+        m.version,
+        m.name,
+        clock.now().toISOString(),
+      )
+    })
+    applied.push(m.version)
+  }
+  return { applied }
+}

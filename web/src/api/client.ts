@@ -1,0 +1,55 @@
+export interface ChatMessage {
+  id: string
+  role: 'user' | 'assistant'
+  content: string
+  createdAt: string
+}
+export interface ChatResponse {
+  conversationId: string
+  userMessage: ChatMessage
+  assistantMessage: ChatMessage
+}
+export interface ConversationResponse {
+  id: string
+  messages: ChatMessage[]
+}
+
+export class ApiError extends Error {
+  constructor(
+    public code: string,
+    message: string,
+    public status: number,
+    public details?: { conversationId?: string } & Record<string, unknown>,
+  ) {
+    super(message)
+    this.name = 'ApiError'
+  }
+}
+
+async function request<T>(url: string, init?: RequestInit): Promise<T> {
+  let res: Response
+  try {
+    res = await fetch(url, init)
+  } catch {
+    throw new ApiError('network_error', 'Could not reach the server.', 0)
+  }
+  const data: unknown = await res.json().catch(() => null)
+  if (!res.ok) {
+    const err = (data as { error?: { code?: string; message?: string; details?: Record<string, unknown> } } | null)?.error
+    throw new ApiError(err?.code ?? 'http_error', err?.message ?? `Request failed (${res.status}).`, res.status, err?.details)
+  }
+  return data as T
+}
+
+export function sendChat(body: { message: string; conversationId?: string }, signal?: AbortSignal): Promise<ChatResponse> {
+  return request<ChatResponse>('/api/chat', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+    signal,
+  })
+}
+
+export function getConversation(id: string, signal?: AbortSignal): Promise<ConversationResponse> {
+  return request<ConversationResponse>(`/api/conversations/${encodeURIComponent(id)}`, { signal })
+}
