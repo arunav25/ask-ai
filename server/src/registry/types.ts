@@ -26,6 +26,25 @@ export interface ExecutionContext {
   readonly storage: Db
 }
 
+/**
+ * How the agent confirms a write with an independent read. Data only, so no action
+ * needs agent code. `findExisting` reconciles a duplicate or uncertain write.
+ */
+export interface VerifyHint {
+  /** A read-only action that returns the written record. */
+  readActionId: string
+  /** Builds the read input from the write output. */
+  readInput: (output: any) => unknown // eslint-disable-line @typescript-eslint/no-explicit-any
+  /** Output fields that must be equal in the write output and the read-back. */
+  compare: readonly string[]
+  findExisting?: {
+    readActionId: string
+    readInput: (args: any) => unknown // eslint-disable-line @typescript-eslint/no-explicit-any
+    /** Returns the id of the record that this write would have created, if present. */
+    pick: (output: any, args: any) => string | undefined // eslint-disable-line @typescript-eslint/no-explicit-any
+  }
+}
+
 export interface Action<I = unknown, O = unknown> {
   id: string
   moduleId: string
@@ -34,6 +53,9 @@ export interface Action<I = unknown, O = unknown> {
   input: Schema<I>
   output: Schema<O>
   effects: readonly Effect[]
+  verify?: VerifyHint
+  /** Maps an id argument to a read action that finds it by name (for example ownerId to a user lookup). Data for retrieval, not routing. */
+  resolvers?: Readonly<Record<string, string>>
   execute: (input: I, context: ExecutionContext) => Promise<O>
 }
 
@@ -55,6 +77,8 @@ export function defineAction<In extends z.ZodType, Out extends z.ZodType>(a: {
   input: In
   output: Out
   effects: readonly Effect[]
+  verify?: VerifyHint
+  resolvers?: Readonly<Record<string, string>>
   execute: (input: z.output<In>, ctx: ExecutionContext) => Promise<z.input<Out>>
 }): Action<z.output<In>, z.output<Out>> {
   return a as unknown as Action<z.output<In>, z.output<Out>>

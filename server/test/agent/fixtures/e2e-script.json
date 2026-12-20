@@ -1,0 +1,39 @@
+[
+  {
+    "match": { "purpose": "plan", "lastUserIncludes": "priya.e2e@example.test" },
+    "repeat": true,
+    "usage": { "input": 900, "output": 150 },
+    "plan": {
+      "kind": "plan",
+      "steps": [
+        { "id": "s1", "actionId": "M48.A03", "args": { "q": "Ana", "active": true }, "dependsOn": [] },
+        { "id": "s2", "actionId": "M01.A01", "args": { "firstName": "Priya", "lastName": "Nair", "email": "priya.e2e@example.test" }, "dependsOn": [] },
+        { "id": "s3", "actionId": "M01.A07", "args": { "id": { "$ref": "s2.id" }, "ownerId": { "$ref": "s1.items[].id" } }, "dependsOn": ["s1", "s2"] }
+      ]
+    }
+  },
+  {
+    "match": { "purpose": "plan", "lastUserIncludes": "sarah.e2e@example.test" },
+    "repeat": true,
+    "usage": { "input": 900, "output": 120 },
+    "plan": {
+      "kind": "plan",
+      "steps": [{ "id": "s1", "actionId": "M01.A01", "args": { "firstName": "Sarah", "lastName": "Chen", "email": "sarah.e2e@example.test" }, "dependsOn": [] }]
+    }
+  },
+  {
+    "match": { "purpose": "plan", "lastUserIncludes": "dana.e2e@example.test" },
+    "repeat": true,
+    "usage": { "input": 900, "output": 120 },
+    "plan": {
+      "kind": "plan",
+      "steps": [{ "id": "s1", "actionId": "M01.A01", "args": { "firstName": "Dana", "lastName": "Cole", "email": "dana.e2e@example.test" }, "dependsOn": [] }]
+    }
+  },
+  {
+    "match": { "purpose": "plan", "lastUserIncludes": "named Sarah Chen", "lastUserNotIncludes": "@" },
+    "repeat": true,
+    "usage": { "input": 700, "output": 60 },
+    "plan": { "kind": "clarify", "question": "What email address should I use for Sarah Chen?", "known": { "firstName": "Sarah", "lastName": "Chen" } }
+  }
+]

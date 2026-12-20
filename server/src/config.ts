@@ -14,6 +14,10 @@ export const envSchema = z
     ASK_AI_LLM_TIMEOUT_MS: z.coerce.number().int().min(100).max(120_000).default(15_000),
     ASK_AI_MAX_MESSAGE_CHARS: z.coerce.number().int().min(1).max(20_000).default(4_000),
     ASK_AI_HISTORY_LIMIT: z.coerce.number().int().min(1).max(100).default(20),
+    ASK_AI_RETRIEVAL_BUDGET: z.coerce.number().int().min(1).max(40).default(12),
+    ASK_AI_AGENT_MAX_STEPS: z.coerce.number().int().min(1).max(20).default(8),
+    /** Test and e2e only. A JSON fixture list for the mock provider. Refused in production. */
+    ASK_AI_MOCK_SCRIPT: z.string().min(1).optional(),
     ANTHROPIC_API_KEY: z.string().min(1).optional(),
     ANTHROPIC_MODEL: nonEmpty('ANTHROPIC_MODEL').default('claude-sonnet-5-5'),
     ASK_AI_LLM_MAX_RETRIES: z.coerce.number().int().min(0).max(5).default(2),

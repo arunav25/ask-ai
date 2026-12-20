@@ -36,3 +36,7 @@ Tables `llm_attempts` and `llm_requests` in `askai.db` (migration 002). One row 
 ## Tests
 
 The mock takes a script (`mockScript.ts`): replies, tool calls, errors, hangs and latencies. Tests use `manualScheduler` as a fake clock. `server/test/setup/no-network.ts` blocks non-loopback `fetch`, `http`, `https`, `net` and `tls` in every test. The Anthropic path is tested with a fake client only. A live check needs a key and is left to a human.
+
+## Planner
+
+The agent calls `llm.complete` once per turn with `purpose: 'plan'`. The plan validator is the `validate` hook, so the existing bounded repair applies. See [AGENT.md](AGENT.md). The mock provider accepts a JSON fixture list through `ASK_AI_MOCK_SCRIPT` (tests and e2e only).

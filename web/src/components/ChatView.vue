@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref } from 'vue'
 import { useChat } from '../state/useChat'
+import RunCard from './RunCard.vue'
 
-const { messages, status, error, load, send, retry } = useChat()
+const { messages, runs, status, error, load, send, retry } = useChat()
 const draft = ref('')
 const input = ref<HTMLTextAreaElement | null>(null)
 const log = ref<HTMLElement | null>(null)
@@ -27,6 +28,11 @@ async function submit(): Promise<void> {
   await refocus()
 }
 
+async function onChoose(label: string): Promise<void> {
+  await send(label)
+  await refocus()
+}
+
 async function onRetry(): Promise<void> {
   await retry()
   await refocus()
@@ -48,6 +54,7 @@ function onKeydown(e: KeyboardEvent): void {
       <div v-for="m in messages" :key="m.id" class="msg" :class="m.role" data-testid="message">
         <span class="who">{{ m.role === 'user' ? 'You' : 'Ask AI' }}</span>
         <p>{{ m.content }}</p>
+        <RunCard v-if="runs[m.id]" :run="runs[m.id]!" :disabled="status === 'loading'" @choose="onChoose" />
       </div>
       <p v-if="status === 'loading'" class="loading" role="status">Ask AI is thinking...</p>
     </div>

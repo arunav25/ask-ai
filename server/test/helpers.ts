@@ -7,6 +7,7 @@ import { buildApp } from '../src/app.js'
 import type { Config } from '../src/config.js'
 import type { Scheduler } from '../src/llm/scheduler.js'
 import type { LlmProvider } from '../src/llm/types.js'
+import { type Registry, loadRegistry } from '../src/registry/index.js'
 import { fixedClock, sequentialIds } from '../src/runtime.js'
 import { type Db, openDb } from '../src/storage/db.js'
 import { runMigrations } from '../src/storage/migrate.js'
@@ -37,11 +38,17 @@ export function testConfig(dataDir: string, over: Partial<Config> = {}): Config 
     ASK_AI_PRICE_CACHE_WRITE_PER_MTOK: 3.75,
     ASK_AI_PRICE_SOURCE: 'https://example.com/pricing',
     ASK_AI_PRICE_AS_OF: '2026-01-01',
+    ASK_AI_RETRIEVAL_BUDGET: 12,
+    ASK_AI_AGENT_MAX_STEPS: 8,
     ANTHROPIC_MODEL: 'claude-sonnet-5-5',
     dataDir,
     ...over,
   }
 }
+
+let registryPromise: Promise<Registry> | undefined
+/** The catalog loads once per test file. */
+export const sharedRegistry = (): Promise<Registry> => (registryPromise ??= loadRegistry())
 
 export interface TestApp {
   app: FastifyInstance
@@ -67,6 +74,7 @@ export async function startApp(
   const app = await buildApp({
     config: testConfig(dir, { LOG_LEVEL: opts.logLevel ?? 'silent', ...opts.config }),
     db,
+    registry: await sharedRegistry(),
     clock: fixedClock('2026-01-05T09:00:00.000Z'),
     ids: sequentialIds('id'),
     provider: opts.provider,

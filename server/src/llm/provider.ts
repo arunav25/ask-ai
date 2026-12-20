@@ -1,20 +1,21 @@
 import type { Config } from '../config.js'
 import { createAnthropicProvider } from './anthropicProvider.js'
 import { type Pricing, zeroPricing } from './cost.js'
+import { loadMockScript } from '../agent/mockScriptLoader.js'
 import { createMockProvider } from './mockProvider.js'
 import type { ResilienceConfig } from './resilience.js'
 import { createLlmClient } from './resilience.js'
 import type { Scheduler } from './scheduler.js'
 import type { AttemptSink, LlmClient, LlmProvider } from './types.js'
 
-type ProviderCfg = Pick<Config, 'ASK_AI_LLM_PROVIDER' | 'ANTHROPIC_API_KEY' | 'ANTHROPIC_MODEL'>
+type ProviderCfg = Pick<Config, 'ASK_AI_LLM_PROVIDER' | 'ANTHROPIC_API_KEY' | 'ANTHROPIC_MODEL'> & { ASK_AI_MOCK_SCRIPT?: string }
 
 /** Selects by ASK_AI_LLM_PROVIDER. Anthropic without a key throws not_configured. */
 export function createProvider(cfg: ProviderCfg): LlmProvider {
   if (cfg.ASK_AI_LLM_PROVIDER === 'anthropic') {
     return createAnthropicProvider({ apiKey: cfg.ANTHROPIC_API_KEY ?? '', model: cfg.ANTHROPIC_MODEL })
   }
-  return createMockProvider()
+  return cfg.ASK_AI_MOCK_SCRIPT ? createMockProvider({ script: loadMockScript(cfg.ASK_AI_MOCK_SCRIPT), echoUnmatched: true }) : createMockProvider()
 }
 
 export function pricingFromConfig(cfg: Config): Pricing {

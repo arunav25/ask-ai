@@ -1,12 +1,14 @@
 import { ref } from 'vue'
 import * as defaultApi from '../api/client'
-import { ApiError, type ChatMessage } from '../api/client'
+import { ApiError, type ChatMessage, type Run } from '../api/client'
 import { type ConversationIdStore, localConversationStore } from '../storage'
 
 export type ChatApi = Pick<typeof defaultApi, 'sendChat' | 'getConversation'>
 
 export function useChat(api: ChatApi = defaultApi, store: ConversationIdStore = localConversationStore) {
   const messages = ref<ChatMessage[]>([])
+  /** Runs of this page session, keyed by assistant message id. History after a reload shows text only. */
+  const runs = ref<Record<string, Run>>({})
   const status = ref<'idle' | 'loading' | 'error'>('idle')
   const error = ref<{ code: string; message: string } | null>(null)
   let conversationId = store.get() ?? undefined
@@ -43,6 +45,7 @@ export function useChat(api: ChatApi = defaultApi, store: ConversationIdStore = 
       conversationId = res.conversationId
       store.set(res.conversationId)
       messages.value = [...messages.value, res.userMessage, res.assistantMessage]
+      if (res.run) runs.value = { ...runs.value, [res.assistantMessage.id]: res.run }
       status.value = 'idle'
     } catch (e) {
       // The server stores the user message even when the model fails. Show it, so a retry is visible.
@@ -57,5 +60,5 @@ export function useChat(api: ChatApi = defaultApi, store: ConversationIdStore = 
 
   const retry = (): Promise<void> => send(lastText)
 
-  return { messages, status, error, load, send, retry }
+  return { messages, runs, status, error, load, send, retry }
 }

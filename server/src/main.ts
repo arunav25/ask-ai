@@ -20,7 +20,7 @@ async function main(): Promise<void> {
   const db = openDb(config.dataDir)
   runMigrations(db)
   const registry = await loadRegistry()
-  const app = await buildApp({ config, db })
+  const app = await buildApp({ config, db, registry })
 
   let closing = false
   const shutdown = (signal: string): void => {

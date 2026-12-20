@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { existsSync, mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -9,6 +10,12 @@ const baseURL = external ?? `http://127.0.0.1:${port}`
 
 if (!external && !existsSync(join(__dirname, 'server/dist/main.js'))) {
   throw new Error('server/dist is missing. Run "npm run build" before "npm run test:e2e".')
+}
+
+// The e2e server needs seeded users and contacts. This runs once, before the server starts.
+const dataDir = mkdtempSync(join(tmpdir(), 'askai-e2e-'))
+if (!external && existsSync(join(__dirname, 'server/dist/cli/seed.js'))) {
+  execFileSync('node', ['server/dist/cli/seed.js'], { cwd: __dirname, env: { ...process.env, ASK_AI_DATA_DIR: dataDir }, stdio: 'ignore' })
 }
 
 export default defineConfig({
@@ -29,7 +36,9 @@ export default defineConfig({
           PORT: String(port),
           HOST: '127.0.0.1',
           ASK_AI_LLM_PROVIDER: 'mock',
-          ASK_AI_DATA_DIR: mkdtempSync(join(tmpdir(), 'askai-e2e-')),
+          ASK_AI_DATA_DIR: dataDir,
+          // Deterministic planner fixtures for the J1 browser tests. Other messages are echoed.
+          ASK_AI_MOCK_SCRIPT: join(__dirname, 'server/test/agent/fixtures/e2e-script.json'),
           LOG_LEVEL: 'warn',
         },
       },

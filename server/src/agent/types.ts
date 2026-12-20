@@ -1,0 +1,144 @@
+import { z } from 'zod'
+
+export type PlanKind = 'plan' | 'clarify' | 'answer' | 'unsupported'
+
+/** A reference to an earlier step output: "s1.id" or "s1.items[].id". "[]" selects exactly one element. */
+export interface Ref {
+  $ref: string
+}
+export interface PlanStep {
+  id: string
+  actionId: string
+  args: Record<string, unknown>
+  dependsOn: string[]
+}
+export interface Plan {
+  kind: PlanKind
+  steps?: PlanStep[]
+  question?: string
+  text?: string
+  /** Facts to keep when asking a question, so they are not asked again. */
+  known?: Record<string, string | number | boolean>
+}
+
+const stepSchema = z
+  .object({
+    id: z.string().regex(/^[A-Za-z][A-Za-z0-9_]{0,23}$/),
+    actionId: z.string().max(40),
+    args: z.record(z.string(), z.unknown()).default({}),
+    dependsOn: z.array(z.string()).default([]),
+  })
+  .strict()
+
+export const planSchema = z
+  .object({
+    kind: z.enum(['plan', 'clarify', 'answer', 'unsupported']),
+    steps: z.array(stepSchema).max(40).optional(),
+    question: z.string().max(500).optional(),
+    text: z.string().max(2000).optional(),
+    known: z.record(z.string(), z.union([z.string().max(200), z.number(), z.boolean()])).optional(),
+  })
+  .strict()
+
+/** Flat, provider-safe JSON schema for structured output. The Zod schema is the real check. */
+export const planJsonSchema: Record<string, unknown> = {
+  type: 'object',
+  properties: {
+    kind: { type: 'string', enum: ['plan', 'clarify', 'answer', 'unsupported'] },
+    steps: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          id: { type: 'string' },
+          actionId: { type: 'string' },
+          args: { type: 'object' },
+          dependsOn: { type: 'array', items: { type: 'string' } },
+        },
+        required: ['id', 'actionId', 'args', 'dependsOn'],
+      },
+    },
+    question: { type: 'string' },
+    text: { type: 'string' },
+    known: { type: 'object' },
+  },
+  required: ['kind'],
+}
+
+export type StepStatus = 'succeeded' | 'failed' | 'skipped' | 'blocked' | 'needs_input'
+export type Verified = 'yes' | 'no' | 'not_available'
+export type Outcome = 'written' | 'found' | 'already_existed' | 'replayed'
+
+export interface StepRecord {
+  id: string
+  actionId: string
+  name: string
+  status: StepStatus
+  outcome?: Outcome
+  verified: Verified
+  reason?: string
+  errorCode?: string
+  mayHaveCommitted?: boolean
+  /** Validated handler output. Internal only. */
+  output?: unknown
+  /** Resolved args as sent to the handler. Internal only; masked before storage. */
+  args?: unknown
+  /** Public and PII-light. */
+  summary?: Record<string, string | number | boolean | null>
+  options?: Array<{ id: string; label: string }>
+  durationMs?: number
+}
+
+export type RunStatus =
+  | 'completed'
+  | 'partial'
+  | 'failed'
+  | 'clarify'
+  | 'answered'
+  | 'unsupported'
+  | 'invalid_plan'
+  | 'needs_confirmation'
+
+export interface RunStepView {
+  id: string
+  actionId: string
+  name: string
+  status: StepStatus
+  outcome?: Outcome
+  verified: Verified
+  reason?: string
+  summary?: StepRecord['summary']
+}
+export interface RunView {
+  status: RunStatus
+  clarification?: { question: string; options?: Array<{ id: string; label: string }> }
+  steps: RunStepView[]
+  counts: { succeeded: number; failed: number; skipped: number; blocked: number; pending: number }
+  traceId: string
+}
+
+export interface ConversationContext {
+  conversationId: string
+  /** Plan revision. Later tasks bind confirmations to it. */
+  revision: number
+  selected: Record<string, string>
+  seenIds: string[]
+  filters: Record<string, string>
+  timeframe?: { from: string; to: string }
+  lastOutputs: Record<string, { ids: string[]; count: number }>
+  pending?: {
+    question: string
+    candidateActionIds: string[]
+    known?: Plan['known']
+    options?: Array<{ id: string; label: string }>
+  }
+}
+
+export const emptyContext = (conversationId: string): ConversationContext => ({
+  conversationId,
+  revision: 0,
+  selected: {},
+  seenIds: [],
+  filters: {},
+  lastOutputs: {},
+})

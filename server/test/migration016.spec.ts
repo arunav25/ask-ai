@@ -13,7 +13,7 @@ describe('migration 016 and the websites/content seed', () => {
     runMigrations(db, MIGRATIONS.filter((m) => m.version <= 15), clock)
     seedDatabase(db)
     expect(db.get('SELECT name FROM sqlite_master WHERE name = ?', 'blog_posts')).toBeUndefined()
-    expect(runMigrations(db, undefined, clock).applied).toEqual([16])
+    expect(runMigrations(db, MIGRATIONS.filter((m) => m.version <= 16), clock).applied).toEqual([16])
     expect(db.get<{ n: number }>('SELECT COUNT(*) AS n FROM media_assets')?.n).toBe(0)
     expect(seedDatabase(db)).toMatchObject({ media_assets: 5, landing_pages: 4, websites: 2, funnels: 2, funnel_events: 12, blog_posts: 4 })
     const hash = stateHash(db)

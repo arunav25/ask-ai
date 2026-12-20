@@ -52,6 +52,9 @@ Copy values from `.env.example`. The app reads the process environment only (it 
 | `ASK_AI_LLM_TIMEOUT_MS` | `15000` | Model call timeout |
 | `ASK_AI_MAX_MESSAGE_CHARS` | `4000` | Longest chat message |
 | `ASK_AI_HISTORY_LIMIT` | `20` | Recent messages sent to the model |
+| `ASK_AI_RETRIEVAL_BUDGET` | `12` | Candidate actions shown to the planner (1..40) |
+| `ASK_AI_AGENT_MAX_STEPS` | `8` | Most steps in one plan (1..20) |
+| `ASK_AI_MOCK_SCRIPT` | none | Path to a JSON fixture list for the mock provider. Tests and e2e only. Refused when `NODE_ENV=production` |
 | `ANTHROPIC_API_KEY` | none | Required only when the provider is `anthropic` |
 | `ANTHROPIC_MODEL` | `claude-sonnet-5-5` | Model name sent to Anthropic |
 | `ASK_AI_LLM_MAX_RETRIES` | `2` | Retries of transient errors per request (0..5) |
@@ -106,3 +109,7 @@ Fixtures per journey:
 Modules live in `server/src/catalog/`. Each file default-exports `defineModule({ id, name, description, actions })`. The server loads them at startup and fails with a list of problems if one is invalid (duplicate ID, prefix mismatch, bad schema, missing handler, bad effects). Test-only modules go in `server/test/fixtures/`.
 
 `npm run build && npm run catalog:check` compares registered IDs with `TODO.md`. Partial mode (default) fails on duplicate or extra IDs and reports implemented/expected per module. `--strict` also fails on missing IDs. Other flags: `--json`, `--dir`, `--todo`.
+
+## Agent
+
+A chat turn runs through context, retrieval, one planning call, validation, execution and a report. See [docs/AGENT.md](docs/AGENT.md).
