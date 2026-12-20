@@ -5,6 +5,7 @@ import { fixedClock } from '../src/runtime.js'
 import { createDispatcher, createExecutionContext, createRegistry, defineModule, failureToAppError, loadRegistry, RegistryError, type Action } from '../src/registry/index.js'
 import type { Db } from '../src/storage/db.js'
 import { DEFAULT_CATALOG_DIR, loadDescriptors } from '../src/registry/loader.js'
+import { readTodoCatalog } from '../src/registry/todoCatalog.js'
 
 const base = (over: Record<string, unknown> = {}) =>
   ({
@@ -58,9 +59,12 @@ describe('registry load', () => {
     expect(r.size().actions).toBe(1)
     expect(r.version).toBe(v)
   })
-  it('loads the shipped (empty) catalog', async () => {
-    expect((await loadRegistry()).size().actions).toBe(0)
-    expect(await loadDescriptors({ dir: DEFAULT_CATALOG_DIR })).toEqual([])
+  it('loads the shipped catalog with only IDs that TODO.md lists', async () => {
+    const todo = readTodoCatalog()
+    const registry = await loadRegistry()
+    expect(registry.list().filter((a) => !todo.byId.has(a.id))).toEqual([])
+    const descriptors = await loadDescriptors({ dir: DEFAULT_CATALOG_DIR })
+    expect(descriptors.flatMap((m) => m.actions)).toHaveLength(registry.size().actions)
   })
   it('fails on a missing explicit dir', async () => {
     await expect(loadDescriptors({ dir: new URL('./nope/', import.meta.url) })).rejects.toThrow(/does not exist/)
