@@ -96,10 +96,11 @@ describe('live gate', () => {
   })
   it.each([
     [['--provider', 'anthropic'], {}],
-    [['--provider', 'live', '--budget-usd', '5'], {}],
-    [['--provider', 'live', '--budget-usd', '5'], { ASK_AI_BENCH_LIVE_AUTHORIZED: 'no' }],
-    [['--provider', 'live', '--budget-usd', '0'], { ASK_AI_BENCH_LIVE_AUTHORIZED: 'yes' }],
-    [['--provider', 'live', '--budget-usd', 'abc'], { ASK_AI_BENCH_LIVE_AUTHORIZED: 'yes' }],
+    [['--provider', 'gemini', '--budget-usd', '5'], {}],
+    [['--provider', 'openai', '--budget-usd', '5'], { ASK_AI_BENCH_LIVE_AUTHORIZED: 'no' }],
+    [['--provider', 'live', '--budget-usd', '5'], { ASK_AI_BENCH_LIVE_AUTHORIZED: 'yes' }],
+    [['--provider', 'anthropic', '--budget-usd', '0'], { ASK_AI_BENCH_LIVE_AUTHORIZED: 'yes' }],
+    [['--provider', 'gemini', '--budget-usd', 'abc'], { ASK_AI_BENCH_LIVE_AUTHORIZED: 'yes' }],
     [['--provider', 'other'], {}],
   ])('refuses %j with exit 2 and says unmeasured', (argv, env) => {
     const g = liveGate(argv, env)
@@ -107,6 +108,8 @@ describe('live gate', () => {
     expect((g as { message: string }).message).toMatch(/unmeasured/i)
   })
   it('passes only with a budget and the authorization', () => {
-    expect(liveGate(['--provider', 'live', '--budget-usd', '5'], { ASK_AI_BENCH_LIVE_AUTHORIZED: 'yes' })).toEqual({ ok: true, provider: 'live', budgetUsd: 5 })
+    for (const p of ['gemini', 'openai', 'anthropic'] as const) {
+      expect(liveGate(['--provider', p, '--budget-usd', '5'], { ASK_AI_BENCH_LIVE_AUTHORIZED: 'yes' })).toEqual({ ok: true, provider: p, budgetUsd: 5 })
+    }
   })
 })

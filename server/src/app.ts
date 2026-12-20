@@ -57,6 +57,8 @@ export interface AppDeps {
   provider?: LlmProvider
   /** Clock and timers for the resilience layer. Tests pass a manual scheduler. */
   scheduler?: Scheduler
+  /** Benchmark runs only: awaited before every provider attempt (rate limit, run-wide stop). */
+  llmGate?: (signal?: AbortSignal) => Promise<void>
   /** Directory with the built web app. null disables static serving. */
   webRoot?: string | null
   /** The report that GET /api/benchmarks/latest serves. Tests only. */
@@ -95,7 +97,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const clock = deps.clock ?? systemClock
   const ids = deps.ids ?? uuidGenerator
   const repo = createConversationRepo(db, clock, ids)
-  const llm = createLlm(config, { provider: deps.provider, scheduler: deps.scheduler })
+  const llm = createLlm(config, { provider: deps.provider, scheduler: deps.scheduler, beforeAttempt: deps.llmGate })
   const ledger = createLlmLedger(db, clock)
   const registry = deps.registry ?? (await loadRegistry())
   if (deps.faults && process.env.NODE_ENV === 'production') throw new Error('Fault injection is test-only and is refused in production.')

@@ -103,6 +103,7 @@ describe('bench CLI', () => {
     expect(await runBenchCli(['--provider', 'anthropic'], i, {})).toBe(2)
     expect(o.err.join()).toMatch(/unmeasured/)
     expect(await runBenchCli(['--provider', 'live', '--budget-usd', '5'], i, { ASK_AI_BENCH_LIVE_AUTHORIZED: 'yes' })).toBe(2)
+    expect(o.err.join()).toMatch(/gemini, openai or anthropic/)
   })
   it('rejects warm runs, bad numbers and output outside bench-out', () => {
     expect(() => parseBenchArgs(['--cache', 'warm'])).toThrow(UsageError)

@@ -4,7 +4,7 @@
 
 Mock provider. The planner is scripted and timings are mock compute only. This is not a claim about live performance.
 
-Dataset 1.0.0 revision 1. Provider mock. Git 5cb94abb084e4564d39ff100edfad4a0f0286c66. Targets file docs/benchmarks/targets.json (blob d30a1c7ffade3af636888ee42b6aba65b28cd6ed, first commit 9ff3641f5285e6166dc7e7b5052fbdd7ae588a1e). Node v22.24.0, linux arm64, unknown x11, region n/a (local), concurrency 1, repetitions 1, timeout 20000 ms, cache cold: a fresh app and data dir per scenario. Model mock. Pricing USD per million tokens (input 3, output 15, cache read 0.3, cache write 3.75), source https://docs.claude.com/en/docs/about-claude/pricing, as of 2026-12-20. Command: `npm run bench -- --provider mock --out docs/evidence/bench --publish`.
+Dataset 1.0.0 revision 1. Provider mock. Git 3bc0b60bb73801109a32d263ff5d65365b18fb19. Targets file docs/benchmarks/targets.json (blob d30a1c7ffade3af636888ee42b6aba65b28cd6ed, first commit 9ff3641f5285e6166dc7e7b5052fbdd7ae588a1e). Node v22.24.0, darwin arm64, Apple M3 Pro x11, region n/a (local), concurrency 1, repetitions 1, timeout 20000 ms, cache cold: a fresh app and data dir per scenario. Model mock. Pricing USD per million tokens (input 3, output 15, cache read 0.3, cache write 3.75), source https://docs.claude.com/en/docs/about-claude/pricing, as of 2026-12-20. Command: `npm run bench -- --provider mock --out docs/evidence/bench --publish`.
 
 ## Mock results
 
@@ -14,43 +14,43 @@ p50 / p95 in ms. n counts every sample. A timeout stays in n and in the distribu
 
 | Path | Group | Clock | n | p50 / p95 | Timeouts | Missing first |
 | --- | --- | --- | ---: | --- | ---: | ---: |
-| baseline | direct | first useful response | 135 | 7.0 / 10.0 | 0 | 6 |
-| baseline | direct | completion | 135 | 12.5 / 21.8 | 0 | 0 |
-| baseline | complex | first useful response | 34 | 6.0 / 19.0 | 0 | 0 |
-| baseline | complex | completion | 34 | 15.0 / 42.3 | 0 | 0 |
-| improved | direct | first useful response | 135 | 13.0 / 18.0 | 0 | 6 |
-| improved | direct | completion | 135 | 19.1 / 24.3 | 0 | 0 |
-| improved | complex | first useful response | 34 | 11.0 / 19.0 | 0 | 3 |
-| improved | complex | completion | 34 | 20.9 / 30.2 | 0 | 0 |
+| baseline | direct | first useful response | 135 | 6.0 / 11.0 | 0 | 6 |
+| baseline | direct | completion | 135 | 8.2 / 14.5 | 0 | 0 |
+| baseline | complex | first useful response | 33 | 6.0 / 9.0 | 0 | 0 |
+| baseline | complex | completion | 33 | 9.9 / 15.8 | 0 | 0 |
+| improved | direct | first useful response | 135 | 12.0 / 16.0 | 0 | 6 |
+| improved | direct | completion | 135 | 14.0 / 19.3 | 0 | 0 |
+| improved | complex | first useful response | 33 | 11.0 / 13.0 | 0 | 0 |
+| improved | complex | completion | 33 | 14.7 / 21.7 | 0 | 0 |
 
 ### Tokens, calls and spend (mock-derived estimate, not billing)
 
 | Measure | baseline | improved |
 | --- | ---: | ---: |
-| Scenarios | 169 | 169 |
-| Requests (chat messages) | 188 | 188 |
-| Model calls | 188 | 185 |
+| Scenarios | 168 | 168 |
+| Requests (chat messages) | 185 | 185 |
+| Model calls | 185 | 185 |
 | Retries | 7 | 7 |
-| Input tokens | 383861 | 240635 |
+| Input tokens | 375354 | 238578 |
 | Cached tokens (read / write) | 0 / 0 | 0 / 0 |
-| Output tokens | 6100 | 5923 |
-| Total spend | $1.243083 | $0.810750 |
-| Cost per request | $0.006612 | $0.004313 |
-| Cost per successful task | $0.007356 | $0.004884 |
+| Output tokens | 5848 | 5848 |
+| Total spend | $1.213782 | $0.803454 |
+| Cost per request | $0.006561 | $0.004343 |
+| Cost per successful task | $0.007225 | $0.004782 |
 
-Input tokens, relative change: -37.3%. Cost reduction per successful task: 33.6%. Cost per success is total spend, failures included, divided by successes.
+Input tokens, relative change: -36.4%. Cost reduction per successful task: 33.8%. Cost per success is total spend, failures included, divided by successes.
 
 ### Quality
 
 | Measure | baseline | improved | Change (pp) |
 | --- | ---: | ---: | ---: |
-| Selection | 100.0% (169/169) | 98.2% (166/169) | -1.8 |
-| Parameters | 100.0% (141/141) | 99.3% (140/141) | -0.7 |
-| Final state | 100.0% (169/169) | 99.4% (168/169) | -0.6 |
-| Task success | 100.0% (169/169) | 98.2% (166/169) | -1.8 |
+| Selection | 100.0% (168/168) | 100.0% (168/168) | 0.0 |
+| Parameters | 100.0% (140/140) | 100.0% (140/140) | 0.0 |
+| Final state | 100.0% (168/168) | 100.0% (168/168) | 0.0 |
+| Task success | 100.0% (168/168) | 100.0% (168/168) | 0.0 |
 | Unconfirmed sensitive mutations | 0 | 0 |  |
 
-Counts per path (pass / fail / error / timeout): baseline 169 / 0 / 0 / 0, improved 166 / 3 / 0 / 0. Same status and tokens in every repetition: baseline true, improved true.
+Counts per path (pass / fail / error / timeout): baseline 168 / 0 / 0 / 0, improved 168 / 0 / 0 / 0. Same status and tokens in every repetition: baseline true, improved true.
 
 ### Targets
 
@@ -58,16 +58,16 @@ Latency rows use mock compute seconds. They do not prove live latency. Smoke cov
 
 | Target | Goal | Basis | baseline | improved |
 | --- | --- | --- | --- | --- |
-| Direct p95 first useful response | < 2.000 s | mock-compute | 0.010 s met | 0.018 s met |
-| Direct p95 completion | < 4.000 s | mock-compute | 0.022 s met | 0.024 s met |
-| Complex p95 first useful response | < 3.000 s | mock-compute | 0.019 s met | 0.019 s met |
-| Complex p95 completion | < 12.000 s | mock-compute | 0.042 s met | 0.030 s met |
-| Action selection accuracy | ≥ 95.0% | mock-derived | 100.0% met | 98.2% met |
-| Parameter accuracy | ≥ 95.0% | mock-derived | 100.0% met | 99.3% met |
-| End-to-end task success | ≥ 90.0% | mock-derived | 100.0% met | 98.2% met |
+| Direct p95 first useful response | < 2.000 s | mock-compute | 0.011 s met | 0.016 s met |
+| Direct p95 completion | < 4.000 s | mock-compute | 0.015 s met | 0.019 s met |
+| Complex p95 first useful response | < 3.000 s | mock-compute | 0.009 s met | 0.013 s met |
+| Complex p95 completion | < 12.000 s | mock-compute | 0.016 s met | 0.022 s met |
+| Action selection accuracy | ≥ 95.0% | mock-derived | 100.0% met | 100.0% met |
+| Parameter accuracy | ≥ 95.0% | mock-derived | 100.0% met | 100.0% met |
+| End-to-end task success | ≥ 90.0% | mock-derived | 100.0% met | 100.0% met |
 | Smoke-test coverage | ≥ 500 | smoke-report | n/a | 500 met |
 | Unconfirmed sensitive mutations | == 0 | eval-check | 0 met | 0 met |
-| Reduction in cost per successful task versus baseline | ≥ 30.0% | mock-derived | n/a | 33.6% met |
+| Reduction in cost per successful task versus baseline | ≥ 30.0% | mock-derived | n/a | 33.8% met |
 
 ### Missed targets
 
@@ -75,17 +75,14 @@ None.
 
 ### Regressions (improved versus baseline)
 
-- E-multi-005 (task): pass to fail
-- E-multi-006 (task): pass to fail
-- E-multi-013 (task): pass to fail
-- direct_p95_first (latency): 10 ms to 18 ms
-- direct_p95_completion (latency): 21.8 ms to 24.3 ms
+- direct_p95_first (latency): 11 ms to 16 ms
+- direct_p95_completion (latency): 14.5 ms to 19.3 ms
+- complex_p95_first (latency): 9 ms to 13 ms
+- complex_p95_completion (latency): 15.8 ms to 21.7 ms
 
 ### Failures
 
-- improved E-multi-005: fail, error:turn0.http, selection:turn0.actions, result:turn0.kind, result:turn0.step.M17.A03.succeeded, result:turn0.step.M18.A03.succeeded
-- improved E-multi-006: fail, error:turn0.http, selection:turn0.actions, result:turn0.kind, result:turn0.step.M21.A03.succeeded, result:turn0.step.M22.A02.succeeded
-- improved E-multi-013: fail, error:turn0.http, selection:turn0.actions, parameters:turn0.params, result:turn0.kind, state:state1.sql.value, state:state2.rowCounts
+None.
 
 ## Live results
 

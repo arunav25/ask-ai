@@ -46,10 +46,10 @@ describe('CLI', () => {
     expect(r.out).toContain('cost: unmeasured')
     expect(r.out).toContain('unconfirmed sensitive mutations: 0')
   })
-  it('refuses any provider other than mock, without a fallback', async () => {
+  it('refuses a live provider without budget and authorization, without a fallback', async () => {
     const r = await run(runEval, ['--provider', 'anthropic'])
     expect(r.code).toBe(2)
-    expect(r.err).toContain('not implemented in this task')
+    expect(r.err).toContain('--budget-usd')
   })
   it('rejects bad usage with exit 2', async () => {
     expect((await run(runEval, ['--bogus'])).code).toBe(2)

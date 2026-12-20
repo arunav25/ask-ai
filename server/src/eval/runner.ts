@@ -6,7 +6,9 @@ import { fixedClock } from '../runtime.js'
 import type { Db } from '../storage/db.js'
 import { dumpLogicalState, stateHash } from '../storage/stateHash.js'
 import { type Observation, type TurnObservation, evaluate } from './assertions.js'
-import { type ScenarioApp, bootScenarioApp, evalRegistry } from './harness.js'
+import { type LiveBoot, type ScenarioApp, bootScenarioApp, evalRegistry } from './harness.js'
+import { createLlmLedger } from '../llm/ledger.js'
+import type { LlmUsage } from '../llm/types.js'
 import { type EvalMutation, applyMutation } from './mutations.js'
 import { type ScenarioScores, ratio } from './scoring.js'
 import { type AssertionResult, DATASET_VERSION, EVAL_LABEL, type Scenario, UNMEASURED } from './schema.js'
@@ -24,6 +26,8 @@ export interface RunOptions {
   mutate?: EvalMutation
   /** Extra config env for the booted app, for example the improvement flags. Unset for `npm run eval`. */
   env?: Record<string, string>
+  /** Live runs only: the provider and limits to use instead of the scripted mock. */
+  live?: LiveBoot
   /** Tests only. Runs before each turn. */
   beforeTurn?: (s: Scenario, turn: number) => Promise<void>
 }
@@ -40,6 +44,17 @@ export interface ScenarioResult {
   wall?: { turnMs: number[]; confirmMs: number[] }
   /** Agent trace views, unsanitized, for in-process measurement only. Never written to disk. */
   views?: TraceView[]
+  /** Ledger readout of a live run, read before the scenario data dir is removed. */
+  llm?: ScenarioLlm
+}
+
+export interface ScenarioLlm {
+  requests: number
+  calls: number
+  usage: LlmUsage
+  costMicros: number
+  /** Error codes of the requests that failed after every retry and repair. */
+  failedCodes: string[]
 }
 
 const EXCLUDED = /^(agent_|conversation_context$|confirmations$|messages$|conversations$|llm_|schema_migrations$|migrations$)/
@@ -174,7 +189,7 @@ async function drive(s: Scenario, h: ScenarioApp, o: RunOptions, trace: EvalTrac
     turns,
     invocations,
     diff: { changedTables: diff.changed.map((c) => c.table), rowDelta: diff.rowDelta },
-    scriptRemaining: h.mock.remaining(),
+    scriptRemaining: h.mock?.remaining() ?? 0,
     unconfirmedSensitive: unconfirmedSensitiveMutations(views),
     confirmationChecks: checks,
   }
@@ -202,6 +217,16 @@ function score(s: Scenario, assertions: AssertionResult[], unconfirmed: number):
     taskSuccess: assertions.every((a) => a.ok),
     finalState: st.length ? st.every((a) => a.ok) : null,
     unconfirmedSensitive: unconfirmed,
+  }
+}
+
+function readLlm(db: Db, s: Scenario): ScenarioLlm {
+  try {
+    const t = createLlmLedger(db, fixedClock(s.clock)).totals()
+    const failedCodes = db.all<{ error_code: string | null }>('SELECT error_code FROM llm_requests WHERE success = 0').map((r) => r.error_code ?? 'unknown')
+    return { requests: t.requests, calls: t.calls, usage: t.usage, costMicros: t.costMicros, failedCodes }
+  } catch {
+    return { requests: 0, calls: 0, usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, costMicros: 0, failedCodes: [] }
   }
 }
 
@@ -244,9 +269,10 @@ export async function runScenario(original: Scenario, o: RunOptions, reg?: Regis
   let unconfirmed = 0
   let views: TraceView[] | undefined
   const wall = { turnMs: [] as number[], confirmMs: [] as number[] }
+  let llm: ScenarioLlm | undefined
   let timer: NodeJS.Timeout | undefined
   try {
-    h = await bootScenarioApp(scenario, registry, { env: o.env })
+    h = await bootScenarioApp(scenario, registry, { env: o.env, live: o.live })
     const app = h
     const body = (async () => {
       const obs = await drive(scenario, app, o, trace, wall, afterRun)
@@ -270,6 +296,7 @@ export async function runScenario(original: Scenario, o: RunOptions, reg?: Regis
     assertions = [{ id: 'run', category: 'error', ok: false, expected: 'the scenario runs to the end', actual: errorReason, message: errorReason }]
   } finally {
     if (timer) clearTimeout(timer)
+    if (o.live && h) llm = readLlm(h.db, scenario)
     await h?.dispose()
   }
   trace.finishedAt = new Date().toISOString()
@@ -277,7 +304,7 @@ export async function runScenario(original: Scenario, o: RunOptions, reg?: Regis
   if (errorReason) trace.error = errorReason
   const clean = sanitizeTrace(trace)
   const tracePath = o.outDir ? writeTrace(o.outDir, o.compact ? (normalizeTrace(clean) as EvalTrace) : clean, !!o.compact) : undefined
-  return { id: original.id, status, assertions, errorReason, tracePath, trace: clean, scores: score(original, assertions, unconfirmed), mutationApplied, wall, views }
+  return { id: original.id, status, assertions, errorReason, tracePath, trace: clean, scores: score(original, assertions, unconfirmed), mutationApplied, wall, views, ...(llm ? { llm } : {}) }
 }
 
 export { ratio }

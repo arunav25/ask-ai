@@ -22,7 +22,7 @@ export interface RunMeta {
   reps: number
   timeoutMs: number
   cachePolicy: string
-  model: 'mock'
+  model: string
   pricing: Pricing
   command: string
   timingNote: string
@@ -33,8 +33,8 @@ export interface PathSection {
   requests: number
   counts: { pass: number; fail: number; error: number; timeout: number }
   latency: Record<Group, { first: LatencyCell; completion: LatencyCell }>
-  tokens: { status: 'mock-derived'; calls: number; retries: number; input: number; cacheRead: number; cacheWrite: number; output: number }
-  spend: { status: 'mock-derived estimate, not billing'; totalMicros: number; perRequestMicros: Maybe<number>; perSuccessMicros: Maybe<number> }
+  tokens: { status: 'mock-derived' | 'measured'; calls: number; retries: number; input: number; cacheRead: number; cacheWrite: number; output: number }
+  spend: { status: 'mock-derived estimate, not billing' | 'measured, priced at list rates'; totalMicros: number; perRequestMicros: Maybe<number>; perSuccessMicros: Maybe<number> }
   quality: { selection: Ratio; parameters: Ratio; finalState: Ratio; taskSuccess: Ratio; unconfirmedSensitive: number }
   /** True when every repetition gave the same status and token counts for every scenario. */
   deterministicAcrossReps: boolean
@@ -101,7 +101,7 @@ export function readTraces(dir: string): BenchTrace[] {
   return out
 }
 
-function section(all: BenchTrace[], timeoutMs: number): PathSection {
+function section(all: BenchTrace[], timeoutMs: number, extraMicros = 0): PathSection {
   const rep1 = all.filter((t) => t.rep === 1)
   const lat = (g: Group) => {
     const rows = all.filter((t) => t.group === g)
@@ -116,7 +116,7 @@ function section(all: BenchTrace[], timeoutMs: number): PathSection {
   const calls = (k: keyof BenchTrace['usage']) => sum(rep1.map((t) => Number(t.usage[k])))
   const successes = rep1.filter((t) => t.status === 'pass').length
   const requests = sum(rep1.map((t) => t.requests))
-  const totalMicros = sum(rep1.map((t) => t.costMicros))
+  const totalMicros = sum(rep1.map((t) => t.costMicros)) + extraMicros
   const byId = new Map<string, BenchTrace[]>()
   for (const t of all) byId.set(t.scenarioId, [...(byId.get(t.scenarioId) ?? []), t])
   const deterministic = [...byId.values()].every((g) => g.every((t) => t.status === g[0]!.status && t.usage.input === g[0]!.usage.input && t.usage.output === g[0]!.usage.output && t.usage.calls === g[0]!.usage.calls))
@@ -155,9 +155,10 @@ const measures = (s: PathSection): PathMeasures => ({
 
 const pp = (a: Ratio, b: Ratio): Maybe<number> => (a.value === 'undefined' || b.value === 'undefined' ? unmeasured : measured(ppChange(a.value, b.value)))
 
-export function buildReport(traces: BenchTrace[], meta: RunMeta, targets: TargetsFile, smoke: { passed: number; total: number } | null): BenchReport {
+/** `extraSpend` adds spend that has no trace in the list, such as the cost of infra failures in a live run. */
+export function buildReport(traces: BenchTrace[], meta: RunMeta, targets: TargetsFile, smoke: { passed: number; total: number } | null, extraSpend: Partial<Record<PathName, number>> = {}): BenchReport {
   const of = (p: PathName) => traces.filter((t) => t.path === p)
-  const paths = { baseline: section(of('baseline'), meta.timeoutMs), improved: section(of('improved'), meta.timeoutMs) }
+  const paths = { baseline: section(of('baseline'), meta.timeoutMs, extraSpend.baseline), improved: section(of('improved'), meta.timeoutMs, extraSpend.improved) }
   const b = paths.baseline
   const i = paths.improved
   const results = evaluateTargets(targets, { baseline: measures(b), improved: measures(i) }, { smoke })
@@ -235,14 +236,14 @@ export function collectMeta(o: { repoRoot: string; datasetVersion: string; datas
   }
 }
 
-const f = (m: Maybe<number>, d = 1, unit = ''): string => (m.status === 'measured' ? `${m.value.toFixed(d)}${unit}` : m.status === 'undefined' ? 'undefined' : 'unmeasured')
-const pct = (m: Maybe<number>): string => (m.status === 'measured' ? `${(m.value * 100).toFixed(1)}%` : m.status)
-const cell = (c: LatencyCell): string => `${f(c.p50)} / ${f(c.p95)}${c.lowN ? ' (low n)' : ''}`
-const usd = (m: Maybe<number>): string => (m.status === 'measured' ? `$${(m.value / 1e6).toFixed(6)}` : m.status === 'undefined' ? 'undefined' : 'unmeasured')
+export const f = (m: Maybe<number>, d = 1, unit = ''): string => (m.status === 'measured' ? `${m.value.toFixed(d)}${unit}` : m.status === 'undefined' ? 'undefined' : 'unmeasured')
+export const pct = (m: Maybe<number>): string => (m.status === 'measured' ? `${(m.value * 100).toFixed(1)}%` : m.status)
+export const cell = (c: LatencyCell): string => `${f(c.p50)} / ${f(c.p95)}${c.lowN ? ' (low n)' : ''}`
+export const usd = (m: Maybe<number>): string => (m.status === 'measured' ? `$${(m.value / 1e6).toFixed(6)}` : m.status === 'undefined' ? 'undefined' : 'unmeasured')
 
-const shown = (t: Pick<TargetResult, 'unit'>, m: Maybe<number>): string =>
+export const shown = (t: Pick<TargetResult, 'unit'>, m: Maybe<number>): string =>
   m.status !== 'measured' ? m.status : t.unit === 's' ? `${m.value.toFixed(3)} s` : t.unit === 'ratio' ? `${(m.value * 100).toFixed(1)}%` : String(m.value)
-const goal = (t: TargetResult): string => `${t.comparator === '>=' ? '≥' : t.comparator} ${shown(t, measured(t.threshold))}`
+export const goal = (t: TargetResult): string => `${t.comparator === '>=' ? '≥' : t.comparator} ${shown(t, measured(t.threshold))}`
 
 export function renderMarkdown(r: BenchReport): string {
   const P = ['baseline', 'improved'] as const
