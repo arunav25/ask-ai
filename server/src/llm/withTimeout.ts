@@ -1,29 +1,36 @@
+import { type Scheduler, realScheduler } from './scheduler.js'
 import { LlmError } from './types.js'
 
-/** Runs fn with an AbortSignal that fires after ms or when parent aborts. Maps abort to LlmError('timeout'). */
+/**
+ * Runs fn with an AbortSignal that fires after ms. A parent abort maps to LlmError('aborted'),
+ * the deadline to LlmError('timeout').
+ */
 export async function callWithTimeout<T>(
   ms: number,
   parent: AbortSignal | undefined,
   fn: (signal: AbortSignal) => Promise<T>,
+  scheduler: Scheduler = realScheduler,
 ): Promise<T> {
   const ctrl = new AbortController()
-  let timer: ReturnType<typeof setTimeout> | undefined
-  const onParent = () => ctrl.abort()
-  parent?.addEventListener('abort', onParent, { once: true })
-  if (parent?.aborted) ctrl.abort()
-  const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => {
+  let cancel: (() => void) | undefined
+  let onParent: (() => void) | undefined
+  const guard = new Promise<never>((_, reject) => {
+    cancel = scheduler.setTimer(ms, () => {
       ctrl.abort()
       reject(new LlmError('timeout', `model call exceeded ${ms} ms`, true))
-    }, ms)
-    ctrl.signal.addEventListener('abort', () => reject(new LlmError('timeout', 'model call aborted', true)), {
-      once: true,
     })
+    onParent = () => {
+      ctrl.abort()
+      reject(new LlmError('aborted', 'model call aborted by caller', false))
+    }
+    if (parent?.aborted) onParent()
+    else parent?.addEventListener('abort', onParent, { once: true })
   })
   try {
-    return await Promise.race([fn(ctrl.signal), timeout])
+    return await Promise.race([fn(ctrl.signal), guard])
   } finally {
-    clearTimeout(timer)
-    parent?.removeEventListener('abort', onParent)
+    cancel?.()
+    if (onParent) parent?.removeEventListener('abort', onParent)
+    guard.catch(() => {})
   }
 }

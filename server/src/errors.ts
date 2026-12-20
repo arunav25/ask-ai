@@ -27,6 +27,11 @@ export class AppError extends Error {
 }
 
 export function fromLlmError(e: LlmError, details?: unknown): AppError {
+  // Provider messages and bodies are never forwarded. Only codes and counts are.
+  const extra: Record<string, unknown> = {}
+  if (e.info.attempts !== undefined) extra.attempts = e.info.attempts
+  if (e.info.status !== undefined) extra.upstreamStatus = e.info.status
+  details = { ...(details as object), ...extra }
   switch (e.code) {
     case 'timeout':
       return new AppError('llm_timeout', 'The model took too long to answer.', 504, details)

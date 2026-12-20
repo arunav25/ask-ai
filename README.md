@@ -46,14 +46,23 @@ Copy values from `.env.example`. The app reads the process environment only (it 
 | --- | --- | --- |
 | `PORT` | `3000` | HTTP port. Invalid values stop startup with a message naming `PORT` |
 | `HOST` | `0.0.0.0` | Bind address |
-| `ASK_AI_LLM_PROVIDER` | `mock` | `mock` (offline, deterministic) or `anthropic` (a stub in this build: it never calls out) |
+| `ASK_AI_LLM_PROVIDER` | `mock` | `mock` (offline, deterministic) or `anthropic` (real calls through the official SDK; needs `ANTHROPIC_API_KEY`) |
 | `ASK_AI_DATA_DIR` | `./data` | Directory for SQLite state. Must be writable. Not `/` or the home directory |
 | `LOG_LEVEL` | `info` | pino level |
 | `ASK_AI_LLM_TIMEOUT_MS` | `15000` | Model call timeout |
 | `ASK_AI_MAX_MESSAGE_CHARS` | `4000` | Longest chat message |
 | `ASK_AI_HISTORY_LIMIT` | `20` | Recent messages sent to the model |
 | `ANTHROPIC_API_KEY` | none | Required only when the provider is `anthropic` |
-| `ANTHROPIC_MODEL` | `claude-sonnet-5-5` | Model name for the future real provider |
+| `ANTHROPIC_MODEL` | `claude-sonnet-5-5` | Model name sent to Anthropic |
+| `ASK_AI_LLM_MAX_RETRIES` | `2` | Retries of transient errors per request (0..5) |
+| `ASK_AI_LLM_BACKOFF_MS` / `ASK_AI_LLM_BACKOFF_CAP_MS` | `250` / `2000` | Exponential backoff base and cap with full jitter |
+| `ASK_AI_LLM_MAX_REPAIRS` | `1` | Repair attempts for invalid output per request (0..3) |
+| `ASK_AI_LLM_MAX_TOKENS` | `1024` | `max_tokens` for chat answers |
+| `ASK_AI_LLM_TOTAL_TIMEOUT_MS` | `20000` | Hard time cap for all attempts of one request. Must be at least `ASK_AI_LLM_TIMEOUT_MS` |
+| `ASK_AI_PRICE_INPUT_PER_MTOK`, `_OUTPUT_`, `_CACHE_READ_`, `_CACHE_WRITE_` (`..._PER_MTOK`) | `3`, `15`, `0.3`, `3.75` | USD per million tokens, used for cost estimates with the anthropic provider. The mock costs 0 |
+| `ASK_AI_PRICE_SOURCE`, `ASK_AI_PRICE_AS_OF` | Anthropic pricing URL, `2026-12-20` | Where the rates came from and the date the rates were recorded (`YYYY-MM-DD`) |
+
+See [docs/LLM.md](docs/LLM.md) for the adapter, retries, repair, cost and the usage ledger.
 
 ## API
 

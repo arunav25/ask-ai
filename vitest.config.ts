@@ -5,11 +5,11 @@ export default defineConfig({
   test: {
     projects: [
       {
-        test: { name: 'server', environment: 'node', include: ['server/test/**/*.spec.ts'] },
+        test: { name: 'server', environment: 'node', setupFiles: ['server/test/setup/no-network.ts'], include: ['server/test/**/*.spec.ts'] },
       },
       {
         plugins: [vue()],
-        test: { name: 'web', environment: 'jsdom', include: ['web/test/**/*.spec.ts'] },
+        test: { name: 'web', environment: 'jsdom', setupFiles: ['server/test/setup/no-network.ts'], include: ['web/test/**/*.spec.ts'] },
       },
     ],
   },

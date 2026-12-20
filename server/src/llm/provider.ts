@@ -1,13 +1,56 @@
 import type { Config } from '../config.js'
 import { createAnthropicProvider } from './anthropicProvider.js'
+import { type Pricing, zeroPricing } from './cost.js'
 import { createMockProvider } from './mockProvider.js'
-import type { LlmProvider } from './types.js'
+import type { ResilienceConfig } from './resilience.js'
+import { createLlmClient } from './resilience.js'
+import type { Scheduler } from './scheduler.js'
+import type { AttemptSink, LlmClient, LlmProvider } from './types.js'
 
-export function createProvider(
-  cfg: Pick<Config, 'ASK_AI_LLM_PROVIDER' | 'ANTHROPIC_API_KEY' | 'ANTHROPIC_MODEL'>,
-): LlmProvider {
+type ProviderCfg = Pick<Config, 'ASK_AI_LLM_PROVIDER' | 'ANTHROPIC_API_KEY' | 'ANTHROPIC_MODEL'>
+
+/** Selects by ASK_AI_LLM_PROVIDER. Anthropic without a key throws not_configured. */
+export function createProvider(cfg: ProviderCfg): LlmProvider {
   if (cfg.ASK_AI_LLM_PROVIDER === 'anthropic') {
-    return createAnthropicProvider({ apiKey: cfg.ANTHROPIC_API_KEY, model: cfg.ANTHROPIC_MODEL })
+    return createAnthropicProvider({ apiKey: cfg.ANTHROPIC_API_KEY ?? '', model: cfg.ANTHROPIC_MODEL })
   }
   return createMockProvider()
+}
+
+export function pricingFromConfig(cfg: Config): Pricing {
+  if (cfg.ASK_AI_LLM_PROVIDER === 'mock') return zeroPricing
+  return {
+    currency: 'USD',
+    inputPerMTok: cfg.ASK_AI_PRICE_INPUT_PER_MTOK,
+    outputPerMTok: cfg.ASK_AI_PRICE_OUTPUT_PER_MTOK,
+    cacheReadPerMTok: cfg.ASK_AI_PRICE_CACHE_READ_PER_MTOK,
+    cacheWritePerMTok: cfg.ASK_AI_PRICE_CACHE_WRITE_PER_MTOK,
+    source: cfg.ASK_AI_PRICE_SOURCE,
+    asOf: cfg.ASK_AI_PRICE_AS_OF,
+  }
+}
+
+export function resilienceFromConfig(cfg: Config): ResilienceConfig {
+  return {
+    maxRetries: cfg.ASK_AI_LLM_MAX_RETRIES,
+    backoffBaseMs: cfg.ASK_AI_LLM_BACKOFF_MS,
+    backoffCapMs: cfg.ASK_AI_LLM_BACKOFF_CAP_MS,
+    maxRepairs: cfg.ASK_AI_LLM_MAX_REPAIRS,
+    totalTimeoutMs: cfg.ASK_AI_LLM_TOTAL_TIMEOUT_MS,
+    maxRepairIssueChars: 500,
+  }
+}
+
+/** Resilient client over the configured (or injected raw) provider. */
+export function createLlm(
+  cfg: Config,
+  deps: { provider?: LlmProvider; scheduler?: Scheduler; sink?: AttemptSink } = {},
+): LlmClient {
+  return createLlmClient({
+    provider: deps.provider ?? createProvider(cfg),
+    cfg: resilienceFromConfig(cfg),
+    pricing: pricingFromConfig(cfg),
+    scheduler: deps.scheduler,
+    sink: deps.sink,
+  })
 }

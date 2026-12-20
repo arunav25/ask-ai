@@ -1,37 +1,72 @@
+import type { MockFixture } from './mockScript.js'
 import { MOCK_TRIGGERS } from './mockTriggers.js'
-import { type LlmProvider, type LlmRequest, type LlmResponse, LlmError } from './types.js'
+import { type Scheduler, realScheduler } from './scheduler.js'
+import { type AttemptResult, LlmError, type LlmProvider, type LlmRequest, type LlmUsage } from './types.js'
 
 const MODEL = 'mock-1'
 const MAX_ECHO = 200
 
-/** Deterministic, offline provider. Output is a pure function of the messages. */
-export function createMockProvider(opts: { honorTriggers?: boolean } = {}): LlmProvider {
+export interface MockProvider extends LlmProvider {
+  readonly calls: ReadonlyArray<LlmRequest>
+  remaining(): number
+}
+
+const systemText = (r: LlmRequest) => (typeof r.system === 'string' ? r.system : r.system.map((b) => b.text).join('\n'))
+const never = () => new Promise<never>(() => {})
+
+/**
+ * Deterministic offline provider. With a script, fixtures are consumed in order (or by predicate).
+ * Without one it echoes the last user message. Usage derives from character counts.
+ */
+export function createMockProvider(
+  opts: { script?: MockFixture[]; honorTriggers?: boolean; scheduler?: Scheduler } = {},
+): MockProvider {
   const honorTriggers = opts.honorTriggers ?? true
+  const sched = opts.scheduler ?? realScheduler
+  const script = opts.script ? [...opts.script] : undefined
+  const calls: LlmRequest[] = []
+
+  const usageFor = (req: LlmRequest, outChars: number, over?: Partial<LlmUsage>): LlmUsage => ({
+    input: Math.ceil((systemText(req).length + req.messages.reduce((n, m) => n + m.content.length, 0)) / 4),
+    output: Math.ceil(outChars / 4),
+    cacheRead: 0,
+    cacheWrite: 0,
+    ...over,
+  })
+  const size = (o: AttemptResult['output']) =>
+    o.kind === 'text' ? o.text.length : JSON.stringify(o.kind === 'json' ? o.value : o.input).length
+
   return {
     name: 'mock',
-    async complete(req: LlmRequest): Promise<LlmResponse> {
-      const start = performance.now()
+    model: MODEL,
+    calls,
+    remaining: () => script?.length ?? 0,
+    async attempt(req, signal): Promise<AttemptResult> {
+      calls.push(req)
+      if (script) {
+        const i = script.findIndex((f) => !f.when || f.when(req))
+        if (i < 0) throw new LlmError('provider_error', 'mock script exhausted', false)
+        const [f] = script.splice(i, 1) as [MockFixture]
+        if ('hang' in f) return never()
+        if ('latencyMs' in f && f.latencyMs) await sched.sleep(f.latencyMs, signal)
+        if ('error' in f) throw f.error
+        const output = typeof f.output === 'function' ? f.output(req) : f.output
+        return { output, usage: usageFor(req, size(output), f.usage), model: MODEL }
+      }
       const users = req.messages.filter((m) => m.role === 'user')
-      const last = users[users.length - 1]?.content ?? ''
+      // Repair prompts are added by the resilience layer. Triggers and echo read the real user message.
+      const real = users.filter((m) => !m.content.startsWith('Previous answer failed validation'))
+      const last = real[real.length - 1]?.content ?? ''
       if (honorTriggers) {
-        if (last.includes(MOCK_TRIGGERS.timeout)) throw new LlmError('timeout', 'mock timeout', true)
-        if (last.includes(MOCK_TRIGGERS.error)) throw new LlmError('provider_error', 'mock provider error', true)
-        if (last.includes(MOCK_TRIGGERS.invalid)) throw new LlmError('invalid_output', 'mock invalid output', false)
+        if (last.includes(MOCK_TRIGGERS.timeout)) return never()
+        if (last.includes(MOCK_TRIGGERS.error)) throw new LlmError('provider_error', 'mock upstream 503', true, { status: 503 })
+        if (last.includes(MOCK_TRIGGERS.invalid)) {
+          return { output: { kind: 'text', text: '' }, usage: usageFor(req, 0), model: MODEL }
+        }
       }
       const echo = last.length > MAX_ECHO ? `${last.slice(0, MAX_ECHO)}...` : last
-      const text = `Mock reply #${users.length}: you said "${echo}"`
-      const inChars = req.messages.reduce((n, m) => n + m.content.length, 0)
-      return {
-        text,
-        model: MODEL,
-        usage: {
-          calls: 1,
-          inputTokens: Math.ceil(inChars / 4),
-          outputTokens: Math.ceil(text.length / 4),
-          cachedInputTokens: 0,
-        },
-        latencyMs: Math.round(performance.now() - start),
-      }
+      const text = `Mock reply #${real.length}: you said "${echo}"`
+      return { output: { kind: 'text', text }, usage: usageFor(req, text.length), model: MODEL }
     },
   }
 }
