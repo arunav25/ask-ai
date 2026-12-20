@@ -60,6 +60,11 @@ stages:
               - `design`: the technical design (files, interfaces, data model, performance budget).
               - `test-failure`, if present: the log of the last failed test gate. Fix every failure it reports.
               - `verify-feedback`, if present: the last Verify report (unmet acceptance criteria and blocking review findings). Fix every item; push to the SAME pull request.
+              - `merge-conflict`, if present: the PR no longer merges into master because other tasks merged first.
+                Check out the PR branch, run `git fetch origin master && git merge origin/master`, and resolve every
+                conflict keeping both sides' work: master's code is already released, so adapt this task's changes to it.
+                Renumber this task's new migrations to follow master's highest one, and merge registry, seed, test and
+                TODO.md entries as a union. Then run the full checks below and push to the SAME pull request (no force-push).
               The plan and design are binding. If they are wrong, say so in the PR description instead of silently deviating.
               Read repo/CLAUDE.md first and keep its factory contract working (npm scripts, `npm start`, `GET /health`,
               `ASK_AI_LLM_PROVIDER=mock`, `ASK_AI_DATA_DIR`). PRD.md, ENGINEERING.md and TODO.md are the product spec.
@@ -123,6 +128,9 @@ stages:
       - id: verify-gate
         name: Verify gate
         uses: automations/verify-gate.yaml
+      - id: rebase
+        name: Rebase on master
+        uses: automations/rebase.yaml
       - id: promote
         name: Promote on merge
         uses: automations/promote.yaml

@@ -1,0 +1,65 @@
+# Stage "Approve": send a task back to Implement when its PR no longer merges cleanly into master
+# (another task merged first and touched the same files). Run by hand from the task's Approve stage.
+# Records the conflicting files in the merge-conflict artifact; Implement merges origin/master into the
+# PR branch, resolves them and pushes, and the task goes through Test gate, Review and the Verify gate
+# again on the new commit. Does nothing if the PR merges cleanly.
+apiVersion: v2
+kind: Automation
+name: Rebase on master
+icon: git-merge
+timeout: 15m
+agent:
+  skip_setup_commands: true
+triggers:
+  - uses: manual
+    run_context: [task]
+steps:
+  - name: Find PR
+    javascript: |-
+      import fs from "node:fs";
+      import superplane from "@superplane/sdk";
+
+      const dir = process.env.SUPERPLANE_TASK_DIR + "/rebase";
+      fs.mkdirSync(dir, { recursive: true });
+      const { pull_requests: prs = [] } = await superplane.pullRequests.list();
+      const num = p => Number(p.number ?? String(p.url ?? "").split("/").pop()) || 0;
+      const open = prs.filter(p => (p.state ?? "open").toLowerCase() === "open").sort((a, b) => num(b) - num(a));
+      if (!open.length) throw new Error("The task has no open pull request.");
+      fs.writeFileSync(dir + "/pr", String(num(open[0])));
+      fs.writeFileSync(dir + "/repo", String(open[0].repository ?? process.env.REPO ?? ""));
+
+  - name: Test merge into master
+    bash: |-
+      set -uo pipefail
+      out="$SUPERPLANE_TASK_DIR/rebase"
+      pr="$(cat "$out/pr")"; repo="$(cat "$out/repo")"; repo="${repo:-$REPO}"
+      branch="$(gh api "repos/$repo/pulls/$pr" --jq .head.ref)"
+      cd "$SUPERPLANE_TASK_DIR/repo"
+      git fetch -q origin master "$branch"
+      git checkout -q --detach "origin/$branch"
+      if git -c user.name=factory -c user.email=factory@local merge --no-commit --no-ff -q origin/master >/dev/null 2>&1; then
+        echo clean > "$out/result"
+      else
+        echo conflict > "$out/result"
+        git diff --name-only --diff-filter=U > "$out/files"
+      fi
+      git merge --abort 2>/dev/null || git reset -q --hard
+      echo "PR #$pr ($branch) against master: $(cat "$out/result")"
+      cat "$out/files" 2>/dev/null || true
+
+  - name: Send back if needed
+    javascript: |-
+      import fs from "node:fs";
+      import superplane from "@superplane/sdk";
+
+      const dir = process.env.SUPERPLANE_TASK_DIR + "/rebase/";
+      const result = fs.readFileSync(dir + "result", "utf8").trim();
+      if (result === "clean") { console.log("The PR merges cleanly into master. Nothing to do."); process.exit(0); }
+      const files = fs.existsSync(dir + "files") ? fs.readFileSync(dir + "files", "utf8").trim().split("\n").filter(Boolean) : [];
+      const body = [
+        "The pull request no longer merges cleanly into master: other tasks merged first.",
+        "Conflicting files:", ...files.map(f => `- ${f}`),
+      ].join("\n");
+      await superplane.artifacts.add({ type: "markdown", key: "merge-conflict", title: "Merge conflict with master", body });
+      await superplane.tasks.move({ stage: "Implement" });
+      console.log(`Sent back to Implement to merge master (${files.length} conflicting files).`);
