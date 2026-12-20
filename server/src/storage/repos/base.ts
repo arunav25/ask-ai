@@ -18,17 +18,19 @@ export interface TableSpec {
 }
 
 type Where<R> = Partial<Record<keyof R & string, SqlValue | boolean>>
-export type NewRow<R extends BaseRow> = Omit<R, keyof BaseRow> & { id?: string; createdAt?: string }
+/** Keys in D have a database default, so callers may omit them on insert. */
+export type NewRow<R extends BaseRow, D extends keyof R = never> = Omit<R, keyof BaseRow | D> &
+  Partial<Pick<R, D>> & { id?: string; createdAt?: string }
 export type RowPatch<R extends BaseRow> = Partial<Omit<R, keyof BaseRow>>
 
-export interface EntityRepo<R extends BaseRow> {
+export interface EntityRepo<R extends BaseRow, D extends keyof R = never> {
   get(id: string): R | undefined
   getOrThrow(id: string): R
   list(opts?: { where?: Where<R>; orderBy?: keyof R & string; limit?: number; offset?: number }): R[]
   find(where: Where<R>): R | undefined
   count(where?: Where<R>): number
   /** createdAt may be set by seeders; updatedAt then equals it. */
-  insert(v: NewRow<R>): R
+  insert(v: NewRow<R, D>): R
   /** Atomic compare and set. Throws VersionConflictError when expectedVersion is stale. */
   update(id: string, expectedVersion: number, patch: RowPatch<R>): R
 }
@@ -52,13 +54,13 @@ export function translateSqliteError(e: unknown, table: string): never {
   throw e
 }
 
-export function createEntityRepo<R extends BaseRow>(
+export function createEntityRepo<R extends BaseRow, D extends keyof R = never>(
   db: Db,
   clock: Clock,
   ids: IdGenerator,
   workspaceId: string,
   spec: TableSpec,
-): EntityRepo<R> {
+): EntityRepo<R, D> {
   const known = new Set<string>([...BASE_KEYS, ...spec.columns])
   const bools = new Set(spec.booleans ?? [])
   const check = (key: string): string => {
@@ -90,7 +92,7 @@ export function createEntityRepo<R extends BaseRow>(
     return { sql: clauses.join(' AND '), params }
   }
 
-  const repo: EntityRepo<R> = {
+  const repo: EntityRepo<R, D> = {
     get(id) {
       const r = db.get<Record<string, unknown>>(
         `SELECT * FROM ${spec.table} WHERE id = ? AND workspace_id = ?`,

@@ -10,8 +10,20 @@ export const AVAILABILITY_KINDS = ['working', 'time_off'] as const
 export const TASK_STATUSES = ['open', 'done', 'cancelled'] as const
 export const INVOICE_STATUSES = ['draft', 'open', 'paid', 'void'] as const
 export const ASSIGNMENT_STRATEGIES = ['round_robin', 'least_loaded'] as const
+export const TASK_PRIORITIES = ['low', 'normal', 'high', 'urgent'] as const
+export const OPPORTUNITY_STATUSES = ['open', 'won', 'lost'] as const
+export const ENTITY_TYPES = ['contact', 'company', 'lead', 'opportunity', 'task', 'note'] as const
+export const CUSTOM_FIELD_TYPES = ['text', 'number', 'date', 'boolean', 'dropdown'] as const
+export const SMART_LIST_MODULES = ['contacts', 'companies', 'leads', 'opportunities', 'tasks'] as const
+export const RELATIONSHIP_TYPES = ['colleague', 'manager', 'spouse', 'referrer', 'other'] as const
 export const TEMPLATE_KINDS = ['email', 'sms'] as const
 
+export type TaskPriority = (typeof TASK_PRIORITIES)[number]
+export type OpportunityStatus = (typeof OPPORTUNITY_STATUSES)[number]
+export type EntityType = (typeof ENTITY_TYPES)[number]
+export type CustomFieldType = (typeof CUSTOM_FIELD_TYPES)[number]
+export type SmartListModule = (typeof SMART_LIST_MODULES)[number]
+export type RelationshipType = (typeof RELATIONSHIP_TYPES)[number]
 export type UserRole = (typeof USER_ROLES)[number]
 export type LeadStatus = (typeof LEAD_STATUSES)[number]
 export type MessageDirection = (typeof MESSAGE_DIRECTIONS)[number]
@@ -46,7 +58,14 @@ export interface WorkspaceSettings {
 export interface User extends BaseRow { name: string; email: string; role: UserRole; active: boolean }
 export interface Team extends BaseRow { name: string; assignmentStrategy: AssignmentStrategy }
 export interface TeamMember extends BaseRow { teamId: string; userId: string; active: boolean }
-export interface Company extends BaseRow { name: string; domain: string | null; ownerId: string | null }
+export interface Company extends BaseRow {
+  name: string
+  domain: string | null
+  ownerId: string | null
+  archived: boolean
+  accountManagerId: string | null
+  mergedIntoId: string | null
+}
 export interface Contact extends BaseRow {
   firstName: string
   lastName: string
@@ -56,6 +75,9 @@ export interface Contact extends BaseRow {
   ownerId: string | null
   marketingOptIn: boolean
   archived: boolean
+  /** JSON text: {email?, sms?, phone?} booleans. */
+  communicationPreferences: string
+  mergedIntoId: string | null
 }
 export interface Campaign extends BaseRow {
   name: string
@@ -73,6 +95,11 @@ export interface Lead extends BaseRow {
   status: LeadStatus
   ownerId: string | null
   source: string | null
+  score: number
+  /** JSON text: question to answer map. */
+  qualificationJson: string
+  disqualifiedReason: string | null
+  convertedOpportunityId: string | null
 }
 export interface MessageTemplate extends BaseRow { name: string; kind: TemplateKind; subject: string | null; body: string }
 export interface CrmConversation extends BaseRow {
@@ -115,6 +142,9 @@ export interface Task extends BaseRow {
   dueDate: string | null
   status: TaskStatus
   idempotencyKey: string | null
+  description: string | null
+  priority: TaskPriority
+  completedAt: string | null
 }
 export interface Invoice extends BaseRow {
   number: string
@@ -133,6 +163,64 @@ export interface Invoice extends BaseRow {
   quoteId: string | null
   notes: string | null
 }
+
+export interface ContactRelationship extends BaseRow { contactId: string; relatedContactId: string; type: RelationshipType }
+export interface ActivityEvent extends BaseRow {
+  entityType: EntityType
+  entityId: string
+  contactId: string | null
+  kind: string
+  summary: string
+  actorId: string | null
+  occurredAt: string
+}
+export interface Pipeline extends BaseRow { name: string; archived: boolean; isDefault: boolean }
+export interface PipelineStage extends BaseRow {
+  pipelineId: string
+  name: string
+  position: number
+  winProbability: number
+  archived: boolean
+}
+export interface Opportunity extends BaseRow {
+  name: string
+  contactId: string | null
+  companyId: string | null
+  leadId: string | null
+  pipelineId: string
+  stageId: string
+  ownerId: string | null
+  valueCents: number
+  currency: string
+  expectedClose: string | null
+  status: OpportunityStatus
+  lostReason: string | null
+  closedAt: string | null
+}
+export interface Note extends BaseRow { title: string | null; body: string; pinned: boolean; authorId: string | null }
+export interface NoteRevision extends BaseRow {
+  noteId: string
+  revision: number
+  title: string | null
+  body: string
+  editedBy: string | null
+}
+export interface NoteLink extends BaseRow { noteId: string; entityType: EntityType; entityId: string }
+export interface Tag extends BaseRow { name: string; nameKey: string; color: string }
+export interface TagAssignment extends BaseRow { tagId: string; entityType: EntityType; entityId: string }
+export interface SmartList extends BaseRow { name: string; module: SmartListModule; filterJson: string }
+export interface CustomFieldDef extends BaseRow {
+  module: SmartListModule
+  key: string
+  label: string
+  type: CustomFieldType
+  help: string | null
+  validationJson: string
+  /** JSON text: [{value, label, retired}]. */
+  optionsJson: string
+  archived: boolean
+}
+export interface CustomFieldValue extends BaseRow { fieldId: string; entityType: EntityType; entityId: string; valueText: string }
 
 export const CAMPAIGN_STATUSES = ['draft', 'scheduled', 'active', 'paused', 'completed'] as const
 export const CAMPAIGN_EVENT_TYPES = ['launch', 'pause', 'resume', 'sent', 'open', 'click', 'reply'] as const
