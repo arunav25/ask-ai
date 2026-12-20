@@ -7,7 +7,7 @@ For a fresh project, set up the repository structure and document the commands y
 ## Phase 1 | Foundation and measurement plan
 
 - [ ] Read R01–R14 and J1–J7. Map existing coverage, gaps and implementation choices.
-- [x] Create the Node.js backend, Vue.js frontend, LLM adapter, storage, configuration validation and example environment file. Evidence: `npm run build && npm test` (server/test/config.spec.ts, app.spec.ts, llm.spec.ts, web/test/ChatView.spec.ts), `npm run test:e2e`.
+- [x] Create the Node.js backend, Vue.js frontend, LLM adapter, storage, configuration validation and example environment file. Evidence: `npm run build && npm test` (server/test/config.spec.ts, app.spec.ts, llm/*.spec.ts, web/test/ChatView.spec.ts), `npm run test:e2e`.
 - [x] Add install, development, build, type-check, lint, test, seed and reset commands. Verify seed/reset determinism and restart persistence. Evidence: `npm run build && npm test` (server/test/seed.spec.ts, server/test/app.spec.ts persistence test).
 - [ ] Define the scenario format, trace fields, baseline, grouping rules and metric calculations. Save target values before benchmarking.
 - [ ] Establish separate development and evaluation state. Verify test runs cannot trigger live business operations.

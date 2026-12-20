@@ -56,3 +56,31 @@ describe('loadConfig', () => {
     )
   })
 })
+
+describe('loadConfig LLM settings', () => {
+  const base = () => ({ ASK_AI_DATA_DIR: tempDir() })
+  it('has bounded defaults', () => {
+    const c = loadConfig(base())
+    expect(c).toMatchObject({ ASK_AI_LLM_MAX_RETRIES: 2, ASK_AI_LLM_MAX_REPAIRS: 1, ASK_AI_LLM_TOTAL_TIMEOUT_MS: 20000 })
+  })
+  it.each([
+    ['ASK_AI_LLM_MAX_RETRIES', '6'],
+    ['ASK_AI_LLM_MAX_REPAIRS', '4'],
+    ['ASK_AI_LLM_MAX_TOKENS', '0'],
+    ['ASK_AI_PRICE_INPUT_PER_MTOK', '-1'],
+    ['ASK_AI_PRICE_OUTPUT_PER_MTOK', 'NaN'],
+    ['ASK_AI_PRICE_CACHE_READ_PER_MTOK', 'Infinity'],
+    ['ASK_AI_PRICE_AS_OF', 'yesterday'],
+    ['ASK_AI_PRICE_SOURCE', 'not a url'],
+  ])('rejects %s=%s and names it', (k, v) => {
+    expect(() => loadConfig({ ...base(), [k]: v })).toThrow(new RegExp(k))
+  })
+  it('requires the total timeout to cover one attempt', () => {
+    expect(() => loadConfig({ ...base(), ASK_AI_LLM_TIMEOUT_MS: '5000', ASK_AI_LLM_TOTAL_TIMEOUT_MS: '1000' })).toThrow(
+      /ASK_AI_LLM_TOTAL_TIMEOUT_MS/,
+    )
+  })
+  it('fails at config load for anthropic without a key, naming the variable', () => {
+    expect(() => loadConfig({ ...base(), ASK_AI_LLM_PROVIDER: 'anthropic' })).toThrow(/ANTHROPIC_API_KEY/)
+  })
+})

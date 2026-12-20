@@ -2,7 +2,10 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { MOCK_TRIGGERS } from '../src/llm/mockTriggers.js'
-import type { LlmProvider } from '../src/llm/types.js'
+import { createLlmLedger } from '../src/llm/ledger.js'
+import { createMockProvider } from '../src/llm/mockProvider.js'
+import { fail, reply, transientError } from '../src/llm/mockScript.js'
+import { LlmError, type LlmProvider } from '../src/llm/types.js'
 import { type TestApp, startApp, tempDir } from './helpers.js'
 
 let t: TestApp | undefined
@@ -105,7 +108,7 @@ describe('POST /api/chat', () => {
   })
 
   it('enforces the real timeout on a hung provider', async () => {
-    const hung: LlmProvider = { name: 'hung', complete: () => new Promise(() => {}) }
+    const hung: LlmProvider = { name: 'hung', model: 'm', attempt: () => new Promise(() => {}) }
     t = await startApp({ provider: hung, config: { ASK_AI_LLM_TIMEOUT_MS: 100 } })
     const res = await post(t.app, { message: 'hi' })
     expect(res.statusCode).toBe(504)
@@ -115,15 +118,76 @@ describe('POST /api/chat', () => {
     let seen = 0
     const spy: LlmProvider = {
       name: 'spy',
-      async complete(r) {
+      model: 's',
+      async attempt(r) {
         seen = r.messages.length
-        return { text: 'ok', model: 's', latencyMs: 0, usage: { calls: 1, inputTokens: 0, outputTokens: 0, cachedInputTokens: 0 } }
+        return { output: { kind: 'text', text: 'ok' }, model: 's', usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 } }
       },
     }
     t = await startApp({ provider: spy })
     const first = (await post(t.app, { message: 'm0' })).json()
     for (let i = 1; i < 30; i++) await post(t.app, { message: `m${i}`, conversationId: first.conversationId })
-    expect(seen).toBe(21) // system prompt plus 20 history messages
+    expect(seen).toBe(20) // history window only; the system prompt is a separate field
+  })
+})
+
+describe('LLM usage and ledger', () => {
+  it('returns bucketed usage and writes a request summary', async () => {
+    t = await startApp()
+    const body = (await post(t.app, { message: 'hello' })).json()
+    expect(body.usage).toMatchObject({ calls: 1, cacheRead: 0, cacheWrite: 0, costUsd: 0 })
+    expect(body.usage.input).toBeGreaterThan(0)
+    const ledger = createLlmLedger(t.db, { now: () => new Date() })
+    const [s] = ledger.listRequests()
+    expect(s).toMatchObject({ calls: 1, retries: 0, repairs: 0, success: true, provider: 'mock' })
+    expect(ledger.attempts(s!.requestId)).toHaveLength(1)
+  })
+
+  it('retries a transient error and records every attempt with its cost', async () => {
+    const provider = createMockProvider({
+      script: [transientError(503), reply('fine', { input: 1000, output: 100 })],
+    })
+    t = await startApp({ provider, config: { ASK_AI_LLM_PROVIDER: 'anthropic' } })
+    const body = (await post(t.app, { message: 'hi' })).json()
+    expect(body.assistantMessage.content).toBe('fine')
+    expect(body.usage.calls).toBe(2)
+    expect(body.usage.costUsd).toBeCloseTo(0.0045, 8)
+    const ledger = createLlmLedger(t.db, { now: () => new Date() })
+    const [s] = ledger.listRequests()
+    expect(s).toMatchObject({ calls: 2, retries: 1, success: true, costMicros: 4500 })
+  })
+
+  it('records a failed request: retries exhausted gives 502 and a failed summary', async () => {
+    t = await startApp()
+    const res = await post(t.app, { message: MOCK_TRIGGERS.error })
+    expect(res.json().error.details).toMatchObject({ upstreamStatus: 503 })
+    const ledger = createLlmLedger(t.db, { now: () => new Date() })
+    const [s] = ledger.listRequests()
+    expect(s).toMatchObject({ calls: 3, retries: 2, success: false, errorCode: 'provider_error', capHit: 'max_retries' })
+  })
+
+  it('repairs an empty answer once, then stops with invalid_output', async () => {
+    t = await startApp()
+    const res = await post(t.app, { message: MOCK_TRIGGERS.invalid })
+    expect(res.statusCode).toBe(502)
+    expect(res.json().error.details.attempts).toBe(2)
+    const ledger = createLlmLedger(t.db, { now: () => new Date() })
+    expect(ledger.listRequests()[0]).toMatchObject({ calls: 2, repairs: 1, success: false, capHit: 'max_repairs' })
+  })
+
+  it('does not retry a permission error and never leaks its message', async () => {
+    const provider = createMockProvider({ script: [fail(new LlmError('permission', 'sk-ant-SECRET rejected', false, { status: 401 }))] })
+    t = await startApp({ provider })
+    const res = await post(t.app, { message: 'hi' })
+    expect(res.statusCode).toBe(502)
+    expect(res.body).not.toContain('SECRET')
+    expect(provider.calls).toHaveLength(1)
+  })
+
+  it('survives a ledger write failure', async () => {
+    t = await startApp()
+    t.db.exec('DROP TABLE llm_attempts; DROP TABLE llm_requests')
+    expect((await post(t.app, { message: 'hi' })).statusCode).toBe(200)
   })
 })
 

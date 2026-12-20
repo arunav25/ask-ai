@@ -2,6 +2,7 @@ import type { Clock } from '../runtime.js'
 import { systemClock } from '../runtime.js'
 import type { Db } from './db.js'
 import { migration001 } from './migrations/001_init.js'
+import { migration002 } from './migrations/002_llm_ledger.js'
 
 export interface Migration {
   version: number
@@ -9,7 +10,7 @@ export interface Migration {
   up(db: Db): void
 }
 
-export const MIGRATIONS: Migration[] = [migration001]
+export const MIGRATIONS: Migration[] = [migration001, migration002]
 
 /** Forward-only. Each migration runs in its own transaction. Refuses a database from a newer build. */
 export function runMigrations(

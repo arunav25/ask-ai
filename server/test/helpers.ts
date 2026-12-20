@@ -5,6 +5,7 @@ import { Writable } from 'node:stream'
 import type { FastifyInstance } from 'fastify'
 import { buildApp } from '../src/app.js'
 import type { Config } from '../src/config.js'
+import type { Scheduler } from '../src/llm/scheduler.js'
 import type { LlmProvider } from '../src/llm/types.js'
 import { fixedClock, sequentialIds } from '../src/runtime.js'
 import { type Db, openDb } from '../src/storage/db.js'
@@ -20,9 +21,21 @@ export function testConfig(dataDir: string, over: Partial<Config> = {}): Config 
     HOST: '127.0.0.1',
     ASK_AI_LLM_PROVIDER: 'mock',
     LOG_LEVEL: 'silent',
-    ASK_AI_LLM_TIMEOUT_MS: 1000,
+    ASK_AI_LLM_TIMEOUT_MS: 100,
     ASK_AI_MAX_MESSAGE_CHARS: 4000,
     ASK_AI_HISTORY_LIMIT: 20,
+    ASK_AI_LLM_MAX_RETRIES: 2,
+    ASK_AI_LLM_BACKOFF_MS: 0,
+    ASK_AI_LLM_BACKOFF_CAP_MS: 0,
+    ASK_AI_LLM_MAX_REPAIRS: 1,
+    ASK_AI_LLM_MAX_TOKENS: 1024,
+    ASK_AI_LLM_TOTAL_TIMEOUT_MS: 5000,
+    ASK_AI_PRICE_INPUT_PER_MTOK: 3,
+    ASK_AI_PRICE_OUTPUT_PER_MTOK: 15,
+    ASK_AI_PRICE_CACHE_READ_PER_MTOK: 0.3,
+    ASK_AI_PRICE_CACHE_WRITE_PER_MTOK: 3.75,
+    ASK_AI_PRICE_SOURCE: 'https://example.com/pricing',
+    ASK_AI_PRICE_AS_OF: '2026-01-01',
     ANTHROPIC_MODEL: 'claude-sonnet-5-5',
     dataDir,
     ...over,
@@ -38,7 +51,7 @@ export interface TestApp {
 }
 
 export async function startApp(
-  opts: { dir?: string; provider?: LlmProvider; config?: Partial<Config>; webRoot?: string | null; logLevel?: Config['LOG_LEVEL'] } = {},
+  opts: { dir?: string; provider?: LlmProvider; scheduler?: Scheduler; config?: Partial<Config>; webRoot?: string | null; logLevel?: Config['LOG_LEVEL'] } = {},
 ): Promise<TestApp> {
   const dir = opts.dir ?? tempDir()
   const db = openDb(dir)
@@ -56,6 +69,7 @@ export async function startApp(
     clock: fixedClock('2026-01-05T09:00:00.000Z'),
     ids: sequentialIds('id'),
     provider: opts.provider,
+    scheduler: opts.scheduler,
     webRoot: opts.webRoot === undefined ? null : opts.webRoot,
     logStream,
   })

@@ -10,7 +10,9 @@ import { registerErrorHandlers } from './http/errorHandler.js'
 import { chatRoute } from './http/routes/chat.js'
 import { conversationsRoute } from './http/routes/conversations.js'
 import { healthRoute } from './http/routes/health.js'
-import { createProvider } from './llm/provider.js'
+import { createLlmLedger } from './llm/ledger.js'
+import { createLlm } from './llm/provider.js'
+import type { Scheduler } from './llm/scheduler.js'
 import type { LlmProvider } from './llm/types.js'
 import { loggerOptions } from './logger.js'
 import { type Clock, type IdGenerator, systemClock, uuidGenerator } from './runtime.js'
@@ -23,7 +25,10 @@ export interface AppDeps {
   db: Db
   clock?: Clock
   ids?: IdGenerator
+  /** Raw provider. It is wrapped with timeout, retry and repair. */
   provider?: LlmProvider
+  /** Clock and timers for the resilience layer. Tests pass a manual scheduler. */
+  scheduler?: Scheduler
   /** Directory with the built web app. null disables static serving. */
   webRoot?: string | null
   /** Receives log lines instead of stdout. Used by tests. */
@@ -44,9 +49,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     bodyLimit: 32 * 1024,
     forceCloseConnections: 'idle',
   })
-  const repo = createConversationRepo(db, deps.clock ?? systemClock, deps.ids ?? uuidGenerator)
-  const provider = deps.provider ?? createProvider(config)
-  const chat = createChatService({ repo, provider, cfg: config })
+  const clock = deps.clock ?? systemClock
+  const ids = deps.ids ?? uuidGenerator
+  const repo = createConversationRepo(db, clock, ids)
+  const llm = createLlm(config, { provider: deps.provider, scheduler: deps.scheduler })
+  const ledger = createLlmLedger(db, clock)
+  const chat = createChatService({ repo, llm, ids, ledger, cfg: config, log: (e) => app.log.error(e) })
 
   registerErrorHandlers(app)
 
@@ -61,7 +69,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   })
   app.addHook('onResponse', async (req, reply) => {
     if (req.url.startsWith('/api/chat')) {
-      req.log.info({ status: reply.statusCode, provider: provider.name, ms: Math.round(reply.elapsedTime) }, 'chat')
+      req.log.info({ status: reply.statusCode, provider: llm.providerName, ms: Math.round(reply.elapsedTime) }, 'chat')
     }
   })
 
