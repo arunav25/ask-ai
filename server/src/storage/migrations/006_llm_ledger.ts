@@ -1,7 +1,7 @@
 import type { Migration } from '../migrate.js'
 
-export const migration002: Migration = {
-  version: 2,
+export const migration006: Migration = {
+  version: 6,
   name: 'llm_ledger',
   up(db) {
     db.exec(`
