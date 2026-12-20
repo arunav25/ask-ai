@@ -33,3 +33,34 @@ Unit and integration tests build fixtures in `server/test/agent/scripts.ts`. The
 ```
 sqlite3 data/askai.db "select json_extract(trace,'$.timings.totalMs'), json_extract(trace,'$.planner.costUsd') from agent_traces"
 ```
+
+## Improved path
+
+Five optimizations ship behind flags. All are off by default, so the baseline above is unchanged. The code is in `server/src/agent/improved/`. Every trace records the flags that were on (`trace.flags`), the widening rounds, prompt size, parallelism and cache counters.
+
+| Flag | What it does |
+| --- | --- |
+| `contextRetrieval` | Reranks BM25 scores with the conversation context (modules of selected and last-seen records, pending question), the module nouns in the request and the verb class. It keeps the best actions of each module the request names, so one module cannot fill the list. Boosts are constants in `contextRetriever.ts`. There is no prompt-to-action table. |
+| `selectiveSchemas` | The top `ASK_AI_FULL_SCHEMA_K` actions and pinned actions get a full schema. The rest get one line: id, name, effects and required arguments. If the model names a stub, one correction round re-sends the prompt with that action in full. It uses the existing repair budget, so calls per request do not rise. |
+| `boundedWidening` | When coverage is uncertain (weak top score, two modules tied, a module named in the request has no candidate), the shortlist grows by `ASK_AI_WIDEN_ROUNDS` rounds at most (hard maximum 2). No model call is used. Each round is logged with its trigger and added ids. An unlisted action in the model's plan adds the next tranche to the correction prompt. |
+| `concurrentReads` | Runs consecutive independent read steps in a pool of `ASK_AI_READ_CONCURRENCY` (max 8). A write, destructive or external step is a barrier and runs alone, in plan order. Step records, context and traces match the serial run. A failed read does not cancel its siblings. |
+| `catalogCache` | Rendered schemas, stubs and the noun vocabulary are built once per registry version. It holds no workspace data. |
+| `dataCache` | Caches read results for read-only actions. The key is workspace, actor, role, action and canonical args. Any write step clears its workspace, even if it fails. A read that was in flight during a write is not stored. Entries expire after `ASK_AI_CACHE_TTL_MS` and the oldest go at `ASK_AI_CACHE_MAX_ENTRIES`. A restart leaves the cache cold. Writes made by another process (seed, reset) are not seen until the entry expires. |
+
+`ASK_AI_IMPROVED=true` turns on all six. Each `ASK_AI_OPT_*` variable overrides it. Flags come from the environment only. They are never read from an HTTP request. `agent.turn` accepts a per-call override for tests and benchmarks.
+
+### Retrieval miss and unsupported capability
+
+When nothing ranks above the floor after widening, and the message is the first of the conversation, the agent decides from the catalog's own vocabulary, with no keyword list:
+
+- `retrieval_miss`: the request names a module noun and most of its words are known to the catalog. Ranking failed. The reply says so and suggests a rephrase. No model call, nothing changes.
+- `unsupported`: the request has two or more content words and none is in the catalog. Same status as a model `unsupported` answer. No model call.
+- Anything else (greetings, short follow-ups) goes to the planner as before.
+
+`trace.retrievalOutcome` is `ok`, `widened`, `miss` or `unsupported`.
+
+### Measuring
+
+`server/test/agent/improved/improvedVsBaseline.spec.ts` replays the same near-neighbor scenarios through both paths with the mock provider and compares mean input tokens (mock estimate: characters / 4), model calls and whether the expected action reached the prompt. Run it with `ASK_AI_WRITE_EVIDENCE=<file>` to write the table. The committed result is `docs/evidence/improved-vs-baseline.md`. Every regression is listed. These numbers come from the mock provider. Live-model results belong to the benchmark tasks.
+
+Growth: the BM25 index is one in-memory structure over all actions. Beyond about 500 actions, shard it by module and add an embedding stage for the first pass. The `ContextRetriever` interface already returns ranked candidates with a coverage signal, so the stage can change without touching the planner.

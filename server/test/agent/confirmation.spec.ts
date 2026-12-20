@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import type { Config } from '../../src/config.js'
 import { createMockProvider } from '../../src/llm/mockProvider.js'
 import { createExecutionContext } from '../../src/registry/context.js'
 import { createDispatcher } from '../../src/registry/index.js'
@@ -11,6 +12,9 @@ import { fixedClock } from '../../src/runtime.js'
 import { type TestApp, cleanup, sharedRegistry, startApp, tempDir } from '../helpers.js'
 import { planFixture } from './scripts.js'
 
+/** Confirmation, idempotency and no-send guarantees must hold on the baseline and on the improved path. */
+const MODES: Array<[string, Partial<Config>]> = [['baseline', {}], ['improved', { ASK_AI_IMPROVED: true }]]
+let modeConfig: Partial<Config> = {}
 let t: TestApp | undefined
 afterEach(async () => {
   if (t) await t.close()
@@ -29,7 +33,7 @@ const completePlan = (ids: string[]) => ({ kind: 'plan', steps: ids.map((id, i) 
 async function boot(script: ReturnType<typeof planFixture>[], opts: Parameters<typeof startApp>[0] = {}) {
   const dir = tempDir()
   seedDataDir(dir)
-  t = await startApp({ dir, provider: createMockProvider({ script }), ...opts })
+  t = await startApp({ dir, provider: createMockProvider({ script }), config: modeConfig, ...opts })
   const post = async (url: string, payload: unknown, headers: Record<string, string> = {}) => {
     const res = await t!.app.inject({ method: 'POST', url, payload: payload as object, headers })
     return { status: res.statusCode, body: res.json() }
@@ -63,6 +67,11 @@ async function direct(actionId: string, input: unknown) {
   const d = createDispatcher({ registry: await sharedRegistry(), log: { info() {}, warn() {}, error() {} } as never })
   return d.dispatch(actionId, input, createExecutionContext({ storage: t!.db, clock: fixedClock('2026-01-05T09:00:00.000Z'), requestId: `direct-${++directN}` }))
 }
+
+describe.each(MODES)('%s path', (_label, config) => {
+  beforeEach(() => {
+    modeConfig = config
+  })
 
 describe('confirmation: preview, approve and decline', () => {
   it('holds a bulk plan, writes nothing, and runs only the confirmed scope on approve', async () => {
@@ -134,7 +143,7 @@ describe('confirmation: preview, approve and decline', () => {
     const quote = probe.db.get<{ id: string; version: number }>("SELECT id, version FROM quotes WHERE status = 'draft' LIMIT 1")
     await probe.close()
     const plan = { kind: 'plan', steps: [step('s1', 'M27.A08', { quoteId: quote!.id, expectedVersion: quote!.version })] }
-    t = await startApp({ dir, provider: createMockProvider({ script: [planFixture(plan, { repeat: true })] }) })
+    t = await startApp({ dir, provider: createMockProvider({ script: [planFixture(plan, { repeat: true })] }), config: modeConfig })
     const emails = () => t!.db.get<{ n: number }>('SELECT COUNT(*) AS n FROM emails')!.n
     const before = emails()
     const res = await t.app.inject({ method: 'POST', url: '/api/chat', payload: { message: `Send the quote ${quote!.id}` } })
@@ -266,7 +275,7 @@ describe('confirmation: idempotency', () => {
     // A restart on the same data keeps the stored result.
     const dir = t!.dir
     await t!.close()
-    t = await startApp({ dir, provider: createMockProvider({ script: [] }) })
+    t = await startApp({ dir, provider: createMockProvider({ script: [] }), config: modeConfig })
     const after = await t.app.inject({ method: 'POST', url: `/api/confirmations/${c.id}/approve`, payload: { conversationId: r.body.conversationId, token: c.token } })
     expect(after.json().replayed).toBe(true)
     expect(writes()).toBe(6)
@@ -300,7 +309,7 @@ describe('confirmation: idempotency', () => {
   it('refuses a duplicate operation key in storage', async () => {
     const dir = tempDir()
     seedDataDir(dir)
-    t = await startApp({ dir })
+    t = await startApp({ dir, config: modeConfig })
     t.db.run('INSERT INTO conversations (id, created_at, updated_at) VALUES (?, ?, ?)', 'cx', 'x', 'x')
     const ins = () => t!.db.run("INSERT INTO agent_operations (conversation_id, op_key, action_id, status, created_at, updated_at) VALUES ('cx', 'k1', 'M06.A10', 'started', 'x', 'x')")
     ins()
@@ -329,7 +338,7 @@ describe('confirmation: partial failure and the dispatcher guard', () => {
     const [id] = openTasks(1)
     const dir = tempDir()
     seedDataDir(dir)
-    t = await startApp({ dir })
+    t = await startApp({ dir, config: modeConfig })
     const d = createDispatcher({ registry: await sharedRegistry(), log: { info() {}, warn() {}, error() {} } as never, requireConfirmation: true })
     const ctx = (confirmation?: unknown) => createExecutionContext({ storage: t!.db, clock: fixedClock('2026-01-05T09:00:00.000Z'), requestId: 'g', confirmation })
     const none = await d.dispatch('M06.A10', { taskId: id }, ctx())
@@ -373,3 +382,4 @@ describe('confirmation: partial failure and the dispatcher guard', () => {
 function boot2(ids: string[]) {
   return boot([planFixture(cancelPlan(ids), { repeat: true })])
 }
+})

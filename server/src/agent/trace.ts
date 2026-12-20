@@ -1,6 +1,8 @@
 import type { Clock } from '../runtime.js'
 import type { Db } from '../storage/db.js'
 import type { LlmUsage } from '../llm/types.js'
+import type { RetrievalOutcome } from './improved/coverage.js'
+import type { ImprovedFlags, Tuning } from './improved/flags.js'
 import type { RunStatus, StepStatus, Verified } from './types.js'
 
 const EMAIL = /([A-Za-z0-9._%+-])[A-Za-z0-9._%+-]*@([A-Za-z0-9.-]+\.[A-Za-z]{2,})/g
@@ -19,7 +21,22 @@ export interface TraceView {
   userMessageId: string
   status: RunStatus
   createdAt: string
-  retrieval: { indexVersion: string; budget: number; candidates: Array<{ actionId: string; score: number }>; noMatch: boolean }
+  /** The optimizations that were on for this request. */
+  flags?: ImprovedFlags & { tuning?: Pick<Tuning, 'fullSchemaK' | 'widenRounds' | 'readConcurrency'> }
+  retrieval: {
+    indexVersion: string
+    budget: number
+    candidates: Array<{ actionId: string; score: number }>
+    noMatch: boolean
+    /** Ids and terms only. */
+    reasons?: Record<string, string[]>
+    signals?: { topScore: number; secondScore: number; missingModules: string[] }
+    widening?: Array<{ round: number; triggers: string[]; added: string[] }>
+  }
+  retrievalOutcome?: RetrievalOutcome
+  prompt?: { bytes: number; tokensEst: number; full: number; stub: number; dropped: number; widenedOnRepair: boolean }
+  exec?: { waves: number; maxParallel: number; readLimit: number }
+  cache?: { catalog: { hits: number; misses: number; rebuilds: number }; data: { hits: number; misses: number; invalidations: number; populateRejected: number } }
   selected: string[]
   planner: { calls: number; repairs: number; tokens: LlmUsage; costUsd: number; latencyMs: number; promptBytes: number }
   steps: Array<{
