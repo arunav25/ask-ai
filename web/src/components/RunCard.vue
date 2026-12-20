@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, ref, useId, watch } from 'vue'
 import type { Run, StepStatus } from '../api/client'
 import type { Decision } from '../state/useChat'
+import ResultTable from './ResultTable.vue'
 
-const props = defineProps<{ run: Run; disabled?: boolean; decision?: Decision }>()
-defineEmits<{ choose: [label: string]; approve: []; decline: []; refresh: [] }>()
+const props = defineProps<{ run: Run; disabled?: boolean; decision?: Decision; /** The card belongs to the newest message, so it may take focus. */ latest?: boolean }>()
+defineEmits<{ choose: [label: string]; approve: []; decline: []; refresh: []; askAgain: [] }>()
 
 // Text labels carry the meaning. The mark is decoration.
 const LABEL: Record<StepStatus, string> = {
@@ -21,7 +22,9 @@ const VERIFIED = { yes: 'verified by a separate read', no: 'not verified', not_a
 const REASON: Record<string, string> = { destructive: 'deletes or cancels records', external: 'is visible outside the workspace', bulk: 'changes many records', unknown_scope: 'may change more records than it can list' }
 
 const conf = computed(() => props.run.confirmation)
-const live = computed(() => !!conf.value && props.run.status === 'awaiting_confirmation' && !['approved', 'declined', 'stale'].includes(props.decision?.state ?? ''))
+const awaiting = computed(() => !!conf.value && props.run.status === 'awaiting_confirmation')
+// Only a card with a token can be decided. A stored card that is no longer pending has none.
+const live = computed(() => awaiting.value && !!conf.value?.token && !['approved', 'declined', 'stale'].includes(props.decision?.state ?? ''))
 const working = computed(() => props.decision?.state === 'working')
 const outcome = computed(() => {
   const d = props.decision
@@ -29,15 +32,36 @@ const outcome = computed(() => {
   if (d?.state === 'declined') return 'Declined. Nothing was changed.'
   if (d?.state === 'stale') return `${d.message ?? 'This preview is out of date.'} Nothing was changed.`
   if (d?.state === 'error') return d.message
+  if (awaiting.value && !conf.value?.token) return 'This request was already decided or has expired.'
   return ''
 })
 const showTable = computed(() => props.run.steps.some((s) => s.targets?.length) && props.run.status !== 'awaiting_confirmation')
+const c = computed(() => props.run.counts)
+const countsText = computed(() => {
+  const k = c.value
+  return `${k.succeeded} done, ${k.failed} failed, ${k.skipped + k.blocked} not run, ${k.pending + (k.awaiting ?? 0)} pending`
+})
+const partial = computed(() => props.run.status === 'partial' || props.run.status === 'failed')
+const failed = computed(() => props.run.steps.filter((s) => s.status === 'failed'))
+
+const heading = ref<HTMLElement | null>(null)
+const titleId = useId()
+// The card takes focus when it becomes actionable, so a keyboard user lands on it.
+watch(
+  () => live.value && props.latest,
+  async (on) => {
+    if (!on) return
+    await nextTick()
+    heading.value?.focus()
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
-  <section v-if="run.steps.length || run.clarification || conf" class="run" data-testid="run" :aria-label="`Steps (${run.status})`">
-    <div v-if="conf && run.status === 'awaiting_confirmation'" class="confirm" data-testid="confirmation" role="group" aria-label="Confirm this change">
-      <p class="confirm-title">
+  <section v-if="run.steps.length || run.clarification?.options?.length || conf" class="run" data-testid="run" :aria-label="`Steps (${run.status})`">
+    <div v-if="conf && awaiting" class="confirm" data-testid="confirmation" role="group" :aria-labelledby="titleId">
+      <p :id="titleId" ref="heading" class="confirm-title" tabindex="-1">
         <strong>{{ conf.operation }}</strong>
       </p>
       <p class="confirm-count" data-testid="confirmation-count">{{ conf.count }} record{{ conf.count === 1 ? '' : 's' }} will change. Nothing has changed yet.</p>
@@ -52,12 +76,23 @@ const showTable = computed(() => props.run.steps.some((s) => s.targets?.length) 
       </details>
       <div v-if="live" class="confirm-actions">
         <button type="button" class="approve" :disabled="working" :aria-busy="working" @click="$emit('approve')">Approve</button>
-        <button type="button" class="decline" :disabled="working" @click="$emit('decline')">Decline</button>
+        <button type="button" class="decline secondary" :disabled="working" @click="$emit('decline')">Decline</button>
       </div>
       <p class="confirm-status" role="status" aria-live="polite" data-testid="confirmation-status">
         {{ working ? 'Working...' : outcome }}
-        <button v-if="decision?.state === 'stale'" type="button" @click="$emit('refresh')">Show the current preview</button>
+        <button v-if="decision?.state === 'stale'" type="button" class="secondary" @click="$emit('refresh')">Show the current preview</button>
       </p>
+    </div>
+    <p v-if="run.steps.length" class="counts" data-testid="counts">{{ countsText }}</p>
+    <div v-if="partial && failed.length" class="partial" data-testid="partial" role="group" aria-label="What did not finish">
+      <p>
+        <strong>{{ run.status === 'partial' ? 'Partly done.' : 'Not done.' }}</strong>
+        {{ c.succeeded }} step{{ c.succeeded === 1 ? '' : 's' }} finished and {{ failed.length }} failed. Finished work is not repeated.
+      </p>
+      <ul>
+        <li v-for="s in failed" :key="s.id">{{ s.name }}: {{ s.reason ?? 'No reason was given.' }}</li>
+      </ul>
+      <button type="button" class="secondary" :disabled="disabled" @click="$emit('askAgain')">Ask again</button>
     </div>
     <ol v-if="run.steps.length" class="steps">
       <li v-for="s in run.steps" :key="s.id" :class="['step', s.status]" data-testid="step">
@@ -65,32 +100,30 @@ const showTable = computed(() => props.run.steps.some((s) => s.targets?.length) 
         <span class="step-name">{{ s.name }}</span>
         <span class="step-status">{{ LABEL[s.status] }}<template v-if="VERIFIED[s.verified]"> · {{ VERIFIED[s.verified] }}</template></span>
         <span v-if="s.reason" class="step-reason">{{ s.reason }}</span>
-        <details v-if="s.summary" class="step-details">
-          <summary>Details</summary>
+        <details class="step-details">
+          <summary>Details<span class="sr-only"> for {{ s.name }}</span></summary>
           <dl>
-            <template v-for="(v, k) in s.summary" :key="k">
+            <dt>Action</dt>
+            <dd>{{ s.actionId }}</dd>
+            <template v-if="s.outcome">
+              <dt>Outcome</dt>
+              <dd>{{ s.outcome }}</dd>
+            </template>
+            <template v-for="(v, k) in s.summary ?? {}" :key="k">
               <dt>{{ k }}</dt>
               <dd>{{ v }}</dd>
+            </template>
+            <template v-if="s.targets?.length">
+              <dt>Records</dt>
+              <dd>{{ s.targets.map((t) => t.slice(t.indexOf(':') + 1)).join(', ') }}</dd>
             </template>
           </dl>
         </details>
       </li>
     </ol>
-    <table v-if="showTable" class="items" data-testid="items">
-      <caption>Result for each record</caption>
-      <thead>
-        <tr><th scope="col">Record</th><th scope="col">Action</th><th scope="col">Result</th></tr>
-      </thead>
-      <tbody>
-        <tr v-for="s in run.steps.filter((x) => x.targets?.length)" :key="s.id">
-          <td>{{ s.targets!.map((t) => t.slice(t.indexOf(':') + 1)).join(', ') }}</td>
-          <td>{{ s.name }}</td>
-          <td>{{ LABEL[s.status] }}<template v-if="s.reason"> · {{ s.reason }}</template></td>
-        </tr>
-      </tbody>
-    </table>
-    <div v-if="run.clarification?.options?.length" class="options" role="group" aria-label="Choose one">
-      <button v-for="o in run.clarification.options" :key="o.id" type="button" :disabled="disabled" @click="$emit('choose', o.label)">{{ o.label }}</button>
+    <ResultTable v-if="showTable" :steps="run.steps" :labels="LABEL" />
+    <div v-if="run.clarification?.options?.length" class="options" role="group" :aria-label="run.clarification.question || 'Choose one'">
+      <button v-for="o in run.clarification.options" :key="o.id" type="button" class="secondary" :disabled="disabled" @click="$emit('choose', o.label)">{{ o.label }}</button>
     </div>
   </section>
 </template>

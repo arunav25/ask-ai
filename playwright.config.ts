@@ -8,7 +8,7 @@ const external = process.env.BASE_URL
 const port = Number(process.env.E2E_PORT ?? 3987)
 const baseURL = external ?? `http://127.0.0.1:${port}`
 
-if (!external && !existsSync(join(__dirname, 'server/dist/main.js'))) {
+if (!external && !existsSync(join(__dirname, 'server/dist/e2e/main.js'))) {
   throw new Error('server/dist is missing. Run "npm run build" before "npm run test:e2e".')
 }
 
@@ -24,11 +24,19 @@ export default defineConfig({
   workers: 1,
   reporter: [['list']],
   use: { baseURL },
-  projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],
+  projects: [
+    // Desktop runs every spec. Mobile runs the UI specs that do not change shared seed records.
+    { name: 'desktop', use: { browserName: 'chromium', viewport: { width: 1280, height: 800 } } },
+    {
+      name: 'mobile',
+      use: { browserName: 'chromium', viewport: { width: 375, height: 667 }, hasTouch: true },
+      testMatch: ['chat-stream.spec.ts', 'retry.spec.ts', 'history.spec.ts', 'keyboard.spec.ts', 'a11y.spec.ts', 'layout.spec.ts', 'decline.spec.ts'],
+    },
+  ],
   webServer: external
     ? undefined
     : {
-        command: 'node server/dist/main.js',
+        command: 'node server/dist/e2e/main.js',
         url: `${baseURL}/health`,
         reuseExistingServer: false,
         timeout: 30_000,
@@ -36,6 +44,7 @@ export default defineConfig({
           PORT: String(port),
           HOST: '127.0.0.1',
           ASK_AI_LLM_PROVIDER: 'mock',
+          ASK_AI_E2E_FAULTS: '1',
           ASK_AI_DATA_DIR: dataDir,
           // Deterministic planner fixtures for the J1 browser tests. Other messages are echoed.
           ASK_AI_MOCK_SCRIPT: join(__dirname, 'server/test/agent/fixtures/e2e-script.json'),

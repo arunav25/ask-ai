@@ -1,5 +1,5 @@
 import { LEAD_REASONS, type LeadReason, REASON_TEXT } from '../domain/policy.js'
-import type { ConfirmationView, Plan, RunStatus, RunView, StepRecord } from './types.js'
+import type { ConfirmationView, Plan, RunStatus, RunStepView, RunView, StepRecord } from './types.js'
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 
@@ -115,12 +115,15 @@ export function report(plan: Plan, steps: readonly StepRecord[], pending?: { que
   return { text: [head, ...lines, ...followUpLines(steps).map((l) => `- ${l}`)].join('\n'), status, clarification }
 }
 
+/** The public view of one step record. Never exposes args or output. */
+export const toStepView = (s: StepRecord): RunStepView => ({ id: s.id, actionId: s.actionId, name: s.name, status: s.status, outcome: s.outcome, verified: s.verified, reason: s.reason, summary: s.summary, ...(s.targets?.length ? { targets: s.targets } : {}) })
+
 export function toRunView(status: RunStatus, steps: readonly StepRecord[], traceId: string, clarification?: RunView['clarification'], confirmation?: ConfirmationView): RunView {
   return {
     status,
     ...(clarification ? { clarification } : {}),
     ...(confirmation ? { confirmation } : {}),
-    steps: steps.map((s) => ({ id: s.id, actionId: s.actionId, name: s.name, status: s.status, outcome: s.outcome, verified: s.verified, reason: s.reason, summary: s.summary, ...(s.targets?.length ? { targets: s.targets } : {}) })),
+    steps: steps.map(toStepView),
     counts: countsOf(steps),
     traceId,
   }

@@ -1,8 +1,13 @@
+import { readSse } from './sse'
+
 export interface ChatMessage {
   id: string
   role: 'user' | 'assistant'
   content: string
   createdAt: string
+  /** Public run of an assistant message, from stored history. */
+  run?: Run | null
+  runOmitted?: boolean
 }
 export type StepStatus = 'succeeded' | 'failed' | 'skipped' | 'blocked' | 'needs_input' | 'awaiting_confirmation' | 'declined'
 export interface RunStep {
@@ -33,7 +38,7 @@ export interface Run {
   clarification?: { question: string; options?: Array<{ id: string; label: string }> }
   steps: RunStep[]
   counts: { succeeded: number; failed: number; skipped: number; blocked: number; pending: number; awaiting?: number; declined?: number }
-  traceId: string
+  traceId?: string
 }
 export interface ChatResponse {
   run?: Run
@@ -44,6 +49,39 @@ export interface ChatResponse {
 export interface ConversationResponse {
   id: string
   messages: ChatMessage[]
+}
+
+export interface ConversationSummary {
+  id: string
+  title: string
+  updatedAt: string
+  messageCount: number
+  status: 'idle' | 'awaiting_confirmation'
+}
+export interface LiveStepEvent {
+  id: string
+  actionId: string
+  name: string
+  status: StepStatus | 'running'
+  outcome?: string
+  verified?: string
+  reason?: string
+}
+export type TurnEvent = { seq: number } & (
+  | { type: 'turn_started'; turnId: string; conversationId: string; userMessage: ChatMessage }
+  | { type: 'phase'; phase: 'planning' | 'executing' }
+  | { type: 'step'; step: LiveStepEvent }
+  | { type: 'confirmation_required'; confirmation: Confirmation }
+  | { type: 'done'; assistantMessage: ChatMessage; run: Run; latencyMs: number }
+  | { type: 'error'; code: string; message: string; retryable: boolean }
+)
+export interface TurnStatusResponse {
+  turnId: string
+  conversationId: string
+  status: 'running' | 'done' | 'failed' | 'interrupted'
+  userMessageId: string | null
+  assistantMessageId: string | null
+  error?: { code: string; retryable: boolean }
 }
 
 export class ApiError extends Error {
@@ -58,19 +96,60 @@ export class ApiError extends Error {
   }
 }
 
+const isAbort = (e: unknown): boolean => e instanceof DOMException && e.name === 'AbortError'
+
+async function fail(res: Response): Promise<never> {
+  const data: unknown = await res.json().catch(() => null)
+  const err = (data as { error?: { code?: string; message?: string; details?: Record<string, unknown> } } | null)?.error
+  throw new ApiError(err?.code ?? 'http_error', err?.message ?? `Request failed (${res.status}).`, res.status, err?.details)
+}
+
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
   let res: Response
   try {
     res = await fetch(url, init)
-  } catch {
+  } catch (e) {
+    if (isAbort(e)) throw e
     throw new ApiError('network_error', 'Could not reach the server.', 0)
   }
-  const data: unknown = await res.json().catch(() => null)
-  if (!res.ok) {
-    const err = (data as { error?: { code?: string; message?: string; details?: Record<string, unknown> } } | null)?.error
-    throw new ApiError(err?.code ?? 'http_error', err?.message ?? `Request failed (${res.status}).`, res.status, err?.details)
+  if (!res.ok) return fail(res)
+  return (await res.json().catch(() => null)) as T
+}
+
+async function* events(url: string, init: RequestInit): AsyncGenerator<TurnEvent> {
+  let res: Response
+  try {
+    res = await fetch(url, init)
+  } catch (e) {
+    if (isAbort(e)) throw e
+    throw new ApiError('network_error', 'Could not reach the server.', 0)
   }
-  return data as T
+  if (!res.ok) await fail(res)
+  if (!res.body) throw new ApiError('stream_unsupported', 'This browser cannot read the progress stream.', 0)
+  try {
+    for await (const f of readSse(res.body)) yield JSON.parse(f.data) as TurnEvent
+  } catch (e) {
+    if (isAbort(e)) throw e
+    throw new ApiError('stream_dropped', 'The connection was lost.', 0)
+  }
+}
+
+/** Starts or repeats a turn. The same turn id is safe to send again: the server never repeats finished work. */
+export function streamTurn(body: { message: string; conversationId?: string; turnId: string }, signal?: AbortSignal): AsyncIterable<TurnEvent> {
+  return events('/api/chat/stream', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'text/event-stream' }, body: JSON.stringify(body), signal })
+}
+
+/** Replays events after `after`, then follows the live turn. It never starts work. */
+export function resumeTurn(turnId: string, after: number, signal?: AbortSignal): AsyncIterable<TurnEvent> {
+  return events(`/api/turns/${encodeURIComponent(turnId)}/events?after=${after}`, { headers: { accept: 'text/event-stream' }, signal })
+}
+
+export function getTurn(turnId: string, signal?: AbortSignal): Promise<TurnStatusResponse> {
+  return request<TurnStatusResponse>(`/api/turns/${encodeURIComponent(turnId)}`, { signal })
+}
+
+export function listConversations(signal?: AbortSignal): Promise<{ items: ConversationSummary[]; next?: string }> {
+  return request('/api/conversations?limit=50', { signal })
 }
 
 export function sendChat(body: { message: string; conversationId?: string }, signal?: AbortSignal): Promise<ChatResponse> {

@@ -19,6 +19,10 @@ export const envSchema = z
     ASK_AI_BULK_THRESHOLD: z.coerce.number().int().min(1).max(50).default(5),
     ASK_AI_CONFIRMATION_TTL_MS: z.coerce.number().int().min(60_000).max(86_400_000).default(900_000),
     ASK_AI_MAX_CONFIRM_TARGETS: z.coerce.number().int().min(1).max(200).default(50),
+    ASK_AI_SSE_HEARTBEAT_MS: z.coerce.number().int().min(10).max(120_000).default(15_000),
+    ASK_AI_TURN_BUFFER_MAX: z.coerce.number().int().min(10).max(2_000).default(200),
+    ASK_AI_TURN_TTL_MS: z.coerce.number().int().min(1_000).max(86_400_000).default(600_000),
+    ASK_AI_MAX_STREAMS_PER_ACTOR: z.coerce.number().int().min(1).max(50).default(4),
     /** Test and e2e only. A JSON fixture list for the mock provider. Refused in production. */
     ASK_AI_MOCK_SCRIPT: z.string().min(1).optional(),
     ANTHROPIC_API_KEY: z.string().min(1).optional(),

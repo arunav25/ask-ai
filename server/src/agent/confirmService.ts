@@ -15,6 +15,7 @@ import { recordRun } from './planFrame.js'
 import { mintGrant } from './confirmGrant.js'
 import type { ContextRepo } from './context.js'
 import type { Executor } from './executor.js'
+import { toStoredRun } from '../chat/runStore.js'
 import { report, toRunView } from './reporter.js'
 import { operationHash, scopeHash, scopeStepOf } from './scope.js'
 import type { TurnLock } from './turnLock.js'
@@ -267,7 +268,7 @@ export function createConfirmService(deps: {
           confirmation: { id: row.id, event: 'approved', revision: row.revision, count: row.scopeIds.length, skipped: skipped.size },
         }
         const assistantMessage = db.transaction(() => {
-          const m = repo.appendMessage(a.conversationId, 'assistant', rep.text)
+          const m = repo.appendMessage(a.conversationId, 'assistant', rep.text, toStoredRun(run))
           confirmations.finish(row.id, { run, message: m })
           const frame = res.ctx.frame ?? ctx.frame
           contexts.save(frame ? { ...res.ctx, frame: recordRun(frame, res.steps) } : res.ctx)
@@ -293,7 +294,7 @@ export function createConfirmService(deps: {
           if (!confirmations.transition(row.id, 'pending', 'declined', { decidedAt: clock.now().toISOString() })) {
             throw new AppError('confirmation_in_progress', 'This confirmation is being decided.', 409)
           }
-          const m = repo.appendMessage(a.conversationId, 'assistant', 'Nothing was changed.')
+          const m = repo.appendMessage(a.conversationId, 'assistant', 'Nothing was changed.', toStoredRun(run))
           confirmations.saveResult(row.id, { run, message: m })
           return m
         })
