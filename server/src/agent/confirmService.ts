@@ -22,7 +22,7 @@ import { operationHash, scopeHash, scopeStepOf } from './scope.js'
 import type { RecoverySettings, RunControl } from './recovery/runControl.js'
 import type { OperationRepo } from './operations.js'
 import type { TurnLock } from './turnLock.js'
-import { type TraceRepo, type TraceView, maskPii } from './trace.js'
+import { type TraceRepo, type TraceView, maskPii, recoveryFields } from './trace.js'
 import { FAN_OUT_ID, type ConfirmationView, type Plan, type RunView, type StepRecord } from './types.js'
 import { FAN_OUT_NAME } from './derived.js'
 import type { ScopeStep } from '../domain/policy.js'
@@ -245,6 +245,7 @@ export function createConfirmService(deps: {
         reason: s.reason === undefined ? undefined : (maskPii(s.reason) as string),
         durationMs: s.durationMs,
         mayHaveCommitted: s.mayHaveCommitted,
+        ...recoveryFields(s),
         confirmationId: row.id,
       })),
       timings: { retrievalMs: 0, planMs: 0, executeMs: Math.round(performance.now() - t0), totalMs: Math.round(performance.now() - t0) },
@@ -430,7 +431,7 @@ export function createConfirmService(deps: {
 
     status(a) {
       const row = owned(a)
-      if (row.result) return { state: 'finished', run: row.result.run, steps: row.result.run.steps.map((s) => ({ id: s.id, name: s.name, state: s.status === 'succeeded' ? ('done' as const) : ('not_run' as const) })) }
+      if (row.result) return { state: 'finished', run: row.result.run, steps: row.result.run.steps.map((s) => ({ id: s.id, name: s.name, state: s.status === 'succeeded' ? ('done' as const) : s.status === 'failed' || s.unconfirmed ? ('unknown' as const) : ('not_run' as const) })) }
       const logged = new Map((ops?.byConfirmation(row.id) ?? []).filter((o) => o.stepId).map((o) => [o.stepId as string, o]))
       const steps = (row.plan.steps ?? []).map((s) => {
         const o = logged.get(s.id)

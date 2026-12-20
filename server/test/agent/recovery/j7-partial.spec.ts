@@ -37,6 +37,11 @@ describe('J7 partial success', () => {
     const failedSteps = first.body.run.steps.filter((s: { status: string }) => s.status === 'failed')
     expect(failedSteps.map((s: { targets: string[] }) => s.targets[0]).sort()).toEqual(failing(ids()).map((id) => `M01:${id}`).sort())
     expect(failedSteps.every((s: { attempts: number; retryable: boolean; reason: string }) => s.attempts === 3 && s.retryable && /Stopped after 3 attempts/.test(s.reason))).toBe(true)
+    // The saved trace keeps the retry history: attempts, error class and whether a retry is allowed.
+    const traced = (await w.get(`/api/conversations/${held.conversationId}/traces`)).body.traces.flatMap((t: { steps: Array<Record<string, unknown>> }) => t.steps)
+    const tracedFailed = traced.filter((x: { status: string }) => x.status === 'failed')
+    expect(tracedFailed).toHaveLength(3)
+    expect(tracedFailed.every((x: { attempts: number; errorClass: string; retryable: boolean }) => x.attempts === 3 && x.errorClass === 'transient' && x.retryable === true)).toBe(true)
     expect(first.body.run.failures).toMatchObject([{ class: 'transient', count: 3, retryable: true }])
     // Retries are bounded: 47 + 3 steps x 3 attempts, with a backoff wait between attempts.
     expect(w.writes()).toBe(47 + 9)

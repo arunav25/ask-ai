@@ -28,7 +28,7 @@ import { type RetrievalOutcome, classifyNoMatch, uncertainty } from './improved/
 import type { ReadCache } from './improved/dataCache.js'
 import { BASELINE_FLAGS, type ImprovedFlags, type Tuning } from './improved/flags.js'
 import { assignTiers } from './improved/tiers.js'
-import { type TraceRepo, type TraceView, maskPii } from './trace.js'
+import { type TraceRepo, type TraceView, maskPii, recoveryFields } from './trace.js'
 import type { ConversationContext, Plan, RunView, StepRecord, TurnProgress } from './types.js'
 
 export interface AgentTurnInput {
@@ -342,6 +342,7 @@ export function createAgent(deps: {
           reason: s.reason === undefined ? undefined : (maskPii(s.reason) as string),
           durationMs: s.durationMs,
           mayHaveCommitted: s.mayHaveCommitted,
+          ...recoveryFields(s),
           ...(sensitiveRun && deps.registry.get(s.actionId) && isMutating(deps.registry.get(s.actionId)?.summary.effects ?? []) ? { sensitive: true } : {}),
         })),
         ...(prepared ? { confirmation: { id: prepared.view.id, event: 'requested' as const, revision: next.revision, count: prepared.view.count } } : {}),

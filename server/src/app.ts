@@ -92,6 +92,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const ledger = createLlmLedger(db, clock)
   const registry = deps.registry ?? (await loadRegistry())
   if (deps.faults && process.env.NODE_ENV === 'production') throw new Error('Fault injection is test-only and is refused in production.')
+  if (deps.exposeServices && process.env.NODE_ENV === 'production') throw new Error('Service exposure is test-only and is refused in production.')
   const dispatcher = createDispatcher({ registry, log: app.log, requireConfirmation: true, faults: deps.faults })
   const control = createRunControl()
   const recovery = recoveryFromConfig(config, deps.retrySleep)
