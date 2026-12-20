@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { plainHarness, type PlainHarness } from './harness.js'
+import { guardInvalidCoverage, plainHarness, type PlainHarness } from './harness.js'
 
 let h: PlainHarness
 beforeEach(() => {
@@ -106,6 +106,7 @@ describe('M37 landing pages', () => {
     expect(e.message).toContain('sections')
     expect((await h.fail('M37.A09', { pageId: 'lp-home' })).reason).toBe('already_published')
     expect((await h.fail('M37.A09', { pageId: 'nope' })).reason).toBe('not_found')
+    expect((await h.fail('M37.A09', {})).issues?.[0]?.path).toBe('pageId')
   })
 
   it('M37.A10 unpublishes and reports affected published funnels', async () => {
@@ -117,5 +118,7 @@ describe('M37 landing pages', () => {
   it('M37.A10 rejects pages that are not published', async () => {
     expect((await h.fail('M37.A10', { pageId: 'lp-webinar' })).reason).toBe('not_published')
     expect((await h.fail('M37.A10', { pageId: 'nope' })).reason).toBe('not_found')
+    expect((await h.fail('M37.A10', { pageId: '' })).issues?.[0]?.path).toBe('pageId')
   })
+  guardInvalidCoverage('M37')
 })

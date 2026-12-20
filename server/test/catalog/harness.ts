@@ -114,6 +114,16 @@ export interface PlainHarness {
   row<T = Record<string, any>>(sql: string, ...p: Array<string | number>): T | undefined // eslint-disable-line @typescript-eslint/no-explicit-any
 }
 
+const invalidSeen = new Set<string>()
+
+/** Registers a last test that fails when an action of the module never saw an input_invalid failure in this file. */
+export function guardInvalidCoverage(moduleId: string): void {
+  it(`${moduleId} every action has an input_invalid test`, () => {
+    const ids = Array.from({ length: 10 }, (_, n) => `${moduleId}.A${String(n + 1).padStart(2, '0')}`)
+    expect(ids.filter((x) => !invalidSeen.has(x))).toEqual([])
+  })
+}
+
 export function plainHarness(workspaceId = 'default'): PlainHarness {
   const { db } = seededDb()
   const dispatcher = createDispatcher({ registry, log: pino({ level: 'silent' }) })
@@ -137,6 +147,7 @@ export function plainHarness(workspaceId = 'default'): PlainHarness {
       const r = await call(id, input)
       expect(r.ok, `${id} should fail`).toBe(false)
       if (r.ok) throw new Error('unreachable')
+      if (r.error.code === 'input_invalid') invalidSeen.add(id)
       return r.error
     },
     row: (sql, ...p) => db.get(sql, ...p) as never,

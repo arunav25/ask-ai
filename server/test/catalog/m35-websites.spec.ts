@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { plainHarness, type PlainHarness } from './harness.js'
+import { guardInvalidCoverage, plainHarness, type PlainHarness } from './harness.js'
 
 let h: PlainHarness
 beforeEach(() => {
@@ -124,4 +124,5 @@ describe('M35 websites', () => {
     expect((await other.fail('M35.A02', { websiteId: 'site-main' })).reason).toBe('not_found')
     expect((await other.ok('M35.A03', {})).total).toBe(0)
   })
+  guardInvalidCoverage('M35')
 })

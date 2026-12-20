@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { plainHarness, type PlainHarness } from './harness.js'
+import { guardInvalidCoverage, plainHarness, type PlainHarness } from './harness.js'
 
 let h: PlainHarness
 beforeEach(() => {
@@ -76,6 +76,7 @@ describe('M36 funnels', () => {
     expect(h.row('SELECT position FROM funnel_steps WHERE id = ?', 'step-webinar-2')?.position).toBe(1)
     expect((await h.fail('M36.A06', { funnelId: 'fn-spring', stepId: 'step-webinar-2' })).reason).toBe('invalid_input')
     expect((await h.fail('M36.A06', { funnelId: 'fn-spring', stepId: 'nope' })).reason).toBe('not_found')
+    expect((await h.fail('M36.A06', { funnelId: 'fn-spring' })).issues?.[0]?.path).toBe('stepId')
   })
 
   it('M36.A06 refuses to empty a published funnel', async () => {
@@ -123,6 +124,7 @@ describe('M36 funnels', () => {
     expect((await h.fail('M36.A09', { funnelId: 'fn-webinar' })).message).toContain('links to unpublished page Webinar signup')
     expect((await h.fail('M36.A09', { funnelId: 'fn-spring' })).reason).toBe('already_published')
     expect((await h.fail('M36.A09', { funnelId: 'nope' })).reason).toBe('not_found')
+    expect((await h.fail('M36.A09', {})).issues?.[0]?.path).toBe('funnelId')
   })
 
   it('M36.A10 computes per step and overall metrics from events', async () => {
@@ -135,5 +137,7 @@ describe('M36 funnels', () => {
     expect((await h.ok('M36.A10', { funnelId: 'fn-webinar' })).overall).toEqual({ visitors: 0, conversions: 0, conversionRate: 0, valueCents: 0 })
     expect((await h.ok('M36.A10', { funnelId: 'fn-empty' })).steps).toEqual([])
     expect((await h.fail('M36.A10', { funnelId: 'nope' })).reason).toBe('not_found')
+    expect((await h.fail('M36.A10', { funnelId: '' })).issues?.[0]?.path).toBe('funnelId')
   })
+  guardInvalidCoverage('M36')
 })

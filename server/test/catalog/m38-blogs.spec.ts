@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { plainHarness, type PlainHarness } from './harness.js'
+import { guardInvalidCoverage, plainHarness, type PlainHarness } from './harness.js'
 
 let h: PlainHarness
 beforeEach(() => {
@@ -113,6 +113,7 @@ describe('M38 blogs', () => {
     expect((await h.fail('M38.A09', { postId: 'post-orphan' })).reason).toBe('not_publishable')
     expect((await h.fail('M38.A09', { postId: 'post-welcome' })).reason).toBe('already_published')
     expect((await h.fail('M38.A09', { postId: 'nope' })).reason).toBe('not_found')
+    expect((await h.fail('M38.A09', {})).issues?.[0]?.path).toBe('postId')
   })
 
   it('M38.A10 unpublishes a published post and cancels a schedule', async () => {
@@ -126,5 +127,7 @@ describe('M38 blogs', () => {
   it('M38.A10 rejects drafts and unknown ids', async () => {
     expect((await h.fail('M38.A10', { postId: 'post-tips' })).reason).toBe('not_published')
     expect((await h.fail('M38.A10', { postId: 'nope' })).reason).toBe('not_found')
+    expect((await h.fail('M38.A10', { postId: '' })).issues?.[0]?.path).toBe('postId')
   })
+  guardInvalidCoverage('M38')
 })

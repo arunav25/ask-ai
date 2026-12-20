@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { plainHarness, type PlainHarness } from './harness.js'
+import { guardInvalidCoverage, plainHarness, type PlainHarness } from './harness.js'
 
 let h: PlainHarness
 beforeEach(() => {
@@ -91,6 +91,7 @@ describe('M39 media assets', () => {
     expect((await h.fail('M39.A07', { assetId: 'asset-hero-spring', mimeType: 'image/jpeg' })).reason).toBe('invalid_input')
     expect((await h.fail('M39.A07', { assetId: 'asset-hero-spring', mimeType: 'image/jpeg', sizeBytes: 5, expectedVersion: 3 })).reason).toBe('version_conflict')
     expect((await h.fail('M39.A07', { assetId: 'nope', mimeType: 'image/jpeg', sizeBytes: 5 })).reason).toBe('not_found')
+    expect((await h.fail('M39.A07', { assetId: '', mimeType: 'image/jpeg', sizeBytes: 5 })).issues?.[0]?.path).toBe('assetId')
   })
 
   it('M39.A08 lists landing pages and posts that use an asset', async () => {
@@ -131,5 +132,7 @@ describe('M39 media assets', () => {
     expect(h.row('SELECT 1 AS x FROM media_assets WHERE id = ?', 'asset-hero-spring')).toBeTruthy()
     expect((await h.fail('M39.A10', { assetId: 'asset-brochure', expectedVersion: 4 })).reason).toBe('version_conflict')
     expect((await h.fail('M39.A10', { assetId: 'nope' })).reason).toBe('not_found')
+    expect((await h.fail('M39.A10', {})).issues?.[0]?.path).toBe('assetId')
   })
+  guardInvalidCoverage('M39')
 })
