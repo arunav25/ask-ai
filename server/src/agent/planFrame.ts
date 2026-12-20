@@ -6,6 +6,9 @@ import { FAN_OUT_ID, type Plan, type PlanStep, type StepRecord } from './types.j
  * What the conversation knows about a follow-up job: the audience, user exclusions, the due date and, after
  * execution, the tasks the run created. Kept in the conversation context and merged by code, never by the model.
  */
+/** A follow-up that narrows a run may need to take back what the run created. Pinned with the step that created it. */
+const WITHDRAWS: Readonly<Record<string, readonly string[]>> = { 'M13.A01': ['M13.A05'] }
+
 export interface PlanFrame {
   audience: { createdFrom?: string; createdTo?: string; campaignId?: string; source?: string; quietDays?: number }
   /** Lead ids the user asked to skip. Append-only. */
@@ -119,8 +122,8 @@ export function mergeFrame(prev: PlanFrame | undefined, plan: Plan, conversation
     const due = s.actionId === FAN_OUT_ID && typeof s.args.task === 'object' && s.args.task !== null ? lit((s.args.task as Record<string, unknown>).dueDate) : undefined
     if (due !== undefined) frame.dueDate = due
   }
-  // The fan-out is not a catalog action: a follow-up needs the actions it expands into.
-  frame.actions = [...new Set(steps.flatMap((x) => (x.actionId === FAN_OUT_ID ? ['M03.A05', 'M06.A01'] : [x.actionId])))].slice(0, 12)
+  // The fan-out is not a catalog action: a follow-up needs the actions it expands into, and the action that withdraws what a step created.
+  frame.actions = [...new Set(steps.flatMap((x) => (x.actionId === FAN_OUT_ID ? ['M03.A05', 'M06.A01'] : [x.actionId, ...(WITHDRAWS[x.actionId] ?? [])])))].slice(0, 12)
   return { plan: { ...plan, steps }, frame, dropped }
 }
 

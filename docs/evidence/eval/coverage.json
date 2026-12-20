@@ -1,11 +1,11 @@
 {
   "label": "MOCK-LLM CHECK, NOT A LIVE BENCHMARK",
-  "total": 168,
+  "total": 169,
   "heldout": 30,
   "caseTypes": {
     "direct": 82,
     "indirect": 12,
-    "multi_step": 15,
+    "multi_step": 16,
     "follow_up": 17,
     "ambiguous": 15,
     "unsupported": 13,
@@ -230,7 +230,7 @@
       ]
     },
     "M28": {
-      "primary": 6,
+      "primary": 7,
       "caseTypes": [
         "direct",
         "indirect",
@@ -381,6 +381,7 @@
       "primary": 3,
       "caseTypes": [
         "direct",
+        "multi_step",
         "unsupported"
       ]
     },
@@ -520,7 +521,7 @@
     "M13": {
       "direct": 1,
       "indirect": 0,
-      "multi_step": 2,
+      "multi_step": 3,
       "follow_up": 0,
       "ambiguous": 0,
       "unsupported": 0,
@@ -529,7 +530,7 @@
     "M14": {
       "direct": 2,
       "indirect": 0,
-      "multi_step": 2,
+      "multi_step": 3,
       "follow_up": 0,
       "ambiguous": 1,
       "unsupported": 0,
@@ -655,7 +656,7 @@
     "M28": {
       "direct": 4,
       "indirect": 1,
-      "multi_step": 1,
+      "multi_step": 2,
       "follow_up": 0,
       "ambiguous": 0,
       "unsupported": 0,
@@ -826,7 +827,7 @@
     "M47": {
       "direct": 2,
       "indirect": 0,
-      "multi_step": 0,
+      "multi_step": 1,
       "follow_up": 0,
       "ambiguous": 0,
       "unsupported": 1,

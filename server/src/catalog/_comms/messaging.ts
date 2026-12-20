@@ -125,11 +125,11 @@ export function scheduleMessage(ctx: ExecutionContext, ch: CommChannel, i: { id:
   })
 }
 
-export function cancelScheduled(ctx: ExecutionContext, ch: CommChannel, i: { id: string; expectedVersion?: number | undefined }): Msg {
+export function cancelScheduled(ctx: ExecutionContext, ch: CommChannel, i: { id: string; expectedVersion?: number | undefined; includeDrafts?: boolean }): Msg {
   return run(ctx, (r) => {
     const row = mustMsg(r, ch, i.id)
     checkVersion(row, i.expectedVersion, ch)
-    assertTransition(ch === 'sms' ? 'SMS' : 'Email', row.status, ['scheduled'], 'cancel it')
+    assertTransition(ch === 'sms' ? 'SMS' : 'Email', row.status, i.includeDrafts ? ['draft', 'scheduled'] : ['scheduled'], 'cancel it')
     return store(r, ch).update(row.id, row.version, { status: 'cancelled' })
   })
 }
