@@ -103,7 +103,7 @@ Copy values from `.env.example`. The app reads the process environment only (it 
 | --- | --- | --- |
 | `PORT` | `3000` | HTTP port. Invalid values stop startup with a message naming `PORT` |
 | `HOST` | `0.0.0.0` | Bind address |
-| `ASK_AI_LLM_PROVIDER` | `mock` | `mock` (offline, deterministic) or `anthropic` (real calls through the official SDK; needs `ANTHROPIC_API_KEY`) |
+| `ASK_AI_LLM_PROVIDER` | `mock` | `mock` (offline, deterministic), `anthropic` (official SDK; needs `ANTHROPIC_API_KEY`), `gemini` (needs `GEMINI_API_KEY` and `GEMINI_MODEL`) or `openai` (needs `OPENAI_API_KEY` and `OPENAI_MODEL`) |
 | `ASK_AI_DATA_DIR` | `./data` | Directory for SQLite state. Must be writable. Not `/` or the home directory |
 | `LOG_LEVEL` | `info` | pino level |
 | `ASK_AI_LLM_TIMEOUT_MS` | `15000` | Model call timeout |
@@ -130,6 +130,8 @@ Copy values from `.env.example`. The app reads the process environment only (it 
 | `ASK_AI_DEMO_PORT` | `3200` | Port of `npm run demo:start` |
 | `ANTHROPIC_API_KEY` | none | Required only when the provider is `anthropic` |
 | `ANTHROPIC_MODEL` | `claude-sonnet-5-5` | Model name sent to Anthropic |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | none | Both required only when the provider is `gemini`. Startup fails with `not_configured` if either is missing |
+| `OPENAI_API_KEY`, `OPENAI_MODEL` | none | Both required only when the provider is `openai`. Startup fails with `not_configured` if either is missing |
 | `ASK_AI_LLM_MAX_RETRIES` | `2` | Retries of transient errors per request (0..5) |
 | `ASK_AI_ACTION_TIMEOUT_MS` | `5000` | Wait limit per handler attempt (50..60000) |
 | `ASK_AI_ACTION_MAX_ATTEMPTS` | `3` | Attempts per step, first included (1..5). Only transient failures repeat |
@@ -140,7 +142,7 @@ Copy values from `.env.example`. The app reads the process environment only (it 
 | `ASK_AI_LLM_MAX_REPAIRS` | `1` | Repair attempts for invalid output per request (0..3) |
 | `ASK_AI_LLM_MAX_TOKENS` | `1024` | `max_tokens` for chat answers |
 | `ASK_AI_LLM_TOTAL_TIMEOUT_MS` | `20000` | Hard time cap for all attempts of one request. Must be at least `ASK_AI_LLM_TIMEOUT_MS` |
-| `ASK_AI_PRICE_INPUT_PER_MTOK`, `ASK_AI_PRICE_OUTPUT_PER_MTOK`, `ASK_AI_PRICE_CACHE_READ_PER_MTOK`, `ASK_AI_PRICE_CACHE_WRITE_PER_MTOK` | `3`, `15`, `0.3`, `3.75` | USD per million tokens, used for cost estimates with the anthropic provider. The mock costs 0 |
+| `ASK_AI_PRICE_INPUT_PER_MTOK`, `ASK_AI_PRICE_OUTPUT_PER_MTOK`, `ASK_AI_PRICE_CACHE_READ_PER_MTOK`, `ASK_AI_PRICE_CACHE_WRITE_PER_MTOK` | `3`, `15`, `0.3`, `3.75` | USD per million tokens, used for cost estimates. The defaults are Anthropic's. With `gemini` or `openai`, copy rates from the provider's pricing page and set the source and date, or the cost stays 0. The mock costs 0 |
 | `ASK_AI_PRICE_SOURCE`, `ASK_AI_PRICE_AS_OF` | Anthropic pricing URL, `2026-12-20` | Where the rates came from and the date the rates were recorded (`YYYY-MM-DD`) |
 
 See [docs/LLM.md](docs/LLM.md) for the adapter, retries, repair, cost and the usage ledger.

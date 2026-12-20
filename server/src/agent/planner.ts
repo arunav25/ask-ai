@@ -6,6 +6,7 @@ import { FAN_OUT_PROMPT, fanOutOffered } from './derived.js'
 import { REMINDERS_PROMPT, remindersOffered } from './derivedReminders.js'
 import { PLANNER_SYSTEM, STUB_NOTE, SYSTEM_WRAP } from './prompt.js'
 import type { Catalog } from './improved/catalogCache.js'
+import { unsafeStubs } from './improved/stubSafety.js'
 import type { Tiering } from './improved/tiers.js'
 import { untrusted } from './untrusted.js'
 import { renderAction } from './schemaRender.js'
@@ -133,10 +134,14 @@ export function createPlanner(deps: { llm: LlmClient; registry: Registry }) {
       if (!p.plan) return p.issues
       const listed = new Set([...cur.full, ...cur.stub])
       const issues = validatePlan(p.plan, { ...input.env, registry, shortlist: listed })
-      stubUsed = [...new Set((p.plan.steps ?? []).map((s) => s.actionId).filter((id) => cur.stub.includes(id)))]
+      const named = [...new Set((p.plan.steps ?? []).map((s) => s.actionId).filter((id) => cur.stub.includes(id)))]
+      const unsafe = unsafeStubs(p.plan, cur.stub, catalog)
+      // Any issue earns the correction round full schemas for every stub the plan names.
+      stubUsed = issues.length ? named : unsafe
       const out: LlmValidationIssue[] = issues.map((i) => ({ code: i.code, path: i.path }))
-      // A stub hides optional arguments and returns. Naming one earns one correction round with the full schema.
-      if (stubUsed.length) out.push({ code: 'stub_action' })
+      // A stub hides optional arguments and returns. A read-only stub with its required args given and no consumer is used as is.
+      // Any other stub earns one correction round with the full schema.
+      if (unsafe.length) out.push({ code: 'stub_action' })
       return out.length ? out : null
     }
     const onRepair = (issues: LlmValidationIssue[]) => {

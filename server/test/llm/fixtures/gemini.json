@@ -1,0 +1,11 @@
+{
+  "json": {
+    "candidates": [{ "content": { "role": "model", "parts": [{ "text": "{\"intent\":\"list\"}" }] }, "finishReason": "STOP" }],
+    "usageMetadata": { "promptTokenCount": 100, "cachedContentTokenCount": 40, "candidatesTokenCount": 8, "thoughtsTokenCount": 4, "totalTokenCount": 112 },
+    "modelVersion": "m"
+  },
+  "text": {
+    "candidates": [{ "content": { "role": "model", "parts": [{ "text": "hello" }] }, "finishReason": "STOP" }],
+    "usageMetadata": { "promptTokenCount": 5, "candidatesTokenCount": 1 }
+  }
+}
