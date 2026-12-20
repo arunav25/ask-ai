@@ -81,6 +81,17 @@ describe('docs:check', () => {
     expect((await messages(root))[0]).toContain('host path')
   })
 
+  it('fails on README and config.ts env var drift', async () => {
+    const readme = (rows: string[]) => `${index()}\n\n## Environment variables\n\n| Variable | Meaning |\n| --- | --- |\n${rows.join('\n')}\n`
+    const config = 'const s = {\n  PORT: a,\n  ASK_AI_FOO: b,\n}\n'
+    const files = (rows: string[]) => base(readme(rows), { 'server/src/config.ts': config, '.env.example': 'PORT=1\n' })
+    expect(await messages(tree(files(['| `PORT` | x |', '| `ASK_AI_FOO` | y |'])))).toEqual([])
+    const ghost = await messages(tree(files(['| `PORT` | x |', '| `ASK_AI_FOO` | y |', '| `ASK_AI_GHOST` | z |'])))
+    expect(ghost).toEqual([expect.stringMatching(/^README\.md:\d+: env var not in config.ts or .env.example: ASK_AI_GHOST$/)])
+    const omitted = await messages(tree(files(['| `PORT` | x |'])))
+    expect(omitted).toEqual(['server/src/config.ts:3: config variable missing from README table: ASK_AI_FOO'])
+  })
+
   it('rejects a missing root', async () => {
     await expect(checkDocs(path.join(tmpdir(), 'does-not-exist-docs-check'))).rejects.toThrow(/root not found/)
   })

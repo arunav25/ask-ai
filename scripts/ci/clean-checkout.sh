@@ -49,8 +49,9 @@ mkdir -p "$T/home" "$T/data"
 port="$(node scripts/ci/clean-checkout-helper.mjs free-port)"
 
 # Scrubbed environment: mock provider only, no inherited ASK_AI_* or ANTHROPIC_*.
-run() { env -i PATH="$PATH" HOME="$T/home" ASK_AI_LLM_PROVIDER=mock ASK_AI_DATA_DIR="$T/data" \
-  HOST=127.0.0.1 PORT="$port" LOG_LEVEL=info NODE_ENV=test "$@"; }
+scrubbed=(env -i PATH="$PATH" HOME="$T/home" ASK_AI_LLM_PROVIDER=mock ASK_AI_DATA_DIR="$T/data"
+  HOST=127.0.0.1 PORT="$port" LOG_LEVEL=info NODE_ENV=test)
+run() { "${scrubbed[@]}" "$@"; }
 
 redact() { sed -e "s#$T#\$TMP#g" -e "s#$HOME#~#g" -e 's#sk-ant-[A-Za-z0-9_-]*#[redacted]#g'; }
 
@@ -76,7 +77,8 @@ check_hash() { # first call records the state hash, later calls must match it
   if [ -f "$T/hash_a" ]; then [ "$(cat "$T/hash_a")" = "$h" ]; else echo "$h" >"$T/hash_a"; fi
 }
 start_server() {
-  run node server/dist/main.js >"$T/server.log" 2>&1 &
+  # Call env directly (not through run) so $! is the node process, not a subshell.
+  "${scrubbed[@]}" node server/dist/main.js >"$T/server.log" 2>&1 &
   server_pid=$!
   run node scripts/ci/clean-checkout-helper.mjs wait-health "$port"
 }
@@ -93,13 +95,13 @@ step lint           run npm run lint
 step docs-check     run npm run docs:check
 step build          run npm run build
 step catalog-check  run npm run catalog:check -- --strict
-step seed           bash -c "$(declare -f run check_hash); port=$port T=$T; run npm run seed && check_hash"
+step seed           bash -c "$(declare -p scrubbed; declare -f run check_hash); port=$port T=$T; run npm run seed && check_hash"
 step start-server   start_server
 step health         run node scripts/ci/clean-checkout-helper.mjs wait-health "$port"
 step chat           run node scripts/ci/clean-checkout-helper.mjs chat "$port"
 step stop-server    stop_server
 step reset          run npm run reset
-step reseed-hash    bash -c "$(declare -f run check_hash); port=$port T=$T; check_hash && run npm run seed && check_hash"
+step reseed-hash    bash -c "$(declare -p scrubbed; declare -f run check_hash); port=$port T=$T; check_hash && run npm run seed && check_hash"
 step eval-coverage  run npm run eval:coverage
 step eval           run npm run eval -- --provider mock --out eval-out/clean-checkout
 step bench          run npm run bench -- --provider mock --out bench-out/clean-checkout

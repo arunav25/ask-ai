@@ -161,6 +161,39 @@ async function checkR12(root, readme, failures, slugCache) {
   }
 }
 
+/** README env table vs server/src/config.ts and .env.example. Skipped when config.ts is absent. */
+async function checkEnvVars(root, readme, failures) {
+  const config = await readFile(path.join(root, 'server/src/config.ts'), 'utf8').catch(() => null)
+  if (config === null) return
+  const example = await readFile(path.join(root, '.env.example'), 'utf8').catch(() => '')
+  const configNames = new Set([...config.matchAll(/^\s+([A-Z][A-Z0-9_]+):/gm)].map((m) => m[1]))
+  const known = (n) => configNames.has(n) || new RegExp(`(^|[^A-Z0-9_])${n}([^A-Z0-9_]|$)`).test(example)
+  const lines = readme.replace(/\r\n/g, '\n').split('\n')
+  const start = lines.findIndex((l) => /^##\s+Environment variables\s*$/.test(l))
+  if (start < 0) {
+    failures.push({ file: 'README.md', line: 1, rule: 'env-var', message: 'missing section "Environment variables"' })
+    return
+  }
+  const documented = new Set()
+  for (let i = start + 1; i < lines.length && !/^#{1,6}\s/.test(lines[i]); i++) {
+    if (!lines[i].startsWith('|')) continue
+    const first = cells(lines[i])[0] ?? ''
+    for (const m of first.matchAll(/`([^`]+)`/g)) {
+      const name = m[1]
+      if (!/^[A-Z][A-Z0-9_]*$/.test(name)) continue
+      documented.add(name)
+      if (!known(name)) failures.push({ file: 'README.md', line: i + 1, rule: 'env-var', message: `env var not in config.ts or .env.example: ${name}` })
+    }
+  }
+  const section = lines.slice(start).join('\n')
+  config.split('\n').forEach((text, i) => {
+    const m = /^\s+([A-Z][A-Z0-9_]+):/.exec(text)
+    if (m && !documented.has(m[1]) && !section.includes(m[1])) {
+      failures.push({ file: 'server/src/config.ts', line: i + 1, rule: 'env-var', message: `config variable missing from README table: ${m[1]}` })
+    }
+  })
+}
+
 /**
  * @param {string} root repository root
  * @returns {Promise<{ failures: {file:string,line:number,rule:string,message:string}[], files: number, links: number }>}
@@ -212,7 +245,11 @@ export async function checkDocs(root) {
     }
   }
   const readmeAbs = path.join(root, 'README.md')
-  if (files.includes(readmeAbs)) await checkR12(root, await readFile(readmeAbs, 'utf8'), failures, slugCache)
+  if (files.includes(readmeAbs)) {
+    const readme = await readFile(readmeAbs, 'utf8')
+    await checkR12(root, readme, failures, slugCache)
+    await checkEnvVars(root, readme, failures)
+  }
   failures.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line || a.rule.localeCompare(b.rule))
   return { failures, files: files.length, links: linkCount }
 }

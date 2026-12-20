@@ -28,13 +28,14 @@ CI on pull requests runs `node scripts/ci/quick-test.mjs` (see [CLAUDE.md](../CL
 - a `#anchor` that is not a heading of the target file (GitHub slug rules, duplicates get `-1`, `-2`),
 - an `npm run <name>` that is not a `package.json` script (backlog notes are exempt),
 - a missing or incomplete row in the README section `R12 topic index`,
-- a host path or an API-key-like string.
+- a host path or an API-key-like string,
+- an env var in the README `Environment variables` table that is in neither `server/src/config.ts` nor `.env.example`, or a `config.ts` variable the README omits.
 
 Links inside code fences and inline code are ignored. External `http(s)` links are not fetched. The tests are in `server/test/docs/`. A test builds a tree with a broken link and expects exit code 1.
 
 ## Clean checkout
 
-`npm run verify:clean` runs `scripts/ci/clean-checkout.sh`. It clones the committed `HEAD` into a temp directory and runs, with a scrubbed environment (mock provider, temp data dir, random local port): `npm ci`, `typecheck`, `lint`, `docs:check`, `build`, `catalog:check -- --strict`, `seed`, a server boot with `/health` and one chat turn, `reset`, a state-hash comparison, `eval:coverage`, `eval`, `bench` and `npm test`. It ends by checking that tracked files did not change. It prints `PASS <step>` or `FAIL <step>` and exits 1 on the first failure. Uncommitted changes are not part of the clone. `--list` prints the steps. `--keep` keeps the temp directory. Browser tests and `audit:check` are not part of it: CI runs them.
+`npm run verify:clean` runs `scripts/ci/clean-checkout.sh`. It clones the committed `HEAD` into a temp directory and runs, with a scrubbed environment (mock provider, temp data dir, random local port): `npm ci`, `typecheck`, `lint`, `docs:check`, `build`, `catalog:check -- --strict`, `seed`, a server boot with `/health` and one chat turn, `reset`, a state-hash comparison, `eval:coverage`, `eval`, `bench` and `npm test`. It ends by checking that tracked files did not change. It prints `PASS <step>` or `FAIL <step>` and exits 1 on the first failure. Uncommitted changes are not part of the clone. A failing step stops the script, stops the server it started and removes the temp directory (tested on a stub tree in `server/test/docs/clean-checkout.spec.ts`). `--list` prints the steps. `--keep` keeps the temp directory. Browser tests and `audit:check` are not part of it: CI runs them.
 
 ## Evidence files
 
