@@ -71,3 +71,9 @@ SQLite through the built-in `node:sqlite` module (Node 22), in `ASK_AI_DATA_DIR/
 ## Mock provider
 
 `ASK_AI_LLM_PROVIDER=mock` replies `Mock reply #<n>: you said "<message>"`, where `<n>` counts user messages. Token counts are a heuristic (characters / 4). Messages containing `[[mock:timeout]]`, `[[mock:error]]` or `[[mock:invalid]]` force a failure, for tests of the error path.
+
+## Action registry
+
+Modules live in `server/src/catalog/`. Each file default-exports `defineModule({ id, name, description, actions })`. The server loads them at startup and fails with a list of problems if one is invalid (duplicate ID, prefix mismatch, bad schema, missing handler, bad effects). Test-only modules go in `server/test/fixtures/`.
+
+`npm run build && npm run catalog:check` compares registered IDs with `TODO.md`. Partial mode (default) fails on duplicate or extra IDs and reports implemented/expected per module. `--strict` also fails on missing IDs. Other flags: `--json`, `--dir`, `--todo`.

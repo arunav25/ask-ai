@@ -7,6 +7,11 @@ export type ErrorCode =
   | 'llm_error'
   | 'llm_invalid_output'
   | 'payload_too_large'
+  | 'unknown_action'
+  | 'input_invalid'
+  | 'output_invalid'
+  | 'permission_denied'
+  | 'handler_error'
   | 'internal_error'
 
 export class AppError extends Error {
