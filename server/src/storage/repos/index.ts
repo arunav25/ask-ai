@@ -3,6 +3,7 @@ import type { Clock, IdGenerator } from '../../runtime.js'
 import type { Db } from '../db.js'
 import { type DomainQueries, createQueries } from '../queries.js'
 import { toRowCamel } from '../rowMap.js'
+import { type BatchGRepos, createBatchGRepos } from './batchG.js'
 import { type EntityRepo, type TableSpec, createEntityRepo } from './base.js'
 
 const SPECS = {
@@ -36,7 +37,7 @@ const SPECS = {
   },
 } satisfies Record<string, TableSpec>
 
-export interface Repos {
+export interface Repos extends BatchGRepos {
   workspace: { get(): T.WorkspaceSettings }
   users: EntityRepo<T.User>
   teams: EntityRepo<T.Team>
@@ -99,6 +100,7 @@ export function createRepos(db: Db, clock: Clock, ids: IdGenerator, workspaceId 
     availability: mk<T.Availability>(SPECS.availability),
     tasks: { ...tasks, findByIdempotencyKey: (key) => tasks.find({ idempotencyKey: key }) },
     invoices: mk<T.Invoice>(SPECS.invoices),
+    ...createBatchGRepos(db, clock, ids, workspaceId),
     transaction: (fn) => db.transaction(fn),
     queries: createQueries(db, workspaceId),
   }
