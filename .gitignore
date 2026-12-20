@@ -13,3 +13,4 @@ test-results/
 docs/evidence/smoke-actions/.durations.json
 .audit.json
 eval-out/
+bench-out/

@@ -29,6 +29,7 @@ import { turnsRoute } from './http/routes/turns.js'
 import type { Config } from './config.js'
 import { registerErrorHandlers } from './http/errorHandler.js'
 import { chatRoute } from './http/routes/chat.js'
+import { benchmarksRoute } from './http/routes/benchmarks.js'
 import { conversationsRoute } from './http/routes/conversations.js'
 import { healthRoute } from './http/routes/health.js'
 import { tracesRoute } from './http/routes/traces.js'
@@ -58,6 +59,8 @@ export interface AppDeps {
   scheduler?: Scheduler
   /** Directory with the built web app. null disables static serving. */
   webRoot?: string | null
+  /** The report that GET /api/benchmarks/latest serves. Tests only. */
+  benchmarkFile?: string
   /** Receives log lines instead of stdout. Used by tests. */
   logStream?: Writable
   /** Who is calling. Tests inject other actors. */
@@ -77,6 +80,7 @@ export interface AppDeps {
 const CSP =
   "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'"
 
+export const defaultBenchmarkFile = (): string => fileURLToPath(new URL('../../docs/benchmarks/latest.json', import.meta.url))
 export const defaultWebRoot = (): string => fileURLToPath(new URL('../../web/dist', import.meta.url))
 
 /** Builds the app without listening. The caller owns and closes the Db. */
@@ -160,6 +164,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   if (deps.exposeServices) app.decorate('askai', { confirm, executor, ops, control, contexts, confirmations })
   conversationsRoute(app, repo, actorOf)
   tracesRoute(app, repo, traces, actorOf)
+  benchmarksRoute(app, { file: deps.benchmarkFile ?? defaultBenchmarkFile() })
 
   const webRoot = deps.webRoot === undefined ? defaultWebRoot() : deps.webRoot
   if (webRoot && existsSync(webRoot)) {
