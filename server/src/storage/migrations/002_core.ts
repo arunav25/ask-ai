@@ -1,8 +1,8 @@
 import { ASSIGNMENT_STRATEGIES, USER_ROLES } from '../../domain/types.js'
-import type { Migration } from '../migrate.js'
+import type { MigrationDefinition } from '../migrate.js'
 import { BASE_COLUMNS, inList } from './base.js'
 
-export const migration002: Migration = {
+export const migration002: MigrationDefinition = {
   version: 2,
   name: 'core',
   up(db) {
@@ -55,3 +55,5 @@ export const migration002: Migration = {
     `)
   },
 }
+
+export default migration002

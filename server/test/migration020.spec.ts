@@ -4,7 +4,7 @@ import { openDb } from '../src/storage/db.js'
 import { MIGRATIONS, runMigrations } from '../src/storage/migrate.js'
 import { SEED_CLOCK_ISO, resetDataDir, seedDatabase } from '../src/storage/seed.js'
 import { stateHash } from '../src/storage/stateHash.js'
-import { tempDir } from './helpers.js'
+import { migrationIdsFrom, migrationsBefore, tempDir } from './helpers.js'
 
 const ddl = (db: ReturnType<typeof openDb>, name: string) => db.get<{ sql: string }>("SELECT sql FROM sqlite_master WHERE name = ?", name)?.sql
 
@@ -12,12 +12,12 @@ describe('migration 020 scheduling', () => {
   it('upgrades a version 19 database that has data, keeps old rows and the availability table, then seeds once', () => {
     const db = openDb(tempDir())
     const clock = fixedClock(SEED_CLOCK_ISO)
-    runMigrations(db, MIGRATIONS.filter((m) => m.version <= 19), clock)
+    runMigrations(db, migrationsBefore('020'), clock)
     seedDatabase(db)
     const appts = db.all("SELECT id, status, lead_id, contact_id, rep_id FROM appointments ORDER BY id")
     const availability = ddl(db, 'availability')
     expect(appts.length).toBeGreaterThan(5)
-    expect(runMigrations(db, MIGRATIONS, clock).applied).toEqual([20, 21])
+    expect(runMigrations(db, MIGRATIONS, clock).applied).toEqual(migrationIdsFrom('020'))
     expect(db.all("SELECT id, status, lead_id, contact_id, rep_id FROM appointments ORDER BY id")).toEqual(appts)
     expect(ddl(db, 'availability')).toBe(availability)
     expect(db.get('SELECT calendar_id FROM appointments WHERE id = ?', 'appt-j3-booked-1')).toMatchObject({ calendar_id: null })
@@ -33,7 +33,7 @@ describe('migration 020 scheduling', () => {
 
   it('applies on an empty database', () => {
     const db = openDb(tempDir())
-    expect(runMigrations(db, MIGRATIONS, fixedClock(SEED_CLOCK_ISO)).applied).toContain(20)
+    expect(runMigrations(db, MIGRATIONS, fixedClock(SEED_CLOCK_ISO)).applied).toContain('020_scheduling_calendars')
     expect(db.get<{ n: number }>('SELECT COUNT(*) AS n FROM calendars')?.n).toBe(0)
   })
 

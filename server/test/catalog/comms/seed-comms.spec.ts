@@ -4,7 +4,7 @@ import { openDb } from '../../../src/storage/db.js'
 import { MIGRATIONS, runMigrations } from '../../../src/storage/migrate.js'
 import { SEED_CLOCK_ISO, resetDataDir, seedDatabase, seedDataDir } from '../../../src/storage/seed.js'
 import { stateHash } from '../../../src/storage/stateHash.js'
-import { seededDb, tempDir } from '../../helpers.js'
+import { migrationIdsFrom, migrationsBefore, seededDb, tempDir } from '../../helpers.js'
 
 describe('comms seed', () => {
   it('is deterministic: seeding twice, reset and a fresh directory give the same state hash', () => {
@@ -59,7 +59,7 @@ describe('migration 019', () => {
   it('upgrades a version 18 database, keeping emails, conversations and templates intact', () => {
     const db = openDb(tempDir())
     const clock = fixedClock(SEED_CLOCK_ISO)
-    runMigrations(db, MIGRATIONS.filter((m) => m.version <= 18), clock)
+    runMigrations(db, migrationsBefore('019'), clock)
     seedDatabase(db)
     const snap = () => ({
       emails: db.all('SELECT id, workspace_id, version, created_at, updated_at, contact_id, template_id, invoice_id, kind, status, subject, body, sent_at FROM emails ORDER BY id'),
@@ -69,7 +69,7 @@ describe('migration 019', () => {
     })
     const before = snap()
     expect(before.emails.length).toBeGreaterThan(4)
-    expect(runMigrations(db, MIGRATIONS, clock).applied).toEqual([19, 20, 21])
+    expect(runMigrations(db, MIGRATIONS, clock).applied).toEqual(migrationIdsFrom('019'))
     expect(snap()).toEqual(before)
     expect(db.all('PRAGMA foreign_key_check')).toEqual([])
     expect(db.get("SELECT status, unread, owner_id FROM crm_conversations LIMIT 1")).toEqual({ status: 'open', unread: 0, owner_id: null })

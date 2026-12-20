@@ -1,12 +1,12 @@
 import {
   ATTENDANCE_STATES, ATTENDEE_ROLES, BOOKING_PAGE_STATUSES, CALENDAR_STATUSES, CALENDAR_VISIBILITIES, EVENT_STATUSES, REGISTRATION_STATUSES, RULE_KINDS,
 } from '../../domain/scheduling.js'
-import type { Migration } from '../migrate.js'
+import type { MigrationDefinition } from '../migrate.js'
 import { BASE_COLUMNS, inList } from './base.js'
 
 const HHMM = "GLOB '[0-2][0-9]:[0-5][0-9]'"
 
-export const migration020: Migration = {
+export const migration020: MigrationDefinition = {
   version: 20,
   name: 'scheduling_calendars',
   up(db) {
@@ -104,3 +104,5 @@ export const migration020: Migration = {
     `)
   },
 }
+
+export default migration020

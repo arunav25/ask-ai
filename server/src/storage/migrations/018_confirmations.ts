@@ -1,6 +1,6 @@
-import type { Migration } from '../migrate.js'
+import type { MigrationDefinition } from '../migrate.js'
 
-export const migration018: Migration = {
+export const migration018: MigrationDefinition = {
   version: 18,
   name: 'confirmations',
   up(db) {
@@ -33,3 +33,5 @@ export const migration018: Migration = {
     `)
   },
 }
+
+export default migration018

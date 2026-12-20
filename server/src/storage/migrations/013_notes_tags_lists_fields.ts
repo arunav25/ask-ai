@@ -1,10 +1,10 @@
 import { CUSTOM_FIELD_TYPES, ENTITY_TYPES, SMART_LIST_MODULES } from '../../domain/types.js'
-import type { Migration } from '../migrate.js'
+import type { MigrationDefinition } from '../migrate.js'
 import { BASE_COLUMNS, inList } from './base.js'
 
 const ET = `CHECK (entity_type IN (${inList(ENTITY_TYPES)}))`
 
-export const migration013: Migration = {
+export const migration013: MigrationDefinition = {
   version: 13,
   name: 'notes_tags_lists_fields',
   up(db) {
@@ -71,3 +71,5 @@ export const migration013: Migration = {
     `)
   },
 }
+
+export default migration013

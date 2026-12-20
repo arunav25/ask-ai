@@ -7,12 +7,12 @@ import {
   TICKET_STATUSES,
   USER_ROLES,
 } from '../../domain/types.js'
-import type { Migration } from '../migrate.js'
+import type { MigrationDefinition } from '../migrate.js'
 import { BASE_COLUMNS, inList } from './base.js'
 
 const DATE = "GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'"
 
-export const migration014: Migration = {
+export const migration014: MigrationDefinition = {
   version: 14,
   name: 'batch_h_admin_reporting',
   up(db) {
@@ -102,3 +102,5 @@ export const migration014: Migration = {
     `)
   },
 }
+
+export default migration014

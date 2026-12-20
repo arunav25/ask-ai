@@ -1,4 +1,4 @@
-import { mkdirSync, symlinkSync } from 'node:fs'
+import { mkdirSync, readdirSync, symlinkSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -6,7 +6,7 @@ import { fixedClock, sequentialIds } from '../src/runtime.js'
 import { createConversationRepo } from '../src/storage/conversationRepo.js'
 import { assertSafeDataDir } from '../src/storage/dataDir.js'
 import { openDb } from '../src/storage/db.js'
-import { MIGRATIONS, runMigrations } from '../src/storage/migrate.js'
+import { MIGRATIONS, type Migration, runMigrations } from '../src/storage/migrate.js'
 import { tempDir } from './helpers.js'
 
 function open() {
@@ -18,7 +18,7 @@ function open() {
 describe('migrations', () => {
   it('apply once and are idempotent', () => {
     const db = openDb(tempDir())
-    expect(runMigrations(db).applied).toEqual(MIGRATIONS.map((m) => m.version))
+    expect(runMigrations(db).applied).toEqual(MIGRATIONS.map((m) => m.id))
     expect(runMigrations(db).applied).toEqual([])
   })
 
@@ -31,9 +31,42 @@ describe('migrations', () => {
   it('roll back a failing migration', () => {
     const db = openDb(tempDir())
     runMigrations(db)
-    const bad = { version: 1000, name: 'bad', up: (d: typeof db) => { d.exec('CREATE TABLE t (a)'); throw new Error('boom') } }
+    const bad = { id: '999999999999_bad', name: 'bad', up: (d: typeof db) => { d.exec('CREATE TABLE t (a)'); throw new Error('boom') } }
     expect(() => runMigrations(db, [...MIGRATIONS, bad])).toThrow('boom')
     expect(db.get('SELECT name FROM sqlite_master WHERE name = ?', 't')).toBeUndefined()
+  })
+})
+
+describe('migration discovery', () => {
+  const tableMigration = (id: string, table: string): Migration => ({ id, name: id, up: (d) => d.exec(`CREATE TABLE ${table} (a)`) })
+
+  it('loads every migration file in the folder without a central list, in file-name order', () => {
+    const dir = new URL('../src/storage/migrations/', import.meta.url)
+    const files = readdirSync(dir)
+      .filter((f) => /^(\d{3}|\d{12})_[a-z0-9_]+\.ts$/.test(f))
+      .map((f) => f.replace(/\.ts$/, ''))
+      .sort()
+    expect(MIGRATIONS.map((m) => m.id)).toEqual(files)
+    expect(MIGRATIONS.slice(0, 21).map((m) => m.version)).toEqual(Array.from({ length: 21 }, (_, i) => i + 1))
+  })
+
+  it('applies a migration merged after a later-named one (parallel tasks, either merge order)', () => {
+    const db = openDb(tempDir())
+    runMigrations(db)
+    const a = tableMigration('202612201200_t15_first', 't15_first')
+    const b = tableMigration('202612201300_t17_second', 't17_second')
+    // T17 merges first: its migration is applied on its own.
+    expect(runMigrations(db, [...MIGRATIONS, b]).applied).toEqual([b.id])
+    // T15 merges next with an earlier timestamp: it is still applied, and nothing reruns.
+    expect(runMigrations(db, [...MIGRATIONS, a, b]).applied).toEqual([a.id])
+    expect(runMigrations(db, [...MIGRATIONS, a, b]).applied).toEqual([])
+    expect(db.all<{ name: string }>("SELECT name FROM schema_migrations WHERE name LIKE '2026%' ORDER BY version").map((r) => r.name)).toEqual([b.id, a.id])
+  })
+
+  it('refuses a database that applied a migration this build does not have', () => {
+    const db = openDb(tempDir())
+    runMigrations(db, [...MIGRATIONS, tableMigration('202612201200_t15_first', 't15_first')])
+    expect(() => runMigrations(db)).toThrow(/newer than this build/)
   })
 })
 

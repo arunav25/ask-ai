@@ -1,6 +1,6 @@
-import type { Migration } from '../migrate.js'
+import type { MigrationDefinition } from '../migrate.js'
 
-export const migration021: Migration = {
+export const migration021: MigrationDefinition = {
   version: 21,
   name: 'chat_ui',
   up(db) {
@@ -28,3 +28,5 @@ export const migration021: Migration = {
     // Titles of older conversations are derived on read, so an upgraded database equals a fresh seed.
   },
 }
+
+export default migration021
