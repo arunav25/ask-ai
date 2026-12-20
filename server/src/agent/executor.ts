@@ -1,7 +1,7 @@
 import { performance } from 'node:perf_hooks'
 import type { ScopeStep } from '../domain/policy.js'
 import type { Dispatcher } from '../registry/dispatcher.js'
-import { createExecutionContext } from '../registry/context.js'
+import { DEFAULT_ACTOR, DEFAULT_WORKSPACE, createExecutionContext } from '../registry/context.js'
 import { isMutating } from '../registry/ids.js'
 import type { Registry } from '../registry/registry.js'
 import type { Actor, VerifyHint } from '../registry/types.js'
@@ -13,6 +13,9 @@ import { type OperationRepo, confirmedKey, operationKey } from './operations.js'
 import { effectAllowed, isRef, parseRef, readRef } from './planValidator.js'
 import { toStepView } from './reporter.js'
 import { scopeStepOf } from './scope.js'
+import type { ReadCache } from './improved/dataCache.js'
+import { type ImprovedFlags, MAX_READ_CONCURRENCY } from './improved/flags.js'
+import { type PoolStats, type Wave, planWaves, runPool } from './improved/waves.js'
 import { maskPii } from './trace.js'
 import type { ConversationContext, ExecEvent, Outcome, Plan, PlanStep, StepRecord } from './types.js'
 
@@ -37,14 +40,26 @@ export interface ExecInput {
   decide?: (scope: ScopeStep[]) => 'run' | 'hold'
   /** Checked on resolved args before each write. A reason skips the step. */
   guard?: (actionId: string, args: Record<string, unknown>) => string | undefined
+  /** Improved path switches. Missing means baseline: strictly serial, no read cache. */
+  flags?: ImprovedFlags
+  /** Most read steps in flight at once. Only used with `flags.concurrentReads`. */
+  readConcurrency?: number
+  signal?: AbortSignal
   /** Called synchronously around each step, in order. A throwing hook never breaks the run. */
   onEvent?: (e: ExecEvent) => void
+}
+export interface ExecStats {
+  waves: number
+  maxParallel: number
+  readLimit: number
+  cache?: { hits: number; misses: number }
 }
 export interface ExecResult {
   steps: StepRecord[]
   ctx: ConversationContext
   /** Steps that wait for approval, with resolved args, and their scope. */
   held?: { plan: Plan; scope: ScopeStep[] }
+  stats?: ExecStats
 }
 export interface Executor {
   run(input: ExecInput): Promise<ExecResult>
@@ -95,11 +110,12 @@ function summarize(output: unknown): StepRecord['summary'] {
   return Object.keys(s).length ? s : undefined
 }
 
-export function createExecutor(deps: { registry: Registry; dispatcher: Dispatcher; ops: OperationRepo; db: Db; clock: Clock }): Executor {
-  const { registry, dispatcher, ops, db, clock } = deps
+export function createExecutor(deps: { registry: Registry; dispatcher: Dispatcher; ops: OperationRepo; db: Db; clock: Clock; readCache?: ReadCache }): Executor {
+  const { registry, dispatcher, ops, db, clock, readCache } = deps
 
   return {
-    async run({ plan, conversationId, requestId, ctx, actor, mode = 'turn', confirmation, decide, guard, onEvent }) {
+    async run(input) {
+      const { plan, conversationId, requestId, ctx, actor, mode = 'turn', confirmation, decide, guard, onEvent } = input
       const steps = order(plan.steps ?? [])
       const records = new Map<string, StepRecord>()
       let pending: ConversationContext['pending']
@@ -208,6 +224,29 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
         })
       }
 
+      const workspaceId = DEFAULT_WORKSPACE.id
+      const cacheStats = { hits: 0, misses: 0 }
+      /** A read. With the data cache on, a hit skips the handler. A failed read is never stored. */
+      const runRead = async (step: PlanStep, args: Record<string, unknown>, rec: StepRecord): Promise<void> => {
+        const useCache = !!readCache && !!input.flags?.dataCache && readCache.eligible(step.actionId)
+        const who = actor ?? DEFAULT_ACTOR
+        const look = useCache ? readCache.lookup({ workspaceId, actorId: who.id, actorRole: who.role, actionId: step.actionId, args }) : undefined
+        if (look?.hit) {
+          cacheStats.hits++
+          Object.assign(rec, { status: 'succeeded', outcome: 'found', output: look.output, summary: summarize(look.output) })
+          return
+        }
+        if (look) cacheStats.misses++
+        const r = await dispatcher.dispatch(step.actionId, args, exec(step.id))
+        if (r.ok) {
+          if (look?.token) readCache?.populate(look.token, r.output)
+          Object.assign(rec, { status: 'succeeded', outcome: 'found', output: r.output, summary: summarize(r.output) })
+        } else {
+          const fields = r.error.issues?.map((i) => i.path).filter(Boolean).join(', ')
+          Object.assign(rec, { status: 'failed', errorCode: r.error.code, reason: fields ? `${r.error.message} Check: ${fields}.` : r.error.message })
+        }
+      }
+
       /** Resolves references that are already known. Unknown ones stay as references. No side effects. */
       const peek = (v: unknown): unknown => {
         if (isRef(v)) {
@@ -237,7 +276,8 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
       const heldScope: ScopeStep[] = []
       let decided: 'run' | 'hold' | undefined
 
-      for (const [i, step] of steps.entries()) {
+      /** Checks, holds and resolves references for one step in plan order. Returns the read to run later, or runs a write now. */
+      const prepare = async (step: PlanStep, i: number): Promise<(() => Promise<void>) | undefined> => {
         const entry = registry.get(step.actionId)
         const t0 = performance.now()
         const rec: StepRecord = { id: step.id, actionId: step.actionId, name: entry?.summary.name ?? step.actionId, status: 'failed', verified: 'not_available' }
@@ -251,7 +291,7 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
         if (!entry) {
           rec.reason = 'Unknown action.'
           finish()
-          continue
+          return undefined
         }
         const holdStep = () => {
           const args = peek(step.args) as Record<string, unknown>
@@ -263,12 +303,12 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
         }
         if (step.dependsOn.some((d) => records.get(d)?.status === 'awaiting_confirmation') && step.dependsOn.every((d) => ['succeeded', 'awaiting_confirmation'].includes(records.get(d)?.status ?? ''))) {
           holdStep()
-          continue
+          return undefined
         }
         if (step.dependsOn.some((d) => records.get(d)?.status !== 'succeeded')) {
           Object.assign(rec, { status: 'skipped', reason: SKIP_REASON })
           finish()
-          continue
+          return undefined
         }
         if (mode === 'turn' && isMutating(entry.summary.effects)) {
           if (decided === undefined) {
@@ -281,12 +321,12 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
           }
           if (decided === 'hold') {
             holdStep()
-            continue
+            return undefined
           }
           if (!effectAllowed(entry.summary.effects)) {
             Object.assign(rec, { status: 'blocked', reason: 'This action needs confirmation. Nothing was changed.' })
             finish()
-            continue
+            return undefined
           }
         }
 
@@ -328,7 +368,7 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
         const args = resolve(step.args) as Record<string, unknown>
         if (blocked) {
           finish()
-          continue
+          return undefined
         }
         rec.args = args
 
@@ -337,7 +377,7 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
           if (barred) {
             Object.assign(rec, { status: 'skipped', reason: barred })
             finish()
-            continue
+            return undefined
           }
           if (confirmation) {
             const { targets } = scopeStepOf(entry, step, args)
@@ -347,19 +387,56 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
               const why = gone.map((t) => confirmation.skipped.get(t)).find(Boolean)
               Object.assign(rec, { status: 'skipped', reason: why ?? 'This record was not part of the approved list.' })
               finish()
-              continue
+              return undefined
             }
           }
-          await runWrite(step, entry.action.verify, args, rec)
+          // Reads that started before this write must not store their result. The workspace is cleared after it, even on failure.
+          readCache?.beginWrite(workspaceId)
+          try {
+            await runWrite(step, entry.action.verify, args, rec)
+          } finally {
+            readCache?.endWrite(workspaceId)
+          }
         } else {
-          const r = await dispatcher.dispatch(step.actionId, args, exec(step.id))
-          if (r.ok) Object.assign(rec, { status: 'succeeded', outcome: 'found', output: r.output, summary: summarize(r.output) })
-          else {
-            const fields = r.error.issues?.map((i) => i.path).filter(Boolean).join(', ')
-            Object.assign(rec, { status: 'failed', errorCode: r.error.code, reason: fields ? `${r.error.message} Check: ${fields}.` : r.error.message })
+          return async () => {
+            try {
+              await runRead(step, args, rec)
+            } catch {
+              Object.assign(rec, { status: 'failed', errorCode: 'handler_error', reason: 'The read could not be completed.' })
+            }
+            finish()
           }
         }
         finish()
+        return undefined
+      }
+
+      const flags = input.flags
+      const readLimit = Math.max(1, Math.min(MAX_READ_CONCURRENCY, input.readConcurrency ?? 1))
+      const waves: Wave[] = flags?.concurrentReads ? planWaves(steps, registry) : steps.map((step) => ({ kind: 'single' as const, step }))
+      const pool: PoolStats = { maxInFlight: 0 }
+      const indexOf = new Map(steps.map((s, i) => [s.id, i]))
+      for (const w of waves) {
+        if (w.kind === 'single') {
+          const run = await prepare(w.step, indexOf.get(w.step.id) as number)
+          if (run) await run()
+          continue
+        }
+        const thunks: Array<() => Promise<void>> = []
+        const thunkRecs: StepRecord[] = []
+        for (const s of w.steps) {
+          const run = await prepare(s, indexOf.get(s.id) as number)
+          if (run) {
+            thunks.push(run)
+            thunkRecs.push(records.get(s.id) as StepRecord)
+          }
+        }
+        const settled = await runPool(thunks, readLimit, input.signal, pool)
+        // A read that never started because the turn was aborted must say so, not fail without a reason.
+        settled.forEach((r, i) => {
+          const rec = thunkRecs[i] as StepRecord
+          if (r.status === 'rejected' && !rec.reason) Object.assign(rec, { status: 'failed', errorCode: 'aborted', reason: 'The request was cancelled before this read ran.' })
+        })
       }
 
       settle()
@@ -378,6 +455,7 @@ export function createExecutor(deps: { registry: Registry; dispatcher: Dispatche
       return {
         steps: [...records.values()],
         ctx: next,
+        stats: { waves: waves.length, maxParallel: pool.maxInFlight, readLimit, ...(readCache && input.flags?.dataCache ? { cache: cacheStats } : {}) },
         ...(held.length ? { held: { plan: { kind: 'plan' as const, steps: held.map((h) => ({ ...h, dependsOn: h.dependsOn.filter((d) => heldIds.has(d)) })) }, scope: heldScope } } : {}),
       }
     },

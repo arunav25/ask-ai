@@ -1,10 +1,14 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import type { Config } from '../../src/config.js'
 import { createMockProvider } from '../../src/llm/mockProvider.js'
 import { seedDataDir } from '../../src/storage/seed.js'
 import { stateHash } from '../../src/storage/stateHash.js'
 import { type TestApp, cleanup, startApp, tempDir } from '../helpers.js'
 import { clarifyEmail, createContact, createContactWithOwner, planFixture } from './scripts.js'
 
+/** The guarantees below must hold on the baseline and on the improved path. */
+const MODES: Array<[string, Partial<Config>]> = [['baseline', {}], ['improved', { ASK_AI_IMPROVED: true }]]
+let modeConfig: Partial<Config> = {}
 let t: TestApp | undefined
 afterEach(async () => {
   if (t) await t.close()
@@ -16,7 +20,7 @@ async function boot(script: ReturnType<typeof planFixture>[]) {
   const dir = tempDir()
   seedDataDir(dir)
   const provider = createMockProvider({ script })
-  t = await startApp({ dir, provider })
+  t = await startApp({ dir, provider, config: modeConfig })
   const chat = async (message: string, conversationId?: string) => {
     const res = await t!.app.inject({ method: 'POST', url: '/api/chat', payload: { message, conversationId } })
     return { status: res.statusCode, body: res.json() }
@@ -28,7 +32,10 @@ async function boot(script: ReturnType<typeof planFixture>[]) {
 
 const EMAIL = 'sarah.chen.j1@example.test'
 
-describe('J1 through the chat service with the mock provider', () => {
+describe.each(MODES)('J1 through the chat service with the mock provider [%s]', (_label, config) => {
+  beforeEach(() => {
+    modeConfig = config
+  })
   it('asks one question when the email is missing, then creates and verifies one contact', async () => {
     const { chat, contacts, traces, provider } = await boot([
       planFixture(clarifyEmail('Sarah', 'Chen'), { excludes: '@' }),
