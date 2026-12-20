@@ -15,8 +15,8 @@ For a fresh project, set up the repository structure and document the commands y
 ## Phase 2 | First working chat flow
 
 - [x] Build registry loading, schema validation, handler dispatch, permission checks and structured errors. Evidence: `npm test` (server/test/registry.spec.ts), `npm run catalog:check`.
-- [x] Complete J1 through the real chat and provider path. Test missing email, valid creation, owner assignment and duplicate retry. Evidence: `npm test` (server/test/agent/j1.spec.ts), `npm run test:e2e` (e2e/j1.spec.ts).
-- [x] Show meaningful progress, actual results and a recoverable failure in the UI. Verify the new contact via a separate read. Evidence: `npm test` (web/test/RunCard.spec.ts, server/test/agent/j1.spec.ts), `npm run test:e2e` (e2e/j1.spec.ts). Progress is shown from the returned run (no streaming yet).
+- [ ] Complete J1 through the real chat and provider path. Test missing email, valid creation, owner assignment and duplicate retry.
+- [ ] Show meaningful progress, actual results and a recoverable failure in the UI. Verify the new contact via a separate read.
 - [ ] Implement confirmation preview, approve, decline and stale-plan handling before adding bulk operations.
 
 ## Phase 3 | Complete the catalog
@@ -701,163 +701,185 @@ Store and organize images and downloadable files.
 
 Configure learning programs and their structure.
 
-- [ ] M40.A01 Create course
-- [ ] M40.A02 Get course details
-- [ ] M40.A03 Search courses
-- [ ] M40.A04 Update course details
-- [ ] M40.A05 Add course section
-- [ ] M40.A06 Reorder course sections
-- [ ] M40.A07 Assign course instructor
-- [ ] M40.A08 Set course prerequisites
-- [ ] M40.A09 Publish course
-- [ ] M40.A10 Archive course
+Evidence: `npm test -- -t "M40"` (server/test/catalog/m40.spec.ts), `npm run catalog:check`.
+
+- [x] M40.A01 Create course
+- [x] M40.A02 Get course details
+- [x] M40.A03 Search courses
+- [x] M40.A04 Update course details
+- [x] M40.A05 Add course section
+- [x] M40.A06 Reorder course sections
+- [x] M40.A07 Assign course instructor
+- [x] M40.A08 Set course prerequisites
+- [x] M40.A09 Publish course
+- [x] M40.A10 Archive course
 
 ### M41 · Lessons
 
 Manage lesson content and completion conditions.
 
-- [ ] M41.A01 Create lesson
-- [ ] M41.A02 Get lesson details
-- [ ] M41.A03 Search lessons
-- [ ] M41.A04 Update lesson content
-- [ ] M41.A05 Attach lesson media
-- [ ] M41.A06 Move lesson to course section
-- [ ] M41.A07 Set lesson release schedule
-- [ ] M41.A08 Set lesson completion criteria
-- [ ] M41.A09 Publish lesson
-- [ ] M41.A10 Unpublish lesson
+Evidence: `npm test -- -t "M41"` (server/test/catalog/m41.spec.ts), `npm run catalog:check`.
+
+- [x] M41.A01 Create lesson
+- [x] M41.A02 Get lesson details
+- [x] M41.A03 Search lessons
+- [x] M41.A04 Update lesson content
+- [x] M41.A05 Attach lesson media
+- [x] M41.A06 Move lesson to course section
+- [x] M41.A07 Set lesson release schedule
+- [x] M41.A08 Set lesson completion criteria
+- [x] M41.A09 Publish lesson
+- [x] M41.A10 Unpublish lesson
 
 ### M42 · Enrollments
 
 Manage learner access and learning progress.
 
-- [ ] M42.A01 Enroll learner in course
-- [ ] M42.A02 Get enrollment details
-- [ ] M42.A03 Search enrollments
-- [ ] M42.A04 Set enrollment expiry
-- [ ] M42.A05 Suspend enrollment
-- [ ] M42.A06 Resume enrollment
-- [ ] M42.A07 Revoke enrollment
-- [ ] M42.A08 Record lesson completion
-- [ ] M42.A09 Get learner progress
-- [ ] M42.A10 Issue course completion certificate
+Evidence: `npm test -- -t "M42"` (server/test/catalog/m42.spec.ts), `npm run catalog:check`.
+
+- [x] M42.A01 Enroll learner in course
+- [x] M42.A02 Get enrollment details
+- [x] M42.A03 Search enrollments
+- [x] M42.A04 Set enrollment expiry
+- [x] M42.A05 Suspend enrollment
+- [x] M42.A06 Resume enrollment
+- [x] M42.A07 Revoke enrollment
+- [x] M42.A08 Record lesson completion
+- [x] M42.A09 Get learner progress
+- [x] M42.A10 Issue course completion certificate
 
 ### M43 · Communities
 
 Operate discussion spaces and moderate content.
 
-- [ ] M43.A01 Create community
-- [ ] M43.A02 Get community details
-- [ ] M43.A03 Update community guidelines
-- [ ] M43.A04 Create discussion channel
-- [ ] M43.A05 Join community
-- [ ] M43.A06 Leave community
-- [ ] M43.A07 Create community post
-- [ ] M43.A08 Reply to community post
-- [ ] M43.A09 Pin community post
-- [ ] M43.A10 Remove reported post
+Evidence: `npm test -- -t "M43"` (server/test/catalog/m43.spec.ts), `npm run catalog:check`.
+
+- [x] M43.A01 Create community
+- [x] M43.A02 Get community details
+- [x] M43.A03 Update community guidelines
+- [x] M43.A04 Create discussion channel
+- [x] M43.A05 Join community
+- [x] M43.A06 Leave community
+- [x] M43.A07 Create community post
+- [x] M43.A08 Reply to community post
+- [x] M43.A09 Pin community post
+- [x] M43.A10 Remove reported post
 
 ### M44 · Memberships
 
 Manage access packages spanning courses and communities.
 
-- [ ] M44.A01 Create membership plan
-- [ ] M44.A02 Get membership plan
-- [ ] M44.A03 List membership plans
-- [ ] M44.A04 Update plan description
-- [ ] M44.A05 Add plan entitlement
-- [ ] M44.A06 Remove plan entitlement
-- [ ] M44.A07 Grant membership to contact
-- [ ] M44.A08 Set membership expiry
-- [ ] M44.A09 Revoke membership
-- [ ] M44.A10 Check member access
+Evidence: `npm test -- -t "M44"` (server/test/catalog/m44.spec.ts), `npm run catalog:check`.
+
+- [x] M44.A01 Create membership plan
+- [x] M44.A02 Get membership plan
+- [x] M44.A03 List membership plans
+- [x] M44.A04 Update plan description
+- [x] M44.A05 Add plan entitlement
+- [x] M44.A06 Remove plan entitlement
+- [x] M44.A07 Grant membership to contact
+- [x] M44.A08 Set membership expiry
+- [x] M44.A09 Revoke membership
+- [x] M44.A10 Check member access
 
 ### M45 · Reviews
 
 Collect and respond to customer reviews.
 
-- [ ] M45.A01 Create review request
-- [ ] M45.A02 Send review request
-- [ ] M45.A03 Cancel unsent review request
-- [ ] M45.A04 List review requests
-- [ ] M45.A05 Record simulated customer review
-- [ ] M45.A06 Search reviews
-- [ ] M45.A07 Get review details
-- [ ] M45.A08 Draft review response
-- [ ] M45.A09 Publish review response
-- [ ] M45.A10 Get review rating summary
+Evidence: `npm test -- -t "M45"` (server/test/catalog/m45.spec.ts), `npm run catalog:check`.
+
+- [x] M45.A01 Create review request
+- [x] M45.A02 Send review request
+- [x] M45.A03 Cancel unsent review request
+- [x] M45.A04 List review requests
+- [x] M45.A05 Record simulated customer review
+- [x] M45.A06 Search reviews
+- [x] M45.A07 Get review details
+- [x] M45.A08 Draft review response
+- [x] M45.A09 Publish review response
+- [x] M45.A10 Get review rating summary
 
 ### M46 · Business Listings
 
 Manage business profiles in simulated directories.
 
-- [ ] M46.A01 Create business listing
-- [ ] M46.A02 Get listing details
-- [ ] M46.A03 Search business listings
-- [ ] M46.A04 Update listing name
-- [ ] M46.A05 Update listing address
-- [ ] M46.A06 Update listing phone
-- [ ] M46.A07 Set listing business hours
-- [ ] M46.A08 Set listing categories
-- [ ] M46.A09 Publish listing to simulated directory
-- [ ] M46.A10 Get listing sync status
+Evidence: `npm test -- -t "M46"` (server/test/catalog/m46.spec.ts), `npm run catalog:check`.
+
+- [x] M46.A01 Create business listing
+- [x] M46.A02 Get listing details
+- [x] M46.A03 Search business listings
+- [x] M46.A04 Update listing name
+- [x] M46.A05 Update listing address
+- [x] M46.A06 Update listing phone
+- [x] M46.A07 Set listing business hours
+- [x] M46.A08 Set listing categories
+- [x] M46.A09 Publish listing to simulated directory
+- [x] M46.A10 Get listing sync status
 
 ### M47 · Support Tickets
 
 Track customer issues and resolution work.
 
-- [ ] M47.A01 Create support ticket
-- [ ] M47.A02 Get ticket details
-- [ ] M47.A03 Search tickets
-- [ ] M47.A04 Assign ticket owner
-- [ ] M47.A05 Set ticket priority
-- [ ] M47.A06 Update ticket status
-- [ ] M47.A07 Add internal ticket note
-- [ ] M47.A08 Reply to ticket requester
-- [ ] M47.A09 Link ticket to contact
-- [ ] M47.A10 Get ticket SLA status
+- [x] M47.A01 Create support ticket
+- [x] M47.A02 Get ticket details
+- [x] M47.A03 Search tickets
+- [x] M47.A04 Assign ticket owner
+- [x] M47.A05 Set ticket priority
+- [x] M47.A06 Update ticket status
+- [x] M47.A07 Add internal ticket note
+- [x] M47.A08 Reply to ticket requester
+- [x] M47.A09 Link ticket to contact
+- [x] M47.A10 Get ticket SLA status
+
+Evidence: `npm run build && npx vitest run server/test/catalog/M47.spec.ts` (smoke and invalid-input tests per action), `npm run catalog:check` (M47 10/10), server/test/catalog/registry-batchH.spec.ts (effects), server/test/seed-batchH.spec.ts (seed determinism).
 
 ### M48 · Users
 
 Manage platform user accounts and access.
 
-- [ ] M48.A01 Invite user
+- [x] M48.A01 Invite user
 - [x] M48.A02 Get user profile
 - [x] M48.A03 List users
-- [ ] M48.A04 Update user profile
-- [ ] M48.A05 Assign user role
-- [ ] M48.A06 Revoke user role
-- [ ] M48.A07 Deactivate user
-- [ ] M48.A08 Reactivate user
-- [ ] M48.A09 List user permissions
-- [ ] M48.A10 View user audit activity
+- [x] M48.A04 Update user profile
+- [x] M48.A05 Assign user role
+- [x] M48.A06 Revoke user role
+- [x] M48.A07 Deactivate user
+- [x] M48.A08 Reactivate user
+- [x] M48.A09 List user permissions
+- [x] M48.A10 View user audit activity
+
+Evidence: `npm run build && npx vitest run server/test/catalog/M48.spec.ts` (smoke and invalid-input tests per action), `npm run catalog:check` (M48 10/10), server/test/catalog/registry-batchH.spec.ts (effects), server/test/seed-batchH.spec.ts (seed determinism).
 
 ### M49 · Teams
 
 Organize users and shared work allocation.
 
-- [ ] M49.A01 Create team
-- [ ] M49.A02 Get team details
-- [ ] M49.A03 List teams
-- [ ] M49.A04 Rename team
-- [ ] M49.A05 Add team member
-- [ ] M49.A06 Remove team member
-- [ ] M49.A07 Assign team manager
-- [ ] M49.A08 Set team assignment strategy
-- [ ] M49.A09 Get team workload
-- [ ] M49.A10 Archive team
+- [x] M49.A01 Create team
+- [x] M49.A02 Get team details
+- [x] M49.A03 List teams
+- [x] M49.A04 Rename team
+- [x] M49.A05 Add team member
+- [x] M49.A06 Remove team member
+- [x] M49.A07 Assign team manager
+- [x] M49.A08 Set team assignment strategy
+- [x] M49.A09 Get team workload
+- [x] M49.A10 Archive team
+
+Evidence: `npm run build && npx vitest run server/test/catalog/M49.spec.ts` (smoke and invalid-input tests per action), `npm run catalog:check` (M49 10/10), server/test/catalog/registry-batchH.spec.ts (effects), server/test/seed-batchH.spec.ts (seed determinism).
 
 ### M50 · Reports
 
 Query business metrics and manage saved reports.
 
-- [ ] M50.A01 Create saved report
-- [ ] M50.A02 Get report definition
-- [ ] M50.A03 List saved reports
-- [ ] M50.A04 Update report filters
-- [ ] M50.A05 Set report date range
-- [ ] M50.A06 Set report grouping
-- [ ] M50.A07 Run report
-- [ ] M50.A08 Compare report periods
-- [ ] M50.A09 Export report results
-- [ ] M50.A10 Schedule report delivery
+- [x] M50.A01 Create saved report
+- [x] M50.A02 Get report definition
+- [x] M50.A03 List saved reports
+- [x] M50.A04 Update report filters
+- [x] M50.A05 Set report date range
+- [x] M50.A06 Set report grouping
+- [x] M50.A07 Run report
+- [x] M50.A08 Compare report periods
+- [x] M50.A09 Export report results
+- [x] M50.A10 Schedule report delivery
+
+Evidence: `npm run build && npx vitest run server/test/catalog/M50.spec.ts` (smoke and invalid-input tests per action), `npm run catalog:check` (M50 10/10), server/test/catalog/registry-batchH.spec.ts (effects), server/test/seed-batchH.spec.ts (seed determinism).

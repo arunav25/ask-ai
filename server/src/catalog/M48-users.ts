@@ -1,70 +1,23 @@
-import { z } from 'zod'
-import { defineAction, defineModule } from '../registry/types.js'
-import { mustFind, read } from './_shared/errors.js'
-import { likeContains, paginate } from './_shared/page.js'
-import { idSchema, pageInput, pageOutput } from './_shared/schemas.js'
+import { defineAction, defineModule } from '../registry/index.js'
+import { act } from '../handlers/kit.js'
+import * as u from '../handlers/users.js'
 
-const M = 'M48'
-const userOut = z
-  .object({ id: z.string(), name: z.string(), email: z.string(), role: z.string(), active: z.boolean() })
-  .strict()
-
-const A02 = defineAction({
-  id: 'M48.A02',
-  moduleId: M,
-  name: 'Get user profile',
-  description: 'Returns one platform user with role and active state. Use when: checking who a user is, confirming a rep is active. Returns: the user.',
-  input: z.object({ id: idSchema }).strict(),
-  output: userOut,
-  effects: ['read'],
-  execute: (i, ctx) =>
-    read(ctx, (s) => {
-      const u = mustFind(s.repos.users, i.id, 'User')
-      return { id: u.id, name: u.name, email: u.email, role: u.role, active: u.active }
-    }),
-})
-
-const A03 = defineAction({
-  id: 'M48.A03',
-  moduleId: M,
-  name: 'List users',
-  description: 'Lists platform users (sales reps, managers) by name or email text, active only by default. Use when: finding a user or rep by name; resolving an owner, assignee or rep name to a user id before assigning an owner. Returns: a page of users with ids; empty list when nothing matches.',
-  input: z
-    .object({
-      query: z.string().trim().min(1).max(200).optional(),
-      activeOnly: z.boolean().default(true),
-      ...pageInput,
-    })
-    .strict(),
-  output: pageOutput(userOut),
-  effects: ['read'],
-  execute: (i, ctx) =>
-    read(ctx, (s) => {
-      const where = ['u.workspace_id = ?']
-      const params: (string | number)[] = [s.ws]
-      if (i.activeOnly) where.push('u.active = 1')
-      if (i.query) {
-        where.push("(u.name LIKE ? ESCAPE '\\' OR u.email LIKE ? ESCAPE '\\')")
-        params.push(likeContains(i.query), likeContains(i.query))
-      }
-      return paginate(
-        s,
-        {
-          select: 'u.id, u.name, u.email, u.role, u.active',
-          from: 'users u',
-          where: where.join(' AND '),
-          params,
-          order: 'u.name, u.id',
-          map: (r) => ({ id: r.id as string, name: r.name as string, email: r.email as string, role: r.role as string, active: r.active === 1 }),
-        },
-        i,
-      )
-    }),
-})
+const A = (n: number): string => `M48.A${String(n).padStart(2, '0')}`
 
 export default defineModule({
-  id: M,
+  id: 'M48',
   name: 'Users',
-  description: 'Platform user accounts: look up users and reps by name.',
-  actions: [A02, A03],
+  description: 'Manage platform user accounts and access.',
+  actions: [
+    defineAction({ id: A(1), moduleId: 'M48', name: 'Invite user', description: 'Invite a person by email with a role. Simulated: stores a local invite and sends nothing.', input: u.inviteInput, output: u.inviteOutput, effects: ['external'], execute: act(A(1), true, u.inviteUser) }),
+    defineAction({ id: A(2), moduleId: 'M48', name: 'Get user profile', description: 'Read one user with team memberships and permissions.', input: u.getInput, output: u.getOutput, effects: ['read'], execute: act(A(2), false, u.getProfile) }),
+    defineAction({ id: A(3), moduleId: 'M48', name: 'List users', description: 'List users by role, active flag, team or name text.', input: u.listInput, output: u.listOutput, effects: ['read'], execute: act(A(3), false, u.listUsers) }),
+    defineAction({ id: A(4), moduleId: 'M48', name: 'Update user profile', description: 'Change the name, title or phone of a user.', input: u.updateInput, output: u.userOut, effects: ['write'], execute: act(A(4), true, u.updateProfile) }),
+    defineAction({ id: A(5), moduleId: 'M48', name: 'Assign user role', description: 'Give an active user a new role. The last active admin cannot lose the admin role.', input: u.assignRoleInput, output: u.assignRoleOutput, effects: ['write'], execute: act(A(5), true, u.assignRole) }),
+    defineAction({ id: A(6), moduleId: 'M48', name: 'Revoke user role', description: 'Remove a role the user holds. The user falls back to the baseline rep role.', input: u.revokeRoleInput, output: u.userOut, effects: ['destructive'], execute: act(A(6), true, u.revokeRole) }),
+    defineAction({ id: A(7), moduleId: 'M48', name: 'Deactivate user', description: 'Deactivate a user. Reports open work, or reassigns tasks and unassigns tickets when asked.', input: u.deactivateInput, output: u.deactivateOutput, effects: ['destructive'], execute: act(A(7), true, u.deactivateUser) }),
+    defineAction({ id: A(8), moduleId: 'M48', name: 'Reactivate user', description: 'Restore an inactive user.', input: u.reactivateInput, output: u.userOut, effects: ['write'], execute: act(A(8), true, u.reactivateUser) }),
+    defineAction({ id: A(9), moduleId: 'M48', name: 'List user permissions', description: 'List the permissions a user holds through the role. Inactive users hold none.', input: u.permissionsInput, output: u.permissionsOutput, effects: ['read'], execute: act(A(9), false, u.listPermissions) }),
+    defineAction({ id: A(10), moduleId: 'M48', name: 'View user audit activity', description: 'List audit events where the user acted or was the target.', input: u.auditInput, output: u.auditOutput, effects: ['read'], execute: act(A(10), false, u.viewAudit) }),
+  ],
 })

@@ -37,7 +37,10 @@ steps:
       mkdir -p "$out"
       cd repo
       sha="$(cat "$out/sha")"
-      git fetch -q origin master
+      # The runner's checkout can be shallow or single-branch (the task branch), so fetch master into
+      # origin/master explicitly, with full history, before checking ancestry.
+      if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then git fetch -q --unshallow origin || true; fi
+      git fetch -q origin "+refs/heads/master:refs/remotes/origin/master"
       git cat-file -e "$sha^{commit}" 2>/dev/null || git fetch -q origin "$sha"
       git merge-base --is-ancestor "$sha" origin/master || { echo "$sha is not on master"; exit 1; }
       git checkout -q --detach "$sha"

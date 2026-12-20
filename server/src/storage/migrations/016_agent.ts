@@ -1,7 +1,7 @@
 import type { Migration } from '../migrate.js'
 
-export const migration014: Migration = {
-  version: 14,
+export const migration016: Migration = {
+  version: 16,
   name: 'agent',
   up(db) {
     db.exec(`
