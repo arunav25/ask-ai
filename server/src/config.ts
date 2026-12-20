@@ -7,11 +7,14 @@ const nonEmpty = (name: string) => z.string().min(1, `${name} must not be empty`
 /** Strict boolean. z.coerce.boolean would turn "false" into true. */
 const flag = z.enum(['true', 'false', '1', '0']).transform((v) => v === 'true' || v === '1')
 
+/** Source of the built-in (Anthropic) default rates. */
+export const DEFAULT_PRICE_SOURCE = 'https://docs.claude.com/en/docs/about-claude/pricing'
+
 export const envSchema = z
   .object({
     PORT: z.coerce.number().int().min(1).max(65535).default(3000),
     HOST: nonEmpty('HOST').default('0.0.0.0'),
-    ASK_AI_LLM_PROVIDER: z.enum(['mock', 'anthropic']).default('mock'),
+    ASK_AI_LLM_PROVIDER: z.enum(['mock', 'anthropic', 'gemini', 'openai']).default('mock'),
     ASK_AI_DATA_DIR: nonEmpty('ASK_AI_DATA_DIR').default('./data'),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
     ASK_AI_LLM_TIMEOUT_MS: z.coerce.number().int().min(100).max(120_000).default(15_000),
@@ -43,6 +46,10 @@ export const envSchema = z
     ASK_AI_MOCK_SCRIPT: z.string().min(1).optional(),
     ANTHROPIC_API_KEY: z.string().min(1).optional(),
     ANTHROPIC_MODEL: nonEmpty('ANTHROPIC_MODEL').default('claude-sonnet-5-5'),
+    GEMINI_API_KEY: z.string().min(1).optional(),
+    GEMINI_MODEL: nonEmpty('GEMINI_MODEL').optional(),
+    OPENAI_API_KEY: z.string().min(1).optional(),
+    OPENAI_MODEL: nonEmpty('OPENAI_MODEL').optional(),
     ASK_AI_LLM_MAX_RETRIES: z.coerce.number().int().min(0).max(5).default(2),
     ASK_AI_LLM_BACKOFF_MS: z.coerce.number().int().min(0).max(5_000).default(250),
     ASK_AI_LLM_BACKOFF_CAP_MS: z.coerce.number().int().min(0).max(30_000).default(2_000),
@@ -55,12 +62,12 @@ export const envSchema = z
     ASK_AI_LLM_MAX_REPAIRS: z.coerce.number().int().min(0).max(3).default(1),
     ASK_AI_LLM_MAX_TOKENS: z.coerce.number().int().min(1).max(8_192).default(1_024),
     ASK_AI_LLM_TOTAL_TIMEOUT_MS: z.coerce.number().int().min(100).max(300_000).default(20_000),
-    // Prices in USD per million tokens. Used only when the provider is anthropic. See docs/LLM.md.
+    // Prices in USD per million tokens. Defaults are Anthropic's. Gemini and OpenAI need explicit rates. See docs/LLM.md.
     ASK_AI_PRICE_INPUT_PER_MTOK: price(3),
     ASK_AI_PRICE_OUTPUT_PER_MTOK: price(15),
     ASK_AI_PRICE_CACHE_READ_PER_MTOK: price(0.3),
     ASK_AI_PRICE_CACHE_WRITE_PER_MTOK: price(3.75),
-    ASK_AI_PRICE_SOURCE: z.string().regex(/^https:\/\/\S+$/, 'must be an https URL').default('https://docs.claude.com/en/docs/about-claude/pricing'),
+    ASK_AI_PRICE_SOURCE: z.string().regex(/^https:\/\/\S+$/, 'must be an https URL').default(DEFAULT_PRICE_SOURCE),
     ASK_AI_PRICE_AS_OF: z.string().regex(/^(\d{4}-\d{2}-\d{2})$/, 'must be YYYY-MM-DD').default('2026-12-20'),
   })
   .superRefine((v, ctx) => {
@@ -77,6 +84,14 @@ export const envSchema = z
         path: ['ANTHROPIC_API_KEY'],
         message: 'required when ASK_AI_LLM_PROVIDER=anthropic',
       })
+    }
+    for (const [provider, key, model] of [
+      ['gemini', 'GEMINI_API_KEY', 'GEMINI_MODEL'],
+      ['openai', 'OPENAI_API_KEY', 'OPENAI_MODEL'],
+    ] as const) {
+      if (v.ASK_AI_LLM_PROVIDER !== provider) continue
+      if (!v[key]) ctx.addIssue({ code: 'custom', path: [key], message: `not_configured: required when ASK_AI_LLM_PROVIDER=${provider}` })
+      if (!v[model]) ctx.addIssue({ code: 'custom', path: [model], message: `not_configured: required when ASK_AI_LLM_PROVIDER=${provider}` })
     }
   })
 

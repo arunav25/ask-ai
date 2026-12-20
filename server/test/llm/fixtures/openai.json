@@ -1,0 +1,12 @@
+{
+  "json": {
+    "model": "m",
+    "choices": [{ "index": 0, "finish_reason": "stop", "message": { "role": "assistant", "content": "{\"intent\":\"list\"}" } }],
+    "usage": { "prompt_tokens": 100, "completion_tokens": 8, "prompt_tokens_details": { "cached_tokens": 40 } }
+  },
+  "text": {
+    "model": "m",
+    "choices": [{ "index": 0, "finish_reason": "stop", "message": { "role": "assistant", "content": "hello" } }],
+    "usage": { "prompt_tokens": 5, "completion_tokens": 1 }
+  }
+}

@@ -1,12 +1,12 @@
 # LLM adapter
 
-One interface serves two providers. `ASK_AI_LLM_PROVIDER=mock` is the default for dev, test and CI. `anthropic` needs `ANTHROPIC_API_KEY`. Without it, startup fails with a config error that names the variable.
+One interface serves four providers. `ASK_AI_LLM_PROVIDER=mock` is the default for dev, test and CI. `anthropic` needs `ANTHROPIC_API_KEY`. `gemini` needs `GEMINI_API_KEY` and `GEMINI_MODEL`. `openai` needs `OPENAI_API_KEY` and `OPENAI_MODEL`. Without them, startup fails with a `not_configured` config error that names the variable.
 
 ## Interface
 
 `LlmClient.complete({ system, messages, tools | schema, maxTokens, timeoutMs, validate? })` returns `{ output, usage: { input, output, cacheRead, cacheWrite }, calls, latencyMs, costUsd }`. Output is text, schema-valid JSON or a tool call. The code is in `server/src/llm/`.
 
-- `LlmProvider.attempt` is one raw call. The Anthropic provider and the mock implement it.
+- `LlmProvider.attempt` is one raw call. The Anthropic, Gemini and OpenAI providers and the mock implement it.
 - `createLlmClient` (`resilience.ts`) adds the timeout per attempt, retries and repair. It reports every attempt to a sink.
 - Errors are `LlmError` with a code: `timeout`, `rate_limited`, `provider_error`, `validation`, `permission`, `invalid_output`, `not_configured`, `aborted`.
 
@@ -40,3 +40,13 @@ The mock takes a script (`mockScript.ts`): replies, tool calls, errors, hangs an
 ## Planner
 
 The agent calls `llm.complete` once per turn with `purpose: 'plan'`. The plan validator is the `validate` hook, so the existing bounded repair applies. See [AGENT.md](AGENT.md). The mock provider accepts a JSON fixture list through `ASK_AI_MOCK_SCRIPT` (tests and e2e only).
+
+## Gemini and OpenAI (bring your own key)
+
+`geminiProvider.ts` (`generateContent`) and `openaiProvider.ts` (Chat Completions) call the REST APIs with `fetch`. There is no SDK. The key goes in a header, never in the URL.
+
+- Structured output uses the native JSON schema mode (`responseJsonSchema`, `response_format: json_schema` with `strict: false`). A body that does not parse comes back as text, so the planner's validator flags it and the existing repair loop runs. Output cut off by the token limit fails at once with `invalid_output`.
+- Usage: both APIs count cached tokens inside the prompt count. The adapters subtract them, so `input`, `cacheRead` and `output` stay disjoint. Gemini thinking tokens count as output. Cache write is always 0.
+- Errors: 401 and 403 are `not_configured`. 429 is retryable and honours `Retry-After` (the retry waits at least that long, within the request time budget). 5xx and network failures are transient. Other 4xx are `validation` and not retried. Messages come from a fixed vocabulary and never echo the response body.
+- Pricing: no rates are built in. Set `ASK_AI_PRICE_*`, `ASK_AI_PRICE_SOURCE` and `ASK_AI_PRICE_AS_OF` from the provider's pricing page. Without `ASK_AI_PRICE_SOURCE`, the ledger records zero cost with the source `unset`.
+- Tests use recorded response fixtures (`server/test/llm/fixtures/`) and an injected fetch. A live check needs a key and is left to a human.
