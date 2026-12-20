@@ -24,7 +24,7 @@ For a fresh project, set up the repository structure and document the commands y
 - [ ] Load all entries listed below. Give each action a description, input/output schemas, effect classification and handler.
 - [ ] Seed linked records for every domain. Exercise each action against valid state, checking typed results or state changes. Include validation and failure tests.
 - [ ] Confirm all 50 modules contain exactly 10 distinct IDs each (checker exists: `npm run catalog:check -- --strict`; stays open until modules land). Fail CI on missing, duplicate or extra IDs, dummy handlers or missing tests.
-- [x] Demonstrate new registration without modifying core agent code, using a test-only extension outside the shipped catalog. Evidence: `npm test` (registry.spec.ts, fixture server/test/fixtures/extension/M99.ts).
+- [ ] Demonstrate new registration without modifying core agent code, using a test-only extension outside the shipped catalog. Evidence: `npm test` (registry.spec.ts, fixture server/test/fixtures/extension/M99.ts).
 
 ## Phase 4 | Multi-turn planning and execution
 
