@@ -1,4 +1,6 @@
 # Stage "Approve": hard gate before a human merges.
+# If GitHub reports the PR as conflicting with master, the gate sends the task back to Implement with a
+# merge-conflict artifact (bounded by max_rebase_rounds) instead of scoring it.
 # Task analysis's intake estimates (clarity, complexity, verifiability) are reported but not gated.
 # Fails unless every other task check scores at least 3/5, GitHub Actions CI on the PR head is green, and the
 # PR head is the commit Review verified and scored (a later push needs a new Review).
@@ -19,6 +21,10 @@ inputs:
     type: number
     default: 0.6
     description: Lowest allowed score / max_score for any check (0.6 = 3 of 5).
+  max_rebase_rounds:
+    type: number
+    default: 2
+    description: How many times a conflicting PR is sent back to Implement to merge master before a human must step in.
   ci_wait_minutes:
     type: number
     default: 15
@@ -89,6 +95,14 @@ steps:
         sleep 30
       done
       echo "$head" > "$out/head"
+      # GitHub computes mergeability lazily: null means not computed yet, so ask again.
+      mergeable=null
+      for i in 1 2 3 4 5 6; do
+        mergeable="$(gh api "repos/$REPO/pulls/$pr" --jq '.mergeable' 2>/dev/null || echo null)"
+        [ "$mergeable" != "null" ] && break; sleep 5
+      done
+      echo "$mergeable" > "$out/mergeable"
+      echo "mergeable into master: $mergeable"
       jq -r '.[] | "\(.conclusion // .status)\t\(.name)"' "$out/ci.json"
       exit 0
 
@@ -101,6 +115,23 @@ steps:
       const { rows, failing, estimates = [] } = JSON.parse(fs.readFileSync(dir + "scores.json", "utf8"));
       const ci = JSON.parse(fs.readFileSync(dir + "ci.json", "utf8"));
       const head = fs.readFileSync(dir + "head", "utf8").trim();
+      const mergeable = fs.existsSync(dir + "mergeable") ? fs.readFileSync(dir + "mergeable", "utf8").trim() : "null";
+      if (mergeable === "false") {
+        // Another task merged first and touched the same files. Send the task back to Implement to merge
+        // master into its branch; Test gate, Review and this gate then run again on the new commit.
+        let round = 0;
+        try { const a = await superplane.artifacts.get({ key: "rebase-round" }); round = Number(a?.body ?? a?.content ?? 0) || 0; } catch {}
+        const max = Number("{{ inputs.max_rebase_rounds }}") || 2;
+        await superplane.artifacts.add({ type: "markdown", key: "verify-gate-result", title: "Verify gate result",
+          body: JSON.stringify({ result: "fail", head, reason: "merge-conflict", at: new Date().toISOString() }) });
+        if (round >= max) throw new Error(`The PR still conflicts with master after ${round} rebase rounds. A human must resolve it.`);
+        await superplane.artifacts.add({ type: "markdown", key: "rebase-round", title: "Rebase round", body: String(round + 1) });
+        await superplane.artifacts.add({ type: "markdown", key: "merge-conflict", title: "Merge conflict with master",
+          body: `The pull request (head ${head.slice(0, 7)}) no longer merges cleanly into master: other tasks merged first and touched the same files.` });
+        await superplane.tasks.move({ stage: "Implement" });
+        console.log(`PR conflicts with master. Sent back to Implement to merge master (round ${round + 1} of ${max}).`);
+        process.exit(0);
+      }
       let verified = "";
       try { const a = await superplane.artifacts.get({ key: "verify-head" }); verified = String(a?.body ?? a?.content ?? "").trim(); } catch {}
       const freshOk = verified !== "" && verified === head;

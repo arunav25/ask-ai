@@ -128,9 +128,6 @@ stages:
       - id: verify-gate
         name: Verify gate
         uses: automations/verify-gate.yaml
-      - id: rebase
-        name: Rebase on master
-        uses: automations/rebase.yaml
       - id: promote
         name: Promote on merge
         uses: automations/promote.yaml
