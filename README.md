@@ -12,6 +12,7 @@ Conversational assistant that completes work across a simulated CRM. Users descr
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): diagram, turn lifecycle, registration example, trade-offs, limitations, growth
 - [docs/AGENT.md](docs/AGENT.md), [docs/LLM.md](docs/LLM.md), [docs/RECOVERY.md](docs/RECOVERY.md), [docs/UI.md](docs/UI.md): agent, model adapter, recovery and chat UI
 - [docs/EVAL.md](docs/EVAL.md), [docs/BENCHMARKS.md](docs/BENCHMARKS.md): evaluation and benchmark runners
+- [docs/AUDIT.md](docs/AUDIT.md): acceptance audit of R01–R14 with outstanding work, failed checks, unmeasured values and optional items
 - [docs/TESTING.md](docs/TESTING.md), [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md): test layers and common failures
 
 Every committed latency, cost and quality number comes from the mock provider. Live values are `unmeasured`.

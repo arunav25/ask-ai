@@ -53,8 +53,8 @@ For a fresh project, set up the repository structure and document the commands y
 - [ ] Prepare a 2–5 minute recording. Suggested four-minute sequence below. Use real results.
   - [x] Script and checklist prepared (not the recording): `docs/DEMO.md`, replayed on the mock provider by `npm run demo:check`; reset with `npm run demo:reset`; consistency tests in `server/test/demo/`. Segment 6 quotes mock figures from `docs/evidence/bench/report.json`; live results stay unmeasured.
   - [x] The recording itself: `npm run demo:record` drives the six segments with captions and writes `demo-out/ask-ai-demo.webm` (4:15 measured, 2:00–5:00 enforced). Smoke in CI: `npm run demo:record -- --smoke`. See `docs/DEMO.md`.
-- [ ] Package the repository, README, demo video, evaluation dataset, runner, benchmark report and sanitized traces. Confirm access to the final GitHub repository and video before marking submission complete.
-- [ ] Review R01–R14 against evidence. Report outstanding work, failed checks, unmeasured values and optional items separately.
+- [ ] Package the repository, README, demo video, evaluation dataset, runner, benchmark report and sanitized traces. Confirm access to the final GitHub repository and video before marking submission complete. Audit (docs/AUDIT.md): dataset, runner, benchmark report and traces are present; the video is missing and the repository is private, so access is unconfirmed.
+- [x] Review R01–R14 against evidence. Report outstanding work, failed checks, unmeasured values and optional items separately. Evidence: [docs/AUDIT.md](docs/AUDIT.md), [docs/evidence/audit/commands.txt](docs/evidence/audit/commands.txt). R13 and R14 are outstanding; the audit found 3 improved-path regressions in the mock benchmark.
 
 | Demo time | Show |
 | --- | --- |
@@ -71,12 +71,12 @@ Replace each pending entry with actual commands, test names, trace IDs or artifa
 
 | Product IDs | Required evidence | Status |
 | --- | --- | --- |
-| R01–R03 | Chat smoke test, registry manifest, seed/reset and handler reports | Pending |
-| R04–R06 | Routing, context and cross-module tests for J1–J6 | Pending |
-| R07–R08 | Confirmation, cancellation, progress, failure and unsupported traces | Confirmation, decline, stale, drift, retry and partial failure covered: `npm test` (server/test/agent/confirmation.spec.ts), `npm run test:e2e` (e2e/confirmation.spec.ts). The unsupported-request trace evidence stays open. |
-| R09–R10 | Coverage, predeclared targets, comparable runs and benchmark report | Pending |
-| R11–R12 | Clean-checkout verification and complete README | Pending |
-| R13–R14 | Video, repository and accessible submission artifacts | Pending |
+| R01–R03 | Chat smoke test, registry manifest, seed/reset and handler reports | Verified. `npm run verify:clean` (start-server, health, chat, seed, reset, reseed-hash), `npm run catalog:check -- --strict`, server/test/agent/j1.spec.ts, server/test/registry.spec.ts, server/test/seed.spec.ts, `npm run test:smoke-actions` (500/500). See docs/AUDIT.md. |
+| R04–R06 | Routing, context and cross-module tests for J1–J6 | Verified (mock planner). server/test/agent/retrieval.spec.ts, followups.spec.ts, fanout.spec.ts, j3.spec.ts, `npm run eval -- --provider mock` (168/168). See docs/AUDIT.md. |
+| R07–R08 | Confirmation, cancellation, progress, failure and unsupported traces | Confirmation, decline, stale, drift, retry and partial failure covered: `npm test` (server/test/agent/confirmation.spec.ts), `npm run test:e2e` (e2e/confirmation.spec.ts). Unsupported requests: `npm run eval -- --provider mock` (category unsupported 13/13), server/test/agent/recovery/. Verified per docs/AUDIT.md. |
+| R09–R10 | Coverage, predeclared targets, comparable runs and benchmark report | R09 verified: docs/evidence/eval/coverage.md, docs/evidence/smoke-actions/report.md, traces in docs/evidence/eval/traces/. R10 verified on mock, live unmeasured: docs/benchmarks/targets.json, docs/evidence/bench/report.md. Failed: 3 improved-path regressions (E-multi-005, -006, -013). See docs/AUDIT.md. |
+| R11–R12 | Clean-checkout verification and complete README | Verified. `npm run verify:clean` passed (docs/evidence/clean-checkout.md, docs/evidence/audit/commands.txt), `npm run docs:check`, README R12 topic index. |
+| R13–R14 | Video, repository and accessible submission artifacts | Outstanding. No demo video in the repository, and the repository is private, so reviewer access is unconfirmed. A person must record and confirm. See docs/AUDIT.md. |
 
 ## Action catalog
 
