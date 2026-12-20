@@ -104,7 +104,8 @@ describe('J6 overdue invoices', () => {
   it('has a reminder template wired to the workspace and only the named sent emails', () => {
     expect(r.workspace.get().reminderTemplateId).toBe('tpl-invoice-reminder')
     expect(r.templates.getOrThrow('tpl-invoice-reminder').body).toContain('{{invoice.number}}')
-    expect(ids(r.emails.list({ where: { status: 'sent' } }))).toEqual([
+    // Comms fixtures (email-c-*) are outside the J6 data set.
+    expect(ids(r.emails.list({ where: { status: 'sent' } })).filter((x) => !x.startsWith('email-c-'))).toEqual([
       'email-hist-chen', 'email-rem-lastweek-1', 'email-rem-lastweek-2', 'email-rem-week',
     ])
   })
