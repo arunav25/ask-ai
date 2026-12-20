@@ -3,7 +3,7 @@ export const LEAD_STATUSES = ['new', 'contacted', 'qualified', 'unqualified', 'c
 export const MESSAGE_DIRECTIONS = ['inbound', 'outbound'] as const
 export const CHANNELS = ['email', 'sms', 'chat', 'facebook'] as const
 /** 'sent' is a simulated local state. Nothing leaves the machine. */
-export const EMAIL_STATUSES = ['draft', 'sent', 'failed'] as const
+export const EMAIL_STATUSES = ['draft', 'scheduled', 'sent', 'received', 'failed', 'cancelled'] as const
 export const EMAIL_KINDS = ['reminder', 'general'] as const
 export const APPOINTMENT_STATUSES = ['booked', 'cancelled', 'completed'] as const
 export const AVAILABILITY_KINDS = ['working', 'time_off'] as const
@@ -121,12 +121,26 @@ export interface Lead extends BaseRow {
   disqualifiedReason: string | null
   convertedOpportunityId: string | null
 }
-export interface MessageTemplate extends BaseRow { name: string; kind: TemplateKind; subject: string | null; body: string }
+export interface MessageTemplate extends BaseRow {
+  name: string
+  kind: TemplateKind
+  subject: string | null
+  body: string
+  archivedAt: string | null
+  /** JSON text: declared variables, `[{name, required, sample}]`. */
+  variablesJson: string
+  /** Number of the current content. Older content is kept in template_versions. */
+  headVersion: number
+}
 export interface CrmConversation extends BaseRow {
   contactId: string
   leadId: string | null
   channel: Channel
   lastMessageAt: string | null
+  status: 'open' | 'closed'
+  ownerId: string | null
+  unread: boolean
+  closedAt: string | null
 }
 export interface CrmMessage extends BaseRow {
   conversationId: string
@@ -134,6 +148,9 @@ export interface CrmMessage extends BaseRow {
   channel: Channel
   body: string
   sentAt: string
+  /** Internal comments are stored as outbound rows but are never traffic to the contact. */
+  kind: 'message' | 'internal_comment'
+  authorId: string | null
 }
 export interface Email extends BaseRow {
   contactId: string
@@ -144,6 +161,12 @@ export interface Email extends BaseRow {
   subject: string
   body: string
   sentAt: string | null
+  direction: MessageDirection
+  /** The recipient (outbound) or sender (inbound) address. */
+  address: string | null
+  conversationId: string | null
+  scheduledAt: string | null
+  failedReason: string | null
 }
 export interface Appointment extends BaseRow {
   contactId: string

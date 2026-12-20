@@ -1,8 +1,8 @@
 import { makeTitle } from '../../chat/title.js'
 import type { Migration } from '../migrate.js'
 
-export const migration019: Migration = {
-  version: 19,
+export const migration020: Migration = {
+  version: 20,
   name: 'chat_ui',
   up(db) {
     db.exec(`

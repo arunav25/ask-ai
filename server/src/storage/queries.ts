@@ -105,14 +105,14 @@ export function createQueries(db: Db, workspaceId: string): DomainQueries {
     lastInboundAfterOutreach(leadId) {
       const first = db.get<{ t: string | null }>(
         `SELECT MIN(m.sent_at) AS t FROM crm_messages m JOIN crm_conversations c ON c.id = m.conversation_id
-         WHERE c.workspace_id = ? AND c.lead_id = ? AND m.direction = 'outbound'`,
+         WHERE c.workspace_id = ? AND c.lead_id = ? AND m.direction = 'outbound' AND m.kind = 'message'`,
         workspaceId,
         leadId,
       )?.t
       if (!first) return 'never_contacted'
       const reply = db.get(
         `SELECT 1 AS x FROM crm_messages m JOIN crm_conversations c ON c.id = m.conversation_id
-         WHERE c.workspace_id = ? AND c.lead_id = ? AND m.direction = 'inbound' AND m.sent_at > ? LIMIT 1`,
+         WHERE c.workspace_id = ? AND c.lead_id = ? AND m.direction = 'inbound' AND m.kind = 'message' AND m.sent_at > ? LIMIT 1`,
         workspaceId,
         leadId,
         first,
