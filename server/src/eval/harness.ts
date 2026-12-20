@@ -8,7 +8,6 @@ import type { FaultRule } from '../agent/recovery/faults.js'
 import { loadConfig } from '../config.js'
 import { type MockProvider, createMockProvider } from '../llm/mockProvider.js'
 import type { MockFixture } from '../llm/mockScript.js'
-import type { LlmRequest } from '../llm/types.js'
 import { type Registry, loadRegistry } from '../registry/index.js'
 import { fixedClock, sequentialIds } from '../runtime.js'
 import { type Db, openDb } from '../storage/db.js'
@@ -32,28 +31,9 @@ export interface ScenarioApp {
   dispose(): Promise<void>
 }
 
-/** Fixtures in the script that are never consumed. */
-export const REUSABLE_FIXTURES = 1
-
-const isRepair = (req: LlmRequest): boolean => req.messages.some((m) => m.role === 'user' && m.content.startsWith('Previous answer failed validation'))
-
-/**
- * One fixture per scripted turn, consumed in order. It reads no user text, so the dataset holds no prompt to action table.
- * A correction round is a second model call within the same turn. The improved path starts one when the plan names an
- * action that was shown only as a stub. That call replays the turn's plan and consumes no fixture, so a scripted
- * turn gives the same result on both paths.
- */
+/** One fixture per scripted turn, consumed in order. It reads no user text, so the dataset holds no prompt to action table. */
 export function scriptFor(s: Scenario): MockFixture[] {
-  let last: unknown
-  const turns = s.turns.map((t): MockFixture => ({
-    when: (req) => req.purpose === 'plan' && !isRepair(req),
-    output: () => {
-      last = t.plan
-      return { kind: 'json' as const, value: t.plan }
-    },
-  }))
-  const repair: MockFixture = { when: (req) => req.purpose === 'plan' && isRepair(req) && last !== undefined, output: () => ({ kind: 'json' as const, value: last }), repeat: true }
-  return [...turns, repair]
+  return s.turns.map((t) => ({ when: (req) => req.purpose === 'plan', output: { kind: 'json' as const, value: t.plan } }))
 }
 
 /**

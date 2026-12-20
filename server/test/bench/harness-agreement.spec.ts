@@ -9,8 +9,8 @@ import { evalRegistry } from '../../src/eval/harness.js'
 import { loadDataset } from '../../src/eval/loader.js'
 import { runScenario } from '../../src/eval/runner.js'
 
-// Two reads in one request. Their second action ranks below the full schema cut, so the improved path shows it as a stub.
-// The planner then makes a correction round. The scripted model must answer it, or the improved run fails with turn0.http.
+// Each scenario scripts one model answer per turn. The improved path shows low ranked actions as stubs.
+// A read-only stub with its required arguments must not cause a correction round: that would need a second answer.
 const IDS = ['E-multi-005', 'E-multi-006', 'E-multi-013']
 const ds = loadDataset()
 const list = ds.scenarios.filter((s) => IDS.includes(s.id))
@@ -29,5 +29,7 @@ describe('eval and bench agree on multi-module scenarios', () => {
     expect(evalStatus).toEqual(allPass)
     expect(benchStatus('baseline')).toEqual(evalStatus)
     expect(benchStatus('improved')).toEqual(evalStatus)
+    // One model call per scripted turn, so no correction round ran on either path.
+    for (const t of traces) expect({ id: t.scenarioId, path: t.path, calls: t.usage.calls }).toEqual({ id: t.scenarioId, path: t.path, calls: list.find((s) => s.id === t.scenarioId)?.turns.length })
   }, 120_000)
 })
