@@ -12,3 +12,4 @@ test-results/
 *.tsbuildinfo
 docs/evidence/smoke-actions/.durations.json
 .audit.json
+eval-out/

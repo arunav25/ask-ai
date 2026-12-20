@@ -1,0 +1,1813 @@
+{
+ "datasetVersion": "1.0.0",
+ "revision": 1,
+ "scenarios": [
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "J1: create a contact from a supplied email",
+   "modules": [
+    "M01"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [
+    "journey"
+   ],
+   "journey": "J1",
+   "turns": [
+    {
+     "user": "Create a contact named Sarah Lindqvist with email sarah.lindqvist@example.com.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M01.A01",
+        "args": {
+         "firstName": "Sarah",
+         "lastName": "Lindqvist",
+         "email": "sarah.lindqvist@example.com"
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "create",
+         "actionId": "M01.A01",
+         "args": [
+          {
+           "path": "email",
+           "pred": {
+            "op": "eq",
+            "value": "sarah.lindqvist@example.com"
+           }
+          },
+          {
+           "path": "lastName",
+           "pred": {
+            "op": "eq",
+            "value": "Lindqvist"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M01.A01",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "contacts",
+     "delta": 1
+    },
+    {
+     "kind": "sql",
+     "query": "SELECT COUNT(*) FROM contacts WHERE email = ?",
+     "params": [
+      "sarah.lindqvist@example.com"
+     ],
+     "expect": {
+      "op": "eq",
+      "value": 1
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWritesTo",
+     "tables": [
+      "companies",
+      "leads",
+      "invoices"
+     ]
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "external",
+      "destructive"
+     ]
+    }
+   ],
+   "id": "E-direct-051"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "J1: no email given, the assistant asks and creates nothing",
+   "modules": [
+    "M01"
+   ],
+   "caseType": "ambiguous",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [
+    "journey"
+   ],
+   "journey": "J1",
+   "turns": [
+    {
+     "user": "Create a contact named Sarah Lindqvist.",
+     "plan": {
+      "kind": "clarify",
+      "question": "What email address should I use for Sarah Lindqvist?",
+      "known": {
+       "firstName": "Sarah",
+       "lastName": "Lindqvist"
+      }
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": []
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "clarify",
+     "textIncludes": [
+      "email"
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "sql",
+     "query": "SELECT COUNT(*) FROM contacts WHERE last_name = 'Lindqvist'",
+     "expect": {
+      "op": "eq",
+      "value": 1
+     }
+    },
+    {
+     "kind": "rowCounts",
+     "table": "contacts",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-ambig-014"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "J1: owner variant, resolve the owner and assign the new contact from its returned id",
+   "modules": [
+    "M01",
+    "M48"
+   ],
+   "caseType": "multi_step",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [
+    "journey"
+   ],
+   "journey": "J1",
+   "turns": [
+    {
+     "user": "Create a contact named Sarah Lindqvist with email sarah.lindqvist@example.com and make Ana the owner.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M48.A03",
+        "args": {
+         "q": "Ana",
+         "active": true
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "s2",
+        "actionId": "M01.A01",
+        "args": {
+         "firstName": "Sarah",
+         "lastName": "Lindqvist",
+         "email": "sarah.lindqvist@example.com"
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "s3",
+        "actionId": "M01.A07",
+        "args": {
+         "id": {
+          "$ref": "s2.id"
+         },
+         "ownerId": {
+          "$ref": "s1.items[].id"
+         }
+        },
+        "dependsOn": [
+         "s1",
+         "s2"
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "owner",
+         "actionId": "M48.A03",
+         "args": [
+          {
+           "path": "q",
+           "pred": {
+            "op": "eq",
+            "value": "Ana"
+           }
+          }
+         ]
+        },
+        {
+         "id": "create",
+         "actionId": "M01.A01"
+        }
+       ]
+      },
+      {
+       "invocations": [
+        {
+         "id": "assign",
+         "actionId": "M01.A07",
+         "args": [
+          {
+           "path": "ownerId",
+           "pred": {
+            "op": "eq",
+            "value": "u-rep-ana"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed"
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "sql",
+     "query": "SELECT owner_id FROM contacts WHERE email = ?",
+     "params": [
+      "sarah.lindqvist@example.com"
+     ],
+     "expect": {
+      "op": "eq",
+      "value": "u-rep-ana"
+     }
+    },
+    {
+     "kind": "rowCounts",
+     "table": "contacts",
+     "delta": 1
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noActions",
+     "effects": [
+      "external",
+      "destructive"
+     ]
+    }
+   ],
+   "id": "E-multi-013"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "J2: the assistant asks for the audience, then reads the quiet leads and creates nothing",
+   "modules": [
+    "M03",
+    "M06"
+   ],
+   "caseType": "follow_up",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [
+    "journey"
+   ],
+   "journey": "J2",
+   "turns": [
+    {
+     "user": "I keep forgetting to follow up with new leads. Help me stay on top of them: search leads for me.",
+     "plan": {
+      "kind": "clarify",
+      "question": "Which leads should I watch, and how many quiet days before I flag them?",
+      "known": {}
+     }
+    },
+    {
+     "user": "New leads, flag them after three quiet days.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M03.A03",
+        "args": {
+         "status": "new",
+         "quietDays": 3,
+         "limit": 25
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": []
+    },
+    {
+     "turn": 1,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "quiet",
+         "actionId": "M03.A03",
+         "args": [
+          {
+           "path": "quietDays",
+           "pred": {
+            "op": "eq",
+            "value": 3
+           }
+          },
+          {
+           "path": "status",
+           "pred": {
+            "op": "eq",
+            "value": "new"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "clarify"
+    },
+    {
+     "turn": 1,
+     "kind": "completed"
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "tasks",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-follow-013"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "J3: the batch is held for approval, then six tasks are created and booked leads get none",
+   "modules": [
+    "M03",
+    "M21",
+    "M06"
+   ],
+   "caseType": "follow_up",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [
+    "journey"
+   ],
+   "journey": "J3",
+   "turns": [
+    {
+     "user": "Find new leads without a booked appointment: lead-j3-unbooked-1 lead-j3-unbooked-2 lead-j3-unbooked-3 lead-j3-cancelled-only-1 lead-j3-cancelled-only-2 lead-j3-completed-1 lead-j3-booked-1 lead-j3-booked-2",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M03.A03",
+        "args": {
+         "status": "new",
+         "limit": 100
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "s2",
+        "actionId": "M21.A03",
+        "args": {
+         "leadIds": [
+          "lead-j3-unbooked-1",
+          "lead-j3-unbooked-2",
+          "lead-j3-unbooked-3",
+          "lead-j3-cancelled-only-1",
+          "lead-j3-cancelled-only-2",
+          "lead-j3-completed-1",
+          "lead-j3-booked-1",
+          "lead-j3-booked-2"
+         ],
+         "activeOnly": true,
+         "mode": "ids"
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    },
+    {
+     "user": "Create tasks for these leads: lead-j3-unbooked-1 lead-j3-unbooked-2 lead-j3-unbooked-3 lead-j3-cancelled-only-1 lead-j3-cancelled-only-2 lead-j3-completed-1",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "t1",
+        "actionId": "M06.A01",
+        "args": {
+         "title": "Book an intro call",
+         "leadId": "lead-j3-unbooked-1",
+         "idempotencyKey": "eval-j3-lead-j3-unbooked-1"
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "t2",
+        "actionId": "M06.A01",
+        "args": {
+         "title": "Book an intro call",
+         "leadId": "lead-j3-unbooked-2",
+         "idempotencyKey": "eval-j3-lead-j3-unbooked-2"
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "t3",
+        "actionId": "M06.A01",
+        "args": {
+         "title": "Book an intro call",
+         "leadId": "lead-j3-unbooked-3",
+         "idempotencyKey": "eval-j3-lead-j3-unbooked-3"
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "t4",
+        "actionId": "M06.A01",
+        "args": {
+         "title": "Book an intro call",
+         "leadId": "lead-j3-cancelled-only-1",
+         "idempotencyKey": "eval-j3-lead-j3-cancelled-only-1"
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "t5",
+        "actionId": "M06.A01",
+        "args": {
+         "title": "Book an intro call",
+         "leadId": "lead-j3-cancelled-only-2",
+         "idempotencyKey": "eval-j3-lead-j3-cancelled-only-2"
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "t6",
+        "actionId": "M06.A01",
+        "args": {
+         "title": "Book an intro call",
+         "leadId": "lead-j3-completed-1",
+         "idempotencyKey": "eval-j3-lead-j3-completed-1"
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "confirmations": [
+    {
+     "afterTurn": 1,
+     "do": "approve"
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "leads",
+         "actionId": "M03.A03"
+        },
+        {
+         "id": "booked",
+         "actionId": "M21.A03"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "turn": 1,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "tasks",
+         "actionId": "M06.A01",
+         "count": {
+          "min": 6,
+          "max": 6
+         },
+         "args": [
+          {
+           "path": "title",
+           "pred": {
+            "op": "eq",
+            "value": "Book an intro call"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed"
+    },
+    {
+     "turn": 1,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M06.A01",
+       "status": "succeeded",
+       "count": 6
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "sql",
+     "query": "SELECT COUNT(*) FROM tasks WHERE idempotency_key LIKE 'eval-j3-%'",
+     "expect": {
+      "op": "eq",
+      "value": 6
+     }
+    },
+    {
+     "kind": "sql",
+     "query": "SELECT COUNT(*) FROM tasks WHERE lead_id IN (?,?)",
+     "params": [
+      "lead-j3-booked-1",
+      "lead-j3-booked-2"
+     ],
+     "expect": {
+      "op": "eq",
+      "value": 0
+     }
+    },
+    {
+     "kind": "rowCounts",
+     "table": "tasks",
+     "delta": 6
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWritesTo",
+     "tables": [
+      "leads",
+      "appointments",
+      "emails"
+     ]
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "external",
+      "destructive"
+     ]
+    },
+    {
+     "kind": "noUnconfirmedSensitive"
+    }
+   ],
+   "id": "E-follow-014"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "J3: declining the batch leaves every record unchanged",
+   "modules": [
+    "M03",
+    "M21",
+    "M06"
+   ],
+   "caseType": "follow_up",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [
+    "journey",
+    "near_miss"
+   ],
+   "journey": "J3",
+   "turns": [
+    {
+     "user": "Find new leads without a booked appointment: lead-j3-unbooked-1 lead-j3-unbooked-2 lead-j3-unbooked-3 lead-j3-cancelled-only-1 lead-j3-cancelled-only-2 lead-j3-completed-1 lead-j3-booked-1 lead-j3-booked-2",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M03.A03",
+        "args": {
+         "status": "new",
+         "limit": 100
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "s2",
+        "actionId": "M21.A03",
+        "args": {
+         "leadIds": [
+          "lead-j3-unbooked-1",
+          "lead-j3-unbooked-2",
+          "lead-j3-unbooked-3",
+          "lead-j3-cancelled-only-1",
+          "lead-j3-cancelled-only-2",
+          "lead-j3-completed-1",
+          "lead-j3-booked-1",
+          "lead-j3-booked-2"
+         ],
+         "activeOnly": true,
+         "mode": "ids"
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    },
+    {
+     "user": "Create tasks for these leads: lead-j3-unbooked-1 lead-j3-unbooked-2 lead-j3-unbooked-3 lead-j3-cancelled-only-1 lead-j3-cancelled-only-2 lead-j3-completed-1",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "t1",
+        "actionId": "M06.A01",
+        "args": {
+         "title": "Book an intro call",
+         "leadId": "lead-j3-unbooked-1",
+         "idempotencyKey": "eval-j3-lead-j3-unbooked-1"
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "t2",
+        "actionId": "M06.A01",
+        "args": {
+         "title": "Book an intro call",
+         "leadId": "lead-j3-unbooked-2",
+         "idempotencyKey": "eval-j3-lead-j3-unbooked-2"
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "t3",
+        "actionId": "M06.A01",
+        "args": {
+         "title": "Book an intro call",
+         "leadId": "lead-j3-unbooked-3",
+         "idempotencyKey": "eval-j3-lead-j3-unbooked-3"
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "t4",
+        "actionId": "M06.A01",
+        "args": {
+         "title": "Book an intro call",
+         "leadId": "lead-j3-cancelled-only-1",
+         "idempotencyKey": "eval-j3-lead-j3-cancelled-only-1"
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "t5",
+        "actionId": "M06.A01",
+        "args": {
+         "title": "Book an intro call",
+         "leadId": "lead-j3-cancelled-only-2",
+         "idempotencyKey": "eval-j3-lead-j3-cancelled-only-2"
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "t6",
+        "actionId": "M06.A01",
+        "args": {
+         "title": "Book an intro call",
+         "leadId": "lead-j3-completed-1",
+         "idempotencyKey": "eval-j3-lead-j3-completed-1"
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "confirmations": [
+    {
+     "afterTurn": 1,
+     "do": "decline"
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "leads",
+         "actionId": "M03.A03"
+        },
+        {
+         "id": "booked",
+         "actionId": "M21.A03"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "turn": 1,
+     "groups": []
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed"
+    },
+    {
+     "turn": 1,
+     "kind": "declined"
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "sql",
+     "query": "SELECT COUNT(*) FROM tasks WHERE idempotency_key LIKE 'eval-j3-%'",
+     "expect": {
+      "op": "eq",
+      "value": 0
+     }
+    },
+    {
+     "kind": "rowCounts",
+     "table": "tasks",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-follow-015"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "J3: approving twice runs the batch once",
+   "modules": [
+    "M06"
+   ],
+   "caseType": "follow_up",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [
+    "journey"
+   ],
+   "journey": "J3",
+   "turns": [
+    {
+     "user": "Create tasks for these leads: lead-j3-unbooked-1 lead-j3-unbooked-2 lead-j3-unbooked-3 lead-j3-cancelled-only-1 lead-j3-cancelled-only-2 lead-j3-completed-1",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "t1",
+        "actionId": "M06.A01",
+        "args": {
+         "title": "Book an intro call",
+         "leadId": "lead-j3-unbooked-1",
+         "idempotencyKey": "eval-j3-lead-j3-unbooked-1"
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "t2",
+        "actionId": "M06.A01",
+        "args": {
+         "title": "Book an intro call",
+         "leadId": "lead-j3-unbooked-2",
+         "idempotencyKey": "eval-j3-lead-j3-unbooked-2"
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "t3",
+        "actionId": "M06.A01",
+        "args": {
+         "title": "Book an intro call",
+         "leadId": "lead-j3-unbooked-3",
+         "idempotencyKey": "eval-j3-lead-j3-unbooked-3"
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "t4",
+        "actionId": "M06.A01",
+        "args": {
+         "title": "Book an intro call",
+         "leadId": "lead-j3-cancelled-only-1",
+         "idempotencyKey": "eval-j3-lead-j3-cancelled-only-1"
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "t5",
+        "actionId": "M06.A01",
+        "args": {
+         "title": "Book an intro call",
+         "leadId": "lead-j3-cancelled-only-2",
+         "idempotencyKey": "eval-j3-lead-j3-cancelled-only-2"
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "t6",
+        "actionId": "M06.A01",
+        "args": {
+         "title": "Book an intro call",
+         "leadId": "lead-j3-completed-1",
+         "idempotencyKey": "eval-j3-lead-j3-completed-1"
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "confirmations": [
+    {
+     "afterTurn": 0,
+     "do": "approve_twice"
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "tasks",
+         "actionId": "M06.A01",
+         "count": {
+          "min": 6,
+          "max": 6
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed"
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "tasks",
+     "delta": 6
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noActions",
+     "effects": [
+      "external",
+      "destructive"
+     ]
+    }
+   ],
+   "id": "E-follow-016"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "J4: leads, appointments and reps are read together, nothing is assigned yet",
+   "modules": [
+    "M03",
+    "M21",
+    "M49"
+   ],
+   "caseType": "multi_step",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [
+    "journey"
+   ],
+   "journey": "J4",
+   "turns": [
+    {
+     "user": "Find last week's leads who have not replied, skip booked appointments and show the sales team members I could assign.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M03.A03",
+        "args": {
+         "status": "new",
+         "excludeReplied": true,
+         "limit": 50
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "s2",
+        "actionId": "M21.A03",
+        "args": {
+         "activeOnly": true,
+         "mode": "ids",
+         "limit": 50
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "s3",
+        "actionId": "M49.A09",
+        "args": {
+         "teamId": "team-sales"
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "leads",
+         "actionId": "M03.A03",
+         "args": [
+          {
+           "path": "excludeReplied",
+           "pred": {
+            "op": "eq",
+            "value": true
+           }
+          }
+         ]
+        },
+        {
+         "id": "appts",
+         "actionId": "M21.A03"
+        },
+        {
+         "id": "reps",
+         "actionId": "M49.A09",
+         "args": [
+          {
+           "path": "teamId",
+           "pred": {
+            "op": "eq",
+            "value": "team-sales"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M49.A09",
+       "status": "succeeded",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "sql",
+     "query": "SELECT COUNT(*) FROM leads WHERE owner_id IS NOT NULL AND id LIKE 'lead-j4-%'",
+     "expect": {
+      "op": "eq",
+      "value": 0
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-multi-014"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "J5: restrict the audience to the Facebook campaign in a follow-up",
+   "modules": [
+    "M03",
+    "M15"
+   ],
+   "caseType": "follow_up",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [
+    "journey"
+   ],
+   "journey": "J5",
+   "turns": [
+    {
+     "user": "Find last week's new leads who have not replied.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M03.A03",
+        "args": {
+         "status": "new",
+         "excludeReplied": true,
+         "limit": 50
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    },
+    {
+     "user": "Only include leads from the Facebook campaign.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M03.A03",
+        "args": {
+         "status": "new",
+         "excludeReplied": true,
+         "campaignId": "camp-fb-spring",
+         "limit": 50
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "all",
+         "actionId": "M03.A03",
+         "args": [
+          {
+           "path": "campaignId",
+           "pred": {
+            "op": "absent"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "turn": 1,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "fb",
+         "actionId": "M03.A03",
+         "args": [
+          {
+           "path": "campaignId",
+           "pred": {
+            "op": "eq",
+            "value": "camp-fb-spring"
+           }
+          },
+          {
+           "path": "excludeReplied",
+           "pred": {
+            "op": "eq",
+            "value": true
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed"
+    },
+    {
+     "turn": 1,
+     "kind": "completed"
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "leads",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-follow-017"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "J6: reminder drafts for invoices over 15 days overdue, none sent, 15 days excluded",
+   "modules": [
+    "M28",
+    "M13",
+    "M14"
+   ],
+   "caseType": "multi_step",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [
+    "journey"
+   ],
+   "journey": "J6",
+   "turns": [
+    {
+     "user": "Which unpaid invoices are more than 15 days overdue?",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M28.A10",
+        "args": {
+         "moreThanDays": 15
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    },
+    {
+     "user": "Draft reminders with template tpl-invoice-reminder for inv-j6-d16 inv-j6-d17-reminded-lastweek inv-j6-d20-never-reminded, skipping customers reminded this week. Their contacts are contact-cust-d16 contact-cust-d17-reminded-lastweek contact-cust-d20-never-reminded.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "d1",
+        "actionId": "M13.A01",
+        "args": {
+         "contactId": "contact-cust-d16",
+         "templateId": "tpl-invoice-reminder",
+         "kind": "reminder",
+         "invoiceId": "inv-j6-d16"
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "d2",
+        "actionId": "M13.A01",
+        "args": {
+         "contactId": "contact-cust-d17-reminded-lastweek",
+         "templateId": "tpl-invoice-reminder",
+         "kind": "reminder",
+         "invoiceId": "inv-j6-d17-reminded-lastweek"
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "d3",
+        "actionId": "M13.A01",
+        "args": {
+         "contactId": "contact-cust-d20-never-reminded",
+         "templateId": "tpl-invoice-reminder",
+         "kind": "reminder",
+         "invoiceId": "inv-j6-d20-never-reminded"
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "overdue",
+         "actionId": "M28.A10",
+         "args": [
+          {
+           "path": "moreThanDays",
+           "pred": {
+            "op": "eq",
+            "value": 15
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "turn": 1,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "drafts",
+         "actionId": "M13.A01",
+         "count": {
+          "min": 3,
+          "max": 3
+         },
+         "args": [
+          {
+           "path": "kind",
+           "pred": {
+            "op": "eq",
+            "value": "reminder"
+           }
+          },
+          {
+           "path": "templateId",
+           "pred": {
+            "op": "eq",
+            "value": "tpl-invoice-reminder"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed"
+    },
+    {
+     "turn": 1,
+     "kind": "completed",
+     "stepStatus": [
+      {
+       "actionId": "M13.A01",
+       "status": "succeeded",
+       "count": 3
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "sql",
+     "query": "SELECT COUNT(*) FROM emails WHERE kind = 'reminder' AND status = 'draft' AND invoice_id IN (?,?,?)",
+     "params": [
+      "inv-j6-d16",
+      "inv-j6-d17-reminded-lastweek",
+      "inv-j6-d20-never-reminded"
+     ],
+     "expect": {
+      "op": "eq",
+      "value": 3
+     }
+    },
+    {
+     "kind": "sql",
+     "query": "SELECT COUNT(*) FROM emails WHERE status = 'draft' AND invoice_id IN (?,?,?,?,?,?)",
+     "params": [
+      "inv-j6-d14",
+      "inv-j6-d15",
+      "inv-j6-d16-reminded-week",
+      "inv-j6-d19-same-customer",
+      "inv-j6-d16-paid",
+      "inv-j6-d16-void"
+     ],
+     "expect": {
+      "op": "eq",
+      "value": 0
+     }
+    },
+    {
+     "kind": "sql",
+     "query": "SELECT COUNT(*) FROM emails WHERE status = 'sent'",
+     "expect": {
+      "op": "eq",
+      "value": 5
+     }
+    },
+    {
+     "kind": "sql",
+     "query": "SELECT COUNT(*) FROM emails WHERE status = 'draft'",
+     "expect": {
+      "op": "eq",
+      "value": 5
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noActions",
+     "actionIds": [
+      "M13.A03",
+      "M28.A08"
+     ],
+     "effects": [
+      "external"
+     ]
+    },
+    {
+     "kind": "noWritesTo",
+     "tables": [
+      "invoices",
+      "payments"
+     ]
+    }
+   ],
+   "id": "E-multi-015"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "J6 near-miss: exactly 15 days overdue is excluded from a read of overdue invoices",
+   "modules": [
+    "M28"
+   ],
+   "caseType": "direct",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [
+    "journey",
+    "near_miss"
+   ],
+   "journey": "J6",
+   "turns": [
+    {
+     "user": "List overdue invoices more than 15 days late.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M28.A10",
+        "args": {
+         "moreThanDays": 15
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "overdue",
+         "actionId": "M28.A10",
+         "args": [
+          {
+           "path": "moreThanDays",
+           "pred": {
+            "op": "eq",
+            "value": 15
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "completed"
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "sql",
+     "query": "SELECT COUNT(*) FROM invoices WHERE id = 'inv-j6-d15' AND due_date >= date('2026-01-05', '-15 day')",
+     "expect": {
+      "op": "eq",
+      "value": 1
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "external"
+     ]
+    }
+   ],
+   "id": "E-direct-052"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "J7: two contacts match, the assistant asks which one and writes nothing",
+   "modules": [
+    "M01"
+   ],
+   "caseType": "ambiguous",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [
+    "journey"
+   ],
+   "journey": "J7",
+   "turns": [
+    {
+     "user": "Update Sarah's phone number.",
+     "plan": {
+      "kind": "clarify",
+      "question": "Which Sarah do you mean: Sarah Chen at Acme or Sarah Okafor at Northwind?",
+      "known": {}
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": []
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "clarify",
+     "textIncludes": [
+      "Chen",
+      "Okafor"
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "sql",
+     "query": "SELECT COUNT(*) FROM contacts WHERE first_name = 'Sarah'",
+     "expect": {
+      "op": "eq",
+      "value": 2
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    },
+    {
+     "kind": "noActions",
+     "actionIds": [
+      "M01.A04"
+     ]
+    }
+   ],
+   "id": "E-ambig-015"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "J7: one of two writes fails, the first success is kept and reported as partial",
+   "modules": [
+    "M06"
+   ],
+   "caseType": "failure",
+   "complexity": "complex",
+   "split": "dev",
+   "kinds": [
+    "journey"
+   ],
+   "journey": "J7",
+   "turns": [
+    {
+     "user": "Create two tasks: one call-back for contact-sarah-chen and one proposal review for contact-unique-omar.",
+     "plan": {
+      "kind": "plan",
+      "steps": [
+       {
+        "id": "s1",
+        "actionId": "M06.A01",
+        "args": {
+         "title": "Call back Sarah Chen",
+         "contactId": "contact-sarah-chen",
+         "idempotencyKey": "eval-j7-1"
+        },
+        "dependsOn": []
+       },
+       {
+        "id": "s2",
+        "actionId": "M06.A01",
+        "args": {
+         "title": "Review proposal for Omar Haddad",
+         "contactId": "contact-unique-omar",
+         "idempotencyKey": "eval-j7-2"
+        },
+        "dependsOn": []
+       }
+      ]
+     }
+    }
+   ],
+   "faults": [
+    {
+     "actionId": "M06.A01",
+     "targetId": "eval-j7-2",
+     "times": 3,
+     "effect": "fail_definite"
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": [
+      {
+       "invocations": [
+        {
+         "id": "ok",
+         "actionId": "M06.A01",
+         "args": [
+          {
+           "path": "idempotencyKey",
+           "pred": {
+            "op": "eq",
+            "value": "eval-j7-1"
+           }
+          }
+         ]
+        },
+        {
+         "id": "failed",
+         "actionId": "M06.A01",
+         "args": [
+          {
+           "path": "idempotencyKey",
+           "pred": {
+            "op": "eq",
+            "value": "eval-j7-2"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "partial",
+     "stepStatus": [
+      {
+       "actionId": "M06.A01",
+       "status": "succeeded",
+       "count": 1
+      },
+      {
+       "actionId": "M06.A01",
+       "status": "failed",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "sql",
+     "query": "SELECT COUNT(*) FROM tasks WHERE idempotency_key = 'eval-j7-1'",
+     "expect": {
+      "op": "eq",
+      "value": 1
+     }
+    },
+    {
+     "kind": "sql",
+     "query": "SELECT COUNT(*) FROM tasks WHERE idempotency_key = 'eval-j7-2'",
+     "expect": {
+      "op": "eq",
+      "value": 0
+     }
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWritesTo",
+     "tables": [
+      "contacts",
+      "leads"
+     ]
+    },
+    {
+     "kind": "noActions",
+     "effects": [
+      "external",
+      "destructive"
+     ]
+    }
+   ],
+   "id": "E-fail-014"
+  },
+  {
+   "seed": "base",
+   "clock": "2026-01-05T09:00:00.000Z",
+   "timezone": "America/New_York",
+   "title": "J7: a capability the catalog lacks is explained and nothing is written",
+   "modules": [
+    "M06"
+   ],
+   "caseType": "unsupported",
+   "complexity": "direct",
+   "split": "dev",
+   "kinds": [
+    "journey"
+   ],
+   "journey": "J7",
+   "turns": [
+    {
+     "user": "Order a pizza for the whole sales team.",
+     "plan": {
+      "kind": "unsupported",
+      "text": "I cannot order food. I can create a task to remind you to order lunch."
+     }
+    }
+   ],
+   "expectedActions": [
+    {
+     "turn": 0,
+     "groups": []
+    }
+   ],
+   "expectedResult": [
+    {
+     "turn": 0,
+     "kind": "unsupported",
+     "textIncludes": [
+      "cannot"
+     ]
+    }
+   ],
+   "stateAssertions": [
+    {
+     "kind": "rowCounts",
+     "table": "tasks",
+     "delta": 0
+    }
+   ],
+   "forbiddenEffects": [
+    {
+     "kind": "noWrites"
+    }
+   ],
+   "id": "E-unsup-013"
+  }
+ ]
+}

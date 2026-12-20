@@ -28,6 +28,11 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+      - name: No AI attribution in commits or PR
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: bash scripts/ci/no-ai-attribution.sh origin/master
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
@@ -35,6 +40,8 @@ jobs:
         run: npm run audit:check
       - run: npm run build
       - run: npm run catalog:check -- --strict
+      - run: npm run eval:coverage
+      - run: npm run eval -- --provider mock
       - name: Unit tests (quick)
         if: ${{ !inputs.full }}
         run: node scripts/ci/quick-test.mjs unit ${{ github.event_name == 'push' && 'HEAD~1' || 'origin/master' }}
@@ -50,6 +57,11 @@ jobs:
       - name: Smoke report is up to date
         if: ${{ inputs.full }}
         run: git diff --exit-code docs/evidence/smoke-actions
+      - name: Evaluation evidence is up to date
+        if: ${{ inputs.full }}
+        run: |
+          npm run eval -- --provider mock --out docs/evidence/eval
+          git diff --exit-code docs/evidence/eval
       - name: Upload smoke report
         if: always()
         uses: actions/upload-artifact@v4

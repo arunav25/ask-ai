@@ -34,6 +34,7 @@ Development with hot reload (server on :3000, Vite on :5173 with an API proxy): 
 | `npm test` | Vitest, server and web. Run `npm run build` first: the process test uses `server/dist` |
 | `npm run test:smoke-actions` | Runs all 500 handlers on seeded databases (mock provider, no network) and writes `docs/evidence/smoke-actions/report.{json,md}`. Needs `npm run build`. Exits nonzero and names the ID on any failure |
 | `npm run catalog:check -- --strict` | Fails on a missing, duplicate or extra ID, a module without exactly 10 actions, or a permissive schema |
+| `npm run eval -- --provider mock` | Replays the 100+ evaluation scenarios against the real agent with a scripted mock planner. Labelled as a mock check. `npm run eval:coverage` checks modules by case types. See [docs/EVAL.md](docs/EVAL.md). Needs `npm run build` |
 | `npm run test:e2e` | Playwright against `BASE_URL`, or a server it starts itself on a temp data dir |
 | `npm run audit:check` | Runs `npm audit` and fails on a high or critical advisory without a documented exception (needs network; runs in CI) |
 | `npm run seed` | Writes the fixed demo conversation into `ASK_AI_DATA_DIR`. Safe to repeat |

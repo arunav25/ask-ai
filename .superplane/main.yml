@@ -68,6 +68,8 @@ stages:
               plus `npm run lint` once it exists, and make them pass. The test gate fails if typecheck, build or test is missing.
               Tests and CI must use the mock LLM provider: never call a real model or need an API key to pass.
               Never commit secrets or .env files; add new variables to .env.example with placeholders.
+              Commit messages and the PR carry no AI attribution: no `Co-Authored-By` line naming Claude or Anthropic and no
+              "Generated with" footer. CI fails the PR otherwise (`bash scripts/ci/no-ai-attribution.sh`); run it before pushing.
               In TODO.md, tick only the items this PR completes and verifies, with the test command or evidence path.
               Keep the PR focused on this task.
               Process safety (the runner has no pkill/procps): if you start a server in the background,
