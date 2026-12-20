@@ -37,6 +37,7 @@ Development with hot reload (server on :3000, Vite on :5173 with an API proxy): 
 | `npm run eval -- --provider mock` | Replays the 100+ evaluation scenarios against the real agent with a scripted mock planner. Labelled as a mock check. `npm run eval:coverage` checks modules by case types. See [docs/EVAL.md](docs/EVAL.md). Needs `npm run build` |
 | `npm run bench -- --provider mock` | Replays the evaluation scenarios on the baseline and the improved path, writes a latency, spend and quality report with traces (`bench-out/`, or `--out docs/evidence/bench --publish` for the committed copy), and lists missed targets and failures. Mock only, live is `unmeasured`. The page is `/#/benchmarks`. See [docs/BENCHMARKS.md](docs/BENCHMARKS.md). Needs `npm run build` |
 | `npm run test:e2e` | Playwright against `BASE_URL`, or a server it starts itself on a temp data dir |
+| `npm run demo:reset` / `demo:start` / `demo:check` | Demo data reset, the demo server on port 3200 and the replay of the recording script. Mock provider only. See [docs/DEMO.md](docs/DEMO.md). Needs `npm run build` |
 | `npm run audit:check` | Runs `npm audit` and fails on a high or critical advisory without a documented exception (needs network; runs in CI) |
 | `npm run seed` | Writes the fixed demo conversation into `ASK_AI_DATA_DIR`. Safe to repeat |
 | `npm run reset` | Deletes the database files in `ASK_AI_DATA_DIR`, then re-seeds. Stop the server first |
@@ -74,6 +75,8 @@ Copy values from `.env.example`. The app reads the process environment only (it 
 | `ASK_AI_TURN_TTL_MS` | `600000` | How long a finished turn's event buffer stays in memory (1000..86400000). Replay then comes from storage |
 | `ASK_AI_MAX_STREAMS_PER_ACTOR` | `4` | Open event streams per actor. More gets 429 `too_many_streams` (1..50) |
 | `ASK_AI_MOCK_SCRIPT` | none | Path to a JSON fixture list for the mock provider. Tests and e2e only. Refused when `NODE_ENV=production` |
+| `ASK_AI_DEMO_DIR` | `./data/demo` | Data dir of `npm run demo:reset` and `demo:start`. Only `./data/demo` or a temp `askai-demo-*` dir is accepted |
+| `ASK_AI_DEMO_PORT` | `3200` | Port of `npm run demo:start` |
 | `ANTHROPIC_API_KEY` | none | Required only when the provider is `anthropic` |
 | `ANTHROPIC_MODEL` | `claude-sonnet-5-5` | Model name sent to Anthropic |
 | `ASK_AI_LLM_MAX_RETRIES` | `2` | Retries of transient errors per request (0..5) |
