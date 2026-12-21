@@ -71,9 +71,15 @@ steps:
       Logs: $SUPERPLANE_TASK_DIR/release/server.log.
       Read repo/README.md, repo/CLAUDE.md and the backend routes to learn the API.
 
-      1. Exercise the main user journeys that exist today with curl (for example a chat turn that
-         creates a contact, a confirmation that is approved and one that is declined, a registry or
-         catalog read). Verify writes with a separate read. Keep everything local.
+      1. Exercise the main user journeys that exist today with curl (for example a chat turn, a
+         conversation read-back, a registry or catalog read, the streaming turn, error and
+         validation responses). Verify writes with a separate read. Keep everything local.
+         This server runs NODE_ENV=production with the plain mock provider, which echoes messages
+         and never plans an action, and mock scripts are refused in production. So chat turns that
+         need a plan (creating a record, approving or declining a confirmation) cannot happen here;
+         the e2e suite covers them on every PR with a mock script. List them as "N/A (needs a
+         planner; covered by e2e)", not as failures, and do not restart the server to change that.
+         Fail only on something that should work here and does not.
       2. Read the server log. Flag any error-level entries, stack traces, unhandled rejections,
          or slow requests (over 200 ms).
       3. Write a Markdown report to $SUPERPLANE_TASK_DIR/release/report.md with: version, checks
