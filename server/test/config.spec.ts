@@ -1,9 +1,9 @@
-import { chmodSync, mkdtempSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { chmodSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { ConfigError, formatConfigError, loadConfig } from '../src/config.js'
 import { tempDir } from './helpers.js'
+import { trackedTempDir } from './tempDirs.js'
 
 describe('loadConfig', () => {
   it('applies defaults', () => {
@@ -51,7 +51,7 @@ describe('loadConfig', () => {
   })
 
   it.skipIf(process.getuid?.() === 0)('fails clearly when the data dir is not writable', () => {
-    const parent = mkdtempSync(join(tmpdir(), 'askai-ro-'))
+    const parent = trackedTempDir('askai-ro-')
     chmodSync(parent, 0o500)
     expect(() => loadConfig({ ASK_AI_DATA_DIR: join(parent, 'data') })).toThrow(/ASK_AI_DATA_DIR is not writable/)
   })
