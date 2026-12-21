@@ -21,6 +21,13 @@ describe('ConversationList', () => {
     expect(w.emitted('newChat')).toHaveLength(1)
   })
 
+  it('gives each item its full title on hover, since long titles are cut with an ellipsis', () => {
+    const long = 'Create a contact named Dana Cole with email dana.cole@example.com'
+    const w = mount(ConversationList, { props: { items: [{ ...items[0]!, title: long }], activeId: null } })
+    expect(w.get('button.conv').attributes('title')).toBe(long)
+    expect(w.get('.conv-title').text()).toBe(long)
+  })
+
   it('shows an empty state', () => {
     expect(mount(ConversationList, { props: { items: [], activeId: null } }).text()).toContain('No conversations yet')
   })

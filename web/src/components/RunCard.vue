@@ -51,6 +51,12 @@ const partial = computed(() => props.run.status === 'partial' || props.run.statu
 const failed = computed(() => props.run.steps.filter((s) => s.status === 'failed'))
 const unconfirmed = computed(() => props.run.steps.filter((s) => s.unconfirmed))
 
+// Long step lists fold after the first few, so the summary and actions stay in view. Folded steps stay in the page.
+const FOLD_AFTER = 4
+const foldable = computed(() => props.run.steps.length > FOLD_AFTER + 2)
+const showAllSteps = ref(false)
+const stepsId = useId()
+
 const heading = ref<HTMLElement | null>(null)
 const titleId = useId()
 // The card takes focus when it becomes actionable, so a keyboard user lands on it.
@@ -116,9 +122,9 @@ watch(
       <span class="retry-note">Only these steps run again. Finished steps are not repeated.</span>
       <p class="retry-status" role="status" aria-live="polite" data-testid="retry-status">{{ retryWorking ? 'Working...' : (retry?.message ?? '') }}</p>
     </div>
-    <ol v-if="run.steps.length" class="steps">
+    <ol v-if="run.steps.length" :id="stepsId" class="steps" :class="{ folded: foldable && !showAllSteps }">
       <li v-for="s in run.steps" :key="s.id" :class="['step', s.status]" data-testid="step">
-        <span aria-hidden="true">{{ MARK[s.status] }}</span>
+        <span class="mark" aria-hidden="true">{{ MARK[s.status] }}</span>
         <span class="step-name">{{ s.name }}</span>
         <span class="step-status">{{ LABEL[s.status] }}<template v-if="VERIFIED[s.verified]"> · {{ VERIFIED[s.verified] }}</template></span>
         <span v-if="s.reason" class="step-reason">{{ s.reason }}</span>
@@ -143,6 +149,9 @@ watch(
         </details>
       </li>
     </ol>
+    <button v-if="foldable" type="button" class="secondary steps-toggle" :aria-expanded="showAllSteps" :aria-controls="stepsId" @click="showAllSteps = !showAllSteps">
+      {{ showAllSteps ? 'Show fewer steps' : `Show all ${run.steps.length} steps` }}
+    </button>
     <ResultTable v-if="showTable" :steps="run.steps" :labels="LABEL" />
     <div v-if="run.clarification?.options?.length" class="options" role="group" :aria-label="run.clarification.question || 'Choose one'">
       <button v-for="o in run.clarification.options" :key="o.id" type="button" class="secondary" :disabled="disabled" @click="$emit('choose', o.label)">{{ o.label }}</button>
