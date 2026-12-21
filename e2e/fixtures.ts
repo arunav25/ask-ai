@@ -166,6 +166,10 @@ export async function audit(page: Page, state: string): Promise<void> {
 export async function noOverflow(page: Page): Promise<void> {
   const o = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(o).toBeLessThanOrEqual(0)
+  // The app fills the viewport and only the chat log scrolls. A page that scrolls vertically jumps to empty space
+  // when the wheel is used outside the log (seen with absolutely positioned screen-reader labels in run cards).
+  const v = await page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)
+  expect(v).toBeLessThanOrEqual(0)
 }
 
 /** On a narrow screen the conversation list is in a drawer. */

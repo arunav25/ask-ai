@@ -57,3 +57,5 @@ A run card shows exact counts (done, failed, not run, pending, stopped). A faile
 - An assistant reply is split for reading (`web/src/formatReply.ts`): the first line is the headline, lines that start with `- ` become a list, and record ids (such as `lead-j4-edge-start`) show as small code chips. User messages are shown as typed.
 - A run card shows each step's status as a text label in a coloured pill, with a mark that is decoration only. A list of more than six steps shows the first four and a "Show all n steps" button (`aria-expanded`), so the approval card and its buttons stay in view. Folded steps stay in the page.
 - Colours, radius and shadow are CSS variables at the top of `web/src/styles.css`. Unit tests: `web/test/formatReply.spec.ts`, `web/test/ConversationList.spec.ts`.
+
+The page itself never scrolls: it fills the viewport and only the chat log scrolls. The log is `position: relative`, so the absolutely positioned screen-reader labels inside run cards stay in it instead of stretching the page. The layout browser test checks both page axes.
