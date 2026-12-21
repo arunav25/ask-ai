@@ -12,7 +12,7 @@ Provider: mock. Dataset 1.0.0, revision 1. The planner output is scripted, so th
 - Unconfirmed sensitive mutations: 0
 - Latency: unmeasured
 - Cost: unmeasured
-- Mock-derived tokens (character based, not billing data): 188 calls, 383861 in, 6100 out
+- Mock-derived tokens (character based, not billing data): 188 calls, 383875 in, 6100 out
 
 ## By case type
 
