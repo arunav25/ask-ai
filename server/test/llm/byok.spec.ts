@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { loadConfig } from '../../src/config.js'
-import { createGeminiProvider } from '../../src/llm/geminiProvider.js'
+import { planJsonSchema } from '../../src/agent/types.js'
+import { createGeminiProvider, decodeFreeObjects, GEMINI_THINKING_HEADROOM, geminiSafeSchema } from '../../src/llm/geminiProvider.js'
 import { type FetchLike, parseRetryAfter } from '../../src/llm/httpProvider.js'
 import { createOpenAiProvider } from '../../src/llm/openaiProvider.js'
 import { createLlm, createProvider, pricingFromConfig } from '../../src/llm/provider.js'
@@ -156,5 +157,46 @@ describe('provider selection and config', () => {
     expect(parseRetryAfter('Wed, 21 Oct 2026 07:28:05 GMT', Date.parse('Wed, 21 Oct 2026 07:28:00 GMT'))).toBe(5000)
     expect(parseRetryAfter('soon')).toBeUndefined()
     expect(parseRetryAfter(null)).toBeUndefined()
+  })
+})
+
+describe('gemini structured output with free-form objects', () => {
+  const plan = { name: 'plan', jsonSchema: planJsonSchema }
+  const reply = JSON.stringify({
+    kind: 'plan',
+    steps: [{ id: 's1', actionId: 'M01.A03', args: JSON.stringify({ query: 'Sarah Chen', limit: 5 }), dependsOn: [] }],
+    known: '{}',
+  })
+
+  it('sends free-form objects (step args, known) as JSON strings, since Gemini fills an object with no properties as {}', async () => {
+    const { fetch, seen } = fakeFetch(200, wrapGemini(reply))
+    await createGeminiProvider({ apiKey: 'key-123456', model: 'm', fetch }).attempt(req('x', { schema: plan }), sig)
+    const sent = (seen[0]!.body.generationConfig as { responseJsonSchema: { properties: Record<string, { type: string; items?: { properties: Record<string, { type: string }> } }> } }).responseJsonSchema
+    expect(sent.properties.steps!.items!.properties.args!.type).toBe('string')
+    expect(sent.properties.known!.type).toBe('string')
+    expect(sent.properties.steps!.items!.properties.dependsOn!.type).toBe('array')
+    // The shared schema is not changed for other providers.
+    expect((planJsonSchema.properties as Record<string, { items: { properties: Record<string, unknown> } }>).steps!.items.properties.args).toEqual({ type: 'object' })
+  })
+
+  it('decodes them back, so the planner gets the args object', async () => {
+    const { fetch } = fakeFetch(200, wrapGemini(reply))
+    const out = await createGeminiProvider({ apiKey: 'key-123456', model: 'm', fetch }).attempt(req('x', { schema: plan }), sig)
+    expect(out.output).toEqual({ kind: 'json', value: { kind: 'plan', steps: [{ id: 's1', actionId: 'M01.A03', args: { query: 'Sarah Chen', limit: 5 }, dependsOn: [] }], known: {} } })
+  })
+
+  it('adds thinking headroom to the output limit, since Gemini counts thinking tokens against it', async () => {
+    const { fetch, seen } = fakeFetch(200, wrapGemini(reply))
+    const r = req('x', { schema: plan })
+    await createGeminiProvider({ apiKey: 'key-123456', model: 'm', fetch }).attempt(r, sig)
+    expect((seen[0]!.body.generationConfig as { maxOutputTokens: number }).maxOutputTokens).toBe(r.maxTokens + GEMINI_THINKING_HEADROOM)
+  })
+
+  it('leaves a real object, or a string that is not a JSON object, as the model sent it', () => {
+    const s = { type: 'object', properties: { args: { type: 'object' } } }
+    expect(decodeFreeObjects(s, { args: { a: 1 } })).toEqual({ args: { a: 1 } })
+    expect(decodeFreeObjects(s, { args: 'not json' })).toEqual({ args: 'not json' })
+    expect(decodeFreeObjects(s, { args: '[1]' })).toEqual({ args: '[1]' })
+    expect(geminiSafeSchema({ type: 'object' })).toEqual({ type: 'object' })
   })
 })

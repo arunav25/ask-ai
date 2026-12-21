@@ -25,6 +25,8 @@ export const envSchema = z
     ASK_AI_BULK_THRESHOLD: z.coerce.number().int().min(1).max(50).default(5),
     ASK_AI_CONFIRMATION_TTL_MS: z.coerce.number().int().min(60_000).max(86_400_000).default(900_000),
     ASK_AI_MAX_CONFIRM_TARGETS: z.coerce.number().int().min(1).max(200).default(50),
+    // Start the server clock at this instant (then run with real time), so a live demo matches the dated seed data. Unset: real time.
+    ASK_AI_CLOCK_ANCHOR: z.iso.datetime({ offset: true }).optional(),
     // Improved path. Every flag is off unless set. See docs/AGENT.md.
     ASK_AI_IMPROVED: flag.optional(),
     ASK_AI_OPT_CONTEXT_RETRIEVAL: flag.optional(),

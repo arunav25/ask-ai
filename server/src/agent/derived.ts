@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { isoDate } from '../catalog/_shared/schemas.js'
 import { type ExpandResult, type RepMember, expandAssignment, repCandidatesOf } from '../domain/assignment.js'
+import { POLICY } from '../domain/policy.js'
 import { taskKey } from './planFrame.js'
 import { FAN_OUT_ID, type PlanStep } from './types.js'
 
@@ -26,7 +27,7 @@ export interface FanOutRecord extends ExpandResult {
 
 export const FAN_OUT_PROMPT = `${FAN_OUT_ID} ${FAN_OUT_NAME} [write] - Assigns a lead audience to reps and creates one follow-up task per lead. Use when: the user wants leads assigned to reps and tasks created. Code picks every rep: never name a rep or a lead.
   args: {audience:{"$ref":"<search step>.items"}, total:{"$ref":"<search step>.total"}, reps:{"$ref":"<workload step>.members"}, task:{title:string, dueDate?:string}}
-  Needs two read steps first: M03.A03 (search leads, facts true) and M49.A09 (team workload). List both in dependsOn.`
+  Needs two read steps first: M03.A03 (search leads, facts true) and M49.A09 (team workload, teamId "${POLICY.defaultAssignTeamId}" unless the user names another team). List both in dependsOn.`
 
 /** Offered only when the shortlist can search leads and assign or create tasks. */
 export const fanOutOffered = (shortlist: ReadonlySet<string> | readonly string[]): boolean => {
