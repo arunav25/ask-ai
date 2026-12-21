@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdtempSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { defineConfig } from '@playwright/test'
@@ -15,6 +15,8 @@ if (!external && !existsSync(join(__dirname, 'server/dist/e2e/main.js'))) {
 
 // The e2e server needs seeded users and contacts. This runs once, before the server starts.
 const dataDir = mkdtempSync(join(tmpdir(), 'askai-e2e-'))
+// Every process that loads this config makes its own folder, so each removes only its own on exit.
+process.on('exit', () => rmSync(dataDir, { recursive: true, force: true }))
 if (!external && existsSync(join(__dirname, 'server/dist/cli/seed.js'))) {
   execFileSync('node', ['server/dist/cli/seed.js'], { cwd: __dirname, env: { ...process.env, ASK_AI_DATA_DIR: dataDir }, stdio: 'ignore' })
 }

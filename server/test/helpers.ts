@@ -1,7 +1,5 @@
 import type { Workspace } from '../src/registry/types.js'
-import { mkdtempSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { rmSync } from 'node:fs'
 import { Writable } from 'node:stream'
 import type { FastifyInstance } from 'fastify'
 import { buildApp } from '../src/app.js'
@@ -14,9 +12,11 @@ import { type Clock, fixedClock, sequentialIds } from '../src/runtime.js'
 import { type Db, openDb } from '../src/storage/db.js'
 import { MIGRATIONS, type Migration, runMigrations } from '../src/storage/migrate.js'
 import { seedDataDir } from '../src/storage/seed.js'
+import { trackedTempDir } from './tempDirs.js'
 
+/** A new temp data folder, removed after the current test file (see tempDirs.ts). */
 export function tempDir(): string {
-  return mkdtempSync(join(tmpdir(), 'askai-test-'))
+  return trackedTempDir('askai-test-')
 }
 
 export function testConfig(dataDir: string, over: Partial<Config> = {}): Config {
