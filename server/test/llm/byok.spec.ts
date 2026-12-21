@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { loadConfig } from '../../src/config.js'
 import { planJsonSchema } from '../../src/agent/types.js'
-import { createGeminiProvider, decodeFreeObjects, geminiSafeSchema } from '../../src/llm/geminiProvider.js'
+import { createGeminiProvider, decodeFreeObjects, GEMINI_THINKING_HEADROOM, geminiSafeSchema } from '../../src/llm/geminiProvider.js'
 import { type FetchLike, parseRetryAfter } from '../../src/llm/httpProvider.js'
 import { createOpenAiProvider } from '../../src/llm/openaiProvider.js'
 import { createLlm, createProvider, pricingFromConfig } from '../../src/llm/provider.js'
@@ -183,6 +183,13 @@ describe('gemini structured output with free-form objects', () => {
     const { fetch } = fakeFetch(200, wrapGemini(reply))
     const out = await createGeminiProvider({ apiKey: 'key-123456', model: 'm', fetch }).attempt(req('x', { schema: plan }), sig)
     expect(out.output).toEqual({ kind: 'json', value: { kind: 'plan', steps: [{ id: 's1', actionId: 'M01.A03', args: { query: 'Sarah Chen', limit: 5 }, dependsOn: [] }], known: {} } })
+  })
+
+  it('adds thinking headroom to the output limit, since Gemini counts thinking tokens against it', async () => {
+    const { fetch, seen } = fakeFetch(200, wrapGemini(reply))
+    const r = req('x', { schema: plan })
+    await createGeminiProvider({ apiKey: 'key-123456', model: 'm', fetch }).attempt(r, sig)
+    expect((seen[0]!.body.generationConfig as { maxOutputTokens: number }).maxOutputTokens).toBe(r.maxTokens + GEMINI_THINKING_HEADROOM)
   })
 
   it('leaves a real object, or a string that is not a JSON object, as the model sent it', () => {

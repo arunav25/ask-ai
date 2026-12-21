@@ -29,6 +29,12 @@ describe('loadConfig', () => {
     }
   })
 
+  it('takes an optional ISO clock anchor and rejects anything else', () => {
+    expect(loadConfig({ ASK_AI_DATA_DIR: tempDir() }).ASK_AI_CLOCK_ANCHOR).toBeUndefined()
+    expect(loadConfig({ ASK_AI_DATA_DIR: tempDir(), ASK_AI_CLOCK_ANCHOR: '2026-01-05T09:00:00Z' }).ASK_AI_CLOCK_ANCHOR).toBe('2026-01-05T09:00:00Z')
+    expect(() => loadConfig({ ASK_AI_DATA_DIR: tempDir(), ASK_AI_CLOCK_ANCHOR: 'last monday' })).toThrow(/ASK_AI_CLOCK_ANCHOR/)
+  })
+
   it('rejects an unknown provider', () => {
     expect(() => loadConfig({ ASK_AI_LLM_PROVIDER: 'gpt', ASK_AI_DATA_DIR: tempDir() })).toThrow(/ASK_AI_LLM_PROVIDER/)
   })

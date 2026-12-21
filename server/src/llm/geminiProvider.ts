@@ -59,8 +59,12 @@ export function decodeFreeObjects(schema: unknown, value: unknown, nested = fals
   return value
 }
 
+// Gemini counts thinking tokens against maxOutputTokens, while req.maxTokens budgets the answer itself.
+// Without headroom a thinking model spends the whole budget thinking and the answer is cut off.
+export const GEMINI_THINKING_HEADROOM = 8_192
+
 function buildBody(req: LlmRequest): Record<string, unknown> {
-  const generationConfig: Record<string, unknown> = { maxOutputTokens: req.maxTokens }
+  const generationConfig: Record<string, unknown> = { maxOutputTokens: req.maxTokens + GEMINI_THINKING_HEADROOM }
   const body: Record<string, unknown> = {
     systemInstruction: { parts: [{ text: flattenSystem(req.system) }] },
     contents: req.messages.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),

@@ -111,6 +111,7 @@ Copy values from `.env.example`. The app reads the process environment only (it 
 | `ASK_AI_HISTORY_LIMIT` | `20` | Recent messages sent to the model |
 | `ASK_AI_RETRIEVAL_BUDGET` | `12` | Candidate actions shown to the planner (1..40) |
 | `ASK_AI_AGENT_MAX_STEPS` | `8` | Most steps in one plan (1..20) |
+| `ASK_AI_CLOCK_ANCHOR` | unset (real time) | ISO time the server clock starts at, then runs on in real time. Set `2026-01-05T09:00:00Z` for a live demo on the seed data |
 | `ASK_AI_IMPROVED` | off | Turns on all six improved-path switches (see docs/AGENT.md). Booleans take `true`, `false`, `1` or `0` |
 | `ASK_AI_OPT_CONTEXT_RETRIEVAL`, `ASK_AI_OPT_SELECTIVE_SCHEMAS`, `ASK_AI_OPT_BOUNDED_WIDENING`, `ASK_AI_OPT_CONCURRENT_READS`, `ASK_AI_OPT_CACHE`, `ASK_AI_OPT_DATA_CACHE` | master value | One switch per optimization. `ASK_AI_OPT_CACHE` sets both caches unless `ASK_AI_OPT_DATA_CACHE` is given |
 | `ASK_AI_READ_CONCURRENCY` | `4` | Most read steps in flight at once (1..8) |

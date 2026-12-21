@@ -2,6 +2,7 @@
 import './warnings.js'
 import { buildApp } from './app.js'
 import { ConfigError, formatConfigError, loadConfig } from './config.js'
+import { offsetClock } from './e2e/clock.js'
 import { loadRegistry } from './registry/index.js'
 import { openDb } from './storage/db.js'
 import { runMigrations } from './storage/migrate.js'
@@ -20,7 +21,7 @@ async function main(): Promise<void> {
   const db = openDb(config.dataDir)
   runMigrations(db)
   const registry = await loadRegistry()
-  const app = await buildApp({ config, db, registry })
+  const app = await buildApp({ config, db, registry, ...(config.ASK_AI_CLOCK_ANCHOR ? { clock: offsetClock(config.ASK_AI_CLOCK_ANCHOR) } : {}) })
 
   let closing = false
   const shutdown = (signal: string): void => {
