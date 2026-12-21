@@ -176,7 +176,7 @@ describe('gemini structured output with free-form objects', () => {
     expect(sent.properties.known!.type).toBe('string')
     expect(sent.properties.steps!.items!.properties.dependsOn!.type).toBe('array')
     // The shared schema is not changed for other providers.
-    expect((planJsonSchema.properties as Record<string, { items: { properties: Record<string, unknown> } }>).steps.items.properties.args).toEqual({ type: 'object' })
+    expect((planJsonSchema.properties as Record<string, { items: { properties: Record<string, unknown> } }>).steps!.items.properties.args).toEqual({ type: 'object' })
   })
 
   it('decodes them back, so the planner gets the args object', async () => {
