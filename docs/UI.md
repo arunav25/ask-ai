@@ -49,3 +49,11 @@ Mutating journeys (J2 to J6, and J7 with a choice) change seed records, so each 
 ## Recovery controls
 
 A run card shows exact counts (done, failed, not run, pending, stopped). A failed step lists its reason. Failure groups say what to do next. "Retry failed (n)" is a button, shown only when the server marks steps retryable, and disabled while it works. An unconfirmed change is called out in text. See [RECOVERY.md](RECOVERY.md).
+
+## Layout and reading
+
+- The sidebar is a fixed column. Long conversation titles end in an ellipsis inside it, the full title shows on hover (the button's `title`), and screen readers get it in full because only the display is cut.
+- Messages are bubbles: the user's on the right, Ask AI's on the left with a label. Only the display changes; the stored text is the server's text.
+- An assistant reply is split for reading (`web/src/formatReply.ts`): the first line is the headline, lines that start with `- ` become a list, and record ids (such as `lead-j4-edge-start`) show as small code chips. User messages are shown as typed.
+- A run card shows each step's status as a text label in a coloured pill, with a mark that is decoration only. A list of more than six steps shows the first four and a "Show all n steps" button (`aria-expanded`), so the approval card and its buttons stay in view. Folded steps stay in the page.
+- Colours, radius and shadow are CSS variables at the top of `web/src/styles.css`. Unit tests: `web/test/formatReply.spec.ts`, `web/test/ConversationList.spec.ts`.

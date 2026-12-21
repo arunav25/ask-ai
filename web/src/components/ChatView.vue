@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useChat } from '../state/useChat'
 import ConversationList from './ConversationList.vue'
+import MessageBody from './MessageBody.vue'
 import RunCard from './RunCard.vue'
 import RunTimeline from './RunTimeline.vue'
 
@@ -115,7 +116,7 @@ function onKeydown(e: KeyboardEvent): void {
     <a class="skip" href="#message">Skip to message box</a>
     <header class="topbar">
       <button ref="menuButton" type="button" class="menu secondary" aria-controls="sidebar" :aria-expanded="drawer" @click="drawer ? closeDrawer() : openDrawer()">Conversations</button>
-      <h1>Ask AI</h1>
+      <h1><span class="logo" aria-hidden="true">✦</span>Ask AI</h1>
       <a class="bench-link" href="#/benchmarks">Benchmarks</a>
     </header>
     <div v-if="drawer" class="backdrop" aria-hidden="true" @click="closeDrawer()"></div>
@@ -127,8 +128,8 @@ function onKeydown(e: KeyboardEvent): void {
         <div role="log" aria-label="Conversation" aria-relevant="additions">
           <p v-if="messages.length === 0" class="empty">No messages yet. Type a message below to start.</p>
           <div v-for="m in messages" :key="m.id" class="msg" :class="m.role" data-testid="message">
-            <span class="who">{{ m.role === 'user' ? 'You' : 'Ask AI' }}</span>
-            <p>{{ m.content }}</p>
+            <span class="who"><span v-if="m.role !== 'user'" class="avatar" aria-hidden="true">AI</span>{{ m.role === 'user' ? 'You' : 'Ask AI' }}</span>
+            <div class="bubble"><MessageBody :text="m.content" :role="m.role" /></div>
             <p v-if="notDelivered(m.id)" class="not-delivered">Not delivered</p>
             <RunCard
               v-if="runs[m.id]"
@@ -155,8 +156,8 @@ function onKeydown(e: KeyboardEvent): void {
         <button v-else-if="!turn.error" type="button" @click="chat.load()">Try again</button>
       </div>
       <form class="composer" @submit.prevent="submit">
-        <label for="message">Message</label>
-        <textarea id="message" ref="input" v-model="draft" rows="2" @keydown="onKeydown"></textarea>
+        <label for="message" class="sr-only">Message</label>
+        <textarea id="message" ref="input" v-model="draft" rows="2" placeholder="Ask about your leads, contacts or tasks…" @keydown="onKeydown"></textarea>
         <button type="submit" :disabled="busy" :aria-busy="busy">Send</button>
       </form>
     </main>
