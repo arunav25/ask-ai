@@ -2,10 +2,10 @@
 import './warnings.js'
 import { buildApp } from './app.js'
 import { ConfigError, formatConfigError, loadConfig } from './config.js'
-import { offsetClock } from './e2e/clock.js'
 import { loadRegistry } from './registry/index.js'
 import { openDb } from './storage/db.js'
 import { runMigrations } from './storage/migrate.js'
+import { offsetClock } from './runtime.js'
 async function main(): Promise<void> {
   let config
   try {
