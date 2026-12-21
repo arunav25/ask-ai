@@ -4,7 +4,9 @@
  * is the limit), so the fixture adds six idle reps and 26 leads in a one hour window of its own.
  */
 import { afterEach, describe, expect, it } from 'vitest'
+import { FAN_OUT_PROMPT } from '../../src/agent/derived.js'
 import { SEARCH_LIMITS } from '../../src/catalog/M03-leads.js'
+import { POLICY } from '../../src/domain/policy.js'
 import { createMockProvider } from '../../src/llm/mockProvider.js'
 import type { MockFixture } from '../../src/llm/mockScript.js'
 import { createExecutionContext } from '../../src/registry/context.js'
@@ -324,5 +326,11 @@ describe('J4 fan-out', () => {
     // A real owner is not a reversal.
     const run = await say('Get lead details, then assign lead owner: set the first new lead to its current owner.', clear(leadId(1), 2), conv)
     expect(run.body.run.status).toBe('completed')
+  })
+})
+
+describe('fan-out prompt', () => {
+  it('names the default sales team, so a live model does not guess the team id', () => {
+    expect(FAN_OUT_PROMPT).toContain(`teamId "${POLICY.defaultAssignTeamId}"`)
   })
 })
