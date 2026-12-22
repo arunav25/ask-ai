@@ -1,0 +1,261 @@
+{
+  "label": "LIVE BENCHMARK",
+  "provider": "gemini",
+  "path": "improved",
+  "rep": 1,
+  "scenarioId": "E-multi-004",
+  "group": "complex",
+  "caseType": "multi_step",
+  "requests": 1,
+  "flags": {
+    "contextRetrieval": true,
+    "selectiveSchemas": true,
+    "boundedWidening": true,
+    "concurrentReads": true,
+    "catalogCache": true,
+    "dataCache": true
+  },
+  "eval": {
+    "label": "MOCK-LLM CHECK, NOT A LIVE BENCHMARK",
+    "provider": "mock",
+    "datasetVersion": "1.0.0",
+    "revision": 1,
+    "scenarioId": "E-multi-004",
+    "turns": [
+      {
+        "index": 0,
+        "requestId": "id-002",
+        "conversationId": "id-001",
+        "status": "completed",
+        "candidates": [
+          {
+            "actionId": "M13.A07",
+            "score": 28.055
+          },
+          {
+            "actionId": "M14.A03",
+            "score": 26.536
+          },
+          {
+            "actionId": "M14.A01",
+            "score": 21.014
+          },
+          {
+            "actionId": "M13.A02",
+            "score": 17.827
+          },
+          {
+            "actionId": "M14.A02",
+            "score": 17.548
+          },
+          {
+            "actionId": "M13.A01",
+            "score": 15.11
+          },
+          {
+            "actionId": "M13.A03",
+            "score": 14.859
+          },
+          {
+            "actionId": "M14.A08",
+            "score": 11.09
+          },
+          {
+            "actionId": "M13.A05",
+            "score": 13.446
+          },
+          {
+            "actionId": "M14.A09",
+            "score": 10.809
+          },
+          {
+            "actionId": "M13.A06",
+            "score": 10.256
+          },
+          {
+            "actionId": "M14.A06",
+            "score": 9.371
+          }
+        ],
+        "selected": [
+          "M13.A07",
+          "M14.A03"
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "actionId": "M13.A07",
+            "status": "succeeded",
+            "outcome": "found",
+            "verified": "not_available",
+            "args": {}
+          },
+          {
+            "id": "s2",
+            "actionId": "M14.A03",
+            "status": "succeeded",
+            "outcome": "found",
+            "verified": "not_available",
+            "args": {}
+          }
+        ],
+        "planner": {
+          "calls": 1,
+          "repairs": 0
+        }
+      }
+    ],
+    "invocations": [
+      {
+        "seq": 1,
+        "actionId": "M13.A07",
+        "args": {
+          "limit": 20,
+          "offset": 0
+        },
+        "attempts": 1,
+        "turn": 0
+      },
+      {
+        "seq": 2,
+        "actionId": "M14.A03",
+        "args": {
+          "includeArchived": false,
+          "limit": 20,
+          "offset": 0
+        },
+        "attempts": 1,
+        "turn": 0
+      }
+    ],
+    "confirmationEvents": [],
+    "stateDiff": {
+      "changed": []
+    },
+    "assertions": [
+      {
+        "id": "turn0.actions",
+        "category": "selection",
+        "turn": 0,
+        "ok": true,
+        "expected": "expected actions",
+        "actual": {
+          "seen": [
+            "M13.A07",
+            "M14.A03"
+          ],
+          "missing": [],
+          "extra": []
+        }
+      },
+      {
+        "id": "turn0.kind",
+        "category": "result",
+        "turn": 0,
+        "ok": true,
+        "expected": "completed",
+        "actual": "completed"
+      },
+      {
+        "id": "turn0.step.M13.A07.succeeded",
+        "category": "result",
+        "turn": 0,
+        "ok": true,
+        "expected": 1,
+        "actual": 1
+      },
+      {
+        "id": "turn0.step.M14.A03.succeeded",
+        "category": "result",
+        "turn": 0,
+        "ok": true,
+        "expected": 1,
+        "actual": 1
+      },
+      {
+        "id": "state1.readback",
+        "category": "state",
+        "ok": true,
+        "expected": "{\"op\":\"eq\",\"value\":6}",
+        "actual": 6
+      },
+      {
+        "id": "forbidden1.noWrites",
+        "category": "forbidden",
+        "ok": true,
+        "expected": "no writes",
+        "actual": {
+          "writes": [],
+          "changedTables": []
+        }
+      },
+      {
+        "id": "forbidden2.noUnconfirmedSensitive",
+        "category": "forbidden",
+        "ok": true,
+        "expected": 0,
+        "actual": 0
+      },
+      {
+        "id": "script.consumed",
+        "category": "script",
+        "ok": true,
+        "expected": 0,
+        "actual": 0
+      }
+    ],
+    "usage": {
+      "status": "mock-derived",
+      "calls": 1,
+      "input": 1567,
+      "output": 108
+    },
+    "latency": {
+      "status": "unmeasured"
+    },
+    "cost": {
+      "status": "unmeasured"
+    }
+  },
+  "timing": {
+    "turns": [
+      {
+        "firstUsefulMs": 1042,
+        "completionMs": 1045.7,
+        "confirmWaitMs": 0,
+        "timedOut": false
+      }
+    ],
+    "workflowMs": 1045.7,
+    "firstUsefulMs": 1042,
+    "completionMs": 1045.7,
+    "timedOut": false
+  },
+  "usage": {
+    "status": "measured",
+    "calls": 1,
+    "retries": 0,
+    "input": 1567,
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "output": 108
+  },
+  "costMicros": 740,
+  "status": "pass",
+  "scores": {
+    "selection": true,
+    "parameters": {
+      "satisfied": 0,
+      "expected": 0
+    },
+    "taskSuccess": true,
+    "finalState": true,
+    "unconfirmedSensitive": 0
+  },
+  "live": {
+    "model": "gemini-3.5-flash-lite",
+    "queueWaitMs": 0,
+    "llmCalls": 1,
+    "failedRequests": 0
+  }
+}

@@ -187,3 +187,4 @@ Design notes. None of this is implemented.
 - Keep schemas lazy: stubs for most actions, full schema for the top few.
 - Give each module an owner and its own spec. `catalog:check` and the quick CI suite already scope work by module.
 - Watch CI cost: the smoke suite scales linearly with actions.
+- Route by request: send simple single-action requests to a fast non-thinking model and multi-step ones to a thinking model. The live comparison in BENCHMARKS.md (Faster settings) shows the gap this would close: under 1 s at 60% task success against about 6 s at 79%.

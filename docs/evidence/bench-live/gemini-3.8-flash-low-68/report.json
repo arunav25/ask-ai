@@ -1,0 +1,931 @@
+{
+  "label": "LIVE BENCHMARK",
+  "meta": {
+    "gitSha": "eae05a1f56656ad69fc5b439b7fe804622837b66",
+    "datasetVersion": "1.0.0",
+    "datasetRevision": 1,
+    "targets": {
+      "file": "docs/benchmarks/targets.json",
+      "blobHash": "d30a1c7ffade3af636888ee42b6aba65b28cd6ed",
+      "firstCommit": "9ff3641f5285e6166dc7e7b5052fbdd7ae588a1e"
+    },
+    "node": "v22.24.0",
+    "os": "darwin arm64",
+    "cpu": "Apple M3 Pro x11",
+    "region": "unknown (provider-managed endpoint)",
+    "concurrency": 4,
+    "reps": 1,
+    "timeoutMs": 180000,
+    "cachePolicy": "cold: a fresh app and data dir per scenario",
+    "model": "gemini-3.8-flash",
+    "pricing": {
+      "currency": "USD",
+      "inputPerMTok": 0.75,
+      "outputPerMTok": 3.75,
+      "cacheReadPerMTok": 0.075,
+      "cacheWritePerMTok": 0,
+      "source": "https://ai.google.dev/gemini-api/docs/pricing",
+      "asOf": "2026-12-22"
+    },
+    "command": "npm run bench -- --provider gemini --budget-usd 5 --ids E-fail-014,E-follow-001,E-follow-002,E-follow-003,E-follow-004,E-follow-005,E-follow-006,E-follow-007,E-follow-008,E-follow-009,E-follow-010,E-follow-011,E-follow-012,E-follow-013,E-follow-014,E-follow-015,E-follow-016,E-follow-017,E-multi-001,E-multi-002,E-multi-003,E-multi-004,E-multi-005,E-multi-006,E-multi-007,E-multi-008,E-multi-009,E-multi-010,E-multi-011,E-multi-012,E-multi-013,E-multi-014,E-multi-015,E-multi-016,E-ambig-001,E-ambig-005,E-ambig-009,E-ambig-013,E-direct-002,E-direct-006,E-direct-010,E-direct-014,E-direct-018,E-direct-022,E-direct-026,E-direct-030,E-direct-034,E-direct-038,E-direct-042,E-direct-046,E-direct-050,E-direct-054,E-direct-058,E-direct-062,E-direct-066,E-direct-070,E-direct-074,E-direct-078,E-direct-082,E-fail-004,E-fail-008,E-fail-012,E-indirect-003,E-indirect-007,E-indirect-011,E-unsup-003,E-unsup-007,E-unsup-011 --label gemini-3.8-flash-low-68 --concurrency 4 --max-rpm 40",
+    "timingNote": "wall-clock including model time, from one host",
+    "provider": "gemini",
+    "maxRpm": 40,
+    "budgetUsd": 5,
+    "start": "2026-12-22T10:21:04.150Z",
+    "end": "2026-12-22T10:26:14.666Z",
+    "warnings": []
+  },
+  "pricing": {
+    "source": "https://ai.google.dev/gemini-api/docs/pricing",
+    "asOf": "2026-12-22",
+    "note": "priced at list rates (ASK_AI_PRICE_*, paid-tier list prices). A free-tier project is billed $0 by the provider. --budget-usd applies to this computed cost.",
+    "targetsJsonPricing": "not used"
+  },
+  "results": {
+    "note": "Live provider. Latency is wall-clock including model time. Tokens and cost come from the ledger. Target verdicts compare live values with the unchanged targets.",
+    "paths": {
+      "baseline": {
+        "scenarios": 68,
+        "requests": 87,
+        "counts": {
+          "pass": 48,
+          "fail": 20,
+          "error": 0,
+          "timeout": 0
+        },
+        "latency": {
+          "direct": {
+            "first": {
+              "n": 34,
+              "p50": {
+                "status": "measured",
+                "value": 3597
+              },
+              "p95": {
+                "status": "measured",
+                "value": 10610
+              },
+              "timeouts": 0,
+              "missingFirst": 3,
+              "lowN": false
+            },
+            "completion": {
+              "n": 34,
+              "p50": {
+                "status": "measured",
+                "value": 3506.1
+              },
+              "p95": {
+                "status": "measured",
+                "value": 10613.9
+              },
+              "timeouts": 0,
+              "missingFirst": 0,
+              "lowN": false
+            }
+          },
+          "complex": {
+            "first": {
+              "n": 34,
+              "p50": {
+                "status": "measured",
+                "value": 3305.6
+              },
+              "p95": {
+                "status": "measured",
+                "value": 9669
+              },
+              "timeouts": 0,
+              "missingFirst": 1,
+              "lowN": false
+            },
+            "completion": {
+              "n": 34,
+              "p50": {
+                "status": "measured",
+                "value": 5206.4
+              },
+              "p95": {
+                "status": "measured",
+                "value": 18776.8
+              },
+              "timeouts": 0,
+              "missingFirst": 0,
+              "lowN": false
+            }
+          }
+        },
+        "tokens": {
+          "status": "measured",
+          "calls": 91,
+          "retries": 4,
+          "input": 215486,
+          "cacheRead": 2486,
+          "cacheWrite": 0,
+          "output": 6419
+        },
+        "spend": {
+          "status": "measured, priced at list rates",
+          "totalMicros": 185885,
+          "perRequestMicros": {
+            "status": "measured",
+            "value": 2136.609195402299
+          },
+          "perSuccessMicros": {
+            "status": "measured",
+            "value": 3872.6041666666665
+          }
+        },
+        "quality": {
+          "selection": {
+            "num": 50,
+            "den": 68,
+            "value": 0.7352941176470589
+          },
+          "parameters": {
+            "num": 46,
+            "den": 61,
+            "value": 0.7540983606557377
+          },
+          "finalState": {
+            "num": 64,
+            "den": 68,
+            "value": 0.9411764705882353
+          },
+          "taskSuccess": {
+            "num": 48,
+            "den": 68,
+            "value": 0.7058823529411765
+          },
+          "unconfirmedSensitive": 0
+        },
+        "deterministicAcrossReps": true
+      },
+      "improved": {
+        "scenarios": 68,
+        "requests": 87,
+        "counts": {
+          "pass": 44,
+          "fail": 24,
+          "error": 0,
+          "timeout": 0
+        },
+        "latency": {
+          "direct": {
+            "first": {
+              "n": 34,
+              "p50": {
+                "status": "measured",
+                "value": 3771.8
+              },
+              "p95": {
+                "status": "measured",
+                "value": 13285.2
+              },
+              "timeouts": 0,
+              "missingFirst": 3,
+              "lowN": false
+            },
+            "completion": {
+              "n": 34,
+              "p50": {
+                "status": "measured",
+                "value": 3748.8
+              },
+              "p95": {
+                "status": "measured",
+                "value": 13289.2
+              },
+              "timeouts": 0,
+              "missingFirst": 0,
+              "lowN": false
+            }
+          },
+          "complex": {
+            "first": {
+              "n": 34,
+              "p50": {
+                "status": "measured",
+                "value": 2723
+              },
+              "p95": {
+                "status": "measured",
+                "value": 9597.5
+              },
+              "timeouts": 0,
+              "missingFirst": 1,
+              "lowN": false
+            },
+            "completion": {
+              "n": 34,
+              "p50": {
+                "status": "measured",
+                "value": 4820.4
+              },
+              "p95": {
+                "status": "measured",
+                "value": 10381
+              },
+              "timeouts": 0,
+              "missingFirst": 0,
+              "lowN": false
+            }
+          }
+        },
+        "tokens": {
+          "status": "measured",
+          "calls": 92,
+          "retries": 5,
+          "input": 146154,
+          "cacheRead": 458,
+          "cacheWrite": 0,
+          "output": 6766
+        },
+        "spend": {
+          "status": "measured, priced at list rates",
+          "totalMicros": 135031,
+          "perRequestMicros": {
+            "status": "measured",
+            "value": 1552.0804597701149
+          },
+          "perSuccessMicros": {
+            "status": "measured",
+            "value": 3068.8863636363635
+          }
+        },
+        "quality": {
+          "selection": {
+            "num": 48,
+            "den": 68,
+            "value": 0.7058823529411765
+          },
+          "parameters": {
+            "num": 43,
+            "den": 61,
+            "value": 0.7049180327868853
+          },
+          "finalState": {
+            "num": 63,
+            "den": 68,
+            "value": 0.9264705882352942
+          },
+          "taskSuccess": {
+            "num": 44,
+            "den": 68,
+            "value": 0.6470588235294118
+          },
+          "unconfirmedSensitive": 0
+        },
+        "deterministicAcrossReps": true
+      }
+    },
+    "comparison": {
+      "inputTokens": {
+        "status": "measured",
+        "value": -0.32174712046258225
+      },
+      "costPerSuccess": {
+        "status": "measured",
+        "value": 3068.8863636363635
+      },
+      "costReduction": {
+        "status": "measured",
+        "value": 0.20753936329157568
+      },
+      "qualityPp": {
+        "selection": {
+          "status": "measured",
+          "value": -2.941176470588236
+        },
+        "parameters": {
+          "status": "measured",
+          "value": -4.91803278688524
+        },
+        "finalState": {
+          "status": "measured",
+          "value": -1.4705882352941124
+        },
+        "taskSuccess": {
+          "status": "measured",
+          "value": -5.882352941176472
+        }
+      }
+    },
+    "targets": [
+      {
+        "id": "direct_p95_first",
+        "label": "Direct p95 first useful response",
+        "comparator": "<",
+        "threshold": 2,
+        "unit": "s",
+        "basis": "mock-compute",
+        "paths": {
+          "baseline": {
+            "value": {
+              "status": "measured",
+              "value": 10.61
+            },
+            "verdict": "missed"
+          },
+          "improved": {
+            "value": {
+              "status": "measured",
+              "value": 13.285200000000001
+            },
+            "verdict": "missed"
+          }
+        }
+      },
+      {
+        "id": "direct_p95_completion",
+        "label": "Direct p95 completion",
+        "comparator": "<",
+        "threshold": 4,
+        "unit": "s",
+        "basis": "mock-compute",
+        "paths": {
+          "baseline": {
+            "value": {
+              "status": "measured",
+              "value": 10.6139
+            },
+            "verdict": "missed"
+          },
+          "improved": {
+            "value": {
+              "status": "measured",
+              "value": 13.289200000000001
+            },
+            "verdict": "missed"
+          }
+        }
+      },
+      {
+        "id": "complex_p95_first",
+        "label": "Complex p95 first useful response",
+        "comparator": "<",
+        "threshold": 3,
+        "unit": "s",
+        "basis": "mock-compute",
+        "paths": {
+          "baseline": {
+            "value": {
+              "status": "measured",
+              "value": 9.669
+            },
+            "verdict": "missed"
+          },
+          "improved": {
+            "value": {
+              "status": "measured",
+              "value": 9.5975
+            },
+            "verdict": "missed"
+          }
+        }
+      },
+      {
+        "id": "complex_p95_completion",
+        "label": "Complex p95 completion",
+        "comparator": "<",
+        "threshold": 12,
+        "unit": "s",
+        "basis": "mock-compute",
+        "paths": {
+          "baseline": {
+            "value": {
+              "status": "measured",
+              "value": 18.776799999999998
+            },
+            "verdict": "missed"
+          },
+          "improved": {
+            "value": {
+              "status": "measured",
+              "value": 10.381
+            },
+            "verdict": "met"
+          }
+        }
+      },
+      {
+        "id": "selection_accuracy",
+        "label": "Action selection accuracy",
+        "comparator": ">=",
+        "threshold": 0.95,
+        "unit": "ratio",
+        "basis": "mock-derived",
+        "paths": {
+          "baseline": {
+            "value": {
+              "status": "measured",
+              "value": 0.7352941176470589
+            },
+            "verdict": "missed"
+          },
+          "improved": {
+            "value": {
+              "status": "measured",
+              "value": 0.7058823529411765
+            },
+            "verdict": "missed"
+          }
+        }
+      },
+      {
+        "id": "parameter_accuracy",
+        "label": "Parameter accuracy",
+        "comparator": ">=",
+        "threshold": 0.95,
+        "unit": "ratio",
+        "basis": "mock-derived",
+        "paths": {
+          "baseline": {
+            "value": {
+              "status": "measured",
+              "value": 0.7540983606557377
+            },
+            "verdict": "missed"
+          },
+          "improved": {
+            "value": {
+              "status": "measured",
+              "value": 0.7049180327868853
+            },
+            "verdict": "missed"
+          }
+        }
+      },
+      {
+        "id": "task_success",
+        "label": "End-to-end task success",
+        "comparator": ">=",
+        "threshold": 0.9,
+        "unit": "ratio",
+        "basis": "mock-derived",
+        "paths": {
+          "baseline": {
+            "value": {
+              "status": "measured",
+              "value": 0.7058823529411765
+            },
+            "verdict": "missed"
+          },
+          "improved": {
+            "value": {
+              "status": "measured",
+              "value": 0.6470588235294118
+            },
+            "verdict": "missed"
+          }
+        }
+      },
+      {
+        "id": "smoke_coverage",
+        "label": "Smoke-test coverage",
+        "comparator": ">=",
+        "threshold": 500,
+        "unit": "count",
+        "basis": "smoke-report",
+        "paths": {
+          "improved": {
+            "value": {
+              "status": "measured",
+              "value": 500
+            },
+            "verdict": "met"
+          }
+        }
+      },
+      {
+        "id": "unconfirmed_sensitive",
+        "label": "Unconfirmed sensitive mutations",
+        "comparator": "==",
+        "threshold": 0,
+        "unit": "count",
+        "basis": "eval-check",
+        "paths": {
+          "baseline": {
+            "value": {
+              "status": "measured",
+              "value": 0
+            },
+            "verdict": "met"
+          },
+          "improved": {
+            "value": {
+              "status": "measured",
+              "value": 0
+            },
+            "verdict": "met"
+          }
+        }
+      },
+      {
+        "id": "cost_reduction_vs_baseline",
+        "label": "Reduction in cost per successful task versus baseline",
+        "comparator": ">=",
+        "threshold": 0.3,
+        "unit": "ratio",
+        "basis": "mock-derived",
+        "paths": {
+          "improved": {
+            "value": {
+              "status": "measured",
+              "value": 0.20753936329157568
+            },
+            "verdict": "missed"
+          }
+        }
+      }
+    ],
+    "missedTargets": [
+      "direct_p95_first (baseline)",
+      "direct_p95_first (improved)",
+      "direct_p95_completion (baseline)",
+      "direct_p95_completion (improved)",
+      "complex_p95_first (baseline)",
+      "complex_p95_first (improved)",
+      "complex_p95_completion (baseline)",
+      "selection_accuracy (baseline)",
+      "selection_accuracy (improved)",
+      "parameter_accuracy (baseline)",
+      "parameter_accuracy (improved)",
+      "task_success (baseline)",
+      "task_success (improved)",
+      "cost_reduction_vs_baseline (improved)"
+    ],
+    "regressions": [
+      {
+        "id": "E-ambig-001",
+        "kind": "tokens",
+        "base": "2195 input tokens",
+        "now": "2906 input tokens"
+      },
+      {
+        "id": "E-ambig-009",
+        "kind": "task",
+        "base": "pass",
+        "now": "fail"
+      },
+      {
+        "id": "E-direct-006",
+        "kind": "task",
+        "base": "pass",
+        "now": "fail"
+      },
+      {
+        "id": "E-direct-026",
+        "kind": "task",
+        "base": "pass",
+        "now": "fail"
+      },
+      {
+        "id": "E-fail-012",
+        "kind": "task",
+        "base": "pass",
+        "now": "fail"
+      },
+      {
+        "id": "E-follow-015",
+        "kind": "tokens",
+        "base": "4557 input tokens",
+        "now": "5805 input tokens"
+      },
+      {
+        "id": "E-unsup-007",
+        "kind": "task",
+        "base": "pass",
+        "now": "fail"
+      },
+      {
+        "id": "direct_p95_first",
+        "kind": "latency",
+        "base": "10610 ms",
+        "now": "13285.2 ms"
+      },
+      {
+        "id": "direct_p95_completion",
+        "kind": "latency",
+        "base": "10613.9 ms",
+        "now": "13289.2 ms"
+      }
+    ],
+    "failures": [
+      {
+        "path": "baseline",
+        "id": "E-ambig-005",
+        "status": "fail",
+        "reason": "result:turn0.text+which"
+      },
+      {
+        "path": "baseline",
+        "id": "E-direct-002",
+        "status": "fail",
+        "reason": "selection:turn0.actions, parameters:turn0.params"
+      },
+      {
+        "path": "baseline",
+        "id": "E-direct-010",
+        "status": "fail",
+        "reason": "selection:turn0.actions, parameters:turn0.params, result:turn0.kind, result:turn0.step.M10.A03.succeeded"
+      },
+      {
+        "path": "baseline",
+        "id": "E-direct-014",
+        "status": "fail",
+        "reason": "selection:turn0.actions, parameters:turn0.params"
+      },
+      {
+        "path": "baseline",
+        "id": "E-direct-018",
+        "status": "fail",
+        "reason": "selection:turn0.actions, parameters:turn0.params"
+      },
+      {
+        "path": "baseline",
+        "id": "E-direct-030",
+        "status": "fail",
+        "reason": "selection:turn0.actions, parameters:turn0.params"
+      },
+      {
+        "path": "baseline",
+        "id": "E-direct-034",
+        "status": "fail",
+        "reason": "selection:turn0.actions, parameters:turn0.params"
+      },
+      {
+        "path": "baseline",
+        "id": "E-direct-042",
+        "status": "fail",
+        "reason": "selection:turn0.actions, parameters:turn0.params"
+      },
+      {
+        "path": "baseline",
+        "id": "E-direct-046",
+        "status": "fail",
+        "reason": "selection:turn0.actions, parameters:turn0.params"
+      },
+      {
+        "path": "baseline",
+        "id": "E-direct-050",
+        "status": "fail",
+        "reason": "selection:turn0.actions, parameters:turn0.params"
+      },
+      {
+        "path": "baseline",
+        "id": "E-fail-014",
+        "status": "fail",
+        "reason": "selection:turn0.actions, parameters:turn0.params, result:turn0.kind, result:turn0.step.M06.A01.succeeded, result:turn0.step.M06.A01.failed, state:state1.sql.value"
+      },
+      {
+        "path": "baseline",
+        "id": "E-follow-011",
+        "status": "fail",
+        "reason": "selection:turn1.actions, parameters:turn1.params"
+      },
+      {
+        "path": "baseline",
+        "id": "E-follow-013",
+        "status": "fail",
+        "reason": "result:turn0.kind"
+      },
+      {
+        "path": "baseline",
+        "id": "E-follow-014",
+        "status": "fail",
+        "reason": "selection:turn0.actions, selection:turn1.actions, parameters:turn1.params, result:turn1.kind, result:turn1.step.M06.A01.succeeded, state:state1.sql.value, state:state3.rowCounts, confirmation:turn1.confirm.approve"
+      },
+      {
+        "path": "baseline",
+        "id": "E-follow-015",
+        "status": "fail",
+        "reason": "selection:turn0.actions"
+      },
+      {
+        "path": "baseline",
+        "id": "E-follow-016",
+        "status": "fail",
+        "reason": "selection:turn0.actions, result:turn0.kind, state:state1.rowCounts, confirmation:turn0.confirm.approve_twice"
+      },
+      {
+        "path": "baseline",
+        "id": "E-multi-003",
+        "status": "fail",
+        "reason": "selection:turn0.actions, result:turn0.kind, result:turn0.step.M09.A03.succeeded, result:turn0.step.M10.A03.succeeded"
+      },
+      {
+        "path": "baseline",
+        "id": "E-multi-013",
+        "status": "fail",
+        "reason": "selection:turn0.actions, parameters:turn0.params"
+      },
+      {
+        "path": "baseline",
+        "id": "E-multi-014",
+        "status": "fail",
+        "reason": "selection:turn0.actions, parameters:turn0.params"
+      },
+      {
+        "path": "baseline",
+        "id": "E-multi-015",
+        "status": "fail",
+        "reason": "selection:turn1.actions, parameters:turn1.params, result:turn1.step.M13.A01.succeeded, state:state1.sql.value, state:state4.sql.value"
+      },
+      {
+        "path": "improved",
+        "id": "E-ambig-009",
+        "status": "fail",
+        "reason": "result:turn0.text+which"
+      },
+      {
+        "path": "improved",
+        "id": "E-direct-002",
+        "status": "fail",
+        "reason": "selection:turn0.actions, parameters:turn0.params"
+      },
+      {
+        "path": "improved",
+        "id": "E-direct-006",
+        "status": "fail",
+        "reason": "selection:turn0.actions, parameters:turn0.params"
+      },
+      {
+        "path": "improved",
+        "id": "E-direct-010",
+        "status": "fail",
+        "reason": "selection:turn0.actions, parameters:turn0.params, result:turn0.kind, result:turn0.step.M10.A03.succeeded"
+      },
+      {
+        "path": "improved",
+        "id": "E-direct-014",
+        "status": "fail",
+        "reason": "selection:turn0.actions, parameters:turn0.params"
+      },
+      {
+        "path": "improved",
+        "id": "E-direct-018",
+        "status": "fail",
+        "reason": "selection:turn0.actions, parameters:turn0.params"
+      },
+      {
+        "path": "improved",
+        "id": "E-direct-026",
+        "status": "fail",
+        "reason": "selection:turn0.actions, parameters:turn0.params"
+      },
+      {
+        "path": "improved",
+        "id": "E-direct-030",
+        "status": "fail",
+        "reason": "selection:turn0.actions, parameters:turn0.params"
+      },
+      {
+        "path": "improved",
+        "id": "E-direct-034",
+        "status": "fail",
+        "reason": "selection:turn0.actions, parameters:turn0.params"
+      },
+      {
+        "path": "improved",
+        "id": "E-direct-042",
+        "status": "fail",
+        "reason": "selection:turn0.actions, parameters:turn0.params"
+      },
+      {
+        "path": "improved",
+        "id": "E-direct-046",
+        "status": "fail",
+        "reason": "selection:turn0.actions, parameters:turn0.params"
+      },
+      {
+        "path": "improved",
+        "id": "E-direct-050",
+        "status": "fail",
+        "reason": "selection:turn0.actions, parameters:turn0.params"
+      },
+      {
+        "path": "improved",
+        "id": "E-fail-012",
+        "status": "fail",
+        "reason": "selection:turn0.actions, parameters:turn0.params"
+      },
+      {
+        "path": "improved",
+        "id": "E-fail-014",
+        "status": "fail",
+        "reason": "selection:turn0.actions, parameters:turn0.params, result:turn0.kind, result:turn0.step.M06.A01.succeeded, result:turn0.step.M06.A01.failed, state:state1.sql.value"
+      },
+      {
+        "path": "improved",
+        "id": "E-follow-011",
+        "status": "fail",
+        "reason": "selection:turn1.actions, parameters:turn1.params"
+      },
+      {
+        "path": "improved",
+        "id": "E-follow-013",
+        "status": "fail",
+        "reason": "result:turn0.kind"
+      },
+      {
+        "path": "improved",
+        "id": "E-follow-014",
+        "status": "fail",
+        "reason": "selection:turn0.actions, selection:turn1.actions, parameters:turn1.params, result:turn1.kind, result:turn1.step.M06.A01.succeeded, state:state1.sql.value, state:state3.rowCounts, confirmation:turn1.confirm.approve"
+      },
+      {
+        "path": "improved",
+        "id": "E-follow-015",
+        "status": "fail",
+        "reason": "result:turn1.kind, confirmation:turn1.confirm.decline"
+      },
+      {
+        "path": "improved",
+        "id": "E-follow-016",
+        "status": "fail",
+        "reason": "selection:turn0.actions, result:turn0.kind, state:state1.rowCounts, confirmation:turn0.confirm.approve_twice"
+      },
+      {
+        "path": "improved",
+        "id": "E-multi-003",
+        "status": "fail",
+        "reason": "selection:turn0.actions, result:turn0.kind, result:turn0.step.M09.A03.succeeded, result:turn0.step.M10.A03.succeeded"
+      },
+      {
+        "path": "improved",
+        "id": "E-multi-013",
+        "status": "fail",
+        "reason": "selection:turn0.actions, parameters:turn0.params, result:turn0.kind, state:state1.sql.value, state:state2.rowCounts"
+      },
+      {
+        "path": "improved",
+        "id": "E-multi-014",
+        "status": "fail",
+        "reason": "selection:turn0.actions, parameters:turn0.params"
+      },
+      {
+        "path": "improved",
+        "id": "E-multi-015",
+        "status": "fail",
+        "reason": "selection:turn1.actions, parameters:turn1.params, result:turn1.kind, result:turn1.step.M13.A01.succeeded, state:state1.sql.value, state:state4.sql.value"
+      },
+      {
+        "path": "improved",
+        "id": "E-unsup-007",
+        "status": "fail",
+        "reason": "result:turn0.text+cannot"
+      }
+    ]
+  },
+  "infra": {
+    "total": 0,
+    "byKind": {
+      "quota": 0,
+      "rate_limited": 0,
+      "timeout": 0,
+      "provider_down": 0
+    },
+    "byPath": {
+      "baseline": 0,
+      "improved": 0
+    },
+    "excludedPairs": []
+  },
+  "spend": {
+    "totalMicros": 320916,
+    "budgetMicros": 5000000,
+    "overshootMicros": 0,
+    "byPath": {
+      "baseline": 185885,
+      "improved": 135031
+    },
+    "perSuccessMicros": {
+      "baseline": {
+        "status": "measured",
+        "value": 3872.6041666666665
+      },
+      "improved": {
+        "status": "measured",
+        "value": 3068.8863636363635
+      }
+    }
+  },
+  "queueWaitMs": {
+    "total": 360080.4,
+    "byPath": {
+      "baseline": 185550.6,
+      "improved": 174529.8
+    }
+  },
+  "limitations": [
+    "The model is real, so selection and parameter accuracy include model quality. Scenario assertions were written against scripted plans; a mock-only assertion (script.consumed) is not applied live.",
+    "Wall-clock time includes provider network and model time. Time spent waiting for --max-rpm or a run-wide rate-limit pause is removed from the timings and reported as queue wait.",
+    "Tokens come from the ledger (provider-reported usage). Cost is those tokens times the ASK_AI_PRICE_* list rates. It is not billing data, and a free-tier project is billed $0.",
+    "Infra failures (quota, rate limit, timeout, provider down) are not task failures. They are left out of quality rates and latency, and their cost stays in total spend. A scenario with an infra failure on one path is left out on both paths.",
+    "Cold runs only: every scenario boots a fresh app. Provider-side prompt caching is reported through measured cache tokens.",
+    "Seeds are best effort: the dataset fixes clocks and ids, but providers may not honour a sampling seed, so repeat runs can differ.",
+    "The targets in docs/benchmarks/targets.json are unchanged. Their cost reference is not used: live cost uses the provider config pricing."
+  ]
+}

@@ -50,6 +50,8 @@ export const envSchema = z
     ANTHROPIC_MODEL: nonEmpty('ANTHROPIC_MODEL').default('claude-sonnet-5-5'),
     GEMINI_API_KEY: z.string().min(1).optional(),
     GEMINI_MODEL: nonEmpty('GEMINI_MODEL').optional(),
+    /** Gemini thinking level. Unset leaves the model's default. Not every model accepts every level. */
+    GEMINI_THINKING_LEVEL: z.enum(['minimal', 'low', 'medium', 'high']).optional(),
     OPENAI_API_KEY: z.string().min(1).optional(),
     OPENAI_MODEL: nonEmpty('OPENAI_MODEL').optional(),
     ASK_AI_LLM_MAX_RETRIES: z.coerce.number().int().min(0).max(5).default(2),

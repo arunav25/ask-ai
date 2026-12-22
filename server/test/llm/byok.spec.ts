@@ -192,6 +192,23 @@ describe('gemini structured output with free-form objects', () => {
     expect((seen[0]!.body.generationConfig as { maxOutputTokens: number }).maxOutputTokens).toBe(r.maxTokens + GEMINI_THINKING_HEADROOM)
   })
 
+  it('sends the thinking level only when one is set', async () => {
+    const a = fakeFetch(200, wrapGemini(reply))
+    await createGeminiProvider({ apiKey: 'key-123456', model: 'm', fetch: a.fetch }).attempt(req('x', { schema: plan }), sig)
+    expect(a.seen[0]!.body.generationConfig).not.toHaveProperty('thinkingConfig')
+    const b = fakeFetch(200, wrapGemini(reply))
+    await createGeminiProvider({ apiKey: 'key-123456', model: 'm', thinkingLevel: 'low', fetch: b.fetch }).attempt(req('x', { schema: plan }), sig)
+    expect(b.seen[0]!.body.generationConfig).toMatchObject({ thinkingConfig: { thinkingLevel: 'low' } })
+  })
+
+  it('passes GEMINI_THINKING_LEVEL from config to the provider and rejects unknown levels', async () => {
+    const dir = tempDir()
+    const base = { ASK_AI_DATA_DIR: dir, ASK_AI_LLM_PROVIDER: 'gemini', GEMINI_API_KEY: 'key-123456', GEMINI_MODEL: 'm' }
+    expect(loadConfig({ ...base, GEMINI_THINKING_LEVEL: 'low' }).GEMINI_THINKING_LEVEL).toBe('low')
+    expect(loadConfig(base).GEMINI_THINKING_LEVEL).toBeUndefined()
+    expect(() => loadConfig({ ...base, GEMINI_THINKING_LEVEL: 'turbo' })).toThrow()
+  })
+
   it('leaves a real object, or a string that is not a JSON object, as the model sent it', () => {
     const s = { type: 'object', properties: { args: { type: 'object' } } }
     expect(decodeFreeObjects(s, { args: { a: 1 } })).toEqual({ args: { a: 1 } })
