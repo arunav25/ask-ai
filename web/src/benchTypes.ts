@@ -46,3 +46,25 @@ export interface BenchReport {
   live: { status: 'unmeasured'; reason: string }
   limitations: string[]
 }
+
+/** A measured value, or the reason it has none, as the live reports write it. */
+export type LiveMaybe = { status: 'measured'; value: number } | { status: string }
+export interface LivePathSummary {
+  taskSuccess: { num: number; den: number }
+  directFirstMs: { p50: LiveMaybe; p95: LiveMaybe }
+  complexCompletionMs: { p50: LiveMaybe; p95: LiveMaybe }
+  perSuccessMicros: LiveMaybe
+}
+/** One committed live run, summarized by GET /api/benchmarks/live. */
+export interface LiveRunSummary {
+  name: string
+  provider: string
+  model: string
+  start: string
+  scenarios: number
+  spendMicros: number
+  infraFailures: number
+  hasRunSettings: boolean
+  missedTargets: string[]
+  paths: { baseline: LivePathSummary; improved: LivePathSummary }
+}

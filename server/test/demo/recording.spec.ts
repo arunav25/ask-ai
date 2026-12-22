@@ -52,8 +52,8 @@ describe('captions', () => {
     expect(text).toContain('MOCK')
     for (const f of c.figures) expect(text).toContain(f)
     expect(c.limitation).toBe(limitationFor(report))
-    expect(c.limitation).toContain('Live results are unmeasured')
-    expect(readFileSync('docs/DEMO.md', 'utf8')).toContain(c.limitation.replace('Limitation: the', 'the').replace(' Live results are unmeasured.', '').replace(/\.$/, ''))
+    expect(c.limitation).toContain('live runs are on the Live tab')
+    expect(readFileSync('docs/DEMO.md', 'utf8')).toContain(c.limitation.replace('Limitation: the', 'the').replace(' These are mock figures; live runs are on the Live tab.', '').replace(/\.$/, ''))
   })
 })
 

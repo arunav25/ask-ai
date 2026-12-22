@@ -30,6 +30,7 @@ import type { Config } from './config.js'
 import { registerErrorHandlers } from './http/errorHandler.js'
 import { chatRoute } from './http/routes/chat.js'
 import { benchmarksRoute } from './http/routes/benchmarks.js'
+import { benchmarksLiveRoute } from './http/routes/benchmarksLive.js'
 import { conversationsRoute } from './http/routes/conversations.js'
 import { healthRoute } from './http/routes/health.js'
 import { tracesRoute } from './http/routes/traces.js'
@@ -63,6 +64,8 @@ export interface AppDeps {
   webRoot?: string | null
   /** The report that GET /api/benchmarks/latest serves. Tests only. */
   benchmarkFile?: string
+  /** The folder of committed live runs that GET /api/benchmarks/live reads. Tests only. */
+  benchmarkLiveDir?: string
   /** Receives log lines instead of stdout. Used by tests. */
   logStream?: Writable
   /** Who is calling. Tests inject other actors. */
@@ -83,6 +86,7 @@ const CSP =
   "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'"
 
 export const defaultBenchmarkFile = (): string => fileURLToPath(new URL('../../docs/benchmarks/latest.json', import.meta.url))
+export const defaultBenchmarkLiveDir = (): string => fileURLToPath(new URL('../../docs/evidence/bench-live', import.meta.url))
 export const defaultWebRoot = (): string => fileURLToPath(new URL('../../web/dist', import.meta.url))
 
 /** Builds the app without listening. The caller owns and closes the Db. */
@@ -167,6 +171,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   conversationsRoute(app, repo, actorOf)
   tracesRoute(app, repo, traces, actorOf)
   benchmarksRoute(app, { file: deps.benchmarkFile ?? defaultBenchmarkFile() })
+  benchmarksLiveRoute(app, { dir: deps.benchmarkLiveDir ?? defaultBenchmarkLiveDir() })
 
   const webRoot = deps.webRoot === undefined ? defaultWebRoot() : deps.webRoot
   if (webRoot && existsSync(webRoot)) {

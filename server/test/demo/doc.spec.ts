@@ -48,7 +48,7 @@ describe('docs/DEMO.md matches the demo script', () => {
     for (const s of STEPS) expect(SLOTS.map((x) => x.id)).toContain(s.slot)
   })
 
-  it('quotes the benchmark figures from the report, labelled as mock and unmeasured live', () => {
+  it('quotes the benchmark figures from the report, labelled as mock, with live runs pointed to separately', () => {
     const report = JSON.parse(read('docs/evidence/bench/report.json'))
     const latest = JSON.parse(read('docs/benchmarks/latest.json'))
     const figures = benchFigures(report)
@@ -56,7 +56,7 @@ describe('docs/DEMO.md matches the demo script', () => {
     for (const f of figures) expect(doc, f.label).toContain(`\`${f.text}\``)
     expect(benchFigures(latest).map((f) => f.text)).toEqual(figures.map((f) => f.text))
     expect(doc).toContain('MOCK-LLM CHECK, NOT A LIVE BENCHMARK')
-    expect(doc).toContain('Live results are unmeasured')
-    expect(report.limitations).toContain('Live results are unmeasured. A live run needs a budget the user states.')
+    expect(doc).toContain('docs/evidence/bench-live/')
+    expect(report.limitations).toContain('This report has no live figures. Live runs are in docs/evidence/bench-live/ and on the Live tab of the Benchmarks page.')
   })
 })

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { ApiError, getLatestBenchmark } from '../api/client'
-import type { BenchReport, LatencyCell, Maybe, Ratio, TargetResult } from '../benchTypes'
+import { ApiError, getLatestBenchmark, getLiveBenchmarks } from '../api/client'
+import type { BenchReport, LatencyCell, LiveMaybe, LiveRunSummary, Maybe, Ratio, TargetResult } from '../benchTypes'
 
 type State = 'loading' | 'empty' | 'error' | 'loaded'
 const state = ref<State>('loading')
@@ -10,6 +10,18 @@ const report = ref<BenchReport | null>(null)
 const tab = ref<'mock' | 'live'>('mock')
 const PATHS = ['baseline', 'improved'] as const
 const GROUPS = ['direct', 'complex'] as const
+const live = ref<LiveRunSummary[] | null>(null)
+const liveError = ref('')
+
+async function loadLive() {
+  liveError.value = ''
+  try {
+    live.value = (await getLiveBenchmarks()).runs
+  } catch (e) {
+    live.value = null
+    liveError.value = e instanceof ApiError ? e.message : 'The live results could not be loaded.'
+  }
+}
 
 async function load() {
   state.value = 'loading'
@@ -24,7 +36,10 @@ async function load() {
     }
   }
 }
-onMounted(load)
+onMounted(() => {
+  void load()
+  void loadLive()
+})
 
 const num = (m: Maybe<number>, digits = 1): string => (m.status === 'measured' ? m.value.toFixed(digits) : m.status)
 const ratio = (r: Ratio): string => (r.value === 'undefined' ? 'undefined' : `${(r.value * 100).toFixed(1)}% (${r.num}/${r.den})`)
@@ -33,6 +48,10 @@ const cell = (c: LatencyCell): string => `${num(c.p50)} / ${num(c.p95)}${c.lowN 
 const shown = (t: Pick<TargetResult, 'unit'>, m: Maybe<number>): string =>
   m.status !== 'measured' ? m.status : t.unit === 's' ? `${m.value.toFixed(3)} s` : t.unit === 'ratio' ? `${(m.value * 100).toFixed(1)}%` : String(m.value)
 const goal = (t: TargetResult): string => `${t.comparator} ${shown(t, { status: 'measured', value: t.threshold })}`
+const secs = (m: LiveMaybe): string => (m.status === 'measured' && 'value' in m ? `${(m.value / 1000).toFixed(1)} s` : m.status)
+const pct = (r: { num: number; den: number }): string => (r.den ? `${((r.num / r.den) * 100).toFixed(1)}%` : 'undefined')
+const cents = (m: LiveMaybe): string => (m.status === 'measured' && 'value' in m ? `$${(m.value / 1e6).toFixed(4)}` : m.status)
+const dollars = (micros: number): string => `$${(micros / 1e6).toFixed(2)}`
 const rows = computed(() => report.value?.mock.targets ?? [])
 </script>
 
@@ -42,7 +61,7 @@ const rows = computed(() => report.value?.mock.targets ?? [])
       <a href="#/" class="secondary">Back to chat</a>
       <h1>Benchmarks</h1>
     </header>
-    <p class="bench-banner" role="note" data-testid="bench-banner">MOCK-LLM CHECK, NOT A LIVE BENCHMARK</p>
+    <p class="bench-banner" role="note" data-testid="bench-banner">{{ tab === 'live' ? 'LIVE BENCHMARK: REAL MODEL CALLS, LIST-PRICE COST' : 'MOCK-LLM CHECK, NOT A LIVE BENCHMARK' }}</p>
     <main class="bench-main">
       <p v-if="state === 'loading'" role="status">Loading the latest report.</p>
       <div v-else-if="state === 'empty'" data-testid="bench-empty">
@@ -61,7 +80,46 @@ const rows = computed(() => report.value?.mock.targets ?? [])
 
         <section v-if="tab === 'live'" data-testid="bench-live">
           <h2>Live results</h2>
-          <p>unmeasured. {{ report.live.reason }}</p>
+          <div v-if="liveError" role="alert">
+            <p>{{ liveError }}</p>
+            <button type="button" @click="loadLive()">Try again</button>
+          </div>
+          <p v-else-if="live === null" role="status">Loading the live runs.</p>
+          <p v-else-if="!live.length" data-testid="bench-live-empty">No live run is committed. Live runs need a stated budget: see the README.</p>
+          <template v-else>
+            <p>
+              Each run sent the same scenarios to a real model, on both paths. Cost is at the provider's list prices. Every run's full report, with each missed
+              target and failure, is in docs/evidence/bench-live/&lt;run&gt;/ in the repository.
+            </p>
+            <div class="table-wrap">
+              <table data-testid="bench-live-runs">
+                <thead>
+                  <tr>
+                    <th>Run</th><th>Path</th><th>Task success</th><th>Direct first useful p50 / p95</th><th>Complex completion p50 / p95</th><th>Cost per successful task</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <template v-for="r in live" :key="r.name">
+                    <tr v-for="(p, i) in PATHS" :key="p">
+                      <td v-if="i === 0" rowspan="2">
+                        <strong>{{ r.name }}</strong><br />{{ r.provider }} · {{ r.model }}<br />{{ r.scenarios }} scenarios · spent {{ dollars(r.spendMicros) }} · infra failures {{ r.infraFailures }}
+                        <template v-if="r.hasRunSettings"><br />Settings: RUN-SETTINGS.md</template>
+                      </td>
+                      <td>{{ p }}</td>
+                      <td>{{ pct(r.paths[p].taskSuccess) }} ({{ r.paths[p].taskSuccess.num }}/{{ r.paths[p].taskSuccess.den }})</td>
+                      <td>{{ secs(r.paths[p].directFirstMs.p50) }} / {{ secs(r.paths[p].directFirstMs.p95) }}</td>
+                      <td>{{ secs(r.paths[p].complexCompletionMs.p50) }} / {{ secs(r.paths[p].complexCompletionMs.p95) }}</td>
+                      <td>{{ cents(r.paths[p].perSuccessMicros) }}</td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+            <h3>Missed targets</h3>
+            <ul data-testid="bench-live-missed">
+              <li v-for="r in live" :key="r.name">{{ r.name }}: {{ r.missedTargets.length ? r.missedTargets.join(', ') : 'none' }}</li>
+            </ul>
+          </template>
         </section>
 
         <template v-else>
