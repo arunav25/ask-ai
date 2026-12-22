@@ -7,6 +7,14 @@ import { runEval } from '../../src/eval/cli.js'
 import { REPO_ROOT, loadDataset } from '../../src/eval/loader.js'
 import { LIVE_ENV, type Step, fakeLive, perDay429, perMinute429, tmpRoot, virtualScheduler } from './fakeLive.js'
 
+const liveDirs = () =>
+  ['bench-live', 'eval-live'].flatMap((k) => {
+    const d = join(REPO_ROOT, 'docs', 'evidence', k)
+    return existsSync(d) ? readdirSync(d).map((f) => `${k}/${f}`) : []
+  })
+// Committed live runs may exist; the tests must not add to them.
+const liveDirsBefore = liveDirs()
+
 const ds = loadDataset()
 const IDS = ['E-direct-001', 'E-direct-002', 'E-multi-001']
 const list = ds.scenarios.filter((s) => IDS.includes(s.id))
@@ -282,7 +290,6 @@ describe('gate and confinement through the CLI', () => {
   })
 
   it('does not write to the real repository when a root is given', () => {
-    expect(existsSync(join(REPO_ROOT, 'docs', 'evidence', 'bench-live'))).toBe(false)
-    expect(existsSync(join(REPO_ROOT, 'docs', 'evidence', 'eval-live'))).toBe(false)
+    expect(liveDirs()).toEqual(liveDirsBefore)
   })
 })

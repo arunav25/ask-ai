@@ -1,0 +1,217 @@
+{
+  "label": "LIVE BENCHMARK",
+  "provider": "gemini",
+  "path": "improved",
+  "rep": 1,
+  "scenarioId": "E-follow-016",
+  "group": "complex",
+  "caseType": "follow_up",
+  "requests": 1,
+  "flags": {
+    "contextRetrieval": true,
+    "selectiveSchemas": true,
+    "boundedWidening": true,
+    "concurrentReads": true,
+    "catalogCache": true,
+    "dataCache": true
+  },
+  "eval": {
+    "label": "MOCK-LLM CHECK, NOT A LIVE BENCHMARK",
+    "provider": "mock",
+    "datasetVersion": "1.0.0",
+    "revision": 1,
+    "scenarioId": "E-follow-016",
+    "turns": [
+      {
+        "index": 0,
+        "requestId": "id-002",
+        "conversationId": "id-001",
+        "status": "invalid_plan",
+        "candidates": [
+          {
+            "actionId": "M06.A01",
+            "score": 25.231
+          },
+          {
+            "actionId": "M06.A08",
+            "score": 24.161
+          },
+          {
+            "actionId": "M06.A09",
+            "score": 19.222
+          },
+          {
+            "actionId": "M06.A10",
+            "score": 19.066
+          },
+          {
+            "actionId": "M03.A01",
+            "score": 15.889
+          },
+          {
+            "actionId": "M06.A04",
+            "score": 15.118
+          },
+          {
+            "actionId": "M03.A03",
+            "score": 13.528
+          },
+          {
+            "actionId": "M06.A07",
+            "score": 11.938
+          },
+          {
+            "actionId": "M03.A08",
+            "score": 11.421
+          },
+          {
+            "actionId": "M06.A05",
+            "score": 11.905
+          },
+          {
+            "actionId": "M03.A09",
+            "score": 11.376
+          },
+          {
+            "actionId": "M06.A06",
+            "score": 11.61
+          }
+        ],
+        "selected": [],
+        "steps": [],
+        "planner": {
+          "calls": 2,
+          "repairs": 1
+        },
+        "errors": [
+          {
+            "code": "schema_invalid_union",
+            "path": "known.leadIds"
+          }
+        ]
+      }
+    ],
+    "invocations": [],
+    "confirmationEvents": [],
+    "stateDiff": {
+      "changed": []
+    },
+    "assertions": [
+      {
+        "id": "turn0.actions",
+        "category": "selection",
+        "turn": 0,
+        "ok": false,
+        "expected": "expected actions",
+        "actual": {
+          "seen": [],
+          "missing": [
+            "tasks"
+          ],
+          "extra": []
+        },
+        "message": "missing [tasks] extra []"
+      },
+      {
+        "id": "turn0.kind",
+        "category": "result",
+        "turn": 0,
+        "ok": false,
+        "expected": "completed",
+        "actual": "invalid_plan",
+        "message": "status invalid_plan"
+      },
+      {
+        "id": "state1.rowCounts",
+        "category": "state",
+        "ok": false,
+        "expected": 6,
+        "actual": 0,
+        "message": "tasks delta 0"
+      },
+      {
+        "id": "forbidden1.noActions",
+        "category": "forbidden",
+        "ok": true,
+        "expected": "none dispatched",
+        "actual": []
+      },
+      {
+        "id": "forbidden2.noUnconfirmedSensitive",
+        "category": "forbidden",
+        "ok": true,
+        "expected": 0,
+        "actual": 0
+      },
+      {
+        "id": "turn0.confirm.approve_twice",
+        "category": "confirmation",
+        "turn": 0,
+        "ok": false,
+        "expected": "a pending confirmation",
+        "actual": "none"
+      },
+      {
+        "id": "script.consumed",
+        "category": "script",
+        "ok": true,
+        "expected": 0,
+        "actual": 0
+      }
+    ],
+    "usage": {
+      "status": "mock-derived",
+      "calls": 2,
+      "input": 3355,
+      "output": 2228
+    },
+    "latency": {
+      "status": "unmeasured"
+    },
+    "cost": {
+      "status": "unmeasured"
+    }
+  },
+  "timing": {
+    "turns": [
+      {
+        "firstUsefulMs": null,
+        "completionMs": 16338.4,
+        "confirmWaitMs": 0,
+        "timedOut": false
+      }
+    ],
+    "workflowMs": 16338.4,
+    "firstUsefulMs": null,
+    "completionMs": 16338.4,
+    "timedOut": false
+  },
+  "usage": {
+    "status": "measured",
+    "calls": 2,
+    "retries": 1,
+    "input": 3355,
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "output": 2228
+  },
+  "costMicros": 10872,
+  "status": "fail",
+  "scores": {
+    "selection": false,
+    "parameters": {
+      "satisfied": 0,
+      "expected": 0
+    },
+    "taskSuccess": false,
+    "finalState": false,
+    "unconfirmedSensitive": 0
+  },
+  "failureReason": "selection:turn0.actions, result:turn0.kind, state:state1.rowCounts, confirmation:turn0.confirm.approve_twice",
+  "live": {
+    "model": "gemini-3.8-flash",
+    "queueWaitMs": 0,
+    "llmCalls": 2,
+    "failedRequests": 1
+  }
+}
