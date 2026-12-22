@@ -73,7 +73,7 @@ export interface TestApp {
 }
 
 export async function startApp(
-  opts: { dir?: string; provider?: LlmProvider; scheduler?: Scheduler; config?: Partial<Config>; webRoot?: string | null; logLevel?: Config['LOG_LEVEL']; clock?: Clock; actorOf?: ActorResolver; registry?: Registry; workspace?: Workspace; benchmarkFile?: string } = {},
+  opts: { dir?: string; provider?: LlmProvider; scheduler?: Scheduler; config?: Partial<Config>; webRoot?: string | null; logLevel?: Config['LOG_LEVEL']; clock?: Clock; actorOf?: ActorResolver; registry?: Registry; workspace?: Workspace; benchmarkFile?: string; benchmarkLiveDir?: string } = {},
 ): Promise<TestApp> {
   const dir = opts.dir ?? tempDir()
   const db = openDb(dir)
@@ -98,6 +98,7 @@ export async function startApp(
     logStream,
     workspace: opts.workspace,
     benchmarkFile: opts.benchmarkFile,
+    benchmarkLiveDir: opts.benchmarkLiveDir,
   })
   return {
     app,

@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../src/api/client'
 import type { BenchReport, LatencyCell } from '../src/benchTypes'
 
-const api = vi.hoisted(() => ({ get: vi.fn() }))
-vi.mock('../src/api/client', async (orig) => ({ ...(await orig<typeof import('../src/api/client')>()), getLatestBenchmark: () => api.get() }))
+const api = vi.hoisted(() => ({ get: vi.fn(), live: vi.fn() }))
+vi.mock('../src/api/client', async (orig) => ({ ...(await orig<typeof import('../src/api/client')>()), getLatestBenchmark: () => api.get(), getLiveBenchmarks: () => api.live() }))
 
 import App from '../src/App.vue'
 import BenchmarksPage from '../src/components/BenchmarksPage.vue'
@@ -41,6 +41,8 @@ const report = (): BenchReport => ({
 
 beforeEach(() => {
   api.get.mockReset()
+  api.live.mockReset()
+  api.live.mockResolvedValue({ runs: [] })
   location.hash = ''
 })
 
@@ -62,14 +64,41 @@ describe('BenchmarksPage', () => {
     expect(w.text()).toContain('improved E-multi-005: fail, selection:turn0.actions')
     expect(w.text()).toContain('Timings are mock compute only.')
   })
-  it('shows the live tab as unmeasured and keeps the banner', async () => {
+  it('shows the committed live runs on the live tab, with a live banner', async () => {
+    api.get.mockResolvedValue(report())
+    const m = (value: number) => ({ status: 'measured', value })
+    const p = (num: number) => ({ taskSuccess: { num, den: 68 }, directFirstMs: { p50: m(800), p95: m(1300) }, complexCompletionMs: { p50: m(1500), p95: { status: 'unmeasured' } }, perSuccessMicros: m(3040) })
+    api.live.mockResolvedValue({ runs: [{ name: 'grok-68', provider: 'openai', model: 'grok-4.20', start: 's', scenarios: 68, spendMicros: 378854, infraFailures: 0, hasRunSettings: true, missedTargets: ['task_success (improved)'], paths: { baseline: p(57), improved: p(50) } }] })
+    const w = mount(BenchmarksPage)
+    await flushPromises()
+    await w.findAll('[role=tab]')[1]!.trigger('click')
+    const table = w.get('[data-testid=bench-live-runs]').text()
+    expect(table).toContain('grok-68')
+    expect(table).toContain('83.8% (57/68)')
+    expect(table).toContain('0.8 s / 1.3 s')
+    expect(table).toContain('1.5 s / unmeasured')
+    expect(table).toContain('$0.0030')
+    expect(table).toContain('spent $0.38')
+    expect(w.get('[data-testid=bench-live-missed]').text()).toContain('grok-68: task_success (improved)')
+    expect(w.find('[data-testid=bench-targets]').exists()).toBe(false)
+    expect(w.get('[data-testid=bench-banner]').text()).toContain('LIVE BENCHMARK')
+    expect(w.get('[data-testid=bench-banner]').text()).not.toContain('MOCK')
+  })
+  it('says so when no live run is committed, and offers a retry when the live list fails', async () => {
     api.get.mockResolvedValue(report())
     const w = mount(BenchmarksPage)
     await flushPromises()
     await w.findAll('[role=tab]')[1]!.trigger('click')
-    expect(w.get('[data-testid=bench-live]').text()).toContain('unmeasured')
-    expect(w.find('[data-testid=bench-targets]').exists()).toBe(false)
-    expect(w.find('[data-testid=bench-banner]').exists()).toBe(true)
+    expect(w.get('[data-testid=bench-live-empty]').text()).toContain('No live run is committed')
+    api.live.mockReset()
+    api.live.mockRejectedValueOnce(new ApiError('network_error', 'Could not reach the server.', 0)).mockResolvedValueOnce({ runs: [] })
+    const v = mount(BenchmarksPage)
+    await flushPromises()
+    await v.findAll('[role=tab]')[1]!.trigger('click')
+    expect(v.get('[data-testid=bench-live] [role=alert]').text()).toContain('Could not reach the server.')
+    await v.get('[data-testid=bench-live] [role=alert] button').trigger('click')
+    await flushPromises()
+    expect(v.find('[data-testid=bench-live-empty]').exists()).toBe(true)
   })
   it('shows the empty state on 404 with the banner visible', async () => {
     api.get.mockRejectedValue(new ApiError('not_found', 'No benchmark report has been generated yet.', 404))

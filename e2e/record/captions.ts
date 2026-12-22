@@ -21,7 +21,7 @@ export function limitationFor(report: BenchReport): string {
   const q = report.mock.paths
   const drop = ((q.baseline.quality.taskSuccess.value - q.improved.quality.taskSuccess.value) * 100).toFixed(1)
   const success = Number(drop) > 0 ? `${drop} points lower on task success` : 'equal on task success'
-  return `Limitation: the improved path is slower on mock compute and ${success}. Live results are unmeasured.`
+  return `Limitation: the improved path is slower on mock compute and ${success}. These are mock figures; live runs are on the Live tab.`
 }
 
 /** Caption lines of segment 6: the mock label, the four figures of docs/DEMO.md and the limitation. */

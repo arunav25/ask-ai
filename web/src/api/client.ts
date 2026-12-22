@@ -215,3 +215,6 @@ export async function getPendingConfirmation(conversationId: string, signal?: Ab
 
 /** The latest committed benchmark report. 404 means none was generated yet. */
 export const getLatestBenchmark = (): Promise<import('../benchTypes').BenchReport> => request('/api/benchmarks/latest')
+
+/** Summaries of the committed live runs, oldest first. An empty list means none is committed. */
+export const getLiveBenchmarks = (): Promise<{ runs: import('../benchTypes').LiveRunSummary[] }> => request('/api/benchmarks/live')

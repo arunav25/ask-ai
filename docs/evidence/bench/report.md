@@ -86,7 +86,7 @@ None.
 
 ## Live results
 
-unmeasured. No live budget was authorized. Every live value is unmeasured.
+unmeasured. This is the mock report. Live runs are reported separately: docs/evidence/bench-live/ and the Live tab of the Benchmarks page.
 
 ## Limitations
 
@@ -96,4 +96,4 @@ unmeasured. No live budget was authorized. Every live value is unmeasured.
 - Cold runs only: every scenario boots a fresh app, so caches start empty. Warm runs are not measured.
 - One machine, one process, concurrency 1. Timings depend on the host and are not compared byte for byte.
 - The dataset has 168 scenarios. The 200 to 250 aim is open.
-- Live results are unmeasured. A live run needs a budget the user states.
+- This report has no live figures. Live runs are in docs/evidence/bench-live/ and on the Live tab of the Benchmarks page.

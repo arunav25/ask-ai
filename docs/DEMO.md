@@ -183,9 +183,9 @@ Say: choose Okafor. Only that contact changes owner. The other Sarah is unchange
 
 ## Segment 6 (3:15–4:00): baseline comparison and one limitation (Benchmark)
 
-Open http://127.0.0.1:3200/#/benchmarks. The page carries the label "MOCK-LLM CHECK, NOT A LIVE BENCHMARK". `demo:check` asserts the label and the latency, spend and quality tables.
+Open http://127.0.0.1:3200/#/benchmarks. The Mock tab carries the label "MOCK-LLM CHECK, NOT A LIVE BENCHMARK"; the Live tab lists the committed live runs. `demo:check` asserts the label and the latency, spend and quality tables.
 
-The figures below come from `docs/evidence/bench/report.json` (command `npm run bench -- --provider mock --out docs/evidence/bench --publish`, human-readable copy in `docs/evidence/bench/report.md`). They are mock-provider figures. Live results are unmeasured. Tokens are character-based estimates and cost is an estimate, not billing. `server/test/demo/doc.spec.ts` compares each value with the report.
+The figures below come from `docs/evidence/bench/report.json` (command `npm run bench -- --provider mock --out docs/evidence/bench --publish`, human-readable copy in `docs/evidence/bench/report.md`). They are mock-provider figures. Live runs are on the page's Live tab and in `docs/evidence/bench-live/` (see [BENCHMARKS.md](BENCHMARKS.md#live-results-gemini-38-flash)). Tokens are character-based estimates and cost is an estimate, not billing. `server/test/demo/doc.spec.ts` compares each value with the report.
 
 | Measure | Value (baseline, then improved) |
 | --- | --- |
@@ -194,7 +194,7 @@ The figures below come from `docs/evidence/bench/report.json` (command `npm run 
 | Task success | `100.0% to 100.0%` |
 | Direct first useful response p50 / p95 ms | `5.0 / 7.0 ms to 10.0 / 12.0 ms` |
 
-Limitation to show: the improved path is slower on mock compute and equal on task success to the baseline. The report adds: "Live results are unmeasured. A live run needs a budget the user states." Do not call any figure a live latency, cost or quality result.
+Limitation to show: the improved path is slower on mock compute and equal on task success to the baseline. The report adds: "This report has no live figures. Live runs are in docs/evidence/bench-live/ and on the Live tab of the Benchmarks page." Do not call any figure on the Mock tab a live latency, cost or quality result.
 
 ## Recording checklist
 
