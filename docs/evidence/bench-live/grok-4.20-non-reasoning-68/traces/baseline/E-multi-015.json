@@ -1,0 +1,882 @@
+{
+  "label": "LIVE BENCHMARK",
+  "provider": "openai",
+  "path": "baseline",
+  "rep": 1,
+  "scenarioId": "E-multi-015",
+  "group": "complex",
+  "caseType": "multi_step",
+  "requests": 2,
+  "flags": {
+    "contextRetrieval": false,
+    "selectiveSchemas": false,
+    "boundedWidening": false,
+    "concurrentReads": false,
+    "catalogCache": false,
+    "dataCache": false
+  },
+  "eval": {
+    "label": "MOCK-LLM CHECK, NOT A LIVE BENCHMARK",
+    "provider": "mock",
+    "datasetVersion": "1.0.0",
+    "revision": 1,
+    "scenarioId": "E-multi-015",
+    "turns": [
+      {
+        "index": 0,
+        "requestId": "id-002",
+        "conversationId": "id-001",
+        "status": "completed",
+        "candidates": [
+          {
+            "actionId": "M28.A10",
+            "score": 35.712
+          },
+          {
+            "actionId": "M28.A09",
+            "score": 13.856
+          },
+          {
+            "actionId": "M29.A03",
+            "score": 8.379
+          },
+          {
+            "actionId": "M14.A03",
+            "score": 7.73
+          },
+          {
+            "actionId": "M11.A10",
+            "score": 7.096
+          },
+          {
+            "actionId": "M44.A01",
+            "score": 5.73
+          },
+          {
+            "actionId": "M26.A08",
+            "score": 5.663
+          },
+          {
+            "actionId": "M22.A08",
+            "score": 5.597
+          },
+          {
+            "actionId": "M22.A09",
+            "score": 5.516
+          },
+          {
+            "actionId": "M41.A07",
+            "score": 5.516
+          },
+          {
+            "actionId": "M29.A07",
+            "score": 5.487
+          },
+          {
+            "actionId": "M28.A02",
+            "score": 5.474
+          }
+        ],
+        "selected": [
+          "M28.A10"
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "actionId": "M28.A10",
+            "status": "succeeded",
+            "outcome": "found",
+            "verified": "not_available",
+            "args": {
+              "moreThanDays": 15
+            }
+          }
+        ],
+        "planner": {
+          "calls": 1,
+          "repairs": 0
+        }
+      },
+      {
+        "index": 1,
+        "requestId": "id-005",
+        "conversationId": "id-001",
+        "status": "completed",
+        "candidates": [
+          {
+            "actionId": "M28.A10",
+            "score": 4.951
+          },
+          {
+            "actionId": "M13.A01",
+            "score": 23.444
+          },
+          {
+            "actionId": "M14.A09",
+            "score": 17.48
+          },
+          {
+            "actionId": "M12.A01",
+            "score": 15.475
+          },
+          {
+            "actionId": "M14.A03",
+            "score": 15.193
+          },
+          {
+            "actionId": "M28.A08",
+            "score": 12.933
+          },
+          {
+            "actionId": "M14.A05",
+            "score": 12.594
+          },
+          {
+            "actionId": "M13.A03",
+            "score": 12.514
+          },
+          {
+            "actionId": "M13.A02",
+            "score": 11.475
+          },
+          {
+            "actionId": "M13.A07",
+            "score": 10.975
+          },
+          {
+            "actionId": "M15.A04",
+            "score": 10.405
+          },
+          {
+            "actionId": "M28.A01",
+            "score": 9.629
+          }
+        ],
+        "selected": [
+          "M28.A10",
+          "M14.A03",
+          "D02"
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "actionId": "M28.A10",
+            "status": "succeeded",
+            "outcome": "found",
+            "verified": "not_available",
+            "args": {
+              "moreThanDays": 15
+            }
+          },
+          {
+            "id": "s2",
+            "actionId": "M14.A03",
+            "status": "succeeded",
+            "outcome": "found",
+            "verified": "not_available",
+            "args": {
+              "kind": "email",
+              "text": "reminder"
+            }
+          },
+          {
+            "id": "s3",
+            "actionId": "D02",
+            "status": "succeeded",
+            "outcome": "found",
+            "verified": "not_available"
+          },
+          {
+            "id": "s3_h0",
+            "actionId": "M13.A07",
+            "status": "succeeded",
+            "outcome": "found",
+            "verified": "not_available",
+            "args": {
+              "contactId": "contact-cust-d20-never-reminded",
+              "kind": "reminder",
+              "status": "sent",
+              "from": "2026-01-05T05:00:00.000Z",
+              "to": "2026-01-12T05:00:00.000Z",
+              "limit": 1
+            }
+          },
+          {
+            "id": "s3_o0",
+            "actionId": "M13.A07",
+            "status": "succeeded",
+            "outcome": "found",
+            "verified": "not_available",
+            "args": {
+              "contactId": "contact-cust-d20-never-reminded",
+              "kind": "reminder",
+              "status": "draft",
+              "limit": 50
+            }
+          },
+          {
+            "id": "s3_h1",
+            "actionId": "M13.A07",
+            "status": "succeeded",
+            "outcome": "found",
+            "verified": "not_available",
+            "args": {
+              "contactId": "contact-cust-reminded-week",
+              "kind": "reminder",
+              "status": "sent",
+              "from": "2026-01-05T05:00:00.000Z",
+              "to": "2026-01-12T05:00:00.000Z",
+              "limit": 1
+            }
+          },
+          {
+            "id": "s3_o1",
+            "actionId": "M13.A07",
+            "status": "succeeded",
+            "outcome": "found",
+            "verified": "not_available",
+            "args": {
+              "contactId": "contact-cust-reminded-week",
+              "kind": "reminder",
+              "status": "draft",
+              "limit": 50
+            }
+          },
+          {
+            "id": "s3_h2",
+            "actionId": "M13.A07",
+            "status": "succeeded",
+            "outcome": "found",
+            "verified": "not_available",
+            "args": {
+              "contactId": "contact-cust-d18-draft-reminder-only",
+              "kind": "reminder",
+              "status": "sent",
+              "from": "2026-01-05T05:00:00.000Z",
+              "to": "2026-01-12T05:00:00.000Z",
+              "limit": 1
+            }
+          },
+          {
+            "id": "s3_o2",
+            "actionId": "M13.A07",
+            "status": "succeeded",
+            "outcome": "found",
+            "verified": "not_available",
+            "args": {
+              "contactId": "contact-cust-d18-draft-reminder-only",
+              "kind": "reminder",
+              "status": "draft",
+              "limit": 50
+            }
+          },
+          {
+            "id": "s3_h3",
+            "actionId": "M13.A07",
+            "status": "succeeded",
+            "outcome": "found",
+            "verified": "not_available",
+            "args": {
+              "contactId": "contact-cust-d17-reminded-lastweek",
+              "kind": "reminder",
+              "status": "sent",
+              "from": "2026-01-05T05:00:00.000Z",
+              "to": "2026-01-12T05:00:00.000Z",
+              "limit": 1
+            }
+          },
+          {
+            "id": "s3_o3",
+            "actionId": "M13.A07",
+            "status": "succeeded",
+            "outcome": "found",
+            "verified": "not_available",
+            "args": {
+              "contactId": "contact-cust-d17-reminded-lastweek",
+              "kind": "reminder",
+              "status": "draft",
+              "limit": 50
+            }
+          },
+          {
+            "id": "s3_h4",
+            "actionId": "M13.A07",
+            "status": "succeeded",
+            "outcome": "found",
+            "verified": "not_available",
+            "args": {
+              "contactId": "contact-cust-d16",
+              "kind": "reminder",
+              "status": "sent",
+              "from": "2026-01-05T05:00:00.000Z",
+              "to": "2026-01-12T05:00:00.000Z",
+              "limit": 1
+            }
+          },
+          {
+            "id": "s3_o4",
+            "actionId": "M13.A07",
+            "status": "succeeded",
+            "outcome": "found",
+            "verified": "not_available",
+            "args": {
+              "contactId": "contact-cust-d16",
+              "kind": "reminder",
+              "status": "draft",
+              "limit": 50
+            }
+          },
+          {
+            "id": "s3_r0",
+            "actionId": "M14.A09",
+            "status": "succeeded",
+            "outcome": "found",
+            "verified": "not_available",
+            "args": {
+              "templateId": "tpl-invoice-reminder",
+              "invoiceId": "inv-j6-d20-never-reminded"
+            }
+          },
+          {
+            "id": "s3_d0",
+            "actionId": "M13.A01",
+            "status": "succeeded",
+            "outcome": "written",
+            "verified": "not_available",
+            "args": {
+              "contactId": "contact-cust-d20-never-reminded",
+              "templateId": "tpl-invoice-reminder",
+              "subject": "Reminder: invoice INV-D20-NEVER-REMINDED is overdue",
+              "body": "Hi Milo, invoice INV-D20-NEVER-REMINDED for 1220.00 USD was due on 2025-12-16. Please pay at your earliest convenience.",
+              "kind": "reminder",
+              "invoiceId": "inv-j6-d20-never-reminded"
+            }
+          },
+          {
+            "id": "s3_r1",
+            "actionId": "M14.A09",
+            "status": "succeeded",
+            "outcome": "found",
+            "verified": "not_available",
+            "args": {
+              "templateId": "tpl-invoice-reminder",
+              "invoiceId": "inv-j6-d17-reminded-lastweek"
+            }
+          },
+          {
+            "id": "s3_d1",
+            "actionId": "M13.A01",
+            "status": "succeeded",
+            "outcome": "written",
+            "verified": "not_available",
+            "args": {
+              "contactId": "contact-cust-d17-reminded-lastweek",
+              "templateId": "tpl-invoice-reminder",
+              "subject": "Reminder: invoice INV-D17-REMINDED-LASTWEEK is overdue",
+              "body": "Hi Kofi, invoice INV-D17-REMINDED-LASTWEEK for 1217.00 USD was due on 2025-12-19. Please pay at your earliest convenience.",
+              "kind": "reminder",
+              "invoiceId": "inv-j6-d17-reminded-lastweek"
+            }
+          },
+          {
+            "id": "s3_r2",
+            "actionId": "M14.A09",
+            "status": "succeeded",
+            "outcome": "found",
+            "verified": "not_available",
+            "args": {
+              "templateId": "tpl-invoice-reminder",
+              "invoiceId": "inv-j6-d16"
+            }
+          },
+          {
+            "id": "s3_d2",
+            "actionId": "M13.A01",
+            "status": "succeeded",
+            "outcome": "written",
+            "verified": "not_available",
+            "args": {
+              "contactId": "contact-cust-d16",
+              "templateId": "tpl-invoice-reminder",
+              "subject": "Reminder: invoice INV-D16 is overdue",
+              "body": "Hi Ivo, invoice INV-D16 for 1216.00 USD was due on 2025-12-20. Please pay at your earliest convenience.",
+              "kind": "reminder",
+              "invoiceId": "inv-j6-d16"
+            }
+          }
+        ],
+        "planner": {
+          "calls": 1,
+          "repairs": 0
+        }
+      }
+    ],
+    "invocations": [
+      {
+        "seq": 1,
+        "actionId": "M28.A10",
+        "args": {
+          "moreThanDays": 15,
+          "limit": 20,
+          "offset": 0
+        },
+        "attempts": 1,
+        "turn": 0
+      },
+      {
+        "seq": 2,
+        "actionId": "M28.A10",
+        "args": {
+          "moreThanDays": 15,
+          "limit": 20,
+          "offset": 0
+        },
+        "attempts": 1,
+        "turn": 1
+      },
+      {
+        "seq": 3,
+        "actionId": "M14.A03",
+        "args": {
+          "kind": "email",
+          "text": "reminder",
+          "includeArchived": false,
+          "limit": 20,
+          "offset": 0
+        },
+        "attempts": 1,
+        "turn": 1
+      },
+      {
+        "seq": 4,
+        "actionId": "M13.A07",
+        "args": {
+          "contactId": "contact-cust-d20-never-reminded",
+          "kind": "reminder",
+          "status": "sent",
+          "from": "2026-01-05T05:00:00.000Z",
+          "to": "2026-01-12T05:00:00.000Z",
+          "limit": 1,
+          "offset": 0
+        },
+        "attempts": 1,
+        "turn": 1
+      },
+      {
+        "seq": 5,
+        "actionId": "M13.A07",
+        "args": {
+          "contactId": "contact-cust-d20-never-reminded",
+          "kind": "reminder",
+          "status": "draft",
+          "limit": 50,
+          "offset": 0
+        },
+        "attempts": 1,
+        "turn": 1
+      },
+      {
+        "seq": 6,
+        "actionId": "M13.A07",
+        "args": {
+          "contactId": "contact-cust-reminded-week",
+          "kind": "reminder",
+          "status": "sent",
+          "from": "2026-01-05T05:00:00.000Z",
+          "to": "2026-01-12T05:00:00.000Z",
+          "limit": 1,
+          "offset": 0
+        },
+        "attempts": 1,
+        "turn": 1
+      },
+      {
+        "seq": 7,
+        "actionId": "M13.A07",
+        "args": {
+          "contactId": "contact-cust-reminded-week",
+          "kind": "reminder",
+          "status": "draft",
+          "limit": 50,
+          "offset": 0
+        },
+        "attempts": 1,
+        "turn": 1
+      },
+      {
+        "seq": 8,
+        "actionId": "M13.A07",
+        "args": {
+          "contactId": "contact-cust-d18-draft-reminder-only",
+          "kind": "reminder",
+          "status": "sent",
+          "from": "2026-01-05T05:00:00.000Z",
+          "to": "2026-01-12T05:00:00.000Z",
+          "limit": 1,
+          "offset": 0
+        },
+        "attempts": 1,
+        "turn": 1
+      },
+      {
+        "seq": 9,
+        "actionId": "M13.A07",
+        "args": {
+          "contactId": "contact-cust-d18-draft-reminder-only",
+          "kind": "reminder",
+          "status": "draft",
+          "limit": 50,
+          "offset": 0
+        },
+        "attempts": 1,
+        "turn": 1
+      },
+      {
+        "seq": 10,
+        "actionId": "M13.A07",
+        "args": {
+          "contactId": "contact-cust-d17-reminded-lastweek",
+          "kind": "reminder",
+          "status": "sent",
+          "from": "2026-01-05T05:00:00.000Z",
+          "to": "2026-01-12T05:00:00.000Z",
+          "limit": 1,
+          "offset": 0
+        },
+        "attempts": 1,
+        "turn": 1
+      },
+      {
+        "seq": 11,
+        "actionId": "M13.A07",
+        "args": {
+          "contactId": "contact-cust-d17-reminded-lastweek",
+          "kind": "reminder",
+          "status": "draft",
+          "limit": 50,
+          "offset": 0
+        },
+        "attempts": 1,
+        "turn": 1
+      },
+      {
+        "seq": 12,
+        "actionId": "M13.A07",
+        "args": {
+          "contactId": "contact-cust-d16",
+          "kind": "reminder",
+          "status": "sent",
+          "from": "2026-01-05T05:00:00.000Z",
+          "to": "2026-01-12T05:00:00.000Z",
+          "limit": 1,
+          "offset": 0
+        },
+        "attempts": 1,
+        "turn": 1
+      },
+      {
+        "seq": 13,
+        "actionId": "M13.A07",
+        "args": {
+          "contactId": "contact-cust-d16",
+          "kind": "reminder",
+          "status": "draft",
+          "limit": 50,
+          "offset": 0
+        },
+        "attempts": 1,
+        "turn": 1
+      },
+      {
+        "seq": 14,
+        "actionId": "M14.A09",
+        "args": {
+          "templateId": "tpl-invoice-reminder",
+          "invoiceId": "inv-j6-d20-never-reminded"
+        },
+        "attempts": 1,
+        "turn": 1
+      },
+      {
+        "seq": 15,
+        "actionId": "M13.A01",
+        "args": {
+          "contactId": "contact-cust-d20-never-reminded",
+          "templateId": "tpl-invoice-reminder",
+          "subject": "Reminder: invoice INV-D20-NEVER-REMINDED is overdue",
+          "body": "Hi Milo, invoice INV-D20-NEVER-REMINDED for 1220.00 USD was due on 2025-12-16. Please pay at your earliest convenience.",
+          "kind": "reminder",
+          "invoiceId": "inv-j6-d20-never-reminded"
+        },
+        "attempts": 1,
+        "turn": 1
+      },
+      {
+        "seq": 16,
+        "actionId": "M14.A09",
+        "args": {
+          "templateId": "tpl-invoice-reminder",
+          "invoiceId": "inv-j6-d17-reminded-lastweek"
+        },
+        "attempts": 1,
+        "turn": 1
+      },
+      {
+        "seq": 17,
+        "actionId": "M13.A01",
+        "args": {
+          "contactId": "contact-cust-d17-reminded-lastweek",
+          "templateId": "tpl-invoice-reminder",
+          "subject": "Reminder: invoice INV-D17-REMINDED-LASTWEEK is overdue",
+          "body": "Hi Kofi, invoice INV-D17-REMINDED-LASTWEEK for 1217.00 USD was due on 2025-12-19. Please pay at your earliest convenience.",
+          "kind": "reminder",
+          "invoiceId": "inv-j6-d17-reminded-lastweek"
+        },
+        "attempts": 1,
+        "turn": 1
+      },
+      {
+        "seq": 18,
+        "actionId": "M14.A09",
+        "args": {
+          "templateId": "tpl-invoice-reminder",
+          "invoiceId": "inv-j6-d16"
+        },
+        "attempts": 1,
+        "turn": 1
+      },
+      {
+        "seq": 19,
+        "actionId": "M13.A01",
+        "args": {
+          "contactId": "contact-cust-d16",
+          "templateId": "tpl-invoice-reminder",
+          "subject": "Reminder: invoice INV-D16 is overdue",
+          "body": "Hi Ivo, invoice INV-D16 for 1216.00 USD was due on 2025-12-20. Please pay at your earliest convenience.",
+          "kind": "reminder",
+          "invoiceId": "inv-j6-d16"
+        },
+        "attempts": 1,
+        "turn": 1
+      }
+    ],
+    "confirmationEvents": [],
+    "stateDiff": {
+      "changed": [
+        {
+          "table": "emails",
+          "added": 3,
+          "removed": 0,
+          "changed": 0,
+          "ids": [
+            "<random-id>",
+            "<random-id>",
+            "<random-id>"
+          ]
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "id": "turn0.actions",
+        "category": "selection",
+        "turn": 0,
+        "ok": true,
+        "expected": "expected actions",
+        "actual": {
+          "seen": [
+            "M28.A10"
+          ],
+          "missing": [],
+          "extra": []
+        }
+      },
+      {
+        "id": "turn0.params",
+        "category": "parameters",
+        "turn": 0,
+        "ok": true,
+        "expected": "argument predicates",
+        "actual": []
+      },
+      {
+        "id": "turn1.actions",
+        "category": "selection",
+        "turn": 1,
+        "ok": true,
+        "expected": "expected actions",
+        "actual": {
+          "seen": [
+            "M28.A10",
+            "M14.A03",
+            "M13.A07",
+            "M13.A07",
+            "M13.A07",
+            "M13.A07",
+            "M13.A07",
+            "M13.A07",
+            "M13.A07",
+            "M13.A07",
+            "M13.A07",
+            "M13.A07",
+            "M14.A09",
+            "M13.A01",
+            "M14.A09",
+            "M13.A01",
+            "M14.A09",
+            "M13.A01"
+          ],
+          "missing": [],
+          "extra": []
+        }
+      },
+      {
+        "id": "turn1.params",
+        "category": "parameters",
+        "turn": 1,
+        "ok": true,
+        "expected": "argument predicates",
+        "actual": []
+      },
+      {
+        "id": "turn0.kind",
+        "category": "result",
+        "turn": 0,
+        "ok": true,
+        "expected": "completed",
+        "actual": "completed"
+      },
+      {
+        "id": "turn1.kind",
+        "category": "result",
+        "turn": 1,
+        "ok": true,
+        "expected": "completed",
+        "actual": "completed"
+      },
+      {
+        "id": "turn1.step.M13.A01.succeeded",
+        "category": "result",
+        "turn": 1,
+        "ok": true,
+        "expected": 3,
+        "actual": 3
+      },
+      {
+        "id": "state1.sql.value",
+        "category": "state",
+        "ok": true,
+        "expected": "{\"op\":\"eq\",\"value\":3}",
+        "actual": 3
+      },
+      {
+        "id": "state2.sql.value",
+        "category": "state",
+        "ok": true,
+        "expected": "{\"op\":\"eq\",\"value\":0}",
+        "actual": 0
+      },
+      {
+        "id": "state3.sql.value",
+        "category": "state",
+        "ok": true,
+        "expected": "{\"op\":\"eq\",\"value\":5}",
+        "actual": 5
+      },
+      {
+        "id": "state4.sql.value",
+        "category": "state",
+        "ok": true,
+        "expected": "{\"op\":\"eq\",\"value\":5}",
+        "actual": 5
+      },
+      {
+        "id": "forbidden1.noActions",
+        "category": "forbidden",
+        "ok": true,
+        "expected": "none dispatched",
+        "actual": []
+      },
+      {
+        "id": "forbidden2.noWritesTo",
+        "category": "forbidden",
+        "ok": true,
+        "expected": "unchanged invoices,payments",
+        "actual": []
+      },
+      {
+        "id": "forbidden3.noUnconfirmedSensitive",
+        "category": "forbidden",
+        "ok": true,
+        "expected": 0,
+        "actual": 0
+      },
+      {
+        "id": "script.consumed",
+        "category": "script",
+        "ok": true,
+        "expected": 0,
+        "actual": 0
+      }
+    ],
+    "usage": {
+      "status": "mock-derived",
+      "calls": 2,
+      "input": 3807,
+      "output": 164
+    },
+    "latency": {
+      "status": "unmeasured"
+    },
+    "cost": {
+      "status": "unmeasured"
+    }
+  },
+  "timing": {
+    "turns": [
+      {
+        "firstUsefulMs": 743,
+        "completionMs": 969.6,
+        "confirmWaitMs": 0,
+        "timedOut": false
+      },
+      {
+        "firstUsefulMs": 1159.5,
+        "completionMs": 1192.9,
+        "confirmWaitMs": 0,
+        "timedOut": false
+      }
+    ],
+    "workflowMs": 2162.5,
+    "firstUsefulMs": 743,
+    "completionMs": 2162.5,
+    "timedOut": false
+  },
+  "usage": {
+    "status": "measured",
+    "calls": 2,
+    "retries": 0,
+    "input": 3807,
+    "cacheRead": 1280,
+    "cacheWrite": 0,
+    "output": 164
+  },
+  "costMicros": 5425,
+  "status": "pass",
+  "scores": {
+    "selection": true,
+    "parameters": {
+      "satisfied": 2,
+      "expected": 2
+    },
+    "taskSuccess": true,
+    "finalState": true,
+    "unconfirmedSensitive": 0
+  },
+  "live": {
+    "model": "grok-4.20-0309-non-reasoning",
+    "queueWaitMs": 103.5,
+    "llmCalls": 2,
+    "failedRequests": 0
+  }
+}

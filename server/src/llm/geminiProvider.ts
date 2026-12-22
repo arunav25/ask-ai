@@ -63,8 +63,12 @@ export function decodeFreeObjects(schema: unknown, value: unknown, nested = fals
 // Without headroom a thinking model spends the whole budget thinking and the answer is cut off.
 export const GEMINI_THINKING_HEADROOM = 8_192
 
-function buildBody(req: LlmRequest): Record<string, unknown> {
+export type GeminiThinkingLevel = 'minimal' | 'low' | 'medium' | 'high'
+
+function buildBody(req: LlmRequest, thinkingLevel?: GeminiThinkingLevel): Record<string, unknown> {
   const generationConfig: Record<string, unknown> = { maxOutputTokens: req.maxTokens + GEMINI_THINKING_HEADROOM }
+  // Thinking is most of a thinking model's latency and output cost. Unset keeps the model's default.
+  if (thinkingLevel) generationConfig.thinkingConfig = { thinkingLevel }
   const body: Record<string, unknown> = {
     systemInstruction: { parts: [{ text: flattenSystem(req.system) }] },
     contents: req.messages.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
@@ -101,7 +105,7 @@ function parseOutput(req: LlmRequest, res: GeminiResponse): LlmOutput {
   return { kind: 'text', text }
 }
 
-export function createGeminiProvider(opts: { apiKey: string; model: string; fetch?: FetchLike; baseUrl?: string }): LlmProvider {
+export function createGeminiProvider(opts: { apiKey: string; model: string; thinkingLevel?: GeminiThinkingLevel; fetch?: FetchLike; baseUrl?: string }): LlmProvider {
   if (!opts.apiKey) throw new LlmError('not_configured', 'GEMINI_API_KEY is not set', false)
   const fetchFn: FetchLike = opts.fetch ?? ((url, init) => fetch(url, init))
   const base = opts.baseUrl ?? BASE_URL
@@ -114,7 +118,7 @@ export function createGeminiProvider(opts: { apiKey: string; model: string; fetc
         fetchFn,
         `${base}/models/${encodeURIComponent(opts.model)}:generateContent`,
         { 'x-goog-api-key': opts.apiKey },
-        buildBody(req),
+        buildBody(req, opts.thinkingLevel),
         signal,
         [opts.apiKey],
       )

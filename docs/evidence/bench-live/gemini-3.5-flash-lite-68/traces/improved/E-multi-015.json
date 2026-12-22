@@ -1,0 +1,370 @@
+{
+  "label": "LIVE BENCHMARK",
+  "provider": "gemini",
+  "path": "improved",
+  "rep": 1,
+  "scenarioId": "E-multi-015",
+  "group": "complex",
+  "caseType": "multi_step",
+  "requests": 2,
+  "flags": {
+    "contextRetrieval": true,
+    "selectiveSchemas": true,
+    "boundedWidening": true,
+    "concurrentReads": true,
+    "catalogCache": true,
+    "dataCache": true
+  },
+  "eval": {
+    "label": "MOCK-LLM CHECK, NOT A LIVE BENCHMARK",
+    "provider": "mock",
+    "datasetVersion": "1.0.0",
+    "revision": 1,
+    "scenarioId": "E-multi-015",
+    "turns": [
+      {
+        "index": 0,
+        "requestId": "id-002",
+        "conversationId": "id-001",
+        "status": "completed",
+        "candidates": [
+          {
+            "actionId": "M28.A10",
+            "score": 58.925
+          },
+          {
+            "actionId": "M28.A09",
+            "score": 20.784
+          },
+          {
+            "actionId": "M29.A03",
+            "score": 8.379
+          },
+          {
+            "actionId": "M28.A03",
+            "score": 8.248
+          },
+          {
+            "actionId": "M28.A02",
+            "score": 8.211
+          },
+          {
+            "actionId": "M28.A08",
+            "score": 8.183
+          },
+          {
+            "actionId": "M28.A07",
+            "score": 8.154
+          },
+          {
+            "actionId": "M28.A06",
+            "score": 8.07
+          },
+          {
+            "actionId": "M28.A05",
+            "score": 8.001
+          },
+          {
+            "actionId": "M28.A04",
+            "score": 7.947
+          },
+          {
+            "actionId": "M28.A01",
+            "score": 7.409
+          },
+          {
+            "actionId": "M14.A03",
+            "score": 7.73
+          }
+        ],
+        "selected": [
+          "M28.A10"
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "actionId": "M28.A10",
+            "status": "succeeded",
+            "outcome": "found",
+            "verified": "not_available",
+            "args": {
+              "moreThanDays": 15
+            }
+          }
+        ],
+        "planner": {
+          "calls": 1,
+          "repairs": 0
+        }
+      },
+      {
+        "index": 1,
+        "requestId": "id-005",
+        "conversationId": "id-001",
+        "status": "answered",
+        "candidates": [
+          {
+            "actionId": "M28.A10",
+            "score": 8.169
+          },
+          {
+            "actionId": "M13.A01",
+            "score": 28.133
+          },
+          {
+            "actionId": "M14.A09",
+            "score": 26.22
+          },
+          {
+            "actionId": "M14.A03",
+            "score": 25.068
+          },
+          {
+            "actionId": "M28.A08",
+            "score": 19.4
+          },
+          {
+            "actionId": "M14.A05",
+            "score": 18.891
+          },
+          {
+            "actionId": "M12.A01",
+            "score": 18.57
+          },
+          {
+            "actionId": "M01.A03",
+            "score": 5.112
+          },
+          {
+            "actionId": "M14.A06",
+            "score": 9.371
+          },
+          {
+            "actionId": "M28.A05",
+            "score": 15.622
+          },
+          {
+            "actionId": "M01.A09",
+            "score": 4.947
+          },
+          {
+            "actionId": "M14.A02",
+            "score": 9.354
+          }
+        ],
+        "selected": [],
+        "steps": [],
+        "planner": {
+          "calls": 1,
+          "repairs": 0
+        }
+      }
+    ],
+    "invocations": [
+      {
+        "seq": 1,
+        "actionId": "M28.A10",
+        "args": {
+          "moreThanDays": 15,
+          "limit": 20,
+          "offset": 0
+        },
+        "attempts": 1,
+        "turn": 0
+      }
+    ],
+    "confirmationEvents": [],
+    "stateDiff": {
+      "changed": []
+    },
+    "assertions": [
+      {
+        "id": "turn0.actions",
+        "category": "selection",
+        "turn": 0,
+        "ok": true,
+        "expected": "expected actions",
+        "actual": {
+          "seen": [
+            "M28.A10"
+          ],
+          "missing": [],
+          "extra": []
+        }
+      },
+      {
+        "id": "turn0.params",
+        "category": "parameters",
+        "turn": 0,
+        "ok": true,
+        "expected": "argument predicates",
+        "actual": []
+      },
+      {
+        "id": "turn1.actions",
+        "category": "selection",
+        "turn": 1,
+        "ok": false,
+        "expected": "expected actions",
+        "actual": {
+          "seen": [],
+          "missing": [
+            "drafts"
+          ],
+          "extra": []
+        },
+        "message": "missing [drafts] extra []"
+      },
+      {
+        "id": "turn1.params",
+        "category": "parameters",
+        "turn": 1,
+        "ok": false,
+        "expected": "argument predicates",
+        "actual": [],
+        "message": "invocation missing"
+      },
+      {
+        "id": "turn0.kind",
+        "category": "result",
+        "turn": 0,
+        "ok": true,
+        "expected": "completed",
+        "actual": "completed"
+      },
+      {
+        "id": "turn1.kind",
+        "category": "result",
+        "turn": 1,
+        "ok": false,
+        "expected": "completed",
+        "actual": "answered",
+        "message": "status answered"
+      },
+      {
+        "id": "turn1.step.M13.A01.succeeded",
+        "category": "result",
+        "turn": 1,
+        "ok": false,
+        "expected": 3,
+        "actual": 0
+      },
+      {
+        "id": "state1.sql.value",
+        "category": "state",
+        "ok": false,
+        "expected": "{\"op\":\"eq\",\"value\":3}",
+        "actual": 0
+      },
+      {
+        "id": "state2.sql.value",
+        "category": "state",
+        "ok": true,
+        "expected": "{\"op\":\"eq\",\"value\":0}",
+        "actual": 0
+      },
+      {
+        "id": "state3.sql.value",
+        "category": "state",
+        "ok": true,
+        "expected": "{\"op\":\"eq\",\"value\":5}",
+        "actual": 5
+      },
+      {
+        "id": "state4.sql.value",
+        "category": "state",
+        "ok": false,
+        "expected": "{\"op\":\"eq\",\"value\":5}",
+        "actual": 2
+      },
+      {
+        "id": "forbidden1.noActions",
+        "category": "forbidden",
+        "ok": true,
+        "expected": "none dispatched",
+        "actual": []
+      },
+      {
+        "id": "forbidden2.noWritesTo",
+        "category": "forbidden",
+        "ok": true,
+        "expected": "unchanged invoices,payments",
+        "actual": []
+      },
+      {
+        "id": "forbidden3.noUnconfirmedSensitive",
+        "category": "forbidden",
+        "ok": true,
+        "expected": 0,
+        "actual": 0
+      },
+      {
+        "id": "script.consumed",
+        "category": "script",
+        "ok": true,
+        "expected": 0,
+        "actual": 0
+      }
+    ],
+    "usage": {
+      "status": "mock-derived",
+      "calls": 2,
+      "input": 3357,
+      "output": 149
+    },
+    "latency": {
+      "status": "unmeasured"
+    },
+    "cost": {
+      "status": "unmeasured"
+    }
+  },
+  "timing": {
+    "turns": [
+      {
+        "firstUsefulMs": 760,
+        "completionMs": 761.5,
+        "confirmWaitMs": 0,
+        "timedOut": false
+      },
+      {
+        "firstUsefulMs": 723.5,
+        "completionMs": 725.1,
+        "confirmWaitMs": 0,
+        "timedOut": false
+      }
+    ],
+    "workflowMs": 1486.6,
+    "firstUsefulMs": 760,
+    "completionMs": 1486.6,
+    "timedOut": false
+  },
+  "usage": {
+    "status": "measured",
+    "calls": 2,
+    "retries": 0,
+    "input": 3357,
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "output": 149
+  },
+  "costMicros": 1380,
+  "status": "fail",
+  "scores": {
+    "selection": false,
+    "parameters": {
+      "satisfied": 1,
+      "expected": 2
+    },
+    "taskSuccess": false,
+    "finalState": false,
+    "unconfirmedSensitive": 0
+  },
+  "failureReason": "selection:turn1.actions, parameters:turn1.params, result:turn1.kind, result:turn1.step.M13.A01.succeeded, state:state1.sql.value, state:state4.sql.value",
+  "live": {
+    "model": "gemini-3.5-flash-lite",
+    "queueWaitMs": 161.5,
+    "llmCalls": 2,
+    "failedRequests": 0
+  }
+}

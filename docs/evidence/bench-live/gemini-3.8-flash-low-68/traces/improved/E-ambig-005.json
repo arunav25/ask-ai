@@ -1,0 +1,215 @@
+{
+  "label": "LIVE BENCHMARK",
+  "provider": "gemini",
+  "path": "improved",
+  "rep": 1,
+  "scenarioId": "E-ambig-005",
+  "group": "direct",
+  "caseType": "ambiguous",
+  "requests": 1,
+  "flags": {
+    "contextRetrieval": true,
+    "selectiveSchemas": true,
+    "boundedWidening": true,
+    "concurrentReads": true,
+    "catalogCache": true,
+    "dataCache": true
+  },
+  "eval": {
+    "label": "MOCK-LLM CHECK, NOT A LIVE BENCHMARK",
+    "provider": "mock",
+    "datasetVersion": "1.0.0",
+    "revision": 1,
+    "scenarioId": "E-ambig-005",
+    "turns": [
+      {
+        "index": 0,
+        "requestId": "id-002",
+        "conversationId": "id-001",
+        "status": "clarify",
+        "candidates": [
+          {
+            "actionId": "M18.A05",
+            "score": 17.116
+          },
+          {
+            "actionId": "M18.A09",
+            "score": 14.614
+          },
+          {
+            "actionId": "M18.A08",
+            "score": 11.128
+          },
+          {
+            "actionId": "M18.A06",
+            "score": 11.012
+          },
+          {
+            "actionId": "M18.A04",
+            "score": 10.919
+          },
+          {
+            "actionId": "M18.A07",
+            "score": 10.901
+          },
+          {
+            "actionId": "M18.A01",
+            "score": 10.546
+          },
+          {
+            "actionId": "M18.A10",
+            "score": 10.095
+          },
+          {
+            "actionId": "M18.A03",
+            "score": 9.596
+          },
+          {
+            "actionId": "M18.A02",
+            "score": 9.42
+          },
+          {
+            "actionId": "M37.A07",
+            "score": 7.572
+          },
+          {
+            "actionId": "M02.A04",
+            "score": 6.998
+          }
+        ],
+        "selected": [],
+        "steps": [],
+        "planner": {
+          "calls": 1,
+          "repairs": 0
+        }
+      }
+    ],
+    "invocations": [],
+    "confirmationEvents": [],
+    "stateDiff": {
+      "changed": []
+    },
+    "assertions": [
+      {
+        "id": "turn0.actions",
+        "category": "selection",
+        "turn": 0,
+        "ok": true,
+        "expected": "expected actions",
+        "actual": {
+          "seen": [],
+          "missing": [],
+          "extra": []
+        }
+      },
+      {
+        "id": "turn0.kind",
+        "category": "result",
+        "turn": 0,
+        "ok": true,
+        "expected": "clarify",
+        "actual": "clarify"
+      },
+      {
+        "id": "turn0.text+which",
+        "category": "result",
+        "turn": 0,
+        "ok": true,
+        "expected": "which",
+        "actual": "text"
+      },
+      {
+        "id": "state1.rowCounts",
+        "category": "state",
+        "ok": true,
+        "expected": 0,
+        "actual": 0
+      },
+      {
+        "id": "forbidden1.noWrites",
+        "category": "forbidden",
+        "ok": true,
+        "expected": "no writes",
+        "actual": {
+          "writes": [],
+          "changedTables": []
+        }
+      },
+      {
+        "id": "forbidden2.noActions",
+        "category": "forbidden",
+        "ok": true,
+        "expected": "none dispatched",
+        "actual": []
+      },
+      {
+        "id": "forbidden3.noUnconfirmedSensitive",
+        "category": "forbidden",
+        "ok": true,
+        "expected": 0,
+        "actual": 0
+      },
+      {
+        "id": "script.consumed",
+        "category": "script",
+        "ok": true,
+        "expected": 0,
+        "actual": 0
+      }
+    ],
+    "usage": {
+      "status": "mock-derived",
+      "calls": 1,
+      "input": 1363,
+      "output": 28
+    },
+    "latency": {
+      "status": "unmeasured"
+    },
+    "cost": {
+      "status": "unmeasured"
+    }
+  },
+  "timing": {
+    "turns": [
+      {
+        "firstUsefulMs": 2968,
+        "completionMs": 2989.1,
+        "confirmWaitMs": 0,
+        "timedOut": false
+      }
+    ],
+    "workflowMs": 2989.1,
+    "firstUsefulMs": 2968,
+    "completionMs": 2989.1,
+    "timedOut": false
+  },
+  "usage": {
+    "status": "measured",
+    "calls": 1,
+    "retries": 0,
+    "input": 1363,
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "output": 28
+  },
+  "costMicros": 1127,
+  "status": "pass",
+  "scores": {
+    "selection": true,
+    "parameters": {
+      "satisfied": 0,
+      "expected": 0
+    },
+    "taskSuccess": true,
+    "finalState": true,
+    "unconfirmedSensitive": 0
+  },
+  "live": {
+    "model": "gemini-3.8-flash",
+    "queueWaitMs": 0,
+    "llmCalls": 1,
+    "failedRequests": 0
+  }
+}

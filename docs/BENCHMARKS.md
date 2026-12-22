@@ -137,3 +137,20 @@ ASK_AI_BENCH_LIVE_AUTHORIZED=yes GEMINI_MODEL=gemini-3.8-flash ASK_AI_PRICE_INPU
   ASK_AI_LLM_TIMEOUT_MS=60000 ASK_AI_LLM_TOTAL_TIMEOUT_MS=180000 \
   npm run bench -- --provider gemini --budget-usd 10 --ids <the --ids list in the report header> --label <new-label> --concurrency 4 --max-rpm 40
 ```
+
+### Faster settings: same 68 scenarios, three model settings
+
+Two more live runs on the same 68 scenarios and the same day: Gemini 3.8 Flash with `GEMINI_THINKING_LEVEL=low` ([report](evidence/bench-live/gemini-3.8-flash-low-68/report.md)), and Gemini 3.5 Flash-Lite, which does not think by default ([report](evidence/bench-live/gemini-3.5-flash-lite-68/report.md)). Flash-Lite is priced at $0.30 input and $2.50 output per million tokens. The two runs cost $0.46 together. No infra failures. A fourth run used Grok 4.20 non-reasoning (`grok-4.20-0309-non-reasoning`) through the `openai` provider with `OPENAI_BASE_URL=https://api.x.ai/v1` ([report](evidence/bench-live/grok-4.20-non-reasoning-68/report.md)), priced at $1.25 input, $0.20 cached input and $2.50 output per million tokens ([xAI pricing](https://docs.x.ai/developers/pricing)); it cost $0.38, with no infra failures. Values are for the improved path, with the baseline in brackets.
+
+| Setting | Direct first useful p50 / p95 | Complex completion p50 / p95 | Task success | Selection | Cost per successful task |
+| --- | --- | --- | --- | --- | --- |
+| 3.8 Flash, default thinking | 6.2 s / 21.8 s (9.1 / 16.9) | 15.6 s / 73.7 s (18.0 / 69.8) | 79.4% (79.4%) | 79.4% | $0.0103 ($0.0129) |
+| 3.8 Flash, low thinking | 3.8 s / 13.3 s (3.6 / 10.6) | 4.8 s / 10.4 s (5.2 / 18.8) | 64.7% (70.6%) | 70.6% | $0.0031 ($0.0039) |
+| 3.5 Flash-Lite | 0.8 s / 1.3 s (1.0 / 1.8) | 1.5 s / 2.9 s (1.5 / 2.3) | 60.3% (63.2%) | 64.7% | $0.0015 ($0.0019) |
+| Grok 4.20 non-reasoning (xAI) | 0.8 s / 1.3 s (0.8 / 1.7) | 1.6 s / 4.7 s (1.7 / 3.9) | 73.5% (**83.8%**) | 73.5% | $0.0030 ($0.0040) |
+
+- **Latency:** thinking is most of the time. Low thinking cuts output tokens from about 119,000 to under 7,000 and complex p95 completion from 74 s to 10 s. Flash-Lite meets all four latency targets (p95 first useful response under 2 s and 3 s, completion under 4 s and 12 s), the only setting that does.
+- **Cost:** low thinking costs 70% less per successful task than default thinking; Flash-Lite 85% less. The improved path saves 20.8% (low) and 19.5% (Flash-Lite) against its own baseline: short of the 30% target in every run.
+- **Quality:** every step down in thinking loses task success: 79.4% to 64.7% to 60.3% on the improved path. On the two faster settings the improved path also scores below the baseline (by 5.9 and 2.9 points), so its smaller action shortlist costs some quality when the model reasons less. No setting meets the 90% task-success target, and none produced an unconfirmed sensitive change.
+- **Grok:** the Grok baseline is the best single result: 83.8% task success, the highest of any run, while meeting all four latency targets (direct p95 under 1.7 s, complex completion p95 3.9 s). On Grok the improved path loses 10.3 points of task success against its own baseline (7 scenarios pass on baseline and fail on improved), so the action shortlist that saves 36% of input tokens is not worth its quality cost on this model. xAI also caches repeated prompt prefixes on its own (about 61,000 to 72,000 cached input tokens per path), which lowers cost on both paths.
+- **Choice:** the code default stays the improved path, and the recorded demo uses 3.8 Flash with its default thinking, the setting its prompts were tested on. On these numbers the best measured configuration is Grok 4.20 non-reasoning on the baseline path (`ASK_AI_IMPROVED=false`); that is a configuration change, not a code change. `GEMINI_THINKING_LEVEL`, `GEMINI_MODEL`, `OPENAI_BASE_URL` and `ASK_AI_IMPROVED` let a deployment pick its trade-off. Sending simple single-action requests to a fast model and multi-step ones to a thinking model would combine both, but that routing is not built (see Growth beyond 500 actions in ARCHITECTURE.md).

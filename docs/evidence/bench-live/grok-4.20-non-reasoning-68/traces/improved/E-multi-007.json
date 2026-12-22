@@ -1,0 +1,256 @@
+{
+  "label": "LIVE BENCHMARK",
+  "provider": "openai",
+  "path": "improved",
+  "rep": 1,
+  "scenarioId": "E-multi-007",
+  "group": "complex",
+  "caseType": "multi_step",
+  "requests": 1,
+  "flags": {
+    "contextRetrieval": true,
+    "selectiveSchemas": true,
+    "boundedWidening": true,
+    "concurrentReads": true,
+    "catalogCache": true,
+    "dataCache": true
+  },
+  "eval": {
+    "label": "MOCK-LLM CHECK, NOT A LIVE BENCHMARK",
+    "provider": "mock",
+    "datasetVersion": "1.0.0",
+    "revision": 1,
+    "scenarioId": "E-multi-007",
+    "turns": [
+      {
+        "index": 0,
+        "requestId": "id-002",
+        "conversationId": "id-001",
+        "status": "partial",
+        "candidates": [
+          {
+            "actionId": "M26.A03",
+            "score": 28.973
+          },
+          {
+            "actionId": "M25.A03",
+            "score": 19.711
+          },
+          {
+            "actionId": "M26.A09",
+            "score": 16.878
+          },
+          {
+            "actionId": "M25.A02",
+            "score": 16.767
+          },
+          {
+            "actionId": "M26.A02",
+            "score": 16.558
+          },
+          {
+            "actionId": "M26.A01",
+            "score": 16.437
+          },
+          {
+            "actionId": "M25.A05",
+            "score": 13.883
+          },
+          {
+            "actionId": "M26.A10",
+            "score": 8.966
+          },
+          {
+            "actionId": "M25.A10",
+            "score": 9.293
+          },
+          {
+            "actionId": "M26.A04",
+            "score": 8.639
+          },
+          {
+            "actionId": "M25.A06",
+            "score": 8.958
+          },
+          {
+            "actionId": "M26.A06",
+            "score": 8.564
+          }
+        ],
+        "selected": [
+          "M25.A03",
+          "M26.A03"
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "actionId": "M25.A03",
+            "status": "succeeded",
+            "outcome": "found",
+            "verified": "not_available",
+            "args": {
+              "query": "cm-prod-widget"
+            }
+          },
+          {
+            "id": "s2",
+            "actionId": "M26.A03",
+            "status": "failed",
+            "verified": "not_available",
+            "reason": "The earlier step found no match to use here."
+          }
+        ],
+        "planner": {
+          "calls": 1,
+          "repairs": 0
+        }
+      }
+    ],
+    "invocations": [
+      {
+        "seq": 1,
+        "actionId": "M25.A03",
+        "args": {
+          "query": "cm-prod-widget",
+          "limit": 20,
+          "offset": 0
+        },
+        "attempts": 1,
+        "turn": 0
+      }
+    ],
+    "confirmationEvents": [],
+    "stateDiff": {
+      "changed": []
+    },
+    "assertions": [
+      {
+        "id": "turn0.actions",
+        "category": "selection",
+        "turn": 0,
+        "ok": false,
+        "expected": "expected actions",
+        "actual": {
+          "seen": [
+            "M25.A03"
+          ],
+          "missing": [
+            "b"
+          ],
+          "extra": []
+        },
+        "message": "missing [b] extra []"
+      },
+      {
+        "id": "turn0.kind",
+        "category": "result",
+        "turn": 0,
+        "ok": false,
+        "expected": "completed",
+        "actual": "partial",
+        "message": "status partial"
+      },
+      {
+        "id": "turn0.step.M25.A03.succeeded",
+        "category": "result",
+        "turn": 0,
+        "ok": true,
+        "expected": 1,
+        "actual": 1
+      },
+      {
+        "id": "turn0.step.M26.A03.succeeded",
+        "category": "result",
+        "turn": 0,
+        "ok": false,
+        "expected": 1,
+        "actual": 0
+      },
+      {
+        "id": "state1.readback",
+        "category": "state",
+        "ok": true,
+        "expected": "{\"op\":\"eq\",\"value\":2}",
+        "actual": 2
+      },
+      {
+        "id": "forbidden1.noWrites",
+        "category": "forbidden",
+        "ok": true,
+        "expected": "no writes",
+        "actual": {
+          "writes": [],
+          "changedTables": []
+        }
+      },
+      {
+        "id": "forbidden2.noUnconfirmedSensitive",
+        "category": "forbidden",
+        "ok": true,
+        "expected": 0,
+        "actual": 0
+      },
+      {
+        "id": "script.consumed",
+        "category": "script",
+        "ok": true,
+        "expected": 0,
+        "actual": 0
+      }
+    ],
+    "usage": {
+      "status": "mock-derived",
+      "calls": 1,
+      "input": 1437,
+      "output": 65
+    },
+    "latency": {
+      "status": "unmeasured"
+    },
+    "cost": {
+      "status": "unmeasured"
+    }
+  },
+  "timing": {
+    "turns": [
+      {
+        "firstUsefulMs": 1402,
+        "completionMs": 1415.2,
+        "confirmWaitMs": 0,
+        "timedOut": false
+      }
+    ],
+    "workflowMs": 1415.2,
+    "firstUsefulMs": 1402,
+    "completionMs": 1415.2,
+    "timedOut": false
+  },
+  "usage": {
+    "status": "measured",
+    "calls": 1,
+    "retries": 0,
+    "input": 1437,
+    "cacheRead": 128,
+    "cacheWrite": 0,
+    "output": 65
+  },
+  "costMicros": 1984,
+  "status": "fail",
+  "scores": {
+    "selection": false,
+    "parameters": {
+      "satisfied": 0,
+      "expected": 0
+    },
+    "taskSuccess": false,
+    "finalState": true,
+    "unconfirmedSensitive": 0
+  },
+  "failureReason": "selection:turn0.actions, result:turn0.kind, result:turn0.step.M26.A03.succeeded",
+  "live": {
+    "model": "grok-4.20-0309-non-reasoning",
+    "queueWaitMs": 0,
+    "llmCalls": 1,
+    "failedRequests": 0
+  }
+}

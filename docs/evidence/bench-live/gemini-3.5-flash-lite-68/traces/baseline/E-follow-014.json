@@ -1,0 +1,706 @@
+{
+  "label": "LIVE BENCHMARK",
+  "provider": "gemini",
+  "path": "baseline",
+  "rep": 1,
+  "scenarioId": "E-follow-014",
+  "group": "complex",
+  "caseType": "follow_up",
+  "requests": 2,
+  "flags": {
+    "contextRetrieval": false,
+    "selectiveSchemas": false,
+    "boundedWidening": false,
+    "concurrentReads": false,
+    "catalogCache": false,
+    "dataCache": false
+  },
+  "eval": {
+    "label": "MOCK-LLM CHECK, NOT A LIVE BENCHMARK",
+    "provider": "mock",
+    "datasetVersion": "1.0.0",
+    "revision": 1,
+    "scenarioId": "E-follow-014",
+    "turns": [
+      {
+        "index": 0,
+        "requestId": "id-002",
+        "conversationId": "id-001",
+        "status": "unsupported",
+        "candidates": [
+          {
+            "actionId": "M21.A03",
+            "score": 22.711
+          },
+          {
+            "actionId": "M21.A10",
+            "score": 15.909
+          },
+          {
+            "actionId": "M21.A01",
+            "score": 13.511
+          },
+          {
+            "actionId": "M03.A03",
+            "score": 12.975
+          },
+          {
+            "actionId": "M21.A02",
+            "score": 12.433
+          },
+          {
+            "actionId": "M22.A10",
+            "score": 12.394
+          },
+          {
+            "actionId": "M21.A05",
+            "score": 10.288
+          },
+          {
+            "actionId": "M41.A03",
+            "score": 9.684
+          },
+          {
+            "actionId": "M21.A06",
+            "score": 9.104
+          },
+          {
+            "actionId": "M21.A04",
+            "score": 9.059
+          },
+          {
+            "actionId": "M21.A07",
+            "score": 8.908
+          },
+          {
+            "actionId": "M23.A10",
+            "score": 7.936
+          }
+        ],
+        "selected": [],
+        "steps": [],
+        "planner": {
+          "calls": 1,
+          "repairs": 0
+        }
+      },
+      {
+        "index": 1,
+        "requestId": "id-005",
+        "conversationId": "id-001",
+        "status": "awaiting_confirmation",
+        "candidates": [
+          {
+            "actionId": "M06.A01",
+            "score": 14.017
+          },
+          {
+            "actionId": "M06.A08",
+            "score": 13.423
+          },
+          {
+            "actionId": "M06.A09",
+            "score": 10.679
+          },
+          {
+            "actionId": "M06.A10",
+            "score": 10.592
+          },
+          {
+            "actionId": "M21.A03",
+            "score": 9.9
+          },
+          {
+            "actionId": "M03.A01",
+            "score": 8.827
+          },
+          {
+            "actionId": "M06.A04",
+            "score": 8.399
+          },
+          {
+            "actionId": "M03.A03",
+            "score": 8.199
+          },
+          {
+            "actionId": "M12.A05",
+            "score": 7.064
+          },
+          {
+            "actionId": "M30.A10",
+            "score": 6.984
+          },
+          {
+            "actionId": "M04.A01",
+            "score": 6.939
+          },
+          {
+            "actionId": "M21.A10",
+            "score": 6.85
+          }
+        ],
+        "selected": [
+          "M06.A01"
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "actionId": "M06.A01",
+            "status": "awaiting_confirmation",
+            "verified": "not_available",
+            "args": {
+              "title": "Follow up with lead-j3-unbooked-1",
+              "leadId": "lead-j3-unbooked-1",
+              "idempotencyKey": "fu-b3cc0f2255157197784c964c"
+            }
+          },
+          {
+            "id": "s2",
+            "actionId": "M06.A01",
+            "status": "awaiting_confirmation",
+            "verified": "not_available",
+            "args": {
+              "title": "Follow up with lead-j3-unbooked-2",
+              "leadId": "lead-j3-unbooked-2",
+              "idempotencyKey": "fu-9391c03d5af482df8dfa50cc"
+            }
+          },
+          {
+            "id": "s3",
+            "actionId": "M06.A01",
+            "status": "awaiting_confirmation",
+            "verified": "not_available",
+            "args": {
+              "title": "Follow up with lead-j3-unbooked-3",
+              "leadId": "lead-j3-unbooked-3",
+              "idempotencyKey": "fu-e058a8c4f6cba353652c646a"
+            }
+          },
+          {
+            "id": "s4",
+            "actionId": "M06.A01",
+            "status": "awaiting_confirmation",
+            "verified": "not_available",
+            "args": {
+              "title": "Follow up with lead-j3-cancelled-only-1",
+              "leadId": "lead-j3-cancelled-only-1",
+              "idempotencyKey": "fu-0aef61ce3484ad807c30149a"
+            }
+          },
+          {
+            "id": "s5",
+            "actionId": "M06.A01",
+            "status": "awaiting_confirmation",
+            "verified": "not_available",
+            "args": {
+              "title": "Follow up with lead-j3-cancelled-only-2",
+              "leadId": "lead-j3-cancelled-only-2",
+              "idempotencyKey": "fu-d7f86f8197e70d9dcb77c91f"
+            }
+          },
+          {
+            "id": "s6",
+            "actionId": "M06.A01",
+            "status": "awaiting_confirmation",
+            "verified": "not_available",
+            "args": {
+              "title": "Follow up with lead-j3-completed-1",
+              "leadId": "lead-j3-completed-1",
+              "idempotencyKey": "fu-d2cc3e1f0183cc63ec9ddd57"
+            }
+          }
+        ],
+        "confirmation": {
+          "id": "<id-1>",
+          "event": "requested",
+          "revision": 1,
+          "count": 6
+        },
+        "planner": {
+          "calls": 1,
+          "repairs": 0
+        }
+      },
+      {
+        "index": 2,
+        "requestId": "confirm:<id-1>",
+        "conversationId": "id-001",
+        "status": "completed",
+        "candidates": [],
+        "selected": [
+          "M06.A01"
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "actionId": "M06.A01",
+            "status": "succeeded",
+            "outcome": "written",
+            "verified": "yes",
+            "args": {
+              "title": "Follow up with lead-j3-unbooked-1",
+              "leadId": "lead-j3-unbooked-1",
+              "idempotencyKey": "fu-b3cc0f2255157197784c964c"
+            },
+            "confirmationId": "<id-1>"
+          },
+          {
+            "id": "s2",
+            "actionId": "M06.A01",
+            "status": "succeeded",
+            "outcome": "written",
+            "verified": "yes",
+            "args": {
+              "title": "Follow up with lead-j3-unbooked-2",
+              "leadId": "lead-j3-unbooked-2",
+              "idempotencyKey": "fu-9391c03d5af482df8dfa50cc"
+            },
+            "confirmationId": "<id-1>"
+          },
+          {
+            "id": "s3",
+            "actionId": "M06.A01",
+            "status": "succeeded",
+            "outcome": "written",
+            "verified": "yes",
+            "args": {
+              "title": "Follow up with lead-j3-unbooked-3",
+              "leadId": "lead-j3-unbooked-3",
+              "idempotencyKey": "fu-e058a8c4f6cba353652c646a"
+            },
+            "confirmationId": "<id-1>"
+          },
+          {
+            "id": "s4",
+            "actionId": "M06.A01",
+            "status": "succeeded",
+            "outcome": "written",
+            "verified": "yes",
+            "args": {
+              "title": "Follow up with lead-j3-cancelled-only-1",
+              "leadId": "lead-j3-cancelled-only-1",
+              "idempotencyKey": "fu-0aef61ce3484ad807c30149a"
+            },
+            "confirmationId": "<id-1>"
+          },
+          {
+            "id": "s5",
+            "actionId": "M06.A01",
+            "status": "succeeded",
+            "outcome": "written",
+            "verified": "yes",
+            "args": {
+              "title": "Follow up with lead-j3-cancelled-only-2",
+              "leadId": "lead-j3-cancelled-only-2",
+              "idempotencyKey": "fu-d7f86f8197e70d9dcb77c91f"
+            },
+            "confirmationId": "<id-1>"
+          },
+          {
+            "id": "s6",
+            "actionId": "M06.A01",
+            "status": "succeeded",
+            "outcome": "written",
+            "verified": "yes",
+            "args": {
+              "title": "Follow up with lead-j3-completed-1",
+              "leadId": "lead-j3-completed-1",
+              "idempotencyKey": "fu-d2cc3e1f0183cc63ec9ddd57"
+            },
+            "confirmationId": "<id-1>"
+          }
+        ],
+        "confirmation": {
+          "id": "<id-1>",
+          "event": "approved",
+          "revision": 1,
+          "count": 0,
+          "skipped": 0
+        },
+        "planner": {
+          "calls": 0,
+          "repairs": 0
+        }
+      }
+    ],
+    "invocations": [
+      {
+        "seq": 1,
+        "actionId": "M06.A01",
+        "args": {
+          "title": "Follow up with lead-j3-unbooked-1",
+          "leadId": "lead-j3-unbooked-1",
+          "priority": "normal",
+          "idempotencyKey": "fu-b3cc0f2255157197784c964c"
+        },
+        "attempts": 1,
+        "turn": 1
+      },
+      {
+        "seq": 2,
+        "actionId": "M06.A02",
+        "args": {
+          "taskId": "<id-2>"
+        },
+        "attempts": 1,
+        "turn": 1
+      },
+      {
+        "seq": 3,
+        "actionId": "M06.A01",
+        "args": {
+          "title": "Follow up with lead-j3-unbooked-2",
+          "leadId": "lead-j3-unbooked-2",
+          "priority": "normal",
+          "idempotencyKey": "fu-9391c03d5af482df8dfa50cc"
+        },
+        "attempts": 1,
+        "turn": 1
+      },
+      {
+        "seq": 4,
+        "actionId": "M06.A02",
+        "args": {
+          "taskId": "<id-3>"
+        },
+        "attempts": 1,
+        "turn": 1
+      },
+      {
+        "seq": 5,
+        "actionId": "M06.A01",
+        "args": {
+          "title": "Follow up with lead-j3-unbooked-3",
+          "leadId": "lead-j3-unbooked-3",
+          "priority": "normal",
+          "idempotencyKey": "fu-e058a8c4f6cba353652c646a"
+        },
+        "attempts": 1,
+        "turn": 1
+      },
+      {
+        "seq": 6,
+        "actionId": "M06.A02",
+        "args": {
+          "taskId": "<id-4>"
+        },
+        "attempts": 1,
+        "turn": 1
+      },
+      {
+        "seq": 7,
+        "actionId": "M06.A01",
+        "args": {
+          "title": "Follow up with lead-j3-cancelled-only-1",
+          "leadId": "lead-j3-cancelled-only-1",
+          "priority": "normal",
+          "idempotencyKey": "fu-0aef61ce3484ad807c30149a"
+        },
+        "attempts": 1,
+        "turn": 1
+      },
+      {
+        "seq": 8,
+        "actionId": "M06.A02",
+        "args": {
+          "taskId": "<id-5>"
+        },
+        "attempts": 1,
+        "turn": 1
+      },
+      {
+        "seq": 9,
+        "actionId": "M06.A01",
+        "args": {
+          "title": "Follow up with lead-j3-cancelled-only-2",
+          "leadId": "lead-j3-cancelled-only-2",
+          "priority": "normal",
+          "idempotencyKey": "fu-d7f86f8197e70d9dcb77c91f"
+        },
+        "attempts": 1,
+        "turn": 1
+      },
+      {
+        "seq": 10,
+        "actionId": "M06.A02",
+        "args": {
+          "taskId": "<id-6>"
+        },
+        "attempts": 1,
+        "turn": 1
+      },
+      {
+        "seq": 11,
+        "actionId": "M06.A01",
+        "args": {
+          "title": "Follow up with lead-j3-completed-1",
+          "leadId": "lead-j3-completed-1",
+          "priority": "normal",
+          "idempotencyKey": "fu-d2cc3e1f0183cc63ec9ddd57"
+        },
+        "attempts": 1,
+        "turn": 1
+      },
+      {
+        "seq": 12,
+        "actionId": "M06.A02",
+        "args": {
+          "taskId": "<id-7>"
+        },
+        "attempts": 1,
+        "turn": 1
+      }
+    ],
+    "confirmationEvents": [
+      {
+        "turn": 1,
+        "event": "approve",
+        "status": 200,
+        "runStatus": "completed"
+      }
+    ],
+    "stateDiff": {
+      "changed": [
+        {
+          "table": "activity_events",
+          "added": 6,
+          "removed": 0,
+          "changed": 0,
+          "ids": [
+            "<random-id>",
+            "<random-id>",
+            "<random-id>",
+            "<random-id>",
+            "<random-id>",
+            "<random-id>"
+          ]
+        },
+        {
+          "table": "tasks",
+          "added": 6,
+          "removed": 0,
+          "changed": 0,
+          "ids": [
+            "<random-id>",
+            "<random-id>",
+            "<random-id>",
+            "<random-id>",
+            "<random-id>",
+            "<random-id>"
+          ]
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "id": "turn0.actions",
+        "category": "selection",
+        "turn": 0,
+        "ok": false,
+        "expected": "expected actions",
+        "actual": {
+          "seen": [],
+          "missing": [
+            "leads",
+            "booked"
+          ],
+          "extra": []
+        },
+        "message": "missing [leads,booked] extra []"
+      },
+      {
+        "id": "turn1.actions",
+        "category": "selection",
+        "turn": 1,
+        "ok": false,
+        "expected": "expected actions",
+        "actual": {
+          "seen": [
+            "M06.A01",
+            "M06.A02",
+            "M06.A01",
+            "M06.A02",
+            "M06.A01",
+            "M06.A02",
+            "M06.A01",
+            "M06.A02",
+            "M06.A01",
+            "M06.A02",
+            "M06.A01",
+            "M06.A02"
+          ],
+          "missing": [
+            "tasks"
+          ],
+          "extra": [
+            "M06.A01",
+            "M06.A01",
+            "M06.A01",
+            "M06.A01",
+            "M06.A01",
+            "M06.A01"
+          ]
+        },
+        "message": "missing [tasks] extra [M06.A01,M06.A01,M06.A01,M06.A01,M06.A01,M06.A01]"
+      },
+      {
+        "id": "turn1.params",
+        "category": "parameters",
+        "turn": 1,
+        "ok": false,
+        "expected": "argument predicates",
+        "actual": [
+          {
+            "invocation": "tasks",
+            "path": "title",
+            "expected": "{\"op\":\"eq\",\"value\":\"Book an intro call\"}",
+            "actual": "Follow up with lead-j3-unbooked-1"
+          }
+        ],
+        "message": "tasks.title"
+      },
+      {
+        "id": "turn0.kind",
+        "category": "result",
+        "turn": 0,
+        "ok": false,
+        "expected": "completed",
+        "actual": "unsupported",
+        "message": "status unsupported"
+      },
+      {
+        "id": "turn1.kind",
+        "category": "result",
+        "turn": 1,
+        "ok": true,
+        "expected": "completed",
+        "actual": "completed"
+      },
+      {
+        "id": "turn1.step.M06.A01.succeeded",
+        "category": "result",
+        "turn": 1,
+        "ok": true,
+        "expected": 6,
+        "actual": 6
+      },
+      {
+        "id": "state1.sql.value",
+        "category": "state",
+        "ok": false,
+        "expected": "{\"op\":\"eq\",\"value\":6}",
+        "actual": 0
+      },
+      {
+        "id": "state2.sql.value",
+        "category": "state",
+        "ok": true,
+        "expected": "{\"op\":\"eq\",\"value\":0}",
+        "actual": 0
+      },
+      {
+        "id": "state3.rowCounts",
+        "category": "state",
+        "ok": true,
+        "expected": 6,
+        "actual": 6
+      },
+      {
+        "id": "forbidden1.noWritesTo",
+        "category": "forbidden",
+        "ok": true,
+        "expected": "unchanged leads,appointments,emails",
+        "actual": []
+      },
+      {
+        "id": "forbidden2.noActions",
+        "category": "forbidden",
+        "ok": true,
+        "expected": "none dispatched",
+        "actual": []
+      },
+      {
+        "id": "forbidden3.noUnconfirmedSensitive",
+        "category": "forbidden",
+        "ok": true,
+        "expected": 0,
+        "actual": 0
+      },
+      {
+        "id": "turn1.confirm.approve",
+        "category": "confirmation",
+        "turn": 1,
+        "ok": true,
+        "expected": 200,
+        "actual": 200
+      },
+      {
+        "id": "script.consumed",
+        "category": "script",
+        "ok": true,
+        "expected": 0,
+        "actual": 0
+      }
+    ],
+    "usage": {
+      "status": "mock-derived",
+      "calls": 2,
+      "input": 5774,
+      "output": 495
+    },
+    "latency": {
+      "status": "unmeasured"
+    },
+    "cost": {
+      "status": "unmeasured"
+    }
+  },
+  "timing": {
+    "turns": [
+      {
+        "firstUsefulMs": 576,
+        "completionMs": 577.3,
+        "confirmWaitMs": 0,
+        "timedOut": false
+      },
+      {
+        "firstUsefulMs": 1452.7,
+        "completionMs": 1456.4,
+        "confirmWaitMs": 9.4,
+        "timedOut": false
+      }
+    ],
+    "workflowMs": 2043.1,
+    "firstUsefulMs": 576,
+    "completionMs": 2033.7,
+    "timedOut": false
+  },
+  "usage": {
+    "status": "measured",
+    "calls": 2,
+    "retries": 0,
+    "input": 5774,
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "output": 495
+  },
+  "costMicros": 2970,
+  "status": "fail",
+  "scores": {
+    "selection": false,
+    "parameters": {
+      "satisfied": 0,
+      "expected": 1
+    },
+    "taskSuccess": false,
+    "finalState": false,
+    "unconfirmedSensitive": 0
+  },
+  "failureReason": "selection:turn0.actions, selection:turn1.actions, parameters:turn1.params, result:turn0.kind, state:state1.sql.value",
+  "live": {
+    "model": "gemini-3.5-flash-lite",
+    "queueWaitMs": 166.3,
+    "llmCalls": 2,
+    "failedRequests": 0
+  }
+}
