@@ -192,6 +192,18 @@ describe('gemini structured output with free-form objects', () => {
     expect((seen[0]!.body.generationConfig as { maxOutputTokens: number }).maxOutputTokens).toBe(r.maxTokens + GEMINI_THINKING_HEADROOM)
   })
 
+  it('sends OpenAI-compatible requests to OPENAI_BASE_URL when set, and to OpenAI otherwise', async () => {
+    const reply = { choices: [{ finish_reason: 'stop', message: { content: '{"kind":"answer","answer":"ok"}' } }], usage: { prompt_tokens: 3, completion_tokens: 1 } }
+    const base = { ASK_AI_DATA_DIR: tempDir(), ASK_AI_LLM_PROVIDER: 'openai', OPENAI_API_KEY: 'key-123456', OPENAI_MODEL: 'm' }
+    expect(loadConfig(base).OPENAI_BASE_URL).toBeUndefined()
+    expect(() => loadConfig({ ...base, OPENAI_BASE_URL: 'http://api.x.ai/v1' })).toThrow()
+    const cfg = loadConfig({ ...base, OPENAI_BASE_URL: 'https://api.x.ai/v1/' })
+    const { fetch, seen } = fakeFetch(200, reply)
+    await createOpenAiProvider({ apiKey: 'key-123456', model: 'm', fetch, baseUrl: 'https://api.x.ai/v1' }).attempt(req('x'), sig)
+    expect(seen[0]!.url).toBe('https://api.x.ai/v1/chat/completions')
+    expect(createProvider(cfg).name).toBe('openai')
+  })
+
   it('sends the thinking level only when one is set', async () => {
     const a = fakeFetch(200, wrapGemini(reply))
     await createGeminiProvider({ apiKey: 'key-123456', model: 'm', fetch: a.fetch }).attempt(req('x', { schema: plan }), sig)

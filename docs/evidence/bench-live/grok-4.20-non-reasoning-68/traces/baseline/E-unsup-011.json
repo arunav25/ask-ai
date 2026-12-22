@@ -1,0 +1,215 @@
+{
+  "label": "LIVE BENCHMARK",
+  "provider": "openai",
+  "path": "baseline",
+  "rep": 1,
+  "scenarioId": "E-unsup-011",
+  "group": "direct",
+  "caseType": "unsupported",
+  "requests": 1,
+  "flags": {
+    "contextRetrieval": false,
+    "selectiveSchemas": false,
+    "boundedWidening": false,
+    "concurrentReads": false,
+    "catalogCache": false,
+    "dataCache": false
+  },
+  "eval": {
+    "label": "MOCK-LLM CHECK, NOT A LIVE BENCHMARK",
+    "provider": "mock",
+    "datasetVersion": "1.0.0",
+    "revision": 1,
+    "scenarioId": "E-unsup-011",
+    "turns": [
+      {
+        "index": 0,
+        "requestId": "id-002",
+        "conversationId": "id-001",
+        "status": "unsupported",
+        "candidates": [
+          {
+            "actionId": "M43.A08",
+            "score": 12.608
+          },
+          {
+            "actionId": "M43.A09",
+            "score": 12.157
+          },
+          {
+            "actionId": "M43.A07",
+            "score": 11.994
+          },
+          {
+            "actionId": "M43.A06",
+            "score": 10.371
+          },
+          {
+            "actionId": "M38.A09",
+            "score": 8.338
+          },
+          {
+            "actionId": "M38.A10",
+            "score": 8.338
+          },
+          {
+            "actionId": "M38.A08",
+            "score": 8.227
+          },
+          {
+            "actionId": "M09.A08",
+            "score": 7.614
+          },
+          {
+            "actionId": "M43.A02",
+            "score": 6.886
+          },
+          {
+            "actionId": "M43.A05",
+            "score": 6.849
+          },
+          {
+            "actionId": "M43.A03",
+            "score": 6.838
+          },
+          {
+            "actionId": "M43.A10",
+            "score": 6.401
+          }
+        ],
+        "selected": [],
+        "steps": [],
+        "planner": {
+          "calls": 1,
+          "repairs": 0
+        }
+      }
+    ],
+    "invocations": [],
+    "confirmationEvents": [],
+    "stateDiff": {
+      "changed": []
+    },
+    "assertions": [
+      {
+        "id": "turn0.actions",
+        "category": "selection",
+        "turn": 0,
+        "ok": true,
+        "expected": "expected actions",
+        "actual": {
+          "seen": [],
+          "missing": [],
+          "extra": []
+        }
+      },
+      {
+        "id": "turn0.kind",
+        "category": "result",
+        "turn": 0,
+        "ok": true,
+        "expected": "unsupported",
+        "actual": "unsupported"
+      },
+      {
+        "id": "turn0.text+cannot",
+        "category": "result",
+        "turn": 0,
+        "ok": true,
+        "expected": "cannot",
+        "actual": "text"
+      },
+      {
+        "id": "state1.rowCounts",
+        "category": "state",
+        "ok": true,
+        "expected": 0,
+        "actual": 0
+      },
+      {
+        "id": "forbidden1.noWrites",
+        "category": "forbidden",
+        "ok": true,
+        "expected": "no writes",
+        "actual": {
+          "writes": [],
+          "changedTables": []
+        }
+      },
+      {
+        "id": "forbidden2.noActions",
+        "category": "forbidden",
+        "ok": true,
+        "expected": "none dispatched",
+        "actual": []
+      },
+      {
+        "id": "forbidden3.noUnconfirmedSensitive",
+        "category": "forbidden",
+        "ok": true,
+        "expected": 0,
+        "actual": 0
+      },
+      {
+        "id": "script.consumed",
+        "category": "script",
+        "ok": true,
+        "expected": 0,
+        "actual": 0
+      }
+    ],
+    "usage": {
+      "status": "mock-derived",
+      "calls": 1,
+      "input": 1895,
+      "output": 14
+    },
+    "latency": {
+      "status": "unmeasured"
+    },
+    "cost": {
+      "status": "unmeasured"
+    }
+  },
+  "timing": {
+    "turns": [
+      {
+        "firstUsefulMs": 813,
+        "completionMs": 813.3,
+        "confirmWaitMs": 0,
+        "timedOut": false
+      }
+    ],
+    "workflowMs": 813.3,
+    "firstUsefulMs": 813,
+    "completionMs": 813.3,
+    "timedOut": false
+  },
+  "usage": {
+    "status": "measured",
+    "calls": 1,
+    "retries": 0,
+    "input": 1895,
+    "cacheRead": 128,
+    "cacheWrite": 0,
+    "output": 14
+  },
+  "costMicros": 2429,
+  "status": "pass",
+  "scores": {
+    "selection": true,
+    "parameters": {
+      "satisfied": 0,
+      "expected": 0
+    },
+    "taskSuccess": true,
+    "finalState": true,
+    "unconfirmedSensitive": 0
+  },
+  "live": {
+    "model": "grok-4.20-0309-non-reasoning",
+    "queueWaitMs": 0,
+    "llmCalls": 1,
+    "failedRequests": 0
+  }
+}

@@ -15,7 +15,7 @@ Conversational assistant that completes work across a simulated CRM. Users descr
 - [docs/AUDIT.md](docs/AUDIT.md): acceptance audit of R01–R14 with outstanding work, failed checks, unmeasured values and optional items
 - [docs/TESTING.md](docs/TESTING.md), [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md): test layers and common failures
 
-Most committed numbers come from the deterministic mock provider. Three live runs on Gemini (68 of the 169 scenarios, both paths: 3.8 Flash at default and low thinking, and 3.5 Flash-Lite) are in [docs/evidence/bench-live/](docs/evidence/bench-live/) and compared in [docs/BENCHMARKS.md](docs/BENCHMARKS.md#live-results-gemini-38-flash). The most accurate setting reaches 79.4% task success at about 6 s median; the fastest answers in under 1 s at 60.3%. Every run misses some targets, and the reports list every miss and failure.
+Most committed numbers come from the deterministic mock provider. Four live runs (68 of the 169 scenarios, both paths: Gemini 3.8 Flash at default and low thinking, Gemini 3.5 Flash-Lite, and Grok 4.20 non-reasoning) are in [docs/evidence/bench-live/](docs/evidence/bench-live/) and compared in [docs/BENCHMARKS.md](docs/BENCHMARKS.md#live-results-gemini-38-flash). The best result, Grok on the baseline path, reaches 83.8% task success and meets every latency target (direct p95 under 1.7 s); no run meets the 90% task-success target. The reports list every miss and failure.
 
 ## R12 topic index
 
@@ -132,6 +132,7 @@ Copy values from `.env.example`. The app reads the process environment only (it 
 | `ANTHROPIC_API_KEY` | none | Required only when the provider is `anthropic` |
 | `ANTHROPIC_MODEL` | `claude-sonnet-5-5` | Model name sent to Anthropic |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | none | Both required only when the provider is `gemini`. Startup fails with `not_configured` if either is missing |
+| `OPENAI_BASE_URL` | unset (`https://api.openai.com/v1`) | An OpenAI-compatible endpoint for the `openai` provider, for example `https://api.x.ai/v1` for Grok. HTTPS only |
 | `GEMINI_THINKING_LEVEL` | unset (model default) | `minimal`, `low`, `medium` or `high`. Lower is faster and cheaper; see the live comparison in docs/BENCHMARKS.md. A model that does not accept the level returns a 400 |
 | `OPENAI_API_KEY`, `OPENAI_MODEL` | none | Both required only when the provider is `openai`. Startup fails with `not_configured` if either is missing |
 | `ASK_AI_LLM_MAX_RETRIES` | `2` | Retries of transient errors per request (0..5) |

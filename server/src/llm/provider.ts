@@ -12,7 +12,7 @@ import type { Scheduler } from './scheduler.js'
 import type { AttemptSink, LlmClient, LlmProvider } from './types.js'
 
 type ProviderCfg = Pick<Config, 'ASK_AI_LLM_PROVIDER' | 'ANTHROPIC_API_KEY' | 'ANTHROPIC_MODEL'> &
-  Partial<Pick<Config, 'GEMINI_API_KEY' | 'GEMINI_MODEL' | 'GEMINI_THINKING_LEVEL' | 'OPENAI_API_KEY' | 'OPENAI_MODEL'>> & { ASK_AI_MOCK_SCRIPT?: string }
+  Partial<Pick<Config, 'GEMINI_API_KEY' | 'GEMINI_MODEL' | 'GEMINI_THINKING_LEVEL' | 'OPENAI_API_KEY' | 'OPENAI_MODEL' | 'OPENAI_BASE_URL'>> & { ASK_AI_MOCK_SCRIPT?: string }
 
 /** Selects by ASK_AI_LLM_PROVIDER. A real provider without a key throws not_configured. */
 export function createProvider(cfg: ProviderCfg): LlmProvider {
@@ -27,7 +27,11 @@ export function createProvider(cfg: ProviderCfg): LlmProvider {
     })
   }
   if (cfg.ASK_AI_LLM_PROVIDER === 'openai') {
-    return createOpenAiProvider({ apiKey: cfg.OPENAI_API_KEY ?? '', model: cfg.OPENAI_MODEL ?? '' })
+    return createOpenAiProvider({
+      apiKey: cfg.OPENAI_API_KEY ?? '',
+      model: cfg.OPENAI_MODEL ?? '',
+      ...(cfg.OPENAI_BASE_URL ? { baseUrl: cfg.OPENAI_BASE_URL.replace(/\/+$/, '') } : {}),
+    })
   }
   return cfg.ASK_AI_MOCK_SCRIPT ? createMockProvider({ script: loadMockScript(cfg.ASK_AI_MOCK_SCRIPT), echoUnmatched: true }) : createMockProvider()
 }
