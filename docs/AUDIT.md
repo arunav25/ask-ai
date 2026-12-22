@@ -32,7 +32,7 @@ Full CI run by hand: unverified. The `CI` workflow's `workflow_dispatch` with `f
 | R07 | Verified | `server/test/agent/confirmation.spec.ts`; eval reports 0 unconfirmed sensitive mutations |
 | R08 | Verified | `server/test/agent/recovery/`, `server/test/agent/executor.spec.ts`; eval category `unsupported` 13/13 |
 | R09 | Verified | `docs/evidence/eval/coverage.md` (169 scenarios, 50 modules, 7 categories), `docs/evidence/eval/summary.md`, `docs/evidence/smoke-actions/report.md` (500/500), traces in `docs/evidence/eval/traces/` |
-| R10 | Verified (mock) and Unmeasured (live) | `docs/benchmarks/targets.json`, `docs/evidence/bench/report.md`, traces in `docs/evidence/bench/traces/`. Live latency and cost are unmeasured. |
+| R10 | Verified (mock); measured live once, targets missed | `docs/benchmarks/targets.json`, `docs/evidence/bench/report.md`, traces in `docs/evidence/bench/traces/`. One live run on Gemini 3.8 Flash: `docs/evidence/bench-live/gemini-3.8-flash-68/report.md`. |
 | R11 | Verified | `npm run verify:clean` (this audit) and [clean-checkout.md](evidence/clean-checkout.md) |
 | R12 | Verified | `npm run docs:check` (step `docs-check` in `verify:clean`); README R12 topic index |
 | R13 | Outstanding | No recording is in the repository. A person must record it ([DEMO.md](DEMO.md) has the script). |
@@ -58,8 +58,7 @@ None of the commands above failed. One result needs triage:
 
 ## Unmeasured values
 
-- Live latency p50/p95 (first useful response and completion), all live token counts, calls, retries and cost per request and per successful task.
-- Live selection, parameter and task success rates.
+- Live values on the 101 scenarios outside the live subset, on models other than Gemini 3.8 Flash, and with more than one repetition. The one live run (68 scenarios) is summarized in docs/BENCHMARKS.md, Live results.
 - Mock timings are compute only and say nothing about model time.
 
 ## Optional items

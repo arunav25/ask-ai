@@ -15,7 +15,7 @@ Conversational assistant that completes work across a simulated CRM. Users descr
 - [docs/AUDIT.md](docs/AUDIT.md): acceptance audit of R01–R14 with outstanding work, failed checks, unmeasured values and optional items
 - [docs/TESTING.md](docs/TESTING.md), [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md): test layers and common failures
 
-Every committed latency, cost and quality number comes from the mock provider. Live values are `unmeasured`.
+Most committed numbers come from the deterministic mock provider. One live run on Gemini 3.8 Flash (68 of the 169 scenarios, both paths) is in [docs/evidence/bench-live/gemini-3.8-flash-68/report.md](docs/evidence/bench-live/gemini-3.8-flash-68/report.md), summarized in [docs/BENCHMARKS.md](docs/BENCHMARKS.md#live-results-gemini-38-flash). It missed most of its targets; the report lists every miss and failure.
 
 ## R12 topic index
 
@@ -83,7 +83,7 @@ Development with hot reload (server on :3000, Vite on :5173 with an API proxy): 
 | `npm run test:smoke-actions` | Runs all 500 handlers on seeded databases (mock provider, no network) and writes `docs/evidence/smoke-actions/report.{json,md}`. Needs `npm run build`. Exits nonzero and names the ID on any failure |
 | `npm run catalog:check -- --strict` | Fails on a missing, duplicate or extra ID, a module without exactly 10 actions, or a permissive schema |
 | `npm run eval -- --provider mock` | Replays the 100+ evaluation scenarios against the real agent with a scripted mock planner. Labelled as a mock check. `npm run eval:coverage` checks modules by case types. See [docs/EVAL.md](docs/EVAL.md). Needs `npm run build` |
-| `npm run bench -- --provider mock` | Replays the evaluation scenarios on the baseline and the improved path, writes a latency, spend and quality report with traces (`bench-out/`, or `--out docs/evidence/bench --publish` for the committed copy), and lists missed targets and failures. Mock only, live is `unmeasured`. The page is `/#/benchmarks`. See [docs/BENCHMARKS.md](docs/BENCHMARKS.md). Needs `npm run build` |
+| `npm run bench -- --provider mock` | Replays the evaluation scenarios on the baseline and the improved path, writes a latency, spend and quality report with traces (`bench-out/`, or `--out docs/evidence/bench --publish` for the committed copy), and lists missed targets and failures. The page `/#/benchmarks` shows the mock run. For a live run see Live runs in docs/BENCHMARKS.md. See [docs/BENCHMARKS.md](docs/BENCHMARKS.md). Needs `npm run build` |
 | `npm run docs:check` | Checks links, anchors, `npm run` commands and the R12 index in README.md and docs/. Exits 1 on any failure |
 | `npm run verify:clean` | Runs the documented commands in a fresh clone of `HEAD` (see Verify a clean checkout) |
 | `npm run test:e2e` | Playwright against `BASE_URL`, or a server it starts itself on a temp data dir |
@@ -126,7 +126,7 @@ Copy values from `.env.example`. The app reads the process environment only (it 
 | `ASK_AI_TURN_TTL_MS` | `600000` | How long a finished turn's event buffer stays in memory (1000..86400000). Replay then comes from storage |
 | `ASK_AI_MAX_STREAMS_PER_ACTOR` | `4` | Open event streams per actor. More gets 429 `too_many_streams` (1..50) |
 | `ASK_AI_MOCK_SCRIPT` | none | Path to a JSON fixture list for the mock provider. Tests and e2e only. Refused when `NODE_ENV=production` |
-| `ASK_AI_BENCH_LIVE_AUTHORIZED` | none | Gate for a live benchmark. Only the user sets it. The live runner is not implemented (see docs/BENCHMARKS.md) |
+| `ASK_AI_BENCH_LIVE_AUTHORIZED` | none | Gate for a live benchmark. Only the user sets it (see Live runs in docs/BENCHMARKS.md) |
 | `ASK_AI_DEMO_DIR` | `./data/demo` | Data dir of `npm run demo:reset` and `demo:start`. Only `./data/demo` or a temp `askai-demo-*` dir is accepted |
 | `ASK_AI_DEMO_PORT` | `3200` | Port of `npm run demo:start` |
 | `ANTHROPIC_API_KEY` | none | Required only when the provider is `anthropic` |

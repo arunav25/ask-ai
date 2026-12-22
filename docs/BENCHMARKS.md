@@ -1,6 +1,6 @@
 # Benchmarks: baseline versus improved (T21)
 
-**MOCK-LLM CHECK, NOT A LIVE BENCHMARK.** Every number in the committed report comes from the scripted mock planner. Timings are mock compute only and carry no model time. Tokens are character-based estimates. Cost is an estimate from those tokens, not billing data. Live results are `unmeasured` until the user runs a live benchmark (see Live runs): it needs a budget that the user states.
+**The committed main report is a MOCK-LLM CHECK, NOT A LIVE BENCHMARK.** One separate live run is summarized under [Live results](#live-results-gemini-38-flash). Every number in the main report comes from the scripted mock planner. Timings are mock compute only and carry no model time. Tokens are character-based estimates. Cost is an estimate from those tokens, not billing data. A live run needs a budget that the user states (see Live runs).
 
 ## Run it
 
@@ -98,3 +98,42 @@ A quota stop, a rate-limit give-up, a timeout while the model was working and a 
 
 `docs/benchmarks/targets.json` is not changed by a live run. The report compares live values with the same thresholds and shows met, missed or unmeasured. A live report cannot be published to `latest.json` by this command.
 
+
+## Live results: Gemini 3.8 Flash
+
+One live run, 22 Dec 2026: [report](evidence/bench-live/gemini-3.8-flash-68/report.md), with traces and the spend ledger in the same folder. The user approved a $10 budget; the run cost $1.25 at list prices ($0.75 input and $3.75 output per million tokens, thinking billed as output).
+
+**Scenario subset (fixed rule, not hand-picked):** all 34 complex scenarios, plus every 4th direct scenario in id order (34). That is 68 of 169 scenarios, covering all 7 case types and 40 modules. Both paths ran the same 68 scenarios, cold, at concurrency 4. No infra failures (quota, rate limit, timeout).
+
+| Measure | baseline | improved | Target |
+| --- | ---: | ---: | --- |
+| Direct first useful response p50 / p95 | 9.1 s / 16.9 s | 6.2 s / 21.8 s | p95 < 2 s, missed |
+| Direct completion p50 / p95 | 8.4 s / 16.9 s | 6.3 s / 21.8 s | p95 < 4 s, missed |
+| Complex first useful response p50 / p95 | 10.6 s / 38.1 s | 10.4 s / 29.6 s | p95 < 3 s, missed |
+| Complex completion p50 / p95 | 18.0 s / 69.8 s | 15.6 s / 73.7 s | p95 < 12 s, missed |
+| Input tokens | 214,231 | 145,754 (-32%) | |
+| Output tokens (mostly thinking) | 143,453 | 118,657 | |
+| Model calls (retries) | 91 (4) | 92 (5) | |
+| Cost per successful task | $0.0129 | $0.0103 (-20.7%) | ≥ 30% less, missed |
+| Action selection | 79.4% | 79.4% | ≥ 95%, missed |
+| Parameter accuracy | 83.6% | 82.0% | ≥ 95%, missed |
+| Final state | 92.6% | 94.1% | |
+| Task success | 79.4% (54/68) | 79.4% (54/68) | ≥ 90%, missed |
+| Unconfirmed sensitive mutations | 0 | 0 | 0, met |
+
+**What the numbers say**
+
+- Latency is dominated by model thinking time. Gemini 3.8 Flash bills thinking as output, and output tokens are almost as many as input tokens. The improved path is faster at p50 (6.2 s against 9.1 s for direct requests) but not at p95. The latency targets were set for the mock harness before any live run and were not met.
+- The improved path cut input tokens by 32% and cost per successful task by 20.7%, at the same task success. Thinking tokens do not shrink with the prompt, so the cost gain is smaller than in the mock run (33.6%).
+- The 14 failures on the improved path fall into two groups. The scoring was not changed after the run; these notes only explain the failures.
+  - 7 picked the right action but failed an assertion that was written against the scripted plan: 5 "show me the first few" reads used the default page size 20 where the scenario expects 5 (E-direct-026, -034, -042, -046, -050); E-fail-014 created both tasks without the scenario's scripted idempotency keys, so the injected fault never fired; E-multi-014 filtered bookings inside the lead search instead of with a separate appointment search.
+  - 7 are real agent failures: 2 asked a clarifying question instead of acting (E-direct-010, E-multi-003), 4 lead follow-up flows chose the wrong action, asked again or produced an invalid plan (E-follow-013 to -016), and 1 did not resolve "Ana" as an owner (E-multi-013).
+- Not covered: the other 101 scenarios, other models, repeat runs (a live model can answer differently each time).
+
+Reproduce (needs a Gemini key in the environment and your own budget):
+
+```sh
+ASK_AI_BENCH_LIVE_AUTHORIZED=yes GEMINI_MODEL=gemini-3.8-flash ASK_AI_PRICE_INPUT_PER_MTOK=0.75 ASK_AI_PRICE_OUTPUT_PER_MTOK=3.75 \
+  ASK_AI_LLM_TIMEOUT_MS=60000 ASK_AI_LLM_TOTAL_TIMEOUT_MS=180000 \
+  npm run bench -- --provider gemini --budget-usd 10 --ids <the --ids list in the report header> --label <new-label> --concurrency 4 --max-rpm 40
+```
